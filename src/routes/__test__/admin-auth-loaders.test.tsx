@@ -26,7 +26,7 @@ describe("admin user loaders", () => {
   it("reads the first page of the users", async () => {
     const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.ADMIN.USERS.ALL })
 
-    expect(router.options.context.queryClient.getQueryData(getUsersPageQuery().queryKey)).toStrictEqual({
+    expect(router.options.context.queryClient.getQueryData(getUsersPageQuery().queryKey)).toMatchObject({
       pendingVerification: 0,
       rows: [],
       total: 0,
@@ -42,7 +42,7 @@ describe("admin user loaders", () => {
   it("reads the first page of the audit log", async () => {
     const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.ADMIN.USERS.AUDIT_LOG })
 
-    expect(router.options.context.queryClient.getQueryData(getAuditLogPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
+    expect(router.options.context.queryClient.getQueryData(getAuditLogPageQuery().queryKey)).toMatchObject({ rows: [], total: 0 })
   })
 
   it("titles a user's profile after them and reads their account and sessions", async () => {

@@ -89,8 +89,8 @@ describe("pages kept out of search results", () => {
     ROUTES.HOME,
     "/pt-BR",
     ROUTES.DOCS.INDEX,
-    ROUTES.COURSES,
-    ROUTES.AUTHORS,
+    ROUTES.COURSES.INDEX,
+    ROUTES.AUTHORS.BASE,
     "/application",
     "/authors/piotr-borowiecki",
     "/de-DE/docs/cli",
@@ -189,7 +189,7 @@ describe("social preview", () => {
     expect(meta).not.toContainEqual(expect.objectContaining({ property: "article:section" }))
   })
 
-  it.each([ROUTES.API.INDEX, `${ROUTES.API.INDEX}/search`, `/pl-PL${ROUTES.API.INDEX}`, `${ROUTES.COURSES}/the-walkthrough`])(
+  it.each([ROUTES.API.INDEX, `${ROUTES.API.INDEX}/search`, `/pl-PL${ROUTES.API.INDEX}`, `${ROUTES.COURSES.INDEX}/the-walkthrough`])(
     "gives %s, which is not prerendered, the site card",
     (pathname) => {
       const { meta } = buildPageHead({ locale: I18N.SUPPORTED_LOCALE.PL_PL, pathname, title: "Panel" })
@@ -201,7 +201,7 @@ describe("social preview", () => {
 
   it("shares the image a page passes, with its own type and size, in place of a card", () => {
     const image = { alt: "The walkthrough", height: 900, path: "/media/covers/course/cover.webp", type: "image/webp", width: 1600 }
-    const { meta } = buildPageHead({ image, pathname: ROUTES.COURSES, title: "The walkthrough" })
+    const { meta } = buildPageHead({ image, pathname: ROUTES.COURSES.INDEX, title: "The walkthrough" })
 
     expect(meta).toStrictEqual(
       expect.arrayContaining([
@@ -224,11 +224,11 @@ describe("social preview", () => {
   })
 
   it("keeps a page that asks for it out of search results and leaves the directive to the root otherwise", () => {
-    expect(buildPageHead({ isNoindex: true, pathname: ROUTES.COURSES }).meta).toContainEqual({
+    expect(buildPageHead({ isNoindex: true, pathname: ROUTES.COURSES.INDEX }).meta).toContainEqual({
       content: SEO.ROBOTS.NOINDEX,
       name: "robots",
     })
-    expect(buildPageHead({ pathname: ROUTES.COURSES }).meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
+    expect(buildPageHead({ pathname: ROUTES.COURSES.INDEX }).meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
   })
 
   it("describes the card of a page without a title by the site name alone", () => {

@@ -500,7 +500,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-Pierwszy skrypt musi się uruchomić, a drugi musi zostać zablokowany i zgłoszony jako naruszenie `script-src`, zarówno na prerenderowanej stronie, jak i na renderowanej. Każdy pull request i każde przejście przez kolejkę scalania uruchamia zestaw w Chromium i w WebKit, push do `main` uruchamia go ponownie w WebKit, a cotygodniowy harmonogram uruchamia oba. Testy jednostkowe w `server.test.ts` i `workers.content-security-policy.test.ts` obejmują ciągi polityki, świeży nonce w każdej odpowiedzi i każdą gałąź rewritera.
+Pierwszy skrypt musi się uruchomić, a drugi musi zostać zablokowany i zgłoszony jako naruszenie `script-src`, zarówno na prerenderowanej stronie, jak i na renderowanej. Zestaw działa w Chromium i w WebKit przed każdym scaleniem i jeszcze raz co noc. Testy jednostkowe w `server.test.ts` i `workers.content-security-policy.test.ts` obejmują ciągi polityki, świeży nonce w każdej odpowiedzi i każdą gałąź rewritera.
 
 ## Błędy, które po cichu wyłączają politykę
 

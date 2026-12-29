@@ -9,6 +9,8 @@ import type { Course } from "~/src/modules/course/course.types"
 
 import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/styles/classes/landing-page"
 
+import { ROUTES } from "~/src/routes"
+
 interface MoreLessonsProps extends Pick<ComponentProps<"a">, "className"> {
   readonly count: number
   readonly slug: Course["select"]["slug"]
@@ -21,7 +23,7 @@ export const MoreLessons = ({ className, count, slug }: MoreLessonsProps): JSX.E
     <Link
       className={cn(COURSE_SHOWCASE_CLASSES.LINK, COURSE_SHOWCASE_CLASSES.MORE, "text-muted-foreground hover:text-foreground", className)}
       params={{ course: slug }}
-      to="/courses/$course"
+      to={ROUTES.COURSES.COURSE}
     >
       {t("more", { count })}
     </Link>

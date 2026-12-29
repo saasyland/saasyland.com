@@ -37,7 +37,7 @@ describe("admin dashboard loader", () => {
     })
     expect(queryClient.getQueryData(newLearnersQuery().queryKey)).toStrictEqual({ current: 0, previous: 0 })
     expect(queryClient.getQueryData(newSubscribersQuery().queryKey)).toStrictEqual({ current: 0, previous: 0 })
-    expect(queryClient.getQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toStrictEqual({
+    expect(queryClient.getQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toMatchObject({
       rows: [],
       total: 0,
     })

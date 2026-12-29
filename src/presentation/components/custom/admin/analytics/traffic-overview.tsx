@@ -13,7 +13,9 @@ import { Card } from "~/src/presentation/components/shadcn/card"
 import { TrafficFigures } from "~/src/presentation/components/custom/admin/analytics/traffic-figures"
 import { TrafficOverviewNotice } from "~/src/presentation/components/custom/admin/analytics/traffic-overview-notice"
 
-const route = getRouteApi("/admin/analytics")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ANALYTICS)
 
 export const TrafficOverview = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.traffic")

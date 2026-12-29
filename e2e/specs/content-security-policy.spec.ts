@@ -16,7 +16,7 @@ const PRERENDERED_PAGES = [
   `${ROUTES.DOCS.INDEX}/features/security`,
   `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`,
 ]
-const RENDERED_PAGES = [ROUTES.AUTH.SIGN_IN, ROUTES.COURSES]
+const RENDERED_PAGES = [ROUTES.AUTH.SIGN_IN, ROUTES.COURSES.INDEX]
 const NONCE = /'nonce-(?<nonce>[\da-f]{32})'/u
 const SCRIPT_TAG = /<script\b[^>]*>/giu
 const MODULE_PRELOAD = /<link\b[^>]*\brel="modulepreload"[^>]*>/giu

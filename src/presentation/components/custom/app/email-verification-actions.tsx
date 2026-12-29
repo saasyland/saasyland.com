@@ -1,11 +1,11 @@
 import { type JSX, useState } from "react"
 
+import { useRouter } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import type { User } from "~/src/modules/user/user.types"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/auth/use-email-link-resend"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -20,7 +20,7 @@ export const EmailVerificationActions = ({ email }: { readonly email: User["sele
   const t = useTranslations("components.custom.email-verification-banner")
   const [isChanging, setIsChanging] = useState(false)
 
-  const { hrefWithRedirect } = useAuthRedirect()
+  const router = useRouter()
   const resend = useEmailLinkResend(sendVerificationEmailMutation)
 
   if (isChanging) {
@@ -40,7 +40,7 @@ export const EmailVerificationActions = ({ email }: { readonly email: User["sele
           cooldownSeconds={resend.cooldownSeconds}
           isPending={resend.isPending}
           onPress={() => {
-            resend.send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email })
+            resend.send({ callbackURL: router.buildLocation({ to: ROUTES.AUTH.CALLBACK }).publicHref, email })
           }}
         >
           {t("resend")}

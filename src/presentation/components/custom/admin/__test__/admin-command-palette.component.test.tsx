@@ -133,7 +133,12 @@ describe("admin command palette", () => {
   })
 
   it("moves through results with the arrow keys and opens an order with Enter", async () => {
-    const order: Search["hit"] = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
+    const order: Search["hit"] = {
+      detail: "ord_ada · Core",
+      id: "ord_ada",
+      title: "Ada Lovelace",
+      to: `${ROUTES.ADMIN.ORDERS.INDEX}/ord_ada`,
+    }
     const { navigate, user } = renderPalette(seedSearch({ hits: { orders: [order] }, text: "ord_ada" }))
 
     const dialog = await openPalette(user)
@@ -149,7 +154,12 @@ describe("admin command palette", () => {
   })
 
   it("loads a result's page when the pointer rests on it", async () => {
-    const order: Search["hit"] = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
+    const order: Search["hit"] = {
+      detail: "ord_ada · Core",
+      id: "ord_ada",
+      title: "Ada Lovelace",
+      to: `${ROUTES.ADMIN.ORDERS.INDEX}/ord_ada`,
+    }
     const { preloadRoute, user } = renderPalette(seedSearch({ hits: { orders: [order] }, text: "ord_ada" }))
 
     const dialog = await openPalette(user)

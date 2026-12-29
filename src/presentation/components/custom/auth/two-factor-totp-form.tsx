@@ -15,7 +15,7 @@ import { createOtpSlotIndices } from "~/src/modules/two-factor/two-factor.utils"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -31,7 +31,7 @@ export const TwoFactorTotpForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor.form")
   const errorMessage = useErrorMessage()
 
-  const { finishSignIn } = useAuthRedirect()
+  const finishSignIn = useFinishSignIn()
 
   const verifyTotp = useMutation({
     ...verifyTotpMutation,

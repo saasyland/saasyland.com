@@ -3,12 +3,14 @@ import type { Locator, Page } from "@playwright/test"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 import { TEST_CATALOGUE, TEST_CATALOGUE_SEARCH, TEST_CATALOGUE_SHOWN } from "~/e2e/data/products"
+import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { waitForAnimations } from "~/e2e/fixtures/animations"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import {
   chooseRowAction,
+  expectViewInAddress,
   filterByOption,
   gridOf,
   hideColumn,
@@ -254,5 +256,18 @@ test("on a phone, a product's actions open above the notifications, and a notifi
 
     await confirmation.getByRole("button", { exact: true, name: archive.cancel }).click()
     await expect(confirmation).toBeHidden()
+  })
+})
+
+test("the products table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: headers.status, grid, option: statusLabels[POLAR.PRODUCT.STATUS.PUBLIC] }),
+    label: productsMessages.title,
+    page,
+    path: ROUTES.ADMIN.PRODUCTS,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: headers.product,
   })
 })

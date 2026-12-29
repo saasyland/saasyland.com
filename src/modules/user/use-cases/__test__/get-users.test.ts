@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm"
-import { beforeEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -18,6 +18,8 @@ import { getUserStatus } from "~/src/modules/user/user.utils"
 import { insertEach } from "~/src/lib/testing/lib/d1"
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
+
+const READ_AT = new Date("2026-12-13T09:00:00.000Z")
 
 const idsOf = async (input: User["getUsers"]): Promise<string[]> => {
   const { rows } = await executeQuery(getUsersPageQuery(input))
@@ -40,7 +42,19 @@ beforeEach(async () => {
   signInAs({ role: AUTH.ROLE.ADMIN })
 })
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe("getUsers", () => {
+  it("returns the moment it read them, from which the dashboard counts how long ago each joined", async () => {
+    vi.useFakeTimers({ now: READ_AT, toFake: ["Date"] })
+
+    const { readAt } = await executeQuery(getUsersPageQuery())
+
+    expect(readAt).toStrictEqual(READ_AT)
+  })
+
   it("lists users for admins", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 

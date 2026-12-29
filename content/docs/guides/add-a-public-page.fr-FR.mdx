@@ -20,7 +20,7 @@ Si la page appartient à une fonctionnalité qu’un projet peut laisser de côt
 
 ## 2. Écrivez les messages
 
-Créez `messages/<locale>/pages.legal.terms.json` dans chaque langue. `metadata` est obligatoire, car le loader y lit l’en-tête du document :
+Créez `messages/<locale>/pages.legal.terms.json` dans chaque langue. `metadata` est obligatoire, car `pageHead` y lit l’en-tête du document :
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ Créez `messages/<locale>/pages.legal.terms.json` dans chaque langue. `metadata`
 
 ## 3. Créez le fichier de route
 
-Créez `src/routes/_site._marketing.terms.tsx`. Les noms qui commencent par un tiret bas sont les layouts et n’apparaissent pas dans l’adresse. La route contient le composant de la page, son `staticData`, le loader, `head` et `pendingComponent` :
+Créez `src/routes/_site._marketing.terms.tsx`. Les noms qui commencent par un tiret bas sont les layouts et n’apparaissent pas dans l’adresse. La route contient le composant de la page, son `staticData`, `head` et `pendingComponent` :
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` construit, à partir des `metadata` du loader, le titre, la description, l’adresse canonique et les liens vers les autres langues.
-- `TermsPage` affiche `ContentPage` avec le `title` et le `lead` de la page, pour que toutes les pages de contenu aient leur titre au même endroit, et passe `buildWebPageStructuredData` à `StructuredData`.
+- `pageHead` construit, à partir des `metadata` des messages de la page, le titre, la description, l’adresse canonique et les liens vers les autres langues.
+- `TermsPage` affiche `LegalPage` avec le `title`, le `lead` et les sections de la page. `LegalPage` affiche `ContentPage`, pour que toutes les pages de contenu aient leur titre au même endroit, ainsi que `WebPageStructuredData`, qui écrit les données structurées de la page.
 - `LegalPending` est le squelette qui reproduit la page ([Squelettes](/docs/conventions/routes#skeletons)).
 
 ## 4. Ajoutez un lien vers la page

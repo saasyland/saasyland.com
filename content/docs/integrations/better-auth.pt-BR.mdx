@@ -26,14 +26,15 @@ O Better Auth armazena usuários, contas, sessões e tokens de verificação no 
 
 ## Guards de rota
 
-| Guard                | Usado por                        | Comportamento                                                                                          |
-| -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `requireSignedIn`    | `/app`                           | Redireciona para o login quando não há sessão, com a página como `redirect`, e retorna a sessão        |
-| `requireAdmin`       | `/admin`                         | Também exige a permissão `admin: ["access"]`; caso contrário, redireciona para `/app`                  |
-| `requirePermission`  | Cada página administrativa       | Exige a declaração própria da página; caso contrário, redireciona para `/admin`                        |
-| `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Envia um usuário logado para `redirect` ou, conforme o papel, para `/admin` ou `/app`                  |
-| `redirectAfterAuth`  | `/auth/callback`                 | Exige uma sessão e redireciona para `redirect` ou para o workspace correspondente ao papel             |
-| `redirectIfVerified` | `/auth/verify-email`             | Envia uma sessão com endereço confirmado para `redirect` ou, conforme o papel, para `/admin` ou `/app` |
+| Guard                        | Usado por                                      | Comportamento                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireSignedIn`            | `/app`                                         | Redireciona para o login quando não há sessão, com a página como `redirect`, e retorna a sessão                                               |
+| `requireAdmin`               | `/admin`, `/preview/landing`                   | Também redireciona para `/app` sem a permissão `admin: ["access"]`, e a equipe sem autenticação de dois fatores para `/auth/two-factor-setup` |
+| `requirePermission`          | Cada página administrativa, `/preview/landing` | Exige a declaração própria da página; caso contrário, redireciona para `/admin`                                                               |
+| `requireStaffTwoFactorSetup` | `/auth/two-factor-setup`                       | Exige uma sessão e envia um usuário que não precisa configurar os dois fatores para `redirect` ou, conforme o papel, para `/admin` ou `/app`  |
+| `redirectIfSignedIn`         | `/auth/sign-in`, `/auth/sign-up`               | Envia um usuário logado para `redirect` ou, conforme o papel, para `/admin` ou `/app`                                                         |
+| `redirectAfterAuth`          | `/auth/callback`                               | Exige uma sessão e redireciona para `redirect` ou para o workspace correspondente ao papel                                                    |
+| `redirectIfVerified`         | `/auth/verify-email`                           | Envia uma sessão com endereço confirmado para `redirect` ou, conforme o papel, para `/admin` ou `/app`                                        |
 
 Os guards carregam a sessão pelo cache de queries e, quando o usuário logado muda, removem com `removeUserData` de `auth.session.ts` toda query em cache que não seja pública. [Sessões](/docs/features/sessions#cached-data-and-the-signed-in-account) explica como eles sabem de quem são os dados do cache.
 

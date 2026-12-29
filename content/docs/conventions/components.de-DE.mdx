@@ -53,11 +53,11 @@ Eine Komponente holt sich ihren Text und ihre Daten selbst:
 
 - Übersetzungen mit `useTranslations`, beschränkt auf ihren eigenen Namespace (siehe [Übersetzungen und Inhalte](/docs/conventions/translations));
 - Query-Daten mit `useSuspenseQuery(options)`, die der Routen-Loader vorgeladen hat;
-- Routendaten mit `Route.useParams()` in der Routendatei oder `getRouteApi("/_site/_marketing/blog/$")` in einer Komponentendatei, wie es `post-rail.tsx` tut.
+- Routendaten mit `Route.useParams()` in der Routendatei oder `getRouteApi(ROUTE_IDS.BLOG.POST)` in einer Komponentendatei, wie es `post-rail.tsx` tut.
 
 Props transportieren nur, was allein die übergeordnete Komponente weiß, etwa den Datensatz, den ein Formular bearbeitet (`chapter`). Eine Komponente, die ein Label, eine Liste oder ein Query-Ergebnis selbst lesen kann, erhält es nicht als Prop, und ein Wert wandert nie durch eine Komponente, die ihn nicht verwendet. Tag-Maps für `t.rich` sind Konstanten auf Modulebene neben der Komponente, die sie verwendet, niemals Objekte, die während des Renderns erzeugt werden.
 
-Eine Berechtigung wird überall auf dieselbe Weise abgefragt. Eine Komponente ruft `const can = usePermission()` auf und fragt `can({ order: ["refund"] })`, und eine Liste behält mit `.filter(({ permission }) => can(permission))` nur die Einträge, die die Rolle sehen darf. Ein Loader, der keine Hooks hat, ruft `hasPermission({ permission, role })` aus `auth.access.ts` mit `context.session.user.role` auf. Mitarbeitende sind die Rollen mit `admin: ["access"]`. Die Berechtigung steht im Aufruf, so wie eine Server-Funktion `authorized({ order: ["refund"] })` schreibt, nicht in einer Konstante darüber.
+Eine Berechtigung wird überall auf dieselbe Weise abgefragt. Eine Komponente ruft `const can = usePermission()` auf und fragt `can({ order: ["refund"] })`, und eine Liste behält mit `.filter(({ permission }) => can(permission))` nur die Einträge, die die Rolle sehen darf. Ein Loader, der keine Hooks hat, ruft `hasPermission({ permission, role })` aus `auth.access.ts` mit `context.session.user.role` auf. Mitarbeitende sind die Rollen mit `admin: ["access"]`. Die Berechtigung steht im Aufruf, so wie eine Server-Funktion `authorized({ order: ["refund"] })` schreibt, nicht in einer Konstante darüber. Auch die Antwort wird nicht als Prop weitergereicht: Die Komponente, die sie braucht, fragt selbst.
 
 ### Was eine Komponente entgegennimmt [#what-a-component-takes]
 
@@ -191,7 +191,7 @@ React Aria lässt ein Popover, ein Menü, einen Tooltip oder einen Dialog auf de
 
 Ein Provider, dessen Wert sich nach der Hydration ändert, umschließt nie ein Routen-`<Outlet />`. Er wird neben den Komponenten eingebunden, die ihn nutzen:
 
-- `AriaProvider` umschließt das Root-Outlet in `__root.tsx` und `TranslationsProvider` den Body des Dokuments, weil jeder Bildschirm sie braucht und ihre Werte zur Hydration bereitstehen. Es gibt einen Provider je Bibliothek: `TranslationsProvider` gibt use-intl auch die Zeitzone, die die Guards von `/app`, `/admin` und `/auth` aus der Session in den Route-Context schreiben, sodass kein Layout einen zweiten verschachtelt.
+- `AriaProvider` umschließt das Root-Outlet in `__root.tsx` und `TranslationsProvider` den Body des Dokuments, weil jeder Bildschirm sie braucht und ihre Werte zur Hydration bereitstehen. Es gibt einen Provider je Bibliothek: `TranslationsProvider` gibt use-intl auch die Zeitzone, die die Guards von `/app`, `/admin` und `/auth/two-factor-setup` aus der Session in den Route-Context schreiben, sodass kein Layout einen zweiten verschachtelt.
 - `ThemeProvider` umschließt nur den `Toaster` in `__root.tsx` und den `ThemeSwitch` in `_site.docs.tsx`.
 - `MotionProvider` umschließt nur die Teile einer Seite, die animieren, etwa die Abschnitte der Landingpage und die Paketkarten in `license-tiers.tsx`; [Provider](/docs/architecture/providers) listet jede Stelle auf, an der er eingehängt ist.
 

@@ -12,6 +12,8 @@ import { PostFieldError } from "~/src/presentation/components/custom/admin/blog/
 import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
+import { ROUTES } from "~/src/routes"
+
 export const NewPostForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.blog.newPost")
   const router = useRouter()
@@ -21,7 +23,7 @@ export const NewPostForm = (): JSX.Element => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: async ({ value }) => {
-      await router.navigate({ params: { slug: value.slug }, to: "/admin/blog/$slug" })
+      await router.navigate({ params: { slug: value.slug }, to: ROUTES.ADMIN.BLOG.POST })
     },
 
     validators: { onChange: blogZodSchemas.postSlug },

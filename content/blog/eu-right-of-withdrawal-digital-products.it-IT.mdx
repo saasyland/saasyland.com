@@ -214,7 +214,7 @@ La licenza conserva queste marcature temporali, ognuna vuota finché l’evento 
 | `delivered_at`          | La prima volta che la CLI scarica modelli con la chiave                              |
 | `lesson_opened_at`      | La prima volta che la licenza apre una lezione a pagamento, con l’ID della lezione   |
 
-Il webhook convalida il campo del consenso con Zod prima di scrivere la prima registrazione, l’[API delle licenze della CLI](/docs/features/cli-licence-api) scrive `activated_at` e `delivered_at`, e le pagine dei corsi scrivono `lesson_opened_at` quando servono la prima lezione a pagamento. Un nuovo acquisto sullo stesso account le azzera tutte, così descrivono sempre l’ordine corrente. Queste registrazioni decidono i rimborsi, e la [Politica sui rimborsi](/refunds) precisa che possono essere condivise con Polar per rispondere a una richiesta di rimborso o a una contestazione di pagamento.
+Il webhook convalida il campo del consenso con Zod prima di scrivere la prima registrazione, l’[API delle licenze della CLI](/docs/features/cli-licence-api) scrive `activated_at` e `delivered_at`, e le pagine dei corsi scrivono `lesson_opened_at` quando servono la prima lezione a pagamento. Un nuovo acquisto sullo stesso account le azzera tutte, così descrivono sempre l’ordine corrente; un upgrade cambia solo il pacchetto e le conserva. Queste registrazioni decidono i rimborsi, e la [Politica sui rimborsi](/refunds) precisa che possono essere condivise con Polar per rispondere a una richiesta di rimborso o a una contestazione di pagamento.
 
 ### 5. Una politica di rimborso più generosa della legge
 

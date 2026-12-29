@@ -461,7 +461,7 @@ test.describe("GitHub as a connected account", () => {
 
     await test.step("connect GitHub, which returns to the settings", async () => {
       await expect(github).toContainText("Not connected")
-      const leftForGitHub = page.waitForURL((url) => url.pathname !== "/app/settings", { waitUntil: "commit" })
+      const leftForGitHub = page.waitForURL((url) => url.pathname !== ROUTES.APP.SETTINGS.INDEX, { waitUntil: "commit" })
       await github.getByRole("button", { name: "Connect GitHub" }).click()
       await leftForGitHub
       await expect(page).toHaveURL(/\/app\/settings\?tab=connected-accounts$/u)

@@ -1,7 +1,8 @@
 import { type JSX, useId } from "react"
 
 import { ChevronRight } from "lucide-react"
-import { useLocale } from "use-intl/react"
+
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { LICENSE } from "~/src/modules/license/license.constants"
 
@@ -16,7 +17,7 @@ interface PostFaqProps {
 }
 
 export const PostFaq = ({ entries }: PostFaqProps): JSX.Element => {
-  const locale = useLocale()
+  const locale = getCurrentLocale()
   const group = useId()
 
   return (

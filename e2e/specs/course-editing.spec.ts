@@ -33,7 +33,7 @@ const SECOND_LESSON = { slug: "second-look", title: "A second look" } as const
 const NO_CHANGES = "Nothing to import: the courses here already match the file."
 const UNSUPPORTED_EXTENSION = "exe"
 
-const coursePath = (slug: string): string => `${ROUTES.COURSES}/${slug}`
+const coursePath = (slug: string): string => `${ROUTES.COURSES.INDEX}/${slug}`
 
 const lessonPath = ({ course, lesson }: { readonly course: string; readonly lesson: string }): string => `${coursePath(course)}/${lesson}`
 
@@ -199,7 +199,7 @@ test.describe("the details and the status of a course", () => {
     await saveDetails(page)
 
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP.STATUS.NOT_FOUND)
-    await visit({ page: visitor, path: ROUTES.COURSES })
+    await visit({ page: visitor, path: ROUTES.COURSES.INDEX })
     await expect(visitor.getByRole("link", { name: new RegExp(title, "u") })).toHaveCount(0)
     await visitor.close()
   })

@@ -94,7 +94,7 @@ test("an administrator orders the catalogue by dragging a course and with the ke
   await using visitor = await browser.newPage()
 
   await test.step("a visitor sees the second course first", async () => {
-    await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await visitor.goto(ROUTES.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByRole("link").filter({ hasText: suffix }).first()).toContainText(second.title)
   })
 
@@ -132,7 +132,7 @@ test("a course created and renamed in the admin reaches the landing page and the
   const suffix = crypto.randomUUID().slice(0, 8)
   const title = `Fresh course ${suffix}`
   const renamed = `Renamed course ${suffix}`
-  const href = `${ROUTES.COURSES}/${courseSlug}`
+  const href = `${ROUTES.COURSES.INDEX}/${courseSlug}`
   await signInAsAdmin(page)
   await using visitor = await browser.newPage()
 
@@ -155,7 +155,7 @@ test("a course created and renamed in the admin reaches the landing page and the
   await expect(page.getByText("Details saved").last()).toBeVisible()
 
   await landingShows(renamed)
-  await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await visitor.goto(ROUTES.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(visitor.getByRole("link", { name: new RegExp(renamed, "u") })).toHaveAttribute("href", href)
 })
 
@@ -167,7 +167,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
 }) => {
   const suffix = crypto.randomUUID().slice(0, 8)
   const title = `Covered course ${suffix}`
-  const href = `${ROUTES.COURSES}/${courseSlug}`
+  const href = `${ROUTES.COURSES.INDEX}/${courseSlug}`
   await signInAsAdmin(page)
   await using visitor = await browser.newPage()
 
@@ -199,7 +199,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
 
   const catalogueCard = visitor.getByRole("link", { name: new RegExp(title, "u") })
   await test.step("the catalogue shows the cover", async () => {
-    await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await visitor.goto(ROUTES.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     expect(await loadedSource(catalogueCard.locator("img"))).toMatch(stored)
   })
 
@@ -234,7 +234,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
   })
 
   await test.step("the catalogue shows the course without a cover", async () => {
-    await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await visitor.goto(ROUTES.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(catalogueCard.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
     await expect(catalogueCard.locator("img")).toHaveCount(0)
   })
@@ -248,7 +248,7 @@ test("a course with more lessons than the landing page's course block lists ends
 }) => {
   const suffix = crypto.randomUUID().slice(0, 8)
   const title = `Long course ${suffix}`
-  const href = `${ROUTES.COURSES}/${courseSlug}`
+  const href = `${ROUTES.COURSES.INDEX}/${courseSlug}`
   const lessons = Array.from({ length: COURSE.SHOWCASE.LESSONS + LESSONS_PAST_THE_BLOCK }, (_, index) => `Lesson ${index + 1} of ${suffix}`)
   await signInAsAdmin(page)
   await using visitor = await browser.newPage()

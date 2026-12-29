@@ -6,13 +6,11 @@ import { type AnyRoute, type AnyRouter, useRouter } from "@tanstack/react-router
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { pageNamespaces, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
-import type { SiteNavigation } from "~/src/modules/_core/types/site-navigation"
-
 import { isWorkspacePage } from "~/src/lib/account/workspace-routes"
 import { preloadAfterInteraction } from "~/src/lib/browser/interaction-preload"
 import { attemptAsync } from "~/src/lib/errors/result"
 
-export const useWorkspacePreload = (workspace: SiteNavigation["workspace"]): void => {
+export const useWorkspacePreload = (workspace: string): void => {
   const router: AnyRouter = useRouter()
   const queryClient = useQueryClient()
 

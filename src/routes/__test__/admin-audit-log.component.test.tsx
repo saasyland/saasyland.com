@@ -75,8 +75,12 @@ const renderAuditLog = (rows: AuditLog["listRow"][]) =>
     path: ROUTES.ADMIN.USERS.AUDIT_LOG,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getAuditLogPageQuery().queryKey, { rows, total: rows.length })
-      queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(getAuditLogPageQuery().queryKey, { readAt: fixtureDate, rows, total: rows.length })
+      queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, {
+        readAt: fixtureDate,
+        rows,
+        total: rows.length,
+      })
     },
   })
 

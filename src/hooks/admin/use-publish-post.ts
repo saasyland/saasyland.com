@@ -11,7 +11,9 @@ import { useLocaleList } from "~/src/hooks/intl/use-locale-list"
 import { publishPostMutation } from "~/src/lib/blog/post-editor"
 import { refreshPost } from "~/src/lib/blog/post-publish"
 
-const route = getRouteApi("/admin/blog/$slug")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.BLOG.POST)
 
 export const usePublishPost = () => {
   const t = useTranslations("pages.admin.blog.editor")

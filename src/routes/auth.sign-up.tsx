@@ -4,7 +4,6 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
-import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -38,7 +37,6 @@ const SignUpPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/auth/sign-up")({
-  validateSearch: authZodSchemas.authSearch,
   beforeLoad: redirectIfSignedIn,
   component: SignUpPage,
 

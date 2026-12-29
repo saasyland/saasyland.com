@@ -45,13 +45,13 @@ describe("the head of the course pages", () => {
   it("keeps the catalogue out of search results while no course is published", async () => {
     await db.update(course).set({ status: COURSE.STATUS.DRAFT })
 
-    const { meta } = await openLast({ path: ROUTES.COURSES })
+    const { meta } = await openLast({ path: ROUTES.COURSES.INDEX })
 
     expect(meta).toContainEqual({ content: SEO.ROBOTS.NOINDEX, name: "robots" })
   })
 
   it("leaves the catalogue to search engines once a course is published", async () => {
-    const { meta, status } = await openLast({ path: ROUTES.COURSES })
+    const { meta, status } = await openLast({ path: ROUTES.COURSES.INDEX })
 
     expect(status).toBe("success")
     expect(meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
@@ -101,7 +101,7 @@ describe("the head of the course pages", () => {
     "/courses/missing",
     "/courses/unreleased",
     "/courses/the-walkthrough/missing",
-    "/courses/$course",
+    ROUTES.COURSES.COURSE,
     "/courses/Not.A.Slug",
     "/courses/the-walkthrough/$lesson",
     "/courses/Not.A.Slug/boundaries",

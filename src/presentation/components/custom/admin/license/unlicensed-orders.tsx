@@ -21,7 +21,6 @@ export const UnlicensedOrders = (): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders")
   const format = useFormat()
   const can = usePermission()
-  const canAssign = can({ license: ["assign"], user: ["list"] })
 
   const { rows } = useSuspenseQuery(unlicensedOrdersQuery).data
 
@@ -56,7 +55,7 @@ export const UnlicensedOrders = (): JSX.Element => {
                 </span>
               </div>
               <span className="shrink-0 text-body-sm font-medium text-foreground tabular-nums">{format.currency(order)}</span>
-              {canAssign && <UnlicensedOrderActions orderId={order.id} />}
+              {can({ license: ["assign"], user: ["list"] }) && <UnlicensedOrderActions orderId={order.id} />}
             </li>
           ))}
         </ul>

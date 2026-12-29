@@ -11,7 +11,7 @@
     },
     "suites": {
       "claim": "Real browsers, not jsdom",
-      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}}, in Chromium and WebKit on every pull request and again in the merge queue"
+      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}}, in Chromium and WebKit before every merge"
     },
     "flows": {
       "claim": "{e2eTests, plural, one {# end-to-end browser test} other {# end-to-end browser tests}}",

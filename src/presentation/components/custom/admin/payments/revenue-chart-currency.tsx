@@ -4,25 +4,21 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
-import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import { ORDER } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
+import { useDashboardPeriod } from "~/src/hooks/admin/use-dashboard-period"
 import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 
-interface RevenueChartCurrencyProps {
-  readonly period: TimeSeries["period"]
-  readonly revenue: Order["currencyRevenue"]
-}
-
-export const RevenueChartCurrency = ({ period, revenue }: RevenueChartCurrencyProps): JSX.Element => {
+export const RevenueChartCurrency = ({ revenue }: { readonly revenue: Order["currencyRevenue"] }): JSX.Element => {
   const t = useTranslations("dashboard.payments.revenue")
   const tChart = useTranslations("pages.admin.dashboard.chart")
   const format = useFormat()
 
+  const period = useDashboardPeriod()
   const { bucket } = useSuspenseQuery(revenueQuery({ period })).data
 
   const { currency, net, orders, points, previous, refunded } = revenue

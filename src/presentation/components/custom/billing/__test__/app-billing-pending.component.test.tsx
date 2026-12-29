@@ -18,6 +18,7 @@ import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/ren
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
 import { AppBillingPending } from "~/src/presentation/components/custom/billing/app-billing-pending"
 
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
 const SELECTORS = {
@@ -72,7 +73,7 @@ const renderAt = ({
 }
 
 describe("billing skeleton", () => {
-  it.each(["/app/billing", "/pl-PL/app/billing"])("is the skeleton the app layout shows at %s", (path) => {
+  it.each([ROUTES.APP.BILLING, "/pl-PL/app/billing"])("is the skeleton the app layout shows at %s", (path) => {
     const page = busyMarkup(renderAt({ path, ui: <AppBillingPending /> }))
     cleanup()
     const container = renderAt({ path, ui: <AppPending /> })
@@ -82,7 +83,7 @@ describe("billing skeleton", () => {
   })
 
   it("draws one empty orders card before the first visit has loaded anything", () => {
-    const container = renderAt({ path: "/app/billing", ui: <AppBillingPending /> })
+    const container = renderAt({ path: ROUTES.APP.BILLING, ui: <AppBillingPending /> })
 
     expect(container.querySelectorAll(SELECTORS.CARD)).toHaveLength(1)
     expect(container.querySelectorAll(SELECTORS.ROW)).toHaveLength(0)
@@ -90,7 +91,7 @@ describe("billing skeleton", () => {
   })
 
   it("mirrors the orders and subscriptions already loaded, with the portal button and an invoice button per order", () => {
-    const container = renderAt({ cache: { orders: ["a", "b"], subscriptions: ["c"] }, path: "/app/billing", ui: <AppBillingPending /> })
+    const container = renderAt({ cache: { orders: ["a", "b"], subscriptions: ["c"] }, path: ROUTES.APP.BILLING, ui: <AppBillingPending /> })
 
     expect(container.querySelectorAll(SELECTORS.CARD)).toHaveLength(2)
     expect(container.querySelectorAll(SELECTORS.ROW)).toHaveLength(3)

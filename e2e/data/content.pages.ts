@@ -1,8 +1,11 @@
 import type { E2e } from "~/e2e/e2e.types"
+import { ROUTES } from "~/src/routes"
 
 export const CONTENT_PAGES = [
-  { path: "/docs" },
+  { path: ROUTES.DOCS.INDEX },
+  { path: "/docs/agents/human-review" },
   { path: "/docs/architecture/delivery-layer" },
+  { path: "/docs/cli" },
   { path: "/docs/conventions" },
   { path: "/docs/conventions/accessibility" },
   { path: "/docs/conventions/code-style" },
@@ -21,15 +24,17 @@ export const CONTENT_PAGES = [
   { path: "/docs/conventions/translations" },
   { path: "/docs/features/email" },
   { path: "/docs/getting-started/prerequisites" },
+  { path: "/docs/guides/url-state" },
   { path: "/docs/conventions/security-checklist" },
   { path: "/docs/integrations/tanstack-table" },
-  { path: "/docs/project/changelog" },
+  { path: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX },
   { path: "/docs/project/changelog/page/2" },
-  { path: "/docs/project/roadmap" },
+  { path: ROUTES.DOCS.PROJECT.ROADMAP },
   { path: "/docs/reference/routes" },
   { path: "/docs/testing/browser-tests" },
+  { path: "/docs/tooling/vite-plus" },
   { path: "/docs/ui/data-grid" },
-  { path: "/blog" },
+  { path: ROUTES.BLOG.INDEX },
   { path: "/blog/page/2" },
   { path: "/blog/ai-coding-agents-repository-readiness" },
   { path: "/authors/piotr-borowiecki" },

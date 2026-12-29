@@ -1,7 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { Link } from "@tanstack/react-router"
+import { Link, useRouter } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -14,9 +14,9 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useEmailConfirmed } from "~/src/hooks/auth/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/auth/use-email-link-resend"
+import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 import { useVerifyEmailState } from "~/src/hooks/auth/use-verify-email-state"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
@@ -38,7 +38,8 @@ export const VerifyEmailForm = (): JSX.Element => {
   const [isChanging, setIsChanging] = useState(false)
 
   const { address, signedIn, status, unconfirmedEmail } = useVerifyEmailState()
-  const { finishSignIn, hrefWithRedirect, redirect } = useAuthRedirect()
+  const router = useRouter()
+  const finishSignIn = useFinishSignIn()
 
   useEmailConfirmed({
     awaitsSignIn: true,
@@ -49,7 +50,7 @@ export const VerifyEmailForm = (): JSX.Element => {
   })
 
   const asksForEmail = !signedIn && (!address || isChanging)
-  const signInSearch = { ...(address && { email: address }), redirect }
+  const signInSearch = address ? { email: address } : {}
 
   const form = useForm({
     defaultValues: { email: address ?? "" },
@@ -57,7 +58,7 @@ export const VerifyEmailForm = (): JSX.Element => {
 
     onSubmit: ({ value }) => {
       resend.send({
-        callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK),
+        callbackURL: router.buildLocation({ to: ROUTES.AUTH.CALLBACK }).publicHref,
         email: unconfirmedEmail ?? value.email,
       })
     },

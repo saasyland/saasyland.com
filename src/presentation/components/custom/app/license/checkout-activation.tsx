@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useLocation } from "@tanstack/react-router"
+import { useSearch } from "@tanstack/react-router"
 import { ArrowRight, CircleCheck, Clock } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -9,10 +9,8 @@ import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { hasReachedTier } from "~/src/modules/license/license.utils"
-import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useDeadline } from "~/src/hooks/browser/use-deadline"
 import { useCelebration } from "~/src/hooks/license/use-celebration"
 
@@ -40,11 +38,9 @@ const EMAIL_TAGS = {
 export const CheckoutActivation = (): JSX.Element => {
   const t = useTranslations()
 
-  const { checkoutId, tier } = useLocation({ select: (location) => licenseZodSchemas.licenseSearch.parse(location.search) })
+  const { checkoutId, redirect, tier } = useSearch({ strict: false })
 
   const hasTimedOut = useDeadline(LICENSE.ACTIVATION_TIMEOUT_MS)
-
-  const { redirect } = useAuthRedirect()
 
   const { data, isRefetching, refetch } = useSuspenseQuery({
     ...currentLicenseQuery,

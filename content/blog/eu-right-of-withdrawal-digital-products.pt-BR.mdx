@@ -212,7 +212,7 @@ A licença guarda estes registros de data e hora, e cada um fica vazio até o fa
 | `delivered_at`          | A primeira vez que a CLI baixa modelos com a chave                            |
 | `lesson_opened_at`      | A primeira vez que a licença abre uma aula paga, com o ID da aula             |
 
-O webhook valida o campo de consentimento com Zod antes de gravar o primeiro registro, a [API de licenças da CLI](/docs/features/cli-licence-api) grava `activated_at` e `delivered_at`, e as páginas dos cursos gravam `lesson_opened_at` quando entregam a primeira aula paga. Uma nova compra na mesma conta zera todos eles, então eles sempre descrevem o pedido atual. Esses registros decidem os reembolsos, e a [Política de Reembolso](/refunds) informa que eles podem ser compartilhados com a Polar para responder a um pedido de reembolso ou a uma contestação de pagamento.
+O webhook valida o campo de consentimento com Zod antes de gravar o primeiro registro, a [API de licenças da CLI](/docs/features/cli-licence-api) grava `activated_at` e `delivered_at`, e as páginas dos cursos gravam `lesson_opened_at` quando entregam a primeira aula paga. Uma nova compra na mesma conta zera todos eles, então eles sempre descrevem o pedido atual; um upgrade muda apenas o pacote e os mantém. Esses registros decidem os reembolsos, e a [Política de Reembolso](/refunds) informa que eles podem ser compartilhados com a Polar para responder a um pedido de reembolso ou a uma contestação de pagamento.
 
 ### 5. Uma política de reembolso mais generosa que a lei
 

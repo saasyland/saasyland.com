@@ -53,7 +53,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## パスワード
 
-`PasswordCard` はログイン方法を読み取ります。パスワードがあれば現在のパスワードと新しいパスワードを入力させ、`changePassword`（ログイン必須、レート制限）を呼び出します。このユースケースは、ほかのセッションを必ずすべてログアウトさせます。GitHub または Google だけでログインするアカウントには、代わりに **パスワードを設定** が表示され、`setPassword`（ログイン必須、レート制限）を呼び出します。これは Better Auth のサーバー専用の `setPassword` を実行してから `revokeOtherSessions` を実行します。どちらのフォームも長さのルールに `PasswordRequirements` でチェックを付け、既知のデータ漏洩に含まれるパスワードは入力欄の下に示し、最後にアカウントへ `PasswordChangedEmail` を送ります。変更のときは `password-change-notice` フックが、新しいパスワードのときは `setPassword` が送信します。
+`PasswordCard` はログイン方法を読み取ります。パスワードがあれば現在のパスワードと新しいパスワードを入力させ、`changePassword`（ログイン必須、レート制限）を呼び出します。このユースケースは、ほかのセッションを必ずすべてログアウトさせます。GitHub または Google だけでログインするアカウントには、代わりに **パスワードを設定** が表示され、`setPassword`（ログイン必須、レート制限）を呼び出します。これは Better Auth のサーバー専用の `setPassword` を実行してから `endOtherSessions` を実行します。どちらのフォームも長さのルールに `PasswordRequirements` でチェックを付け、既知のデータ漏洩に含まれるパスワードは入力欄の下に示し、最後にアカウントへ `PasswordChangedEmail` を送ります。変更のときは `password-change-notice` フックが、新しいパスワードのときは `setPassword` が送信します。
 
 ## 二段階認証
 
@@ -101,4 +101,4 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## スケルトン
 
-`custom/settings/settings-pending.tsx` の `SettingsSectionsPending` は、`settingsSections` が返すセクションごとに 1 項目のメニューと、プロフィールと同じ形の 2 行のセクションカード 1 枚を描画します。`AppSettingsPending` と `AdminSettingsPending` はこれを `PageHeaderPending` の下に描画し、管理画面では `settings: ["manage"]` を持つロールに事業者を含めます。行のファイルにはフォームがあり、スケルトンは何もインポートしないため、専用のファイルに置いています（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)を参照）。`AppDeleteAccountPending`（`custom/app/app-delete-account-pending.tsx`）は、`delete-account-card-pending.tsx` の `DeleteAccountCardPending` を描画します。
+`custom/settings/settings-pending.tsx` の `SettingsPending` は、ページのセクションのうちロールが見てよいものごとに 1 項目のメニューと、プロフィールと同じ形の 2 行のセクションカード 1 枚を描画します。2 つの設定ページに共通のスケルトンで、`PageHeaderPending` の下に表示されます。メニューとスケルトンのセクションは `src/hooks/auth/use-settings-tabs.ts` の `useSettingsTabs` から取得します。このフックは開いているページのリストを選び、`settings: ["manage"]` を持たないロールには事業者を含めません。行のファイルにはフォームがあり、スケルトンは何もインポートしないため、専用のファイルに置いています（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)を参照）。`AppDeleteAccountPending`（`custom/app/app-delete-account-pending.tsx`）は、`delete-account-card-pending.tsx` の `DeleteAccountCardPending` を描画します。

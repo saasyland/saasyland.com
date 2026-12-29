@@ -159,4 +159,15 @@ export const NEWSLETTER_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.NEWSLETTER,
+    id: "admin-newsletter-tables-address",
+    outcome:
+      "Each table of subscribers and issues that is filtered, sorted and on its second page shows the same rows after a reload, from a link opened in a browser without the saved layout and with the back button",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "admin-newsletter.spec.ts", title: "the subscribers table keeps its filter, sorting and page in the address" },
+      { spec: "admin-newsletter.spec.ts", title: "the issues table keeps its filter, sorting and page in the address" },
+    ],
+  },
 ] as const satisfies readonly E2e["flow"][]

@@ -17,11 +17,10 @@ const choicesFilter = <const Choice extends string>(choices: readonly Choice[]) 
 
 const flagFilter = choice(PAGINATION.FLAG_FILTERS)
 
-const sorting = <const Column extends string>(columns: readonly Column[]) =>
-  zod
-    .array(zod.object({ desc: zod.boolean(), id: choice(columns) }))
-    .max(PAGINATION.MAX_SORTED_COLUMNS)
-    .default([])
+const sortingBy = <Id extends zod.ZodType<string>>(id: Id) =>
+  zod.array(zod.object({ desc: zod.boolean(), id })).max(PAGINATION.MAX_SORTED_COLUMNS)
+
+const sorting = <const Column extends string>(columns: readonly Column[]) => sortingBy(choice(columns)).default([])
 
 export const paginationZodSchemas = {
   choicesFilter,
@@ -30,4 +29,5 @@ export const paginationZodSchemas = {
   pagination,
   searchText,
   sorting,
+  sortingBy,
 }

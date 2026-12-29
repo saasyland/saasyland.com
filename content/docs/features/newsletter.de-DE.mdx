@@ -47,7 +47,7 @@ Lehnt Resend einen ganzen Batch ab, wird die Lease freigegeben, der Admin sieht 
 
 ## Abmelden [#unsubscribing]
 
-Jede E-Mail endet mit einer Zeile, die sagt, warum der Leser sie erhält, und einem Link auf `/newsletter/unsubscribe?token=` in der Sprache des Abonnenten, gebaut von `unsubscribeUrl`. Außerdem trägt sie den Header `List-Unsubscribe` mit dieser Adresse und `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, sodass ein Mailprogramm eine eigene Abmeldeschaltfläche anbieten kann. Diese Schaltfläche schickt ein `POST` an dieselbe Adresse, das die Route selbst beantwortet (`server.handlers.POST` in `_site._marketing.newsletter.unsubscribe.tsx`) und das sofort abmeldet. Das Öffnen der Adresse fragt weiterhin nur nach; nichts ändert sich, bis der Leser die Schaltfläche drückt.
+Jede E-Mail endet mit einer Zeile, die sagt, warum der Leser sie erhält, und einem Link auf `/newsletter/unsubscribe?token=` in der Sprache des Abonnenten, gebaut von `newsletterUrl`. Außerdem trägt sie den Header `List-Unsubscribe` mit dieser Adresse und `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, sodass ein Mailprogramm eine eigene Abmeldeschaltfläche anbieten kann. Diese Schaltfläche schickt ein `POST` an dieselbe Adresse, das die Route selbst beantwortet (`server.handlers.POST` in `_site._marketing.newsletter.unsubscribe.tsx`) und das sofort abmeldet. Das Öffnen der Adresse fragt weiterhin nur nach; nichts ändert sich, bis der Leser die Schaltfläche drückt.
 
 ## Ausgaben [#issues]
 

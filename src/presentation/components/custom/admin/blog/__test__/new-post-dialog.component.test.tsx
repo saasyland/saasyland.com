@@ -19,7 +19,7 @@ const SLUG = "editor-notes"
 const renderBlog = () =>
   renderPage({
     account: { role: AUTH.ROLE.ADMIN },
-    path: ROUTES.ADMIN.BLOG,
+    path: ROUTES.ADMIN.BLOG.INDEX,
 
     seed: (queryClient) => {
       queryClient.setQueryData(blogPostsQuery.queryKey, [])
@@ -38,7 +38,7 @@ describe("the new post dialog", () => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
 
-    expect(router.state.location.pathname).toBe(ROUTES.ADMIN.BLOG)
+    expect(router.state.location.pathname).toBe(ROUTES.ADMIN.BLOG.INDEX)
   })
 
   it("checks the address and opens the editor for it", async () => {

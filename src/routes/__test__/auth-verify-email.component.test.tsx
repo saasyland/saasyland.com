@@ -44,7 +44,7 @@ describe("the link that confirms an address", () => {
     const payload = btoa(JSON.stringify({ email: EMAIL })).replaceAll("=", "")
     const confirmation = await confirmationOf(`token=header.${payload}.signature&redirect=%2Fapp`)
 
-    expect(confirmation.searchParams.get("callbackURL")).toBe(`${PAGE}?email=person%40example.com&redirect=%2Fapp&verified=true`)
+    expect(confirmation.searchParams.get("callbackURL")).toBe(`${PAGE}?email=person%40example.com&verified=true&redirect=%2Fapp`)
   })
 
   it("keeps its token when the page is only loaded ahead of a visit", async () => {

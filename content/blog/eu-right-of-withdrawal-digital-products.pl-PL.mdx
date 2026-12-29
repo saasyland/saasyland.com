@@ -212,7 +212,7 @@ Licencja przechowuje te znaczniki czasu, a każdy pozostaje pusty, dopóki dane 
 | `delivered_at`          | Gdy CLI po raz pierwszy pobiera szablony za pomocą klucza                         |
 | `lesson_opened_at`      | Gdy licencja po raz pierwszy otwiera płatną lekcję, wraz z identyfikatorem lekcji |
 
-Webhook sprawdza pole zgody schematem Zod, zanim zapisze pierwszy znacznik, [API licencji CLI](/docs/features/cli-licence-api) zapisuje `activated_at` i `delivered_at`, a strony kursów zapisują `lesson_opened_at`, gdy udostępniają pierwszą płatną lekcję. Nowy zakup na tym samym koncie zeruje je wszystkie, więc zawsze opisują bieżące zamówienie. Te zapisy rozstrzygają o zwrotach, a [Zasady zwrotów](/refunds) mówią, że mogą zostać przekazane Polarowi w odpowiedzi na wniosek o zwrot lub spór dotyczący płatności.
+Webhook sprawdza pole zgody schematem Zod, zanim zapisze pierwszy znacznik, [API licencji CLI](/docs/features/cli-licence-api) zapisuje `activated_at` i `delivered_at`, a strony kursów zapisują `lesson_opened_at`, gdy udostępniają pierwszą płatną lekcję. Nowy zakup na tym samym koncie zeruje je wszystkie, więc zawsze opisują bieżące zamówienie; przejście na wyższy pakiet zmienia tylko pakiet i je zachowuje. Te zapisy rozstrzygają o zwrotach, a [Zasady zwrotów](/refunds) mówią, że mogą zostać przekazane Polarowi w odpowiedzi na wniosek o zwrot lub spór dotyczący płatności.
 
 ### 5. Zasady zwrotów hojniejsze niż prawo
 

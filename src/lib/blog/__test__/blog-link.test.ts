@@ -13,7 +13,7 @@ describe("the links to a post", () => {
   it.each(I18N.SUPPORTED_LOCALES)("links a post through the blog route's splat from its %s address", (locale) => {
     expect(blogPostLink(localizePathname({ locale, pathname: `${ROUTES.BLOG.INDEX}/${SLUG}` }))).toStrictEqual({
       params: { _splat: SLUG },
-      to: "/blog/$",
+      to: ROUTES.BLOG.POST,
     })
   })
 

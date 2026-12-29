@@ -1,6 +1,6 @@
 import { type JSX, type ReactNode, useId } from "react"
 
-import { Link } from "@tanstack/react-router"
+import { Link, getRouteApi } from "@tanstack/react-router"
 import { Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -11,6 +11,8 @@ import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { Price } from "~/src/presentation/components/custom/pricing/price"
 
 import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.AUTH.SIGN_UP)
 
 const PRICE_TAGS = {
   [LICENSE.TIER.AGENCY]: { price: () => <Price tier={LICENSE.TIER.AGENCY} /> },
@@ -37,10 +39,11 @@ const REFUND_TAGS = {
   ),
 }
 
-export const SignUpOrderSummary = ({ redirect }: Readonly<{ redirect: string | undefined }>): JSX.Element => {
+export const SignUpOrderSummary = (): JSX.Element => {
   const tTier = useTranslations("components.custom.pricing")
   const t = useTranslations("components.custom.sign-up-order-summary")
   const headingId = useId()
+  const { redirect } = route.useSearch()
 
   const tier = licenseZodSchemas.redirectTier.parse(redirect)
 

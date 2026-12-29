@@ -35,7 +35,7 @@ La maggior parte dei moduli contiene solo `<table>.schema.ts`, `.zod.ts`, `.cons
 - `lesson-attachment/lesson-attachment.server.ts`: la lezione a cui va un nuovo file o link (`attachmentTarget`), i link e i file di una lezione e la rimozione da R2 dei file delle lezioni eliminate
 - `lesson/lesson.access.ts`: `hasLessonAccess`, chi può aprire una lezione, `mustConfirmEmail`, se il visitatore deve prima confermare il suo indirizzo, e `opensPurchase`, se aprirla è il primo utilizzo di una licenza
 - `lesson/lesson.form.ts`: i valori con cui iniziano i form delle lezioni, per una lezione nuova (`newLessonValues`) e una salvata (`lessonFormValues`)
-- `lesson/lesson.server.ts`: `resolveViewer`, che compone il visitatore da sessione, ruolo e licenza, `resolveStoredViewer`, che lo compone dalla sessione in D1 per `getLesson` e `getLessonPlayback`, `playableVideo`, il collegamento con il video di una lezione video, e `isBeingRecorded`, che distingue una lezione video senza video da una lezione di testo
+- `lesson/lesson.server.ts`: `resolveViewer`, che compone il visitatore da sessione, ruolo e licenza, e `resolveStoredViewer`, che lo compone dalla sessione in D1 per `getLesson` e `getLessonPlayback`
 - `license/license.api.ts`: `licenseApiHandlers`, l’API delle licenze della CLI che servono `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: la chiave R2 e l’URL firmato del bundle di template di una release (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.checkout.ts`: ciò che paga l’acquirente della richiesta corrente: `buyerTierPrice`, il prezzo addebitato dal checkout delle licenze, `buyerTierAmount`, il prezzo del pacchetto di un upgrade dallo snapshot dei prezzi di Polar, e `upgradePrice`, il prezzo del pacchetto superiore meno quanto il cliente ha pagato per le licenze
@@ -61,7 +61,7 @@ La maggior parte dei moduli contiene solo `<table>.schema.ts`, `.zod.ts`, `.cons
 - `video/video.encoding.ts`: il piano FFmpeg (rendition, argomenti, storyboard) eseguito da `scripts/publish-video.ts` e `scripts/encode-videos.ts`
 - `video/video.pipeline.ts`: ciò che condividono `scripts/publish-video.ts` e `scripts/encode-videos.ts`: legge una registrazione, esegue il piano FFmpeg e carica i file su R2
 - `video/video.playback.ts`: percorsi di riproduzione firmati (`createPlayback`, `verifyPlayback`)
-- `video/video.server.ts`: `removeVideoObjects`, che elimina da R2 tutti i file di un video
+- `video/video.server.ts`: `playableVideo`, il collegamento con il video di una lezione video, e `removeVideoObjects`, che elimina da R2 tutti i file di un video
 - `withdrawal/withdrawal.form.ts`: `newWithdrawalValues`, i valori con cui inizia il form di recesso
 - `withdrawal/withdrawal.server.ts`: `matchContract` e `accountContract`, la licenza attiva indicata da una dichiarazione di recesso e le sue condizioni di rimborso in quel momento
 

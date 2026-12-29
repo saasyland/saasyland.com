@@ -16,9 +16,8 @@ export const CoursesCompleteBand = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.course.unlock")
 
   const { offer } = useCourseAccessNames()
-  const { data } = useSuspenseQuery(catalogueQuery({ locale: getCurrentLocale() }))
 
-  const { courses, viewer } = data
+  const { courses, viewer } = useSuspenseQuery(catalogueQuery({ locale: getCurrentLocale() })).data
   if (viewer.unlocked || viewer.mustConfirmEmail || !courses.some((course) => course.paid > 0)) {
     return
   }

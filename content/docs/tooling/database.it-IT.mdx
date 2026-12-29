@@ -82,7 +82,7 @@ Entrambi i comandi applicano prima le migrazioni in sospeso al database locale. 
 
 Ognuna di queste parti è un elemento di `LOCAL_SEEDS` in `e2e/data/local.seed.ts`, scritto in un file della sua funzionalità: l’amministratore in `src/lib/local/seed-local-admin.ts`, il programma dei corsi e le copertine in `src/lib/local/seed-local-courses.ts`, le licenze in `e2e/data/license.seed.ts` e gli utenti demo in `DEMO_LOCAL_SEED` (`e2e/data/demo.seed.ts`), che scrivono `auth.demo.seed.ts`, `courses.demo.seed.ts` e `newsletter.demo.seed.ts`. Un sito costruito senza una funzionalità non ha il suo elemento e scrive il resto.
 
-`DEMO_README_SEED`, nello stesso file, aggiunge gli accessi per l’amministratore demo, con l’autenticazione a due fattori, e per uno studente demo, entrambi con la password <RepositoryFact name="testPassword" /> degli account di test, e gli ordini e le licenze di `license.demo.seed.ts`, in dollari statunitensi, euro e sterline, uno rimborsato e due di acquirenti senza account, ognuno anche come ordine nel mock di Polar. Solo il Worker della build `test` lo scrive: `/__test/demo` (`e2e/data/demo.worker.ts`) data tutto secondo l’orologio del Worker stesso. I dati demo servono per le immagini di un sito in uso; nessun test li legge.
+`DEMO_README_SEED`, in `e2e/data/demo.worker.ts`, aggiunge gli accessi per l’amministratore demo, con l’autenticazione a due fattori, e per uno studente demo, entrambi con la password <RepositoryFact name="testPassword" /> degli account di test, e gli ordini e le licenze di `license.demo.seed.ts`, in dollari statunitensi, euro e sterline, uno rimborsato e due di acquirenti senza account, ognuno anche come ordine nel mock di Polar. Solo il Worker della build `test` lo scrive: `/__test/demo` (`e2e/data/demo.worker.ts`) data tutto secondo l’orologio del Worker stesso. I dati demo servono per le immagini di un sito in uso; nessun test li legge.
 
 Accedi su `/auth/sign-in` di <RepositoryFact name="devServerOrigin" /> con l’amministratore e apri `/admin/courses` per vedere i corsi.
 
@@ -105,11 +105,11 @@ bun run courses:sync:preview
 
 Non copia righe di `video` e lascia fuori dalla copia il `video_id` di ogni lezione: i file di un video sono nel bucket `MEDIA` della produzione, quindi una lezione nuova su preview parte senza video e appare [in registrazione](/docs/features/courses#being-recorded) invece di non riuscire a partire, e una lezione che preview ha già mantiene il video caricato nell’editor delle lezioni di preview.
 
-Nei corsi che copia, elimina i capitoli, le lezioni e gli allegati di tipo link che la produzione non ha più, insieme ai progressi di preview su quelle lezioni, ed elimina un corso di preview che la produzione non pubblica più. Non copia allegati di tipo file, i cui file sono nel bucket della produzione, né nulla al di fuori di queste tabelle: né utenti, né sessioni, né licenze, né ordini, né abbonamenti, né caricamenti, né progressi.
+Nei corsi che copia, elimina i capitoli, le lezioni e gli allegati di tipo link che la produzione non ha più, insieme ai progressi di preview su quelle lezioni, ed elimina un corso di preview che la produzione ha riportato in bozza. Un corso eliminato in produzione resta in preview finché non lo elimini lì. Non copia allegati di tipo file, i cui file sono nel bucket della produzione, né nulla al di fuori di queste tabelle: né utenti, né sessioni, né licenze, né ordini, né abbonamenti, né caricamenti, né progressi.
 
 Lascia `course.cover` fuori dalla copia: i file di una copertina sono nel bucket `MEDIA` di produzione, quindi un corso nuovo su preview non ha copertina, e un corso che preview ha già mantiene la copertina caricata lì.
 
-Si ferma prima di scrivere se un corso di preview ha lo slug di un corso della produzione con un altro id, come uno importato dal file del programma; elimina quel corso nell’amministrazione di preview, poi eseguilo di nuovo. Stampa ciò che ha creato, aggiornato e rimosso in ogni tabella, poi conta le righe su preview e fallisce se sono diverse da quelle della produzione.
+Si ferma prima di scrivere se un corso di preview ha lo slug di un corso della produzione con un altro id, come uno importato dal file del programma; elimina quel corso nell’amministrazione di preview, poi eseguilo di nuovo. Poi conta le righe copiate su preview e fallisce se ne manca una, quindi stampa quante righe di ogni tabella ha copiato e rimosso.
 
 ## Sconti e paesi di fatturazione degli ordini precedenti [#discounts-and-billing-countries-of-older-orders]
 

@@ -18,11 +18,11 @@ export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   })
 ```
 
-| Tipo di lettura                 | Export                                                                                                                                    | Esempio                                                 |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Riceve un input                 | Una funzione che restituisce le opzioni, chiamata `<noun>Query`                                                                           | `courseEditorQuery(input)`, `courseQuery(input)`        |
-| Non riceve input                | Una costante chiamata `<noun>Query`                                                                                                       | `currentLicenseQuery`                                   |
-| Elenco paginato per una tabella | `get<Things>PageQuery(input)`, che il loader chiama con la dimensione di pagina che `dataGridPageSize(id)` legge dal cookie della tabella | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
+| Tipo di lettura                 | Export                                                                                                                                    | Esempio                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Riceve un input                 | Una funzione che restituisce le opzioni, chiamata `<noun>Query`                                                                           | `courseEditorQuery(input)`, `courseQuery(input)`                      |
+| Non riceve input                | Una costante chiamata `<noun>Query`                                                                                                       | `currentLicenseQuery`                                                 |
+| Elenco paginato per una tabella | `get<Things>PageQuery(input)`, che il loader chiama con la richiesta che `addressRequest` legge dall’indirizzo e dal cookie della tabella | `getOrdersPageQuery`, `addressRequest({ id: ORDER_GRID_ID, tables })` |
 
 Una `queryFn` che legge una lista il cui input cambia per mano di una persona, come una ricerca o un numero di pagina, passa il `signal` che riceve alla server function, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, così TanStack Query interrompe la richiesta che nessuno aspetta più ([query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). Una query che non ha ancora nulla da chiedere usa [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) come `queryFn`. Le regole del plugin di lint per Query pubblicato da TanStack sono attive, tra cui `exhaustive-deps`, quindi una chiave che tralascia un input fa fallire il lint.
 

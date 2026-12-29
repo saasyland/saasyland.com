@@ -9,6 +9,7 @@ import { newsletterSeed } from "~/e2e/data/newsletter.seed"
 import { paymentsSeed } from "~/e2e/data/payments.seed"
 import { productsSeed } from "~/e2e/data/products.seed"
 import { applySeed } from "~/e2e/data/seed"
+import { teamSeed } from "~/e2e/data/team.seed"
 import type { E2e } from "~/e2e/e2e.types"
 
 const seeds: readonly E2e["seed"][] = await Promise.all([
@@ -18,6 +19,7 @@ const seeds: readonly E2e["seed"][] = await Promise.all([
   newsletterSeed(),
   paymentsSeed(),
   productsSeed(),
+  teamSeed(),
 ])
 const seed: E2e["seed"] = {
   objects: seeds.flatMap(({ objects }) => objects),

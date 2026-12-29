@@ -23,7 +23,7 @@ import { ROUTES } from "~/src/routes"
 export const NotesSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.notes")
 
-  const { data } = useSuspenseQuery(landingNotesQuery(getCurrentLocale()))
+  const { latest, lead } = useSuspenseQuery(landingNotesQuery(getCurrentLocale())).data
 
   return (
     <section className="relative border-t border-border">
@@ -34,12 +34,12 @@ export const NotesSection = (): JSX.Element => {
         </Reveal>
 
         <Reveal className="mt-14 grid gap-12 [--rise-delay:100ms] md:mt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
-          {data.lead && <LeadNote post={data.lead} />}
+          {lead && <LeadNote post={lead} />}
 
           <div className="flex flex-col">
             <h3 className="text-label text-muted-foreground uppercase lg:px-5">{t("latest")}</h3>
             <HighlightGroup className="-mx-4 mt-4 divide-y divide-border border-y border-border lg:mx-0" name="notes-highlight">
-              {data.latest.map((post) => (
+              {latest.map((post) => (
                 <LatestNote key={post.url} post={post} />
               ))}
             </HighlightGroup>

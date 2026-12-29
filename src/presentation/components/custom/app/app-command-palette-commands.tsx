@@ -6,8 +6,7 @@ import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
-
-import { settingsSections } from "~/src/lib/account/settings-sections"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 
 import { LicenseKeyCommand } from "~/src/presentation/components/custom/app/license/license-key-command"
 import { PaletteEmpty } from "~/src/presentation/components/custom/command-palette/palette-empty"
@@ -43,7 +42,7 @@ export const AppCommandPaletteCommands = (): JSX.Element => {
         </PaletteGroup>
         <CourseCommands />
         <PaletteGroup heading={t("components.custom.command-palette.groups.settings")} id="settings">
-          {settingsSections(false).map((tab) => (
+          {SETTINGS.TABS.APP.map(({ tab }) => (
             <PaletteLink
               entry={{
                 detail: t("navigation.auth.app.settings"),

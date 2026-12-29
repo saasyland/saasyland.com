@@ -20,7 +20,7 @@ vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: () => Promise
 const PAGES = [
   { namespace: NAMESPACES.PAGES.LEGAL.AFFILIATES, path: ROUTES.AFFILIATES },
   { namespace: NAMESPACES.PAGES.BLOG, path: ROUTES.BLOG.INDEX },
-  { namespace: NAMESPACES.PAGES.COURSES.INDEX, path: ROUTES.COURSES },
+  { namespace: NAMESPACES.PAGES.COURSES.INDEX, path: ROUTES.COURSES.INDEX },
   { namespace: NAMESPACES.PAGES.FEATURES, path: ROUTES.FEATURES },
   { namespace: NAMESPACES.PAGES.LANDING.INDEX, path: ROUTES.HOME },
   { namespace: NAMESPACES.PAGES.LEGAL.LICENCE, path: ROUTES.LICENCE },

@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
@@ -127,6 +128,7 @@ const LessonPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson")({
+  validateSearch: authZodSchemas.authSearch,
   component: LessonPage,
 
   loader: async ({ context, params, preload }) => {

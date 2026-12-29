@@ -46,10 +46,10 @@ Eine Komponente formatiert jedes Datum, jeden Betrag, jede Zahl und jede Liste m
 
 ## Links
 
-Router-Links brauchen keine Locale-Behandlung: `<Link to={ROUTES.AUTH.SIGN_IN}>` erhält das Präfix über das `rewrite` des Routers. Eine rohe URL in der aktuellen Locale, etwa eine `callbackURL` für Better Auth, kommt ebenfalls vom Router, der dasselbe Rewrite anwendet und die Suchparameter serialisiert (`useAuthRedirect` in `src/hooks/auth/use-auth-redirect.ts`):
+Router-Links brauchen keine Locale-Behandlung: `<Link to={ROUTES.AUTH.SIGN_IN}>` erhält das Präfix über das `rewrite` des Routers. Eine rohe URL in der aktuellen Locale, etwa eine `callbackURL` für Better Auth, kommt ebenfalls vom Router, der dasselbe Rewrite anwendet und die Suchparameter serialisiert (`useSocialSignIn` in `src/hooks/auth/use-social-sign-in.ts`):
 
-```ts title="src/hooks/auth/use-auth-redirect.ts"
-router.buildLocation({ search: { redirect }, to: page }).publicHref
+```ts title="src/hooks/auth/use-social-sign-in.ts"
+callbackURL: router.buildLocation({ search: { ...search }, to: ROUTES.AUTH.CALLBACK }).publicHref,
 ```
 
 `localizePathname({ locale, pathname })` baut eine URL für eine bestimmte Locale: die Links des Locale-Switchers und die Links in E-Mails, die der Server ohne Router baut. `localizeHref({ href, locale })` tut dasselbe für einen Link, der eine Query oder ein Fragment tragen kann, und behält beide hinter dem lokalisierten Pfad; MDX-Links und React-Aria-Links verwenden es.

@@ -21,7 +21,7 @@ export const ContinueLearningCard = (): JSX.Element => {
         <CardAction>
           <Link
             className="rounded-sm text-body-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            to={ROUTES.COURSES}
+            to={ROUTES.COURSES.INDEX}
           >
             {t("all")}
           </Link>

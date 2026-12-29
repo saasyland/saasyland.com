@@ -21,6 +21,8 @@ import { OptionField } from "~/src/presentation/components/custom/admin/option-f
 import { UserTextField } from "~/src/presentation/components/custom/admin/users/user-text-field"
 import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
+import { ROUTES } from "~/src/routes"
+
 const NEW_USER: User["createUser"] = { email: "", name: "", password: "", role: AUTH.DEFAULT_ROLE }
 
 export const CreateUserForm = (): JSX.Element => {
@@ -41,7 +43,7 @@ export const CreateUserForm = (): JSX.Element => {
       await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.createSuccess", { name: user.name }))
       dialog?.close()
-      await router.navigate({ params: { userId: user.id }, to: "/admin/users/$userId" })
+      await router.navigate({ params: { userId: user.id }, to: ROUTES.ADMIN.USERS.USER })
     },
   })
 

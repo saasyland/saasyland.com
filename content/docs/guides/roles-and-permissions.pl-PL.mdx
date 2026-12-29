@@ -66,7 +66,7 @@ Aby dodać organizacje, zacznij od wtyczki organizacji Better Auth. Nowe tabele 
 | Guard strony      | `requirePermission({ course: ["read"] })` w `beforeLoad` strony panelu wymaga własnego uprawnienia tej strony                                                                                        |
 | Funkcja serwerowa | `authorized({ product: ["update"] })` w każdej chronionej operacji                                                                                                                                   |
 | Tylko zalogowani  | `authorized()` dla operacji na własnych danych wywołującego                                                                                                                                          |
-| Menu              | `hasPermission({ permission, role })` z rolą z `usePermission()` (`src/hooks/auth/use-permission.ts`) ukrywa to, czego rola nie może otworzyć ani odczytać                                           |
+| Menu              | `can(permission)`, czyli funkcja zwracana przez `usePermission()` (`src/hooks/auth/use-permission.ts`), ukrywa to, czego rola nie może otworzyć ani odczytać                                         |
 | Wszędzie indziej  | `hasPermission({ permission, role })` zwraca wartość logiczną                                                                                                                                        |
 
 Guardy tras i stron decydują tylko o tym, które strony się renderują. Funkcje serwerowe można wywołać bezpośrednio przez RPC, więc każda musi sama sprawdzać uprawnienia. Ukrycie przycisku to kwestia prezentacji, a nie autoryzacji.

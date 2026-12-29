@@ -25,7 +25,9 @@ import { CourseTextFields } from "~/src/presentation/components/custom/admin/cou
 import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
-const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.ADMIN.COURSES.LESSON)
 
 export const LinkAttachmentDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")

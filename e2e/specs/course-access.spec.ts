@@ -28,7 +28,7 @@ test("a visitor sees the price on a paid lesson, and one who has Complete signs 
 test.describe("course access through a licence", () => {
   test.beforeEach(async ({ authPage, page }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
   })
 
   test("a customer without Complete is offered it on a paid lesson", async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe("course access through a licence", () => {
     await expect(navigation.getByText(/^\d+\sof \d+\slessons completed$/u)).toBeAttached()
     await navigation.getByRole("link", { exact: true, name: "Courses" }).click()
 
-    await expect(page).toHaveURL(ROUTES.COURSES)
+    await expect(page).toHaveURL(ROUTES.COURSES.INDEX)
     await expect(page.getByRole("link", { name: new RegExp(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US], "u") }).first()).toBeVisible()
   })
 

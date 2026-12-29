@@ -33,20 +33,20 @@ const OrdersPage = (): JSX.Element => {
 
 ## Props
 
-| Prop               | Purpose                                                                                                           |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `columns`          | The column set from the page's `<entity>-columns.tsx`. Every row needs a string `id`, used as the row id          |
-| `id`               | Names the grid: the end of its layout cookie's name and the start of its CSV file name                            |
-| `label`            | The table's accessible name, usually the page title                                                               |
-| `data`             | Rows held in memory, for a grid that searches, filters, sorts and pages on the client                             |
-| `query`            | Server mode: a function of the grid's request that returns query options resolving `{ rows, total }`              |
-| `search`           | The label and placeholder of the search box; without it the grid has no search                                    |
-| `empty`            | What the grid says while it has no rows and no search or filter is set                                            |
-| `emptyDescription` | A sentence under that title that says how the first row arrives                                                   |
-| `selectable`       | Adds a checkbox column and the selection bar                                                                      |
-| `bulkActions`      | The buttons of the selection bar, as an element that reads the selected rows with `useTableContext`               |
-| `onReorder`        | Adds a handle to each row; called with the moved row and how many places it moved, as in [Row order](#row-order)  |
-| `isCompact`        | For a short list such as a customer's machines: no toolbar, and paging only once the rows fill more than one page |
+| Prop               | Purpose                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `columns`          | The column set from the page's `<entity>-columns.tsx`. Every row needs a string `id`, used as the row id                   |
+| `id`               | Names the grid: the key of its view in the address, the end of its layout cookie's name and the start of its CSV file name |
+| `label`            | The table's accessible name, usually the page title                                                                        |
+| `data`             | Rows held in memory, for a grid that searches, filters, sorts and pages on the client                                      |
+| `query`            | Server mode: a function of the grid's request that returns query options resolving `{ rows, total }`                       |
+| `search`           | The label and placeholder of the search box; without it the grid has no search                                             |
+| `empty`            | What the grid says while it has no rows and no search or filter is set                                                     |
+| `emptyDescription` | A sentence under that title that says how the first row arrives                                                            |
+| `selectable`       | Adds a checkbox column and the selection bar                                                                               |
+| `bulkActions`      | The buttons of the selection bar, as an element that reads the selected rows with `useTableContext`                        |
+| `onReorder`        | Adds a handle to each row; called with the moved row and how many places it moved, as in [Row order](#row-order)           |
+| `isCompact`        | For a short list such as a customer's machines: no toolbar, and paging only once the rows fill more than one page          |
 
 ## Columns
 
@@ -111,9 +111,28 @@ With `query`, the grid pages, sorts, searches and filters on the server. It call
 
 `filters` holds each filtered column's id with its value. The route validates the request with the module's Zod schema before it reaches the server function, as `/admin/orders` does with `orderZodSchemas.getOrders.parse(request)`. Until the first page arrives the grid shows skeleton rows; while a later page loads it keeps the previous rows dimmed, marks the table busy and disables paging. Query errors reach the route error boundary.
 
+## The view in the address [#view]
+
+The search, the filters, the sorting and the page are in the address, so a reload, a shared link and the back button show the same rows. The grid keeps them in the `tables` parameter under its `id`, with TanStack Table's own names. This is the second page of the paid orders, the smallest amount first:
+
+```json
+{
+  "orders": {
+    "columnFilters": [{ "id": "status", "value": ["paid"] }],
+    "pagination": { "pageIndex": 1, "pageSize": 10 },
+    "sorting": [{ "desc": false, "id": "totalAmount" }]
+  }
+}
+```
+
+- A standard view leaves nothing in the address. `pagination` is there only after the first page, together with the page size, so a link shows the same rows to an admin who chose another size. It stays when that admin goes back to the first page.
+- `knownView` (`src/integrations/tanstack-table/table.view.ts`) leaves out every column, sorting and filter value that the grid does not have, and a page past the last one opens the last page, so an old or mistyped link still shows rows.
+- Each change replaces the entry in the browser's history, so the back button leaves the page instead of undoing the filters one by one.
+- The route, or the layout above it, declares the parameter with `tables: searchParamsZodSchemas.tables()`: `/admin` for every admin page, and `licenseZodSchemas.licenseSearch` for the machines on `/app/license`.
+
 ## Layout
 
-The admin rearranges the grid, and the browser keeps it in one cookie per grid, named after the grid's `id` (`src/integrations/tanstack-table/table.preferences.ts`): which columns show, their order, which are pinned, their widths, the row density and the page size. The server reads that cookie, so the first render already shows the stored layout and hydration changes nothing. A route whose grid pages on the server prefetches the first page at `dataGridPageSize(id)`, as `/admin/courses` does, so the browser never asks for the rows again after the page loads. Search, filters, sorting and selection are not kept. Reset layout puts the defaults back and deletes the cookie. A layout whose cookie value would pass `TABLE.COOKIE.MAX_VALUE_LENGTH` characters, or that the browser refuses to store, lasts for the visit.
+The admin rearranges the grid, and the browser keeps it in one cookie per grid, named after the grid's `id` (`src/integrations/tanstack-table/table.preferences.ts`): which columns show, their order, which are pinned, their widths, the row density and the page size. The server reads that cookie, so the first render already shows the stored layout and hydration changes nothing. A route whose grid pages on the server prefetches the rows the address asks for at the stored page size, as `/admin/courses` does with `addressRequest`, so the browser never asks for the rows again after the page loads. The search, the filters, the sorting and the page are in the address instead ([The view in the address](#view)), and the selection is not kept. Reset layout puts the defaults back and deletes the cookie. A layout whose cookie value would pass `TABLE.COOKIE.MAX_VALUE_LENGTH` characters, or that the browser refuses to store, lasts for the visit.
 
 - **Columns menu.** Shows and hides every column that may hide.
 - **Column menu.** Each header's ⋮ button sorts ascending or descending, clears the sorting, pins the column to the left or the right, unpins it, moves it one place left or right within its side, and hides it.

@@ -109,7 +109,7 @@ describe("the purchase confirmation", () => {
 
     expect(text).toContain(`the refund within ${REFUND_TERMS.WITHDRAWAL_DAYS} days no longer applies after it`)
     expect(text).toContain(coursesStep.text)
-    expect(html).toContain(`href="${ORIGIN}${ROUTES.COURSES}"`)
+    expect(html).toContain(`href="${ORIGIN}${ROUTES.COURSES.INDEX}"`)
   })
 
   it("leaves out the courses for a buyer whose licence does not include them", async () => {
@@ -161,7 +161,7 @@ describe("the purchase confirmation per checkout and tier", () => {
     expect(email.html).toContain(`href="${ORIGIN}/pl-PL/app/license"`)
     expect(email.html).toContain(`href="${ORIGIN}/pl-PL/refunds"`)
     expect(email.html).toContain(`href="${ORIGIN}/pl-PL/withdrawal"`)
-    expect(email.html).toContain(`href="${ORIGIN}/pl-PL${ROUTES.COURSES}"`)
+    expect(email.html).toContain(`href="${ORIGIN}/pl-PL${ROUTES.COURSES.INDEX}"`)
     expect(email.text).toContain(plCoursesStep.text)
   })
 

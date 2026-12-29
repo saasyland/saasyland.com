@@ -217,7 +217,7 @@ test.describe("signing in again", () => {
 
   test("lists GitHub first and marks the way the visitor signed in last time", async ({ appPage, authPage, page }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.waitForAppReady()
     const cookies = await page.context().cookies()
     expect(cookies.find(({ name }) => name === AUTH.LAST_LOGIN_METHOD_COOKIE)?.value).toBe(AUTH.LOGIN_METHOD.EMAIL)
@@ -232,7 +232,7 @@ test.describe("signing in again", () => {
 
   test("says a session ended and names the page it returns to", async ({ appPage, authPage, context, origin, page }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.waitForAppReady()
     await context.addCookies([
       { httpOnly: true, name: `${APP_SLUG}.session_token`, sameSite: HTTP.SAME_SITE.LAX, url: origin, value: "ended" },

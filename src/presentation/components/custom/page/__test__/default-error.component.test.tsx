@@ -28,6 +28,8 @@ import { claimReload, listenForStaleBuilds } from "~/src/lib/browser/stale-build
 
 import { DefaultError } from "~/src/presentation/components/custom/page/default-error"
 
+import { ROUTES } from "~/src/routes"
+
 const renderFailure = (failure: "root" | "loader" | "render") => {
   const error = new Error("private database details")
   const load = vi.fn<() => Promise<string>>().mockRejectedValueOnce(error).mockResolvedValue("Recovered data")
@@ -83,7 +85,7 @@ const renderFailure = (failure: "root" | "loader" | "render") => {
   return { error, load, log }
 }
 
-const DESTINATION = "/blog"
+const DESTINATION = ROUTES.BLOG.INDEX
 
 const MISSING_CHUNK = new TypeError(
   "Failed to fetch dynamically imported module: http://localhost:3000/_build/_site._marketing.blog-BLaFCBnh.js",

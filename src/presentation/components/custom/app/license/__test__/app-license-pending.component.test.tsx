@@ -17,6 +17,7 @@ import { AppPending } from "~/src/presentation/components/custom/app/app-pending
 import { AppLicensePending } from "~/src/presentation/components/custom/app/license/app-license-pending"
 import { AppOverviewPending } from "~/src/presentation/components/custom/app/overview/app-overview-pending"
 
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
@@ -53,9 +54,9 @@ const renderAt = ({
 
 describe("license skeletons", () => {
   it.each([
-    ["/app", AppOverviewPending],
+    [ROUTES.APP.INDEX, AppOverviewPending],
     ["/pl-PL/app", AppOverviewPending],
-    ["/app/license", AppLicensePending],
+    [ROUTES.APP.LICENSE, AppLicensePending],
     ["/uk-UA/app/license", AppLicensePending],
   ])("renders the skeleton of the page at %s", (path, Page) => {
     const page = busyMarkup(renderAt({ path, ui: <Page /> }))
@@ -67,7 +68,7 @@ describe("license skeletons", () => {
   })
 
   it("mirrors the tier grid for an account without a license on the licence page", () => {
-    const container = renderAt({ path: "/app/license", ui: <AppLicensePending /> })
+    const container = renderAt({ path: ROUTES.APP.LICENSE, ui: <AppLicensePending /> })
 
     expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(LICENSE.TIERS.length)
     expect(container.querySelector(SELECTORS.CHOSEN_TIER)).toBeNull()
@@ -76,7 +77,7 @@ describe("license skeletons", () => {
   })
 
   it("mirrors the pricing banner instead of the tier grid on the overview of an account without a license", () => {
-    const container = renderAt({ path: "/app", ui: <AppOverviewPending /> })
+    const container = renderAt({ path: ROUTES.APP.INDEX, ui: <AppOverviewPending /> })
 
     expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(0)
     expect(container.querySelector(String.raw`[data-slot=card].lg\:col-span-3`)).not.toBeNull()
@@ -84,8 +85,8 @@ describe("license skeletons", () => {
   })
 
   it.each([
-    ["/app", AppOverviewPending],
-    ["/app/license", AppLicensePending],
+    [ROUTES.APP.INDEX, AppOverviewPending],
+    [ROUTES.APP.LICENSE, AppLicensePending],
   ])("adds the chosen tier and folds the tier grid away at %s", (path, Page) => {
     const container = renderAt({ path: `${path}?tier=${LICENSE.TIER.AGENCY}`, ui: <Page /> })
 
@@ -94,8 +95,8 @@ describe("license skeletons", () => {
   })
 
   it.each([
-    ["/app", AppOverviewPending],
-    ["/app/license", AppLicensePending],
+    [ROUTES.APP.INDEX, AppOverviewPending],
+    [ROUTES.APP.LICENSE, AppLicensePending],
   ])("mirrors the upgrade card of a license owner who picks a tier at %s, and leaves it out once that upgrade is paid", (path, Page) => {
     expect(renderAt({ owned: licenseRow(), path, ui: <Page /> }).querySelector(SELECTORS.UPGRADE)).toBeNull()
 
@@ -112,18 +113,18 @@ describe("license skeletons", () => {
   })
 
   it("ends the offer with the skeleton of the courses a licence unlocks on the licence page", () => {
-    expect(renderAt({ path: "/app/license", ui: <AppLicensePending /> }).querySelectorAll(SELECTORS.SECTION)).toHaveLength(1)
+    expect(renderAt({ path: ROUTES.APP.LICENSE, ui: <AppLicensePending /> }).querySelectorAll(SELECTORS.SECTION)).toHaveLength(1)
 
     cleanup()
 
     expect(
-      renderAt({ owned: licenseRow(), path: "/app/license", ui: <AppLicensePending /> }).querySelectorAll(SELECTORS.SECTION),
+      renderAt({ owned: licenseRow(), path: ROUTES.APP.LICENSE, ui: <AppLicensePending /> }).querySelectorAll(SELECTORS.SECTION),
     ).toHaveLength(0)
   })
 
   it.each([
-    ["/app", AppOverviewPending],
-    ["/app/license", AppLicensePending],
+    [ROUTES.APP.INDEX, AppOverviewPending],
+    [ROUTES.APP.LICENSE, AppLicensePending],
   ])("shows only the activation panel while a payment activates at %s", (path, Page) => {
     const container = renderAt({ path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE.TIER.CORE}`, ui: <Page /> })
 
@@ -135,20 +136,24 @@ describe("license skeletons", () => {
 
 describe("license skeletons of a license owner", () => {
   it("mirrors the license status card on the overview of a license owner", () => {
-    const container = renderAt({ owned: licenseRow(), path: "/app", ui: <AppOverviewPending /> })
+    const container = renderAt({ owned: licenseRow(), path: ROUTES.APP.INDEX, ui: <AppOverviewPending /> })
 
     expect(container.querySelector(SELECTORS.STATUS_BADGE)).not.toBeNull()
     expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(0)
   })
 
   it("mirrors the quick start beside the licence of an active license on the overview, without the full steps", () => {
-    const container = renderAt({ owned: licenseRow(), path: "/app", ui: <AppOverviewPending /> })
+    const container = renderAt({ owned: licenseRow(), path: ROUTES.APP.INDEX, ui: <AppOverviewPending /> })
 
     expect(container.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(1)
     expect(container.querySelectorAll(SELECTORS.SETUP_STEP)).toHaveLength(0)
 
     cleanup()
-    const refunded = renderAt({ owned: licenseRow({ status: LICENSE.STATUS.REFUNDED }), path: "/app", ui: <AppOverviewPending /> })
+    const refunded = renderAt({
+      owned: licenseRow({ status: LICENSE.STATUS.REFUNDED }),
+      path: ROUTES.APP.INDEX,
+      ui: <AppOverviewPending />,
+    })
 
     expect(refunded.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(0)
   })
@@ -158,19 +163,23 @@ describe("license skeletons of a license owner", () => {
     [LICENSE.TIER.COMPLETE, 1],
     [LICENSE.TIER.AGENCY, 2],
   ])("mirrors one support perk row per perk of an active %s license on the overview", (tier, rows) => {
-    const container = renderAt({ owned: licenseRow({ tier }), path: "/app", ui: <AppOverviewPending /> })
+    const container = renderAt({ owned: licenseRow({ tier }), path: ROUTES.APP.INDEX, ui: <AppOverviewPending /> })
 
     expect(container.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(rows)
 
     cleanup()
-    const refunded = renderAt({ owned: licenseRow({ status: LICENSE.STATUS.REFUNDED, tier }), path: "/app", ui: <AppOverviewPending /> })
+    const refunded = renderAt({
+      owned: licenseRow({ status: LICENSE.STATUS.REFUNDED, tier }),
+      path: ROUTES.APP.INDEX,
+      ui: <AppOverviewPending />,
+    })
 
     expect(refunded.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(0)
   })
 
   it.each([
-    ["/app", AppOverviewPending],
-    ["/app/license", AppLicensePending],
+    [ROUTES.APP.INDEX, AppOverviewPending],
+    [ROUTES.APP.LICENSE, AppLicensePending],
   ])("mirrors the first steps under the activation panel once the payment has activated the license at %s", (path, Page) => {
     const container = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE.TIER.CORE}`, ui: <Page /> })
 
@@ -179,8 +188,8 @@ describe("license skeletons of a license owner", () => {
   })
 
   it.each([
-    ["/app", AppOverviewPending],
-    ["/app/license", AppLicensePending],
+    [ROUTES.APP.INDEX, AppOverviewPending],
+    [ROUTES.APP.LICENSE, AppLicensePending],
   ])("leaves the first steps out while an upgrade activates at %s, as the page does", (path, Page) => {
     const container = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE.TIER.AGENCY}`, ui: <Page /> })
 
@@ -189,19 +198,23 @@ describe("license skeletons of a license owner", () => {
   })
 
   it("mirrors the key and every command on the license page of an active license, and none on a refunded one", () => {
-    const container = renderAt({ owned: licenseRow(), path: "/app/license", ui: <AppLicensePending /> })
+    const container = renderAt({ owned: licenseRow(), path: ROUTES.APP.LICENSE, ui: <AppLicensePending /> })
 
     expect(container.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(CLI.KEY_LINES.length + 1)
 
     cleanup()
-    const refunded = renderAt({ owned: licenseRow({ status: LICENSE.STATUS.REFUNDED }), path: "/app/license", ui: <AppLicensePending /> })
+    const refunded = renderAt({
+      owned: licenseRow({ status: LICENSE.STATUS.REFUNDED }),
+      path: ROUTES.APP.LICENSE,
+      ui: <AppLicensePending />,
+    })
 
     expect(refunded.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(0)
     expect(refunded.querySelectorAll(SELECTORS.CARD)).toHaveLength(2)
   })
 
   it("mirrors the key, details, machine, setup, command and withdrawal cards on the license page of a license owner", () => {
-    const container = renderAt({ owned: licenseRow(), path: "/app/license", ui: <AppLicensePending /> })
+    const container = renderAt({ owned: licenseRow(), path: ROUTES.APP.LICENSE, ui: <AppLicensePending /> })
 
     expect(container.querySelectorAll(SELECTORS.CARD)).toHaveLength(6)
     expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(0)
@@ -210,7 +223,7 @@ describe("license skeletons of a license owner", () => {
   it("leaves the machine card out until the key exists and keeps the offer next to a refunded license", () => {
     const container = renderAt({
       owned: licenseRow({ polarLicenseKeyId: null, status: LICENSE.STATUS.REVOKED }),
-      path: "/app/license",
+      path: ROUTES.APP.LICENSE,
       ui: <AppLicensePending />,
     })
 

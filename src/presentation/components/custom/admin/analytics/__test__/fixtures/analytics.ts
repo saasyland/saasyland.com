@@ -15,6 +15,8 @@ import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 
+import { ROUTES } from "~/src/routes"
+
 export const analyticsTraffic = ({
   range = TIME_SERIES.RANGE.LAST_30_DAYS,
   views = 1234,
@@ -30,7 +32,7 @@ export const analyticsTraffic = ({
     outcome: READ_OUTCOME.READY,
     pages: [
       { id: "/", page: "/", views: 800 },
-      { id: "/docs", page: "/docs", views: 434 },
+      { id: ROUTES.DOCS.INDEX, page: ROUTES.DOCS.INDEX, views: 434 },
     ],
     points: pointsOf({
       series,

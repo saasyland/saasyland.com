@@ -28,7 +28,7 @@ import { ROUTES } from "~/src/routes"
 
 vi.mock(import("~/src/lib/files/download"), { spy: true })
 
-const PUBLIC_PATH = `${ROUTES.COURSES}/${EDITED_COURSE.slug}`
+const PUBLIC_PATH = `${ROUTES.COURSES.INDEX}/${EDITED_COURSE.slug}`
 
 const renderCourseList = () => renderAdminCourses({ path: ROUTES.ADMIN.COURSES.INDEX })
 
@@ -116,7 +116,7 @@ describe("admin course list", () => {
     await expect(exportedLines(user)).resolves.toStrictEqual([
       [headers.position, headers.course, headers.kind, headers.status, headers.lessons, headers.updated].join(","),
       `1,The walkthrough (${PUBLIC_PATH}),${kinds.course},${statuses.published},2,${changedAt}`,
-      `2,One-off tutorial (${ROUTES.COURSES}/one-off),${kinds.tutorial},${statuses.draft},0,${changedAt}`,
+      `2,One-off tutorial (${ROUTES.COURSES.INDEX}/one-off),${kinds.tutorial},${statuses.draft},0,${changedAt}`,
     ])
   })
 })

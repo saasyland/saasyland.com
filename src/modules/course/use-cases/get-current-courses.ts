@@ -15,9 +15,11 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { isBeingRecorded, playableVideo, resolveViewer } from "~/src/modules/lesson/lesson.server"
+import { resolveViewer } from "~/src/modules/lesson/lesson.server"
+import { isBeingRecorded } from "~/src/modules/lesson/lesson.utils"
 import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
+import { playableVideo } from "~/src/modules/video/video.server"
 
 const readCourses = () =>
   db
@@ -126,6 +128,8 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
           },
         ]
       }),
+
+      readAt: new Date(),
     }
   })
 

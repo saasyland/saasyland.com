@@ -148,7 +148,7 @@ describe("the documentation while it loads", () => {
     vi.mocked(loadDocsPages).mockReturnValue(Promise.withResolvers<never>().promise)
 
     act(() => {
-      void router.navigate({ params: { _splat: "getting-started" }, to: "/docs/$" })
+      void router.navigate({ params: { _splat: "getting-started" }, to: ROUTES.DOCS.PAGE })
     })
 
     await waitFor(() => {

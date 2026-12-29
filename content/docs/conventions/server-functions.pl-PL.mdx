@@ -115,7 +115,7 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 - `withRequest` ponownie rzuca `AppError` tylko z jego kodem, a przy `AUTH_API_ERROR` także z kluczem błędu uwierzytelniania, zamienia błędy Zod na `VALIDATION`, a wszystko inne loguje przed odpowiedzią `INTERNAL_ERROR`, więc żaden ślad stosu ani SQL nie trafia do przeglądarki. `authorized` i `withRateLimit` wcześniej zamieniają błąd API Better Auth na `AUTH_API_ERROR`; przy samym `withRequest` taki błąd jest logowany i zwracany jako `INTERNAL_ERROR`. `redirect()` albo `notFound()` rzucone przez handler przechodzi bez zmian, przed tym wszystkim, więc reaguje na nie router, a w zapytaniu lub mutacji `setupRouterSsrQueryIntegration`: TanStack Router wymaga, by kod, który przechwytuje błędy wokół przekierowania, rzucał je dalej.
 - W przeglądarce `useErrorMessage()` z `src/hooks/intl/use-error-message.ts` zamienia każdy błąd na przetłumaczony tekst `errors.codes.<CODE>` lub `auth.errors.<key>`. Formularze pokazują go przez `toast.error(errorMessage(error))`.
 - Funkcja serwerowa, która odczytuje rekord strony, rzuca `notFound()` z TanStack Router, gdy go nie ma, tak jak `get-course.ts`. Błąd przechodzi przez zapytanie i loader, a router pokazuje stronę „nie znaleziono”. Funkcja serwerowa, która zmienia nieistniejący rekord, rzuca `NOT_FOUND`, którego komunikat pokazuje toast.
-- Funkcja serwerowa zgłasza brak rekordu albo odmowę kodem `AppError`, nigdy przez `redirect()` lub `notFound()` routera, a o tym, co zrobi strona, decyduje loader, który na nią czeka. Dziś żadna funkcja serwerowa nie rzuca żadnego z nich, dlatego nic nie wywołuje `useServerFn`. Funkcja, która musi przekierować, jest wywoływana przez zapytanie lub mutację, których przekierowania obsługuje `setupRouterSsrQueryIntegration`, albo przez `useServerFn`; `notFound()` tylko przez zapytanie, na które czeka loader. `src/__test__/server-function-control-flow.test.ts` nie przechodzi, gdy funkcja serwerowa rzucająca któreś z nich jest wywoływana inaczej.
+- Funkcja serwerowa zgłasza odmowę kodem `AppError`, nigdy przez `redirect()` routera, a o tym, co zrobi strona, decyduje loader, który na nią czeka. Dziś żadna funkcja serwerowa nie rzuca `redirect()`, dlatego nic nie wywołuje `useServerFn`. Funkcja, która musi przekierować, jest wywoływana przez zapytanie lub mutację, których przekierowania obsługuje `setupRouterSsrQueryIntegration`, albo przez `useServerFn`; `notFound()` tylko przez zapytanie, na które czeka loader. `src/__test__/server-function-control-flow.test.ts` nie przechodzi, gdy funkcja serwerowa rzucająca któreś z nich jest wywoływana inaczej.
 
 ## Zwracane wartości
 
@@ -161,7 +161,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
     },
 
     onSuccess: async () => {
-      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+      if (matchRoute({ params: { userId: user.id }, to: ROUTES.ADMIN.USERS.USER }) !== false) {
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 

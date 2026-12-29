@@ -11,6 +11,8 @@ import { PagePending } from "~/src/presentation/components/custom/page/page-pend
 
 import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/styles/classes/page"
 
+import { ROUTES } from "~/src/routes"
+
 export const AppPending = (): JSX.Element => (
   <div className="flex h-svh w-full overflow-hidden">
     <AppSidebarPending />
@@ -34,7 +36,7 @@ export const AppPending = (): JSX.Element => (
       </div>
       <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
         <div className={WORKSPACE_CONTENT_CLASS}>
-          <PagePending layout="/app" />
+          <PagePending layout={ROUTES.APP.INDEX} />
         </div>
       </div>
       <div className="grid shrink-0 auto-cols-fr grid-flow-col border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">

@@ -20,7 +20,7 @@ metaTitle: "Додавання публічної сторінки кожною 
 
 ## 2. Напишіть повідомлення
 
-Створіть `messages/<locale>/pages.legal.terms.json` кожною мовою. `metadata` обов’язкове, бо завантажувач читає з нього заголовок документа:
+Створіть `messages/<locale>/pages.legal.terms.json` кожною мовою. `metadata` обов’язкове, бо `pageHead` читає з нього заголовок документа:
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ metaTitle: "Додавання публічної сторінки кожною 
 
 ## 3. Створіть файл маршруту
 
-Створіть `src/routes/_site._marketing.terms.tsx`. Назви, що починаються з підкреслення, — це макети, і в адресі їх немає. Маршрут містить компонент сторінки, його `staticData`, завантажувач, `head` і `pendingComponent`:
+Створіть `src/routes/_site._marketing.terms.tsx`. Назви, що починаються з підкреслення, — це макети, і в адресі їх немає. Маршрут містить компонент сторінки, його `staticData`, `head` і `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` будує з `metadata` завантажувача заголовок, опис, канонічну адресу й посилання на інші мови.
-- `TermsPage` рендерить `ContentPage` із `title` і `lead` сторінки, щоб заголовок на кожній сторінці з текстом стояв на тому самому місці, і передає `buildWebPageStructuredData` до `StructuredData`.
+- `pageHead` будує з `metadata` повідомлень сторінки заголовок, опис, канонічну адресу й посилання на інші мови.
+- `TermsPage` рендерить `LegalPage` із `title`, `lead` і розділами сторінки. `LegalPage` рендерить `ContentPage`, щоб заголовок на кожній сторінці з текстом стояв на тому самому місці, і `WebPageStructuredData`, який записує структуровані дані сторінки.
 - `LegalPending` — це скелетон, який повторює форму сторінки ([Скелетони](/docs/conventions/routes#skeletons)).
 
 ## 4. Додайте посилання на сторінку

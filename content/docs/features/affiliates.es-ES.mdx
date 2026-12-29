@@ -33,13 +33,13 @@ El precio regional se sigue aplicando a los compradores referidos: el referido v
 
 ## Configuración
 
-El seguimiento está desactivado, incluso con el programa abierto, hasta que el Worker tiene `AFFONSO_PROGRAM_ID`. Es un valor público (aparece en la etiqueta del script), así que es una variable normal y no un secreto. Defínelo solo en el modo que recibe pagos reales, dentro de su `env` en `cloudflare.config.ts`:
+El seguimiento está desactivado, incluso con el programa abierto, hasta que el Worker tiene `AFFONSO_PROGRAM_ID`. Es un valor público (aparece en la etiqueta del script), así que es una variable normal y no un secreto. Defínelo solo para el modo que recibe pagos reales: escribe el ID del programa de Affonso en `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`), que lee el `env` de ese modo en `cloudflare.config.ts`:
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-El Worker de producción del propio SaaSy Land lo define en `cloudflare.config.ts`, así que el sitio publicado registra los referidos en cuanto abre el programa. Los Workers de desarrollo y de preview no definen ninguno, y `test` define un ID ficticio para las pruebas en el navegador.
+El Worker de producción del propio SaaSy Land lo define, así que el sitio publicado registra los referidos en cuanto abre el programa. Los Workers de desarrollo y de preview no definen ninguno, y `test` define un ID ficticio para las pruebas en el navegador.
 
 Después, una sola vez:
 

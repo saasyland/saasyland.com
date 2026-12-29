@@ -33,20 +33,20 @@ const OrdersPage = (): JSX.Element => {
 
 ## Props
 
-| Prop               | Finalidade                                                                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`          | O conjunto de colunas do `<entity>-columns.tsx` da página. Toda linha precisa de um `id` do tipo string, usado como ID da linha     |
-| `id`               | Nomeia a grade: o fim do nome do seu cookie de layout e o início do nome do seu arquivo CSV                                         |
-| `label`            | O nome acessível da tabela, geralmente o título da página                                                                           |
-| `data`             | Linhas em memória, para uma grade que busca, filtra, ordena e pagina no cliente                                                     |
-| `query`            | Modo servidor: uma função da requisição da grade que retorna query options resolvidas em `{ rows, total }`                          |
-| `search`           | O rótulo e o placeholder da caixa de busca; sem ele, a grade não tem busca                                                          |
-| `empty`            | O que a grade diz enquanto não tem linhas e nenhuma busca ou filtro está definido                                                   |
-| `emptyDescription` | Uma frase abaixo desse título que diz como a primeira linha chega                                                                   |
-| `selectable`       | Adiciona uma coluna de caixas de seleção e a barra de seleção                                                                       |
-| `bulkActions`      | Os botões da barra de seleção, como um elemento que lê as linhas selecionadas com `useTableContext`                                 |
-| `onReorder`        | Adiciona uma alça a cada linha; é chamada com a linha movida e quantos lugares ela andou, como em [Ordem das linhas](#row-order)    |
-| `isCompact`        | Para uma lista curta, como as máquinas de um cliente: sem barra de ferramentas e com páginas só quando as linhas ocupam mais de uma |
+| Prop               | Finalidade                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `columns`          | O conjunto de colunas do `<entity>-columns.tsx` da página. Toda linha precisa de um `id` do tipo string, usado como ID da linha      |
+| `id`               | Nomeia a grade: a chave da sua visualização no endereço, o fim do nome do seu cookie de layout e o início do nome do seu arquivo CSV |
+| `label`            | O nome acessível da tabela, geralmente o título da página                                                                            |
+| `data`             | Linhas em memória, para uma grade que busca, filtra, ordena e pagina no cliente                                                      |
+| `query`            | Modo servidor: uma função da requisição da grade que retorna query options resolvidas em `{ rows, total }`                           |
+| `search`           | O rótulo e o placeholder da caixa de busca; sem ele, a grade não tem busca                                                           |
+| `empty`            | O que a grade diz enquanto não tem linhas e nenhuma busca ou filtro está definido                                                    |
+| `emptyDescription` | Uma frase abaixo desse título que diz como a primeira linha chega                                                                    |
+| `selectable`       | Adiciona uma coluna de caixas de seleção e a barra de seleção                                                                        |
+| `bulkActions`      | Os botões da barra de seleção, como um elemento que lê as linhas selecionadas com `useTableContext`                                  |
+| `onReorder`        | Adiciona uma alça a cada linha; é chamada com a linha movida e quantos lugares ela andou, como em [Ordem das linhas](#row-order)     |
+| `isCompact`        | Para uma lista curta, como as máquinas de um cliente: sem barra de ferramentas e com páginas só quando as linhas ocupam mais de uma  |
 
 ## Colunas
 
@@ -111,9 +111,28 @@ Com `query`, a grade pagina, ordena, busca e filtra no servidor. Ela chama `quer
 
 `filters` guarda o id de cada coluna filtrada com o seu valor. A rota valida a requisição com o schema Zod do módulo antes que ela chegue à função de servidor, como `/admin/orders` faz com `orderZodSchemas.getOrders.parse(request)`. Até a primeira página chegar, a grade mostra linhas de esqueleto; enquanto uma página seguinte carrega, ela mantém as linhas anteriores esmaecidas, marca a tabela como ocupada e desativa a paginação. Erros da query chegam ao error boundary da rota.
 
+## A visualização no endereço [#view]
+
+A busca, os filtros, a ordenação e a página ficam no endereço, então um recarregamento, um link compartilhado e o botão Voltar mostram as mesmas linhas. A grade os mantém no parâmetro `tables`, sob o seu `id`, com os nomes do TanStack Table. Esta é a segunda página dos pedidos pagos, com o menor valor primeiro:
+
+```json
+{
+  "orders": {
+    "columnFilters": [{ "id": "status", "value": ["paid"] }],
+    "pagination": { "pageIndex": 1, "pageSize": 10 },
+    "sorting": [{ "desc": false, "id": "totalAmount" }]
+  }
+}
+```
+
+- Uma visualização padrão não deixa nada no endereço. `pagination` só aparece a partir da segunda página, junto com o tamanho da página, então um link mostra as mesmas linhas a um administrador que escolheu outro tamanho. Continua lá quando esse administrador volta à primeira página.
+- `knownView` (`src/integrations/tanstack-table/table.view.ts`) descarta toda coluna, ordenação e valor de filtro que a grade não tem, e uma página depois da última abre a última, então um link antigo ou digitado errado ainda mostra linhas.
+- Cada mudança substitui a entrada no histórico do navegador, então o botão Voltar sai da página em vez de desfazer os filtros um a um.
+- A rota, ou o layout acima dela, declara o parâmetro com `tables: searchParamsZodSchemas.tables()`: `/admin` para todas as páginas do painel administrativo e `licenseZodSchemas.licenseSearch` para as máquinas em `/app/license`.
+
 ## Layout
 
-O administrador reorganiza a grade, e o navegador a guarda em um cookie por grade, com o nome do `id` da grade (`src/integrations/tanstack-table/table.preferences.ts`): quais colunas aparecem, sua ordem, quais estão fixadas, suas larguras, a densidade das linhas e o tamanho da página. O servidor lê esse cookie, então a primeira renderização já mostra o layout salvo e a hidratação não muda nada. Uma rota cuja grade pagina no servidor pré-carrega a primeira página com `dataGridPageSize(id)`, como faz `/admin/courses`, então o navegador não pede as linhas de novo depois que a página carrega. Busca, filtros, ordenação e seleção não são guardados. Redefinir layout volta aos padrões e apaga o cookie. Um layout cujo valor de cookie passaria de `TABLE.COOKIE.MAX_VALUE_LENGTH` caracteres, ou que o navegador se recusa a guardar, dura pela visita.
+O administrador reorganiza a grade, e o navegador a guarda em um cookie por grade, com o nome do `id` da grade (`src/integrations/tanstack-table/table.preferences.ts`): quais colunas aparecem, sua ordem, quais estão fixadas, suas larguras, a densidade das linhas e o tamanho da página. O servidor lê esse cookie, então a primeira renderização já mostra o layout salvo e a hidratação não muda nada. Uma rota cuja grade pagina no servidor pré-carrega as linhas que o endereço pede, no tamanho de página guardado, como faz `/admin/courses` com `addressRequest`, então o navegador não pede as linhas de novo depois que a página carrega. Busca, filtros, ordenação e página ficam no endereço ([A visualização no endereço](#view)), e a seleção não é guardada. Redefinir layout volta aos padrões e apaga o cookie. Um layout cujo valor de cookie passaria de `TABLE.COOKIE.MAX_VALUE_LENGTH` caracteres, ou que o navegador se recusa a guardar, dura pela visita.
 
 - **Menu Colunas.** Mostra e oculta cada coluna que pode ser ocultada.
 - **Menu da coluna.** O botão ⋮ de cada cabeçalho ordena de forma crescente ou decrescente, limpa a ordenação, fixa a coluna à esquerda ou à direita, desafixa, move a coluna uma posição para a esquerda ou para a direita dentro do seu lado e a oculta.

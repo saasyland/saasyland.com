@@ -6,6 +6,8 @@ import type { Course } from "~/src/modules/course/course.types"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
+import { ROUTES } from "~/src/routes"
+
 interface ContinueLearningActionProps {
   readonly course: Pick<Course["currentCourse"], "next" | "slug">
 }
@@ -15,14 +17,14 @@ export const ContinueLearningAction = ({ course }: ContinueLearningActionProps):
 
   if (course.next) {
     return (
-      <LinkButton params={{ course: course.slug, lesson: course.next.slug }} size="sm" to="/courses/$course/$lesson">
+      <LinkButton params={{ course: course.slug, lesson: course.next.slug }} size="sm" to={ROUTES.COURSES.LESSON}>
         {t("resume")}
       </LinkButton>
     )
   }
 
   return (
-    <LinkButton params={{ course: course.slug }} size="sm" to="/courses/$course" variant="outline">
+    <LinkButton params={{ course: course.slug }} size="sm" to={ROUTES.COURSES.COURSE} variant="outline">
       {t("review")}
     </LinkButton>
   )

@@ -50,7 +50,7 @@ Kolumny to produkt z opisem, ceny z okresem rozliczeniowym, liczba urządzeń, k
 
 ## Tworzenie, edycja i archiwizacja
 
-Strona zmienia produkty w Polarze trzema funkcjami serwerowymi z `src/integrations/polar/polar.products.ts`, które sprawdzają dane wejściowe schematami `polarZodSchemas` i wymagają zakresu `products:write` w `POLAR_ACCESS_TOKEN`:
+Strona zmienia produkty w Polarze trzema funkcjami serwerowymi z `src/integrations/polar/polar.products.ts`, które sprawdzają dane wejściowe schematami `productZodSchemas` (`src/modules/product/product.zod.ts`) i wymagają zakresu `products:write` w `POLAR_ACCESS_TOKEN`:
 
 - `createPolarProduct` (`product: ["create"]`) pod przyciskiem **Nowy produkt** w nagłówku strony tworzy produkt z nazwą, opisem i statusem (publiczny, prywatny albo szkic) oraz jedną stałą ceną w `DEFAULT_CURRENCY.CODE`, płaconą jednorazowo. Cenę poniżej minimum Polara, `POLAR.PRICE.MINIMUM_AMOUNT` w najmniejszych jednostkach waluty, strona odrzuca, zanim trafi do Polara.
 - `updatePolarProduct` (`product: ["update"]`) pod pozycją **Edytuj** w menu każdego wiersza zapisuje nazwę, opis i status.

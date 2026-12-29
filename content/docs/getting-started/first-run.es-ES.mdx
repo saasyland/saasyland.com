@@ -15,7 +15,7 @@ bun run build:test
 bun run start:test
 ```
 
-Abre <RepositoryFact name="localServerOrigin" /> e inicia sesión con una de las cuentas que precarga `e2e/data/accounts.ts`. Todas usan la contraseña <RepositoryFact name="testPassword" />. Los administradores llegan a `/admin` y los clientes a `/app`, y las cuentas con licencia, sus licencias y los pedidos pagados de esas licencias vienen de `e2e/data/licenses.ts`. La licencia Complete da acceso a todas las lecciones de pago del curso de ejemplo.
+Abre <RepositoryFact name="localServerOrigin" /> e inicia sesión con una de las cuentas precargadas, que `e2e/data/accounts.ts` nombra. Todas usan la contraseña <RepositoryFact name="testPassword" />. El administrador necesita además un segundo factor: uno de los `TEST_BACKUP_CODES` del mismo archivo, cada uno de los cuales sirve una sola vez, o un código de una aplicación de autenticación que tenga `TEST_TWO_FACTOR_SECRET`. Los administradores llegan a `/admin` y los clientes a `/app`, y las cuentas con licencia, sus licencias y los pedidos pagados de esas licencias vienen de `e2e/data/licenses.ts`. La licencia Complete da acceso a todas las lecciones de pago del curso de ejemplo.
 
 <RepositoryTable columns={["Correo electrónico", "Rol", "Licencia"]} name="seededAccounts" />
 

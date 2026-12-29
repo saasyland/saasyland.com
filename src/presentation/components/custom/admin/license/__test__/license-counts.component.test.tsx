@@ -15,6 +15,7 @@ import { LicenseCountsPending } from "~/src/presentation/components/custom/admin
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import dashboardMessages from "~/messages/en-US/dashboard.license.json"
+import { ROUTES } from "~/src/routes"
 
 const labels = dashboardMessages.licenses
 
@@ -78,7 +79,7 @@ describe("licences by tier", () => {
   it("draws its skeleton among the dashboard's pending panels", () => {
     const { container } = renderWithRouter({
       queryClient: adminQueryClient(),
-      router: createTestRouter({ path: "/admin" }),
+      router: createTestRouter({ path: ROUTES.ADMIN.INDEX }),
       ui: <AdminDashboardPending />,
     })
 

@@ -8,14 +8,15 @@ import { useTranslations } from "use-intl/react"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
-const route = getRouteApi("/auth/invite")
+const route = getRouteApi(ROUTES.AUTH.INVITE)
 
 export const AcceptInvitationClaim = (): JSX.Element => {
   const t = useTranslations("pages.auth.invite")
@@ -23,7 +24,7 @@ export const AcceptInvitationClaim = (): JSX.Element => {
   const errorMessage = useErrorMessage()
 
   const { token = "" } = route.useSearch()
-  const { finishSignIn } = useAuthRedirect()
+  const finishSignIn = useFinishSignIn()
 
   const claim = useMutation({
     ...claimInvitationMutation,

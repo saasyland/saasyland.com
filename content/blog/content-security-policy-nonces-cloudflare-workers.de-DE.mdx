@@ -504,7 +504,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-Das erste Skript muss laufen, und das zweite muss blockiert und als Verstoß gegen `script-src` gemeldet werden, auf einer vorgerenderten und auf einer gerenderten Seite. Jeder Pull-Request und jeder Lauf der Merge-Queue führt die Suite in Chromium und in WebKit aus, ein Push nach `main` führt sie noch einmal in WebKit aus, und ein wöchentlicher Zeitplan führt beide aus. Unit-Tests in `server.test.ts` und `workers.content-security-policy.test.ts` decken die Strings der Richtlinie, eine frische Nonce pro Antwort und jeden Zweig des Rewriters ab.
+Das erste Skript muss laufen, und das zweite muss blockiert und als Verstoß gegen `script-src` gemeldet werden, auf einer vorgerenderten und auf einer gerenderten Seite. Die Suite läuft vor jedem Merge in Chromium und in WebKit und jede Nacht noch einmal. Unit-Tests in `server.test.ts` und `workers.content-security-policy.test.ts` decken die Strings der Richtlinie, eine frische Nonce pro Antwort und jeden Zweig des Rewriters ab.
 
 ## Fehler, die eine Richtlinie unbemerkt abschalten
 

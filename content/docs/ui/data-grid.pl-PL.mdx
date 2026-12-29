@@ -36,7 +36,7 @@ const OrdersPage = (): JSX.Element => {
 | Prop               | Przeznaczenie                                                                                                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | Zestaw kolumn z `<entity>-columns.tsx` strony. Każdy wiersz potrzebuje tekstowego `id`, używanego jako ID wiersza                                                                 |
-| `id`               | Nazwa siatki: koniec nazwy jej pliku cookie z układem i początek nazwy jej pliku CSV                                                                                              |
+| `id`               | Nazwa siatki: klucz jej widoku w adresie, koniec nazwy jej pliku cookie z układem i początek nazwy jej pliku CSV                                                                  |
 | `label`            | Nazwa dostępna tabeli, zwykle tytuł strony                                                                                                                                        |
 | `data`             | Wiersze w pamięci, dla siatki, która wyszukuje, filtruje, sortuje i stronicuje po stronie klienta                                                                                 |
 | `query`            | Tryb serwerowy: funkcja, która z żądania siatki tworzy opcje zapytania zwracającego `{ rows, total }`                                                                             |
@@ -111,9 +111,28 @@ Z `query` siatka stronicuje, sortuje, wyszukuje i filtruje na serwerze. Wywołuj
 
 `filters` zawiera id każdej filtrowanej kolumny z jej wartością. Trasa sprawdza żądanie schematem Zod modułu, zanim dotrze ono do funkcji serwerowej, tak jak `/admin/orders` robi to przez `orderZodSchemas.getOrders.parse(request)`. Dopóki nie dotrze pierwsza strona, siatka pokazuje szkielety wierszy; gdy ładuje się kolejna strona, zostawia poprzednie wiersze przygaszone, oznacza tabelę jako zajętą i wyłącza przechodzenie między stronami. Błędy zapytania trafiają do error boundary trasy.
 
+## Widok w adresie [#view]
+
+Wyszukiwanie, filtry, sortowanie i strona są w adresie, więc po przeładowaniu, z udostępnionego linku i po powrocie przyciskiem wstecz widać te same wiersze. Siatka trzyma je w parametrze `tables` pod swoim `id`, pod nazwami z TanStack Table. Tak wygląda druga strona opłaconych zamówień, od najmniejszej kwoty:
+
+```json
+{
+  "orders": {
+    "columnFilters": [{ "id": "status", "value": ["paid"] }],
+    "pagination": { "pageIndex": 1, "pageSize": 10 },
+    "sorting": [{ "desc": false, "id": "totalAmount" }]
+  }
+}
+```
+
+- Standardowy widok niczego nie zostawia w adresie. `pagination` pojawia się dopiero od drugiej strony, razem z rozmiarem strony, więc link pokazuje te same wiersze także administratorowi, który wybrał inny rozmiar. Zostaje też, gdy ten administrator wróci na pierwszą stronę.
+- `knownView` (`src/integrations/tanstack-table/table.view.ts`) pomija każdą kolumnę, każde sortowanie i każdą wartość filtra, których siatka nie zna, a strona za ostatnią otwiera ostatnią, więc stary albo błędnie wpisany link i tak pokazuje wiersze.
+- Każda zmiana zastępuje wpis w historii przeglądarki, więc przycisk wstecz opuszcza stronę, zamiast cofać filtry jeden po drugim.
+- Trasa albo layout nad nią deklaruje parametr przez `tables: searchParamsZodSchemas.tables()`: `/admin` dla każdej strony panelu, a `licenseZodSchemas.licenseSearch` dla urządzeń na `/app/license`.
+
 ## Układ
 
-Administrator zmienia układ siatki, a przeglądarka zapisuje go w jednym pliku cookie na siatkę, nazwanym od `id` siatki (`src/integrations/tanstack-table/table.preferences.ts`): które kolumny są widoczne, ich kolejność, które są przypięte, ich szerokości, gęstość wierszy i rozmiar strony. Serwer odczytuje ten plik cookie, więc już pierwsze renderowanie pokazuje zapisany układ, a hydratacja niczego nie zmienia. Trasa, której siatka stronicuje na serwerze, wczytuje z góry pierwszą stronę z `dataGridPageSize(id)`, tak jak `/admin/courses`, więc przeglądarka nie prosi ponownie o wiersze po załadowaniu strony. Wyszukiwanie, filtry, sortowanie i zaznaczenie nie są zapisywane. Przywróć układ przywraca wartości domyślne i usuwa plik cookie. Układ, którego wartość w pliku cookie przekroczyłaby `TABLE.COOKIE.MAX_VALUE_LENGTH` znaków albo którego przeglądarka nie chce zapisać, zostaje zachowany tylko do końca wizyty.
+Administrator zmienia układ siatki, a przeglądarka zapisuje go w jednym pliku cookie na siatkę, nazwanym od `id` siatki (`src/integrations/tanstack-table/table.preferences.ts`): które kolumny są widoczne, ich kolejność, które są przypięte, ich szerokości, gęstość wierszy i rozmiar strony. Serwer odczytuje ten plik cookie, więc już pierwsze renderowanie pokazuje zapisany układ, a hydratacja niczego nie zmienia. Trasa, której siatka stronicuje na serwerze, wczytuje z góry wiersze, o które prosi adres, w zapisanym rozmiarze strony, tak jak `/admin/courses` przez `addressRequest`, więc przeglądarka nie prosi ponownie o wiersze po załadowaniu strony. Wyszukiwanie, filtry, sortowanie i strona są za to w adresie ([Widok w adresie](#view)), a zaznaczenie nie jest zapisywane. Przywróć układ przywraca wartości domyślne i usuwa plik cookie. Układ, którego wartość w pliku cookie przekroczyłaby `TABLE.COOKIE.MAX_VALUE_LENGTH` znaków albo którego przeglądarka nie chce zapisać, zostaje zachowany tylko do końca wizyty.
 
 - **Menu Kolumny.** Pokazuje i ukrywa każdą kolumnę, którą można ukryć.
 - **Menu kolumny.** Przycisk ⋮ każdego nagłówka sortuje rosnąco lub malejąco, czyści sortowanie, przypina kolumnę do lewej lub prawej, odpina ją, przesuwa ją o jedno miejsce w lewo lub w prawo w obrębie jej strony i ją ukrywa.

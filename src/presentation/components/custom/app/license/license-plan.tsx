@@ -9,7 +9,9 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import { LicenseManagement } from "~/src/presentation/components/custom/app/license/license-management"
 import { LicensePurchase } from "~/src/presentation/components/custom/app/license/license-purchase"
 
-const route = getRouteApi("/app/license")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.APP.LICENSE)
 
 export const LicensePlan = (): JSX.Element | undefined => {
   const { checkoutId } = route.useSearch()

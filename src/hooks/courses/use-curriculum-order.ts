@@ -12,7 +12,9 @@ import { reorderCurriculumMutation } from "~/src/modules/course/use-cases/reorde
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
-const route = getRouteApi("/admin/courses/$courseId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.COURSES.COURSE)
 
 export const useCurriculumOrder = () => {
   const queryClient = useQueryClient()
@@ -20,14 +22,14 @@ export const useCurriculumOrder = () => {
 
   const { courseId } = route.useParams()
 
-  const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
+  const current = useSuspenseQuery(courseEditorQuery({ courseId })).data
 
   const unsaved = useMutationState({
     filters: { mutationKey: COURSE.MUTATION_KEYS.REORDER_CURRICULUM, status: "pending" },
     select: (mutation) => courseZodSchemas.reorderCurriculum.parse(mutation.state.variables),
   }).findLast((move) => move.courseId === courseId)
 
-  const chapters = unsaved ? curriculumInOrder({ chapters: data.chapters, order: unsaved.chapters }) : data.chapters
+  const chapters = unsaved ? curriculumInOrder({ chapters: current.chapters, order: unsaved.chapters }) : current.chapters
 
   const save = useMutation(
     courseEditorMutation({

@@ -109,7 +109,7 @@ const SERVED_FILES = [
   "/images/logo.png",
 ]
 
-const PAGES = [ROUTES.HOME, ROUTES.DOCS.INDEX, ROUTES.COURSES, "/pl-PL/docs/getting-started"]
+const PAGES = [ROUTES.HOME, ROUTES.DOCS.INDEX, ROUTES.COURSES.INDEX, "/pl-PL/docs/getting-started"]
 
 describe("the bindings cloudflare.config.ts declares", () => {
   it("declares every binding, secret and variable the Worker reads from env", () => {

@@ -14,7 +14,7 @@ import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 describe("admin layout", () => {
-  it.each([ROUTES.ADMIN.INDEX, ROUTES.ADMIN.ORDERS])(
+  it.each([ROUTES.ADMIN.INDEX, ROUTES.ADMIN.ORDERS.INDEX])(
     "draws the sidebar, the breadcrumbs and a wordmark that links to the home page at %s",
     async (path) => {
       await renderPage({ account: { role: AUTH.ROLE.ADMIN }, path, seed: seedAdminQueries })

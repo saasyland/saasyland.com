@@ -7,7 +7,9 @@ import { useBlogAuthor } from "~/src/hooks/blog/use-blog-author"
 
 import { PostMetaDate } from "~/src/presentation/components/custom/blog/post-meta-date"
 
-const route = getRouteApi("/_site/_marketing/blog/$")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.POST)
 
 const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'/''] last:after:hidden"
 

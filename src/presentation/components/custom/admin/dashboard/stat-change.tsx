@@ -7,19 +7,19 @@ import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
-import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 
+import { useDashboardPeriod } from "~/src/hooks/admin/use-dashboard-period"
 import { useFormat } from "~/src/hooks/intl/use-format"
 
 interface StatChangeProps {
   readonly current: number
-  readonly period: TimeSeries["period"]
   readonly previous: number
 }
 
-export const StatChange = ({ current, period, previous }: StatChangeProps): JSX.Element => {
+export const StatChange = ({ current, previous }: StatChangeProps): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.change")
   const format = useFormat()
+  const period = useDashboardPeriod()
   const days = TIME_SERIES.RANGE_BUCKETS[period].count
 
   if (previous === 0) {

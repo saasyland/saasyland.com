@@ -11,6 +11,8 @@ import { packageManagerExecutable } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { listenLocally } from "~/src/lib/testing/lib/local-http-server"
 
+import { ROUTES } from "~/src/routes"
+
 vi.mock(import("node:child_process"), { spy: true })
 
 const ICONS = ".source/site-icons"
@@ -73,7 +75,7 @@ describe("the dev server's site icons", () => {
     finish()
 
     await expect(request("/apple-touch-icon.png")).resolves.toMatchObject({ status: HTTP.STATUS.NOT_FOUND })
-    await expect(request("/robots.txt")).resolves.toMatchObject({ status: HTTP.STATUS.NOT_FOUND })
+    await expect(request(ROUTES.ROBOTS_TXT)).resolves.toMatchObject({ status: HTTP.STATUS.NOT_FOUND })
   })
 
   it("pass a file they cannot read to the dev server's error handler", async () => {

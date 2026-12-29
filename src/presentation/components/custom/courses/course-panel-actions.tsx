@@ -11,6 +11,8 @@ import { useCoursePage } from "~/src/hooks/courses/use-course-page"
 import { CoursePanelUnlock } from "~/src/presentation/components/custom/courses/course-panel-unlock"
 import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
+import { ROUTES } from "~/src/routes"
+
 export const CoursePanelActions = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.course")
   const page = useCoursePage()
@@ -26,7 +28,7 @@ export const CoursePanelActions = (): JSX.Element | undefined => {
           <CtaLink
             variant={hasLockedLessons ? "secondary" : "primary"}
             params={{ course: page.course.slug, lesson: next.slug }}
-            to="/courses/$course/$lesson"
+            to={ROUTES.COURSES.LESSON}
           >
             <Play aria-hidden className="size-3.5 fill-current" strokeWidth={0} />
             {lessons.some((lesson) => lesson.completed) ? t("continue", { title: next.title }) : t("start")}

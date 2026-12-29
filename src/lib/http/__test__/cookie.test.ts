@@ -6,6 +6,8 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { readCookie, serializeCookie } from "~/src/lib/http/cookie"
 
+import { ROUTES } from "~/src/routes"
+
 describe("the cookies of a request and a response", () => {
   it.each([undefined, null, "", "other=one", "broken", "=empty-key", "locale=%E0%A4%A"])(
     "ignores absent or invalid cookies: %s",
@@ -34,7 +36,7 @@ describe("the cookies of a request and a response", () => {
     expect(
       serializeCookie({
         name: "locale",
-        options: { httpOnly: true, maxAge: 0, path: "/app", sameSite: HTTP.SAME_SITE.STRICT, secure: false },
+        options: { httpOnly: true, maxAge: 0, path: ROUTES.APP.INDEX, sameSite: HTTP.SAME_SITE.STRICT, secure: false },
         value: "x",
       }),
     ).toBe("locale=x; Path=/app; Max-Age=0; SameSite=Strict; HttpOnly")

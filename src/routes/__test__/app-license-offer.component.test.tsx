@@ -250,7 +250,7 @@ describe("a tier chosen on the pricing page", () => {
   })
 
   it("carries the page the buyer came from, such as a lesson, into the checkout", async () => {
-    const lesson = `${ROUTES.COURSES}/the-walkthrough/billing`
+    const lesson = `${ROUTES.COURSES.INDEX}/the-walkthrough/billing`
     const path = `${ROUTES.APP.LICENSE}?tier=${LICENSE.TIER.COMPLETE}&redirect=${encodeURIComponent(lesson)}`
     const { user } = await renderWithoutLicense({ path })
 

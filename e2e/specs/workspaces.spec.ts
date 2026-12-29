@@ -52,7 +52,7 @@ for (const preference of PREFERENCES) {
       route.request().resourceType() === "script" ? route.fulfill({ body: "", contentType: "text/javascript" }) : route.continue(),
     )
     await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: page.request })
-    for (const path of ["/app", "/admin"]) {
+    for (const path of [ROUTES.APP.INDEX, ROUTES.ADMIN.INDEX]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(new RegExp(`${path}/?$`, "u"))
       await expect(page.locator("body")).toHaveAttribute("data-theme-before-body", preference.expected)
@@ -149,7 +149,7 @@ test("customer can sign in and load the permitted workspace", async ({ authPage,
   })
 
   await test.step("the admin console sends the customer back to the workspace", async () => {
-    const { tab } = await openInNewTab({ context, path: "/admin" })
+    const { tab } = await openInNewTab({ context, path: ROUTES.ADMIN.INDEX })
     await expect(tab).toHaveURL(APP_HOME)
     await tab.close()
   })
@@ -246,7 +246,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
     await expect(page).toHaveURL(/\/auth\/sign-in$/u)
     await appPage.waitForAppReady()
     await expect(authPage.signInSubmitButton()).toBeEnabled()
-    for (const path of ["/app", "/app/settings"]) {
+    for (const path of [ROUTES.APP.INDEX, ROUTES.APP.SETTINGS.INDEX]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent(path)}`)
       await appPage.waitForAppReady()

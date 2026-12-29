@@ -4,7 +4,9 @@ import { getRouteApi } from "@tanstack/react-router"
 
 import { RecentPostsList } from "~/src/presentation/components/custom/blog/recent-posts-list"
 
-const route = getRouteApi("/_site/_marketing/blog/")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.INDEX)
 
 export const RecentPosts = (): JSX.Element | undefined => {
   const { latest } = route.useLoaderData()

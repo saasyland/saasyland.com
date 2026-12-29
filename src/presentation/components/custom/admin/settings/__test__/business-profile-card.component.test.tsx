@@ -27,6 +27,7 @@ import { BusinessProfileCard } from "~/src/presentation/components/custom/admin/
 import validations from "~/messages/en-US/business-profile.validations.json"
 import errors from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.settings.json"
+import { ROUTES } from "~/src/routes"
 
 const mocks = vi.hoisted(() => ({
   remove: vi.fn<NonNullable<typeof removeBusinessLogoMutation.mutationFn>>(),
@@ -62,7 +63,7 @@ const renderCard = ({
   const ui = card === "logo" ? <BusinessLogoCard /> : <BusinessProfileCard />
 
   return {
-    ...renderAdmin({ path: "/admin/settings", queryClient, ui }),
+    ...renderAdmin({ path: ROUTES.ADMIN.SETTINGS, queryClient, ui }),
     invalidateQueries,
     user: userEvent.setup({ delay: null }),
   }

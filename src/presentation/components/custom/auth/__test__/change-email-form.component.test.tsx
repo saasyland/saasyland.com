@@ -21,6 +21,7 @@ import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/chang
 import changeEmailMessages from "~/messages/en-US/components.custom.change-email-form.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
+import { routeTree } from "~/src/routeTree.gen"
 
 type Changed = Awaited<ReturnType<NonNullable<typeof changeEmailMutation.mutationFn>>>
 
@@ -53,7 +54,7 @@ const renderForm = ({
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
   renderWithRouter({
     queryClient,
-    router: createTestRouter({ path }),
+    router: createTestRouter({ path, routeTree }),
     ui: (
       <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
         <ChangeEmailForm onDone={onDone} />

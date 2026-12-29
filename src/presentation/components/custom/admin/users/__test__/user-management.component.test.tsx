@@ -35,11 +35,13 @@ import { present } from "~/src/lib/testing/lib/present"
 
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/fixtures/auth"
+import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
+import { ROUTES } from "~/src/routes"
 
 vi.mock(import("~/src/lib/files/download"), { spy: true })
 
@@ -90,7 +92,7 @@ const FORBIDDEN = new AppError(ERROR_CODES.FORBIDDEN)
 const renderUsers = ({ signedInAs = "admin", users = [ada] }: { readonly signedInAs?: string; readonly users?: User["select"][] } = {}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ id: signedInAs, role: AUTH.ROLE.ADMIN }))
-  queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: users, total: users.length })
+  queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: users, total: users.length })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   const Page = present(UsersRoute.options.component)
@@ -139,7 +141,7 @@ beforeEach(() => {
 describe("admin user management", () => {
   it("shows when each account was created and updated in the admin's own time zone, labelled, beside the account's zone", async () => {
     const queryClient = adminQueryClient()
-    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [ada], total: 1 })
+    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: [ada], total: 1 })
 
     const Page = present(UsersRoute.options.component)
 
@@ -205,6 +207,7 @@ describe("admin user management", () => {
     const { queryClient, user } = renderUsers({ users })
     queryClient.setQueryData(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, {
       pendingVerification: 0,
+      readAt: fixtureDate,
       rows: users,
       total: users.length,
     })
@@ -309,7 +312,7 @@ describe("adding a user", () => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
 
-    expect(router.state.location.pathname).toBe("/admin")
+    expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
     expect(invalidateQueries).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog")).toBeVisible()
   })
@@ -444,7 +447,7 @@ describe("impersonating a user", () => {
       )
     })
 
-    expect(router.state.location.pathname).toBe("/app")
+    expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
     expect(impersonate).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
     expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
   })
@@ -462,7 +465,7 @@ describe("impersonating a user", () => {
     })
 
     expect(removeUserDataMock).not.toHaveBeenCalled()
-    expect(router.state.location.pathname).toBe("/admin")
+    expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
   })
 })
 
@@ -561,7 +564,7 @@ describe("deleting a user", () => {
     })
 
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
-    expect(router.state.location.pathname).toBe("/admin")
+    expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 
@@ -645,15 +648,17 @@ describe("server user pagination", () => {
   it("requests another server page and resets to page one when sorting changes", async () => {
     const queryClient = adminQueryClient()
     const firstPage = Array.from({ length: 10 }, (_, index) => adminUser({ id: `first-${index}`, name: `Member ${index}` }))
-    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: firstPage, total: 11 })
+    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: firstPage, total: 11 })
     queryClient.setQueryData(getUsersPageQuery({ pageIndex: 1 }).queryKey, {
       pendingVerification: 0,
+      readAt: fixtureDate,
       rows: [adminUser({ name: "Last member" })],
       total: 11,
     })
     for (const desc of [false, true]) {
       queryClient.setQueryData(getUsersPageQuery({ sorting: [{ desc, id: "user" }] }).queryKey, {
         pendingVerification: 0,
+        readAt: fixtureDate,
         rows: [adminUser({ name: "Sorted member" })],
         total: 11,
       })

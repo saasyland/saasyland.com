@@ -95,7 +95,7 @@ const OrdersPage = (): JSX.Element => {
 }
 ```
 
-З `data` сітка шукає, фільтрує, сортує й ділить рядки на сторінки в браузері. З `query` вона надсилає `{ filters, pageIndex, pageSize, search, sorting }`, а все це робить сервер.
+З `data` сітка шукає, фільтрує, сортує й ділить рядки на сторінки в браузері. З `query` вона надсилає `{ filters, pageIndex, pageSize, search, sorting }`, а все це робить сервер. В обох випадках сітка тримає пошук, фільтри, сортування і сторінку в адресі під своїм `id` ([Вигляд в адресі](/docs/ui/data-grid#view)). Кожна сторінка під `/admin` до цього готова; маршрут в іншому місці оголошує `tables: searchParamsZodSchemas.tables()` у своєму `validateSearch`.
 
 ## 3. Прочитайте запит на сервері
 
@@ -122,7 +122,22 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 `paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` і `paginationZodSchemas.sorting` беруться з `src/modules/_core/zod/pagination.ts`, обмеження `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` та `PAGINATION.MAX_FILTER_VALUES` — з `src/modules/_core/constants/pagination.ts`, а `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` і `fieldsZodSchemas.dateRange` — з `src/modules/_core/zod/fields.ts`. Сітка використовує ті самі обмеження, тож поле пошуку приймає <RepositoryFact name="dataGridSearchMaxLength" /> символів, а сітка сортує щонайбільше за <RepositoryFact name="dataGridMaxSortedColumns" /> колонками. `getOrders` перетворює кожен фільтр на SQL; діапазон грошових сум порівнює кожне замовлення в його власній валюті через `inMinorUnits`.
 
-Завантажте першу сторінку заздалегідь у loader маршруту через `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; перший запит сітки після парсингу дає той самий ключ запиту.
+Рядки, яких просить адреса, завантажте заздалегідь у loader маршруту. `addressRequest` будує з адреси та збереженого розміру сторінки той самий запит, який сітка надсилає першим, тож обидва мають однаковий ключ запиту для кожної адреси, яку записує сітка. `/admin` кладе вигляд у контекст, тож loader виконується лише під час відкриття сторінки, а кожен наступний вигляд завантажує сітка:
+
+```tsx title="src/routes/admin.orders.index.tsx"
+export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission({ order: ["read"] }),
+  component: OrdersPage,
+
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
+    await Promise.all([
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+    ])
+  },
+```
 
 ## 4. Відобразіть її у скелетоні
 

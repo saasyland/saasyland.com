@@ -26,14 +26,15 @@ Better Auth speichert Benutzer, Konten, Sitzungen und Verifizierungstokens über
 
 ## Routen-Guards
 
-| Guard                | Verwendet von                    | Verhalten                                                                                             |
-| -------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `requireSignedIn`    | `/app`                           | Leitet ohne Sitzung zur Anmeldung weiter, mit der Seite als `redirect`, und gibt die Sitzung zurück   |
-| `requireAdmin`       | `/admin`                         | Verlangt zusätzlich die Berechtigung `admin: ["access"]`, sonst Weiterleitung zu `/app`               |
-| `requirePermission`  | Jede Admin-Seite                 | Verlangt das eigene Statement der Seite, sonst Weiterleitung zu `/admin`                              |
-| `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Schickt angemeldete Benutzer zu `redirect` oder je nach Rolle zu `/admin` oder `/app`                 |
-| `redirectAfterAuth`  | `/auth/callback`                 | Verlangt eine Sitzung und leitet dann zu `redirect` oder in den Bereich der jeweiligen Rolle weiter   |
-| `redirectIfVerified` | `/auth/verify-email`             | Schickt eine Sitzung mit bestätigter Adresse zu `redirect` oder je nach Rolle zu `/admin` oder `/app` |
+| Guard                        | Verwendet von                        | Verhalten                                                                                                                                                  |
+| ---------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireSignedIn`            | `/app`                               | Leitet ohne Sitzung zur Anmeldung weiter, mit der Seite als `redirect`, und gibt die Sitzung zurück                                                        |
+| `requireAdmin`               | `/admin`, `/preview/landing`         | Leitet außerdem ohne die Berechtigung `admin: ["access"]` zu `/app` weiter, und Mitarbeiter ohne Zwei-Faktor-Authentifizierung zu `/auth/two-factor-setup` |
+| `requirePermission`          | Jede Admin-Seite, `/preview/landing` | Verlangt das eigene Statement der Seite, sonst Weiterleitung zu `/admin`                                                                                   |
+| `requireStaffTwoFactorSetup` | `/auth/two-factor-setup`             | Verlangt eine Sitzung und schickt Benutzer, die keine Zwei-Faktor-Einrichtung brauchen, zu `redirect` oder je nach Rolle zu `/admin` oder `/app`           |
+| `redirectIfSignedIn`         | `/auth/sign-in`, `/auth/sign-up`     | Schickt angemeldete Benutzer zu `redirect` oder je nach Rolle zu `/admin` oder `/app`                                                                      |
+| `redirectAfterAuth`          | `/auth/callback`                     | Verlangt eine Sitzung und leitet dann zu `redirect` oder in den Bereich der jeweiligen Rolle weiter                                                        |
+| `redirectIfVerified`         | `/auth/verify-email`                 | Schickt eine Sitzung mit bestätigter Adresse zu `redirect` oder je nach Rolle zu `/admin` oder `/app`                                                      |
 
 Die Guards laden die Sitzung über den Query-Cache und entfernen, wenn sich der angemeldete Benutzer ändert, mit `removeUserData` aus `auth.session.ts` jede zwischengespeicherte Query, die nicht öffentlich ist. Woher sie wissen, wessen Daten der Cache enthält, erklärt [Sitzungen](/docs/features/sessions#cached-data-and-the-signed-in-account).
 

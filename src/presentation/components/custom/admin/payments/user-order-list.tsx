@@ -11,7 +11,9 @@ import { useFormat } from "~/src/hooks/intl/use-format"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const UserOrderList = (): JSX.Element => {
   const t = useTranslations()
@@ -31,7 +33,7 @@ export const UserOrderList = (): JSX.Element => {
           <Link
             className="flex min-w-0 flex-col rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             params={{ orderId: order.id }}
-            to="/admin/orders/$orderId"
+            to={ROUTES.ADMIN.ORDERS.ORDER}
           >
             <span className="truncate font-medium text-foreground">{order.description}</span>
             <span className="text-spec text-muted-foreground">{format.date({ value: order.placedAt })}</span>

@@ -33,5 +33,7 @@ export interface AdminNavigation {
     readonly product?: readonly "read"[]
     readonly user?: readonly "list"[]
   }
-  userTab: SiteNavigation["entry"] & { readonly to: (typeof ROUTES.ADMIN.USERS)[keyof typeof ROUTES.ADMIN.USERS] }
+  userTab: SiteNavigation["entry"] & {
+    readonly to: Exclude<(typeof ROUTES.ADMIN.USERS)[keyof typeof ROUTES.ADMIN.USERS], typeof ROUTES.ADMIN.USERS.USER>
+  }
 }

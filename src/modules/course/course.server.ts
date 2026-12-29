@@ -18,11 +18,12 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { hasLessonAccess, mustConfirmEmail } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.server"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import { isBeingRecorded } from "~/src/modules/lesson/lesson.utils"
 import type { User } from "~/src/modules/user/user.types"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import { video } from "~/src/modules/video/video.schema"
+import { playableVideo } from "~/src/modules/video/video.server"
 
 export const removeCoverObjects = async (cover: string | null): Promise<void> => {
   if (cover) {

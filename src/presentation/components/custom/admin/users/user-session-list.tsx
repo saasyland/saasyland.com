@@ -17,7 +17,9 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { SessionDeviceIcon } from "~/src/presentation/components/custom/settings/session-device-icon"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const UserSessionList = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.profile.sessions")

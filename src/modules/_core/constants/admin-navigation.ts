@@ -30,7 +30,7 @@ export const ADMIN_NAVIGATION: AdminNavigation["navigation"] = {
     { icon: Globe, label: "navigation.auth.command.viewSite", permission: { admin: ["access"] }, to: ROUTES.HOME },
   ],
   DASHBOARD_ACTIONS: [
-    { icon: ReceiptText, label: "navigation.payments.dashboard.orders", permission: { order: ["read"] }, to: ROUTES.ADMIN.ORDERS },
+    { icon: ReceiptText, label: "navigation.payments.dashboard.orders", permission: { order: ["read"] }, to: ROUTES.ADMIN.ORDERS.INDEX },
     {
       icon: UsersRound,
       label: "navigation.payments.dashboard.customers",
@@ -69,7 +69,9 @@ export const ADMIN_NAVIGATION: AdminNavigation["navigation"] = {
       key: NAVIGATION_GROUP.ADMIN.CATALOG,
     },
     {
-      items: [{ icon: ReceiptText, label: "navigation.payments.admin.orders", permission: { order: ["read"] }, to: ROUTES.ADMIN.ORDERS }],
+      items: [
+        { icon: ReceiptText, label: "navigation.payments.admin.orders", permission: { order: ["read"] }, to: ROUTES.ADMIN.ORDERS.INDEX },
+      ],
       key: NAVIGATION_GROUP.ADMIN.SALES,
     },
     {
@@ -91,7 +93,7 @@ export const ADMIN_NAVIGATION: AdminNavigation["navigation"] = {
           permission: { newsletter: ["read"] },
           to: ROUTES.ADMIN.NEWSLETTER.INDEX,
         },
-        { icon: Newspaper, label: "navigation.post-editor.admin.blog", permission: { blog: ["read"] }, to: ROUTES.ADMIN.BLOG },
+        { icon: Newspaper, label: "navigation.post-editor.admin.blog", permission: { blog: ["read"] }, to: ROUTES.ADMIN.BLOG.INDEX },
       ],
       key: NAVIGATION_GROUP.ADMIN.CONTENT,
     },

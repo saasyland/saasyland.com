@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
+import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
@@ -46,9 +46,12 @@ export const Route = createFileRoute("/admin/users/audit-log")({
   beforeLoad: requirePermission({ auditLog: ["read"] }),
   component: AuditLogPage,
 
-  loader: async ({ context }) => {
-    const pageSize = dataGridPageSize(AUDIT_LOG_GRID_ID)
-    await context.queryClient.query({ ...getAuditLogPageQuery({ pageSize }), staleTime: "static" })
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = auditLogZodSchemas.getAuditLog.safeParse(addressRequest({ id: AUDIT_LOG_GRID_ID, tables }))
+
+    if (request.success) {
+      await queryClient.query({ ...getAuditLogPageQuery(request.data), staleTime: "static" })
+    }
   },
 
   head: pageHead,

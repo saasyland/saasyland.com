@@ -5,14 +5,16 @@ import type { Course } from "~/src/modules/course/course.types"
 import { findEditorLesson } from "~/src/modules/course/course.utils"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
-const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.ADMIN.COURSES.LESSON)
 
 export const useEditorLesson = (): Course["editorLesson"] => {
   const { courseId, lessonId } = route.useParams()
 
-  const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
+  const editor = useSuspenseQuery(courseEditorQuery({ courseId })).data
 
-  const lesson = findEditorLesson({ editor: data, lessonId })
+  const lesson = findEditorLesson({ editor, lessonId })
   if (lesson) {
     return lesson
   }

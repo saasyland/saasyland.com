@@ -11,7 +11,9 @@ import { LicenseMachineCount } from "~/src/presentation/components/custom/admin/
 import { LicenseMachineList } from "~/src/presentation/components/custom/admin/users/license-machine-list"
 import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const LicenseMachines = (): JSX.Element | undefined => {
   const t = useTranslations("pages.admin.users.license.activations")

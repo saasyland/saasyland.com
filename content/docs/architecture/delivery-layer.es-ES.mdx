@@ -19,7 +19,7 @@ Las rutas son archivos planos en `src/routes`. Los puntos se convierten en segme
 | `_site.docs.$.tsx`                | `/docs/*`          | Ruta comodín para las páginas de documentación            |
 | `api/auth.$.ts`                   | `/api/auth/*`      | Handler HTTP, sin componente                              |
 
-Los IDs de `createFileRoute("…")` son literales de cadena que mantiene el generador del router, que también escribe `src/routeTree.gen.ts`. Los archivos de las carpetas `__test__` se ignoran. Cada URL tiene una constante en `ROUTES` (`src/routes.ts`) y los enlaces usan `<Link to={ROUTES.X}>`.
+Los IDs de `createFileRoute("…")` son literales de cadena que mantiene el generador del router, que también escribe `src/routeTree.gen.ts`. Los archivos de las carpetas `__test__` se ignoran. Cada página tiene una constante en `ROUTES` (`src/routes.ts`) y los enlaces usan `<Link to={ROUTES.X}>`.
 
 [Archivos de ruta](/docs/conventions/routes) explica cómo se escriben una ruta de página y una ruta de layout: el loader, la guarda, los parámetros de búsqueda y el esqueleto. Los archivos de `src/routes/api` responden a peticiones HTTP y no renderizan nada ([Handlers HTTP de TanStack Start](/docs/architecture/api-layer)). Los loaders de la documentación, del blog y de la landing leen los índices de contenido de `virtual:content-indexes`, archivos bajo `/_build/`, así que no necesitan ninguna función de servidor y se ejecutan en el navegador en una navegación en el cliente (consulta [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 

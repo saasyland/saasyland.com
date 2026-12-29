@@ -51,14 +51,14 @@ test("the post editor lets the admin leave untouched, and asks before unsaved ch
   appPage,
   page,
 }) => {
-  const path = `${ROUTES.ADMIN.BLOG}/e2e-unsaved-${crypto.randomUUID().slice(0, 8)}`
+  const path = `${ROUTES.ADMIN.BLOG.INDEX}/e2e-unsaved-${crypto.randomUUID().slice(0, 8)}`
   const back = backLink({ label: blogMessages.editor.back, page })
   const title = page.getByRole("textbox", { exact: true, name: blogMessages.editor.fields.title })
   await signInAsAdmin(page)
 
   await appPage.open(path)
   await back.click()
-  await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.BLOG))
+  await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.BLOG.INDEX))
 
   await appPage.open(path)
   await expect(page.getByRole("group", { name: blogMessages.editor.fields.body }).getByRole("textbox")).toBeVisible()
@@ -82,7 +82,7 @@ test("the post editor lets the admin leave untouched, and asks before unsaved ch
   await keepEditing({ leave: back, page })
   await expect(title).toHaveValue(EDITED)
   await discardChanges({ leave: back, page })
-  await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.BLOG))
+  await expect(page).toHaveURL(pathOf(ROUTES.ADMIN.BLOG.INDEX))
 })
 
 test("the course editor asks before unsaved details are lost, and lets the admin leave once they are saved", async ({ appPage, page }) => {

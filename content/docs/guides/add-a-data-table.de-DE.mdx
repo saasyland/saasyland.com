@@ -95,7 +95,7 @@ const OrdersPage = (): JSX.Element => {
 }
 ```
 
-Mit `data` sucht, filtert, sortiert und paginiert das Raster die Zeilen im Browser. Mit `query` sendet es `{ filters, pageIndex, pageSize, search, sorting }`, und der Server erledigt all das.
+Mit `data` sucht, filtert, sortiert und paginiert das Raster die Zeilen im Browser. Mit `query` sendet es `{ filters, pageIndex, pageSize, search, sorting }`, und der Server erledigt all das. In beiden Fällen hält das Raster Suche, Filter, Sortierung und Seite unter seiner `id` in der Adresse ([Die Ansicht in der Adresse](/docs/ui/data-grid#view)). Jede Seite unter `/admin` ist darauf vorbereitet; eine Route an anderer Stelle deklariert `tables: searchParamsZodSchemas.tables()` in ihrem `validateSearch`.
 
 ## 3. Die Anfrage auf dem Server lesen
 
@@ -122,7 +122,22 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 `paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` und `paginationZodSchemas.sorting` stammen aus `src/modules/_core/zod/pagination.ts`, die Grenzen `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` und `PAGINATION.MAX_FILTER_VALUES` aus `src/modules/_core/constants/pagination.ts`, `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` und `fieldsZodSchemas.dateRange` aus `src/modules/_core/zod/fields.ts`. Das Raster verwendet dieselben Grenzen, sodass das Suchfeld <RepositoryFact name="dataGridSearchMaxLength" /> Zeichen zulässt und das Raster nach bis zu <RepositoryFact name="dataGridMaxSortedColumns" /> Spalten sortiert. `getOrders` übersetzt jeden Filter in SQL; ein Bereich von Geldbeträgen vergleicht jede Bestellung mit `inMinorUnits` in ihrer eigenen Währung.
 
-Die erste Seite im Route-Loader mit `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })` vorab laden; die erste Anfrage des Rasters wird zum selben Query-Key geparst.
+Die Zeilen, nach denen die Adresse fragt, im Loader der Route vorab laden. `addressRequest` baut aus der Adresse und der gespeicherten Seitengröße dieselbe Anfrage, die das Raster als erste stellt, sodass beide für jede Adresse, die das Raster schreibt, denselben Query-Key haben. `/admin` legt die Ansicht in den Kontext. So läuft der Loader nur beim Öffnen der Seite, und jede spätere Ansicht lädt das Raster:
+
+```tsx title="src/routes/admin.orders.index.tsx"
+export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission({ order: ["read"] }),
+  component: OrdersPage,
+
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
+    await Promise.all([
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+    ])
+  },
+```
 
 ## 4. Im Skeleton spiegeln
 

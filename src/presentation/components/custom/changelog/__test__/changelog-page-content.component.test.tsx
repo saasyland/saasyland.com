@@ -20,6 +20,7 @@ import { createTestRouter } from "~/src/lib/testing/render/render"
 import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
 
 import changelogPageMessages from "~/messages/en-US/components.custom.changelog-page.json"
+import { ROUTE_IDS } from "~/src/routes"
 
 const PATH = "en-US/2.mdx"
 const PAGE = {
@@ -63,7 +64,7 @@ const renderPage = (path: string) => {
     component: ChangelogPage,
     getParentRoute: () => rootRoute,
     loader: () => ({ ...PAGE, path }),
-    path: "/_site/docs/project/changelog/page/$page",
+    path: ROUTE_IDS.DOCS.PROJECT.CHANGELOG.PAGE,
   })
 
   return render(

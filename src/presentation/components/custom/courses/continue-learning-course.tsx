@@ -20,8 +20,8 @@ export const ContinueLearningCourse = (): JSX.Element => {
   const t = useTranslations("components.custom.continue-learning")
   const format = useFormat()
 
-  const { data, dataUpdatedAt } = useSuspenseQuery(currentCoursesQuery({ locale: getCurrentLocale() }))
-  const opened = lastOpenedCourse(data.courses)
+  const { courses, readAt } = useSuspenseQuery(currentCoursesQuery({ locale: getCurrentLocale() })).data
+  const opened = lastOpenedCourse(courses)
 
   if (opened) {
     const { course, openedAt } = opened
@@ -43,7 +43,7 @@ export const ContinueLearningCourse = (): JSX.Element => {
           </div>
           <Progress className="gap-2 **:data-[slot=progress-indicator]:bg-ring" maxValue={course.lessons} value={course.completed}>
             <ProgressLabel className="text-spec font-normal text-muted-foreground">
-              {t("progress", { completed: course.completed, opened: format.relativeTime(openedAt, dataUpdatedAt), total: course.lessons })}
+              {t("progress", { completed: course.completed, opened: format.relativeTime(openedAt, readAt), total: course.lessons })}
             </ProgressLabel>
           </Progress>
         </div>

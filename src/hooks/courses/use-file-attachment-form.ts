@@ -18,7 +18,9 @@ import { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/
 import { useFormLanguages } from "~/src/hooks/forms/use-form-languages"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
-const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.ADMIN.COURSES.LESSON)
 
 export const useFileAttachmentForm = () => {
   const t = useTranslations("pages.admin.courses.materials")

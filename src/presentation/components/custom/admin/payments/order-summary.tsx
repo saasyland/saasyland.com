@@ -16,7 +16,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src
 import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 
-const route = getRouteApi("/admin/orders/$orderId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ORDERS.ORDER)
 
 export const OrderSummary = (): JSX.Element => {
   const t = useTranslations()

@@ -3,6 +3,7 @@ import { STACK_DEFAULTS } from "@saasyland/stack"
 import { API_ENDPOINT } from "@saasyland/stack/api"
 import assert from "node:assert/strict"
 
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
@@ -22,7 +23,7 @@ import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibi
 import { expect, expireCookieCache, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { cardTitled, detailOf } from "~/e2e/fixtures/cards"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
-import { filterByOption, gridOf } from "~/e2e/fixtures/data-grid"
+import { expectViewInAddress, filterByOption, gridOf } from "~/e2e/fixtures/data-grid"
 import { FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
 import { expectPasswordChangedEmail } from "~/e2e/fixtures/emails"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
@@ -56,7 +57,7 @@ const addUser = async ({
   readonly page: Page
 }): Promise<E2e["createdUser"]> => {
   const email = `managed.${crypto.randomUUID()}@example.test`
-  await appPage.open("/admin/users/all")
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
   await page.getByRole("button", { exact: true, name: "Add user" }).click()
   const dialog = page.getByRole("dialog", { name: "Add user" })
   await dialog.getByRole("textbox", { name: "Name" }).fill(name)
@@ -289,7 +290,7 @@ test("admin impersonates a customer and stops impersonating", async ({ appPage, 
   await banner.getByRole("button", { name: "Stop impersonating" }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/users/${id}$`, "u"))
   await expect(page.getByRole("heading", { level: 2, name: "Impersonated Customer" })).toBeVisible()
-  await appPage.open("/app")
+  await appPage.open(ROUTES.APP.INDEX)
   await expect(page.getByRole("region", { exact: true, name: "Impersonation" })).toHaveCount(0)
 })
 
@@ -552,7 +553,7 @@ test.describe("a browser whose clock and time zone are not the server's", () => 
     page.on("pageerror", (error) => errors.push(error.message))
     await page.clock.setSystemTime(BROWSER_TIME)
     await signInAsAdmin(page)
-    await appPage.open("/admin")
+    await appPage.open(ROUTES.ADMIN.INDEX)
 
     const response = await page.goto(`/admin/users/${TEST_ADMIN.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const html = (await response?.text()) ?? ""
@@ -575,4 +576,19 @@ test("a user who does not exist answers 404 with the not-found page and its titl
   await expect(page).toHaveTitle(buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }))
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", SEO.ROBOTS.NOINDEX)
   await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
+})
+
+test("the users table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+
+    filter: (grid) => filterByOption({ column: headers.role, grid, option: usersMessages.filters.role.options[AUTH.ROLE.CUSTOMER] }),
+
+    label: usersMessages.table.label,
+    page,
+    path: ROUTES.ADMIN.USERS.ALL,
+    search: "licensee",
+    sortedColumn: headers.user,
+  })
 })

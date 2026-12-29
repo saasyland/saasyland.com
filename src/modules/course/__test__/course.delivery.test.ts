@@ -149,10 +149,10 @@ describe(serveCourseSitemap, () => {
 
     await expect(readSitemap()).resolves.toStrictEqual(
       Object.fromEntries([
-        ...inEveryLocale({ lastmod: "2026-04-01", pathname: ROUTES.COURSES }),
-        ...inEveryLocale({ lastmod: "2026-01-15", pathname: `${ROUTES.COURSES}/one-off` }),
-        ...inEveryLocale({ lastmod: "2026-04-01", pathname: `${ROUTES.COURSES}/the-walkthrough` }),
-        ...inEveryLocale({ lastmod: "2026-03-01", pathname: `${ROUTES.COURSES}/the-walkthrough/boundaries` }),
+        ...inEveryLocale({ lastmod: "2026-04-01", pathname: ROUTES.COURSES.INDEX }),
+        ...inEveryLocale({ lastmod: "2026-01-15", pathname: `${ROUTES.COURSES.INDEX}/one-off` }),
+        ...inEveryLocale({ lastmod: "2026-04-01", pathname: `${ROUTES.COURSES.INDEX}/the-walkthrough` }),
+        ...inEveryLocale({ lastmod: "2026-03-01", pathname: `${ROUTES.COURSES.INDEX}/the-walkthrough/boundaries` }),
       ]),
     )
   })
@@ -165,7 +165,7 @@ describe(serveCourseSitemap, () => {
       .where(eq(lesson.id, LESSON_IDS.PREVIEW))
 
     await expect(readSitemap()).resolves.toMatchObject(
-      Object.fromEntries(inEveryLocale({ lastmod: "2026-05-01", pathname: `${ROUTES.COURSES}/the-walkthrough/boundaries` })),
+      Object.fromEntries(inEveryLocale({ lastmod: "2026-05-01", pathname: `${ROUTES.COURSES.INDEX}/the-walkthrough/boundaries` })),
     )
   })
 

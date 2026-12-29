@@ -6,7 +6,9 @@ import { CheckoutNotice } from "~/src/presentation/components/custom/app/license
 import { ComparedTiers } from "~/src/presentation/components/custom/app/license/compared-tiers"
 import { LicenseTiers } from "~/src/presentation/components/custom/app/license/license-tiers"
 
-const route = getRouteApi("/app/license")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.APP.LICENSE)
 
 export const OfferedTiers = (): JSX.Element => {
   const hasChosenTier = route.useSearch({ select: ({ tier }) => Boolean(tier) })

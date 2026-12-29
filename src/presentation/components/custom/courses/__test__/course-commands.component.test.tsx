@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COURSE } from "~/src/modules/course/course.constants"
+import { COURSES_READ_AT, currentCourse } from "~/src/modules/course/__test__/fixtures/current-course"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
@@ -15,36 +15,22 @@ import { renderAppPalette } from "~/src/presentation/components/custom/app/__tes
 
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
 import courseCommandsMessages from "~/messages/en-US/components.custom.course-commands.json"
-
-const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["currentCourse"] => ({
-  completed: 0,
-  cover: null,
-  createdAt: new Date("2026-10-01T09:00:00.000Z"),
-  icon: COURSE.ICON.BOOK_OPEN,
-  id: "course-1",
-  kind: COURSE.KIND.COURSE,
-  lastOpenedAt: undefined,
-  lessons: 6,
-  level: COURSE.LEVEL.BEGINNER,
-  locked: 0,
-  next: { slug: "first-lesson", title: "First lesson" },
-  slug: "the-walkthrough",
-  summary: "How it works.",
-  title: "The walkthrough",
-  ...overrides,
-})
+import { ROUTES } from "~/src/routes"
 
 const withCourses =
   (courses: readonly Course["currentCourse"][]) =>
   (queryClient: QueryClient): void => {
-    queryClient.setQueryData(currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey, { courses: [...courses] })
+    queryClient.setQueryData(currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey, {
+      courses: [...courses],
+      readAt: COURSES_READ_AT,
+    })
   }
 
-const FINISHED = courseOf({ lastOpenedAt: new Date("2026-12-11T09:00:00.000Z"), next: undefined })
+const FINISHED = currentCourse({ lastOpenedAt: new Date("2026-12-11T09:00:00.000Z"), next: undefined })
 
 const COURSES = [
-  courseOf({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z"), slug: "older", title: "Older course" }),
-  courseOf({ lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") }),
+  currentCourse({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z"), slug: "older", title: "Older course" }),
+  currentCourse({ lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") }),
 ]
 
 describe("courses in the workspace palette", () => {
@@ -61,7 +47,7 @@ describe("courses in the workspace palette", () => {
     ])
 
     await user.hover(present(items[0]))
-    const lesson = { params: { course: "the-walkthrough", lesson: "first-lesson" }, to: "/courses/$course/$lesson" }
+    const lesson = { params: { course: "the-walkthrough", lesson: "first-lesson" }, to: ROUTES.COURSES.LESSON }
 
     expect(preloadRoute).toHaveBeenLastCalledWith(lesson)
 
@@ -75,7 +61,7 @@ describe("courses in the workspace palette", () => {
 
     const course = within(await open()).getByRole("menuitem", { name: /^Older course/u })
     await user.hover(course)
-    const page = { params: { course: "older" }, to: "/courses/$course" }
+    const page = { params: { course: "older" }, to: ROUTES.COURSES.COURSE }
 
     expect(preloadRoute).toHaveBeenLastCalledWith(page)
 

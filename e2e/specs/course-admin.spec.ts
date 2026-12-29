@@ -6,6 +6,7 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
 import { TEST_COURSE, TEST_WORKBOOK } from "~/e2e/data/courses"
+import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { signInAsAdmin } from "~/e2e/fixtures/auth"
 import { expect, test } from "~/e2e/fixtures/course"
@@ -21,6 +22,7 @@ import {
 } from "~/e2e/fixtures/course-admin"
 import {
   chooseRowAction,
+  expectViewInAddress,
   filterByOption,
   filteredEmpty,
   gridMessages,
@@ -65,7 +67,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   await signInAsAdmin(page)
 
   await test.step("create the course", async () => {
-    await appPage.open("/admin/courses")
+    await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
     await page.getByRole("link", { name: "New course" }).click()
     await expect(page.getByRole("heading", { level: 1, name: "New course" })).toBeVisible()
     await fillCourse({ draftCourse: { slug: courseSlug, title: "Shipping the first release" }, page })
@@ -133,7 +135,7 @@ test("an administrator translates a course from one language control and visitor
 }) => {
   const languages = labels.components.formLanguages
   await signInAsAdmin(page)
-  await appPage.open("/admin/courses/create")
+  await appPage.open(ROUTES.ADMIN.COURSES.CREATE)
   await fillCourse({ draftCourse: { slug: courseSlug, title: "Shipping the first release" }, page })
 
   await test.step("write the title and the summary in Polish", async () => {
@@ -175,7 +177,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
   await signInAsAdmin(page)
 
   await test.step("create the course with an outcome", async () => {
-    await appPage.open("/admin/courses/create")
+    await appPage.open(ROUTES.ADMIN.COURSES.CREATE)
     await fillCourse({ draftCourse: { slug: courseSlug, title: "Materials and recordings" }, page })
     await choose({ label: "Level", option: "Intermediate", scope: page.locator("form") })
     await page.getByRole("button", { name: "Add an outcome" }).click()
@@ -318,7 +320,9 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
     await firstPaint.close()
   })
 
-  await test.step("the layout stays after a reload, and a search then asks the server once", async () => {
+  await test.step("the layout and the search stay after a reload, and a new search then asks the server once", async () => {
+    const word = "walkthrough"
+    const search = page.getByRole("searchbox", { name: coursesMessages.table.search })
     const serverFunction = await builtServerFunction(GET_COURSES_FUNCTION)
     const listing = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
     const isListing = (url: string): boolean => new URL(url).pathname === listing
@@ -333,13 +337,15 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
     await waitForHydration(grid)
     await expect(headerNames).toHaveText(arranged)
     await expect(rowsPerPage(grid)).toContainText(String(PAGINATION.PAGE_SIZE.MAX))
+    await expect(search).toHaveValue(TEST_COURSE.slug)
+    await expect(rows).toHaveCount(1)
     const searched = page.waitForResponse((response) => isListing(response.url()))
-    await page.getByRole("searchbox", { name: coursesMessages.table.search }).fill(TEST_COURSE.slug)
+    await search.fill(word)
     await searched
     const [searchRequest] = listed
 
     expect(listed).toHaveLength(1)
-    expect(searchRequest).toContain(TEST_COURSE.slug)
+    expect(searchRequest).toContain(word)
   })
 
   await test.step("reset the layout", async () => {
@@ -353,5 +359,19 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
       headers.updated,
       gridMessages.actions.header,
     ])
+  })
+})
+
+test("the courses table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  const { headers } = coursesMessages.table
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: headers.status, grid, option: coursesMessages.form.statuses.draft }),
+    label: coursesMessages.title,
+    page,
+    path: ROUTES.ADMIN.COURSES.INDEX,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: headers.updated,
   })
 })

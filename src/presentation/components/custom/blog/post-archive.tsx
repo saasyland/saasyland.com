@@ -10,7 +10,9 @@ import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { PostArchiveList } from "~/src/presentation/components/custom/blog/post-archive-list"
 
-const route = getRouteApi("/_site/_marketing/blog/")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.INDEX)
 
 const TITLE_ID = `${BLOG.ARCHIVE.SECTION_ID}-title`
 

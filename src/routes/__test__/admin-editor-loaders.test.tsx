@@ -25,23 +25,23 @@ const MENU_ENTRIES = [
 ].filter(({ to }) => to.startsWith(ROUTES.ADMIN.INDEX))
 
 const GUARDED_ROUTES = [
-  "/admin",
-  "/admin/analytics",
+  ROUTES.ADMIN.INDEX,
+  ROUTES.ADMIN.ANALYTICS,
   "/admin/blog/",
-  "/admin/blog/$slug",
-  "/admin/courses",
-  "/admin/courses/create",
+  ROUTES.ADMIN.BLOG.POST,
+  ROUTES.ADMIN.COURSES.INDEX,
+  ROUTES.ADMIN.COURSES.CREATE,
   "/admin/discounts/",
-  "/admin/newsletter",
+  ROUTES.ADMIN.NEWSLETTER.INDEX,
   "/admin/newsletter_/compose",
   "/admin/orders/",
-  "/admin/orders/$orderId",
+  ROUTES.ADMIN.ORDERS.ORDER,
   "/admin/products/",
-  "/admin/users",
+  ROUTES.ADMIN.USERS.INDEX,
   "/admin/users/",
-  "/admin/users/$userId",
-  "/admin/users/audit-log",
-  "/admin/users/customers",
+  ROUTES.ADMIN.USERS.USER,
+  ROUTES.ADMIN.USERS.AUDIT_LOG,
+  ROUTES.ADMIN.USERS.CUSTOMERS,
 ]
 
 describe("the admin pages an editor loads", () => {

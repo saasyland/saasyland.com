@@ -18,9 +18,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/com
 import { AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { AccountDeletionLinkMissing } from "~/src/presentation/components/custom/settings/account-deletion-link-missing"
 
-import { ROUTES } from "~/src/routes"
+import { ROUTES, ROUTE_IDS } from "~/src/routes"
 
-const route = getRouteApi("/app/settings_/delete-account")
+const route = getRouteApi(ROUTE_IDS.APP.SETTINGS.DELETE_ACCOUNT)
 
 export const AccountDeletionConfirmation = (): JSX.Element => {
   const t = useTranslations("pages.app.delete-account")

@@ -52,20 +52,20 @@ const pageMarkupAt = ({ Page, path }: { readonly Page: () => JSX.Element; readon
 
 describe("path-aware skeletons", () => {
   it("renders only the layout chrome at /auth/callback, which has no page skeleton", () => {
-    const { container } = renderAuthPending("/auth/callback")
+    const { container } = renderAuthPending(ROUTES.AUTH.CALLBACK)
 
     expect(container.querySelector('[aria-busy="true"]')).toBeNull()
   })
 
   it.each([
-    { Page: SignInPending, path: "/auth/sign-in" },
+    { Page: SignInPending, path: ROUTES.AUTH.SIGN_IN },
     { Page: SignUpPending, path: "/pl-PL/auth/sign-up" },
     { Page: SignUpPending, path: TIER_SIGN_UP },
-    { Page: ForgotPasswordPending, path: "/auth/forgot-password" },
-    { Page: ResetPasswordPending, path: "/auth/reset-password" },
-    { Page: TwoFactorPending, path: "/auth/two-factor" },
-    { Page: TwoFactorSetupPending, path: "/auth/two-factor-setup" },
-    { Page: VerifyEmailPending, path: "/auth/verify-email" },
+    { Page: ForgotPasswordPending, path: ROUTES.AUTH.FORGOT_PASSWORD },
+    { Page: ResetPasswordPending, path: ROUTES.AUTH.RESET_PASSWORD },
+    { Page: TwoFactorPending, path: ROUTES.AUTH.TWO_FACTOR },
+    { Page: TwoFactorSetupPending, path: ROUTES.AUTH.TWO_FACTOR_SETUP },
+    { Page: VerifyEmailPending, path: ROUTES.AUTH.VERIFY_EMAIL },
     { Page: AcceptInvitationPending, path: `/pl-PL${ROUTES.AUTH.INVITE}?token=invitation-token` },
   ])("renders the skeleton of the page at $path", ({ Page, path }) => {
     const page = pageMarkupAt({ Page, path })

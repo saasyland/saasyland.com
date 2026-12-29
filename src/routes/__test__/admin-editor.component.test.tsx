@@ -15,7 +15,7 @@ import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/ren
 import { seedAdminQueries } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
-import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/settings/admin-settings-pending"
+import { SettingsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
 import securityMessages from "~/messages/en-US/auth.security.json"
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
@@ -79,7 +79,7 @@ describe("the admin console of an editor", () => {
     globalThis.localStorage.setItem(
       SEARCH.RECENT_COMMANDS.STORAGE_KEY,
       JSON.stringify([
-        { detail: "", group: "pages", title: "Orders", to: ROUTES.ADMIN.ORDERS },
+        { detail: "", group: "pages", title: "Orders", to: ROUTES.ADMIN.ORDERS.INDEX },
         { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
       ]),
     )
@@ -141,7 +141,7 @@ describe("the admin console of an editor", () => {
     expect(screen.getByRole("heading", { name: securityMessages.name.title })).toBeVisible()
 
     unmount()
-    const { container } = renderSkeleton({ queryClient, ui: <AdminSettingsPending /> })
+    const { container } = renderSkeleton({ queryClient, ui: <SettingsPending /> })
 
     expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(1)
   })

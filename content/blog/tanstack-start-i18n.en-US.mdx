@@ -185,9 +185,12 @@ A SaaS has a lot of copy, and shipping every message of every page to every visi
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
-  loader: async ({ context }) => {
-    const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = courseZodSchemas.getCourses.safeParse(addressRequest({ id: COURSE_GRID_ID, tables }))
+
+    if (request.success) {
+      await queryClient.query({ ...getCoursesPageQuery(request.data), staleTime: "static" })
+    }
   },
 
   head: pageHead,

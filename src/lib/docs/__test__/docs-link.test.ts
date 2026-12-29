@@ -6,7 +6,7 @@ import { ROUTES } from "~/src/routes"
 
 describe("the links to a docs page", () => {
   it("links a docs page through the docs route's splat, so the route tree checks the link", () => {
-    expect(docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)).toStrictEqual({ params: { _splat: "project/roadmap" }, to: "/docs/$" })
+    expect(docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)).toStrictEqual({ params: { _splat: "project/roadmap" }, to: ROUTES.DOCS.PAGE })
   })
 
   it.each([

@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { deLocalizeUrl, getCurrentLocale, localizeUrl } from "~/src/integrations/use-intl/i18n.locale"
 
+import { ROUTES } from "~/src/routes"
+
 vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   const actual = await importOriginal()
 
@@ -27,7 +29,7 @@ describe("the locale in the browser", () => {
     const original = new URL("https://example.com/docs?q=one#heading")
 
     expect(localizeUrl(original).href).toBe("https://example.com/pl-PL/docs?q=one#heading")
-    expect(original.pathname).toBe("/docs")
+    expect(original.pathname).toBe(ROUTES.DOCS.INDEX)
     expect(deLocalizeUrl(new URL("https://example.com/pl-PL/docs?q=one#heading")).href).toBe(original.href)
   })
 })

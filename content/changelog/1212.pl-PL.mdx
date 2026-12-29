@@ -1,0 +1,8 @@
+- Nowość: każda tabela w panelu administracyjnym przechowuje stronę, sortowanie, filtry i wyszukiwanie w adresie. Po odświeżeniu, z udostępnionego linku i po użyciu przycisku wstecz widać te same wiersze, a tabela bez filtrów i sortowania ma czysty adres. Zobacz [Siatka danych](/docs/ui/data-grid#view).
+- Zmieniono: parametry adresów samego serwisu odczytuje i zapisuje wyłącznie router. Każda trasa je deklaruje, a brakujący lub błędny parametr otwiera widok domyślny strony. Zobacz [Przechowywanie stanu strony w adresie URL](/docs/guides/url-state).
+- Zmieniono: każdy test przeglądarkowy działa teraz i w Chromium, i w WebKit. Niektóre działały dotąd tylko w jednej z tych przeglądarek. Zobacz [Testy](/docs/conventions/testing).
+- Naprawiono: po zalogowaniu się ze strony zaproszenia otwiera się ona ponownie w tym samym języku co wcześniej.
+- Naprawiono: przesunięcie kursu w katalogu nie zmienia już daty w kolumnie **Ostatnia zmiana** kursów, których nikt nie edytował, więc mapa witryny nie zgłasza już ich stron jako zmienionych. Zobacz [Kursy](/docs/features/courses).
+- Naprawiono: w Safari wiersze japońskich tytułów nie zaczynają się już od ー ani innego znaku, który nigdy nie stoi na początku wiersza, na przykład na blogu i liście kursów. Zobacz [Motyw](/docs/ui/theme#type-scale).
+- Naprawiono: przegląd w panelu klienta nie renderuje się już dwa razy, gdy czas od ostatniej lekcji zmieni się podczas ładowania strony. Zobacz [Internacjonalizacja i języki](/docs/features/internationalization).
+- Naprawiono: `bun run db:seed:local` znów wypełnia lokalną bazę danych nowego klonu. Zobacz [Baza danych](/docs/tooling/database).

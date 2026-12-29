@@ -431,7 +431,7 @@ Wydajność na obu platformach to głównie geografia i rozgrzanie: jak daleko �
 
 Na każdej z platform zimny start kosztuje tyle, ile kosztuje załadowanie Twojego kodu. saasyland.com zmierzył trzy zmiany tego, co ładuje jego Worker:
 
-- **Jeden statyczny import** nazwy nagłówka z modułu, który importował też klienta Polara, wciągał około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy. Build śledzi teraz statyczne importy punktu wejścia Workera i kończy się błędem, gdy docierają one do SDK Polara, Drizzle albo Resend, co odnotowuje [konwencja wydajności](/docs/conventions/performance).
+- **Jeden statyczny import** nazwy nagłówka z modułu, który importował też klienta Polara, wciągał około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy. Build śledzi teraz statyczne importy punktu wejścia Workera i kończy się błędem, gdy docierają one do Drizzle albo Resend, co odnotowuje [konwencja wydajności](/docs/conventions/performance).
 - **Treść w Workerze.** Przed [#239](https://github.com/saasyland/saasyland.com/pull/239) Worker zawierał w bundlu skompilowaną dokumentację i blog. Przeniesienie ich do plików statycznych zmniejszyło we wdrożeniu podglądowym przesyłany pakiet z 30 115 KiB do 13 465 KiB, medianę oczekiwania na uruchomienie handlera na nowym izolacie z 934 ms do 561 ms, a medianę czasu do pierwszego bajtu z 1145 ms do 676 ms.
 - **O jedną trzecią mniej kodu.** [#600](https://github.com/saasyland/saasyland.com/pull/600) usunął z wdrażanego Workera prerenderowane strony listy zmian, z 35,3 MB do 24,0 MB JavaScriptu. Odpowiedzi, które trafiły na nowy izolat, były równie częste i równie wolne, od 0,9 do 1,8 sekundy: przy tym rozmiarze czas nowego izolatu nie zależał od rozmiaru Workera. Build jest teraz przerywany powyżej <RepositoryFact name="workerMaxMebibytes" /> MiB kodu, żeby chronić pamięć każdego izolatu, a nie jego start.
 
@@ -466,7 +466,7 @@ Dwa szczegóły mają znaczenie w praktyce. Na Cloudflare odpowiedź obsłużona
 
 ### Zasoby statyczne
 
-Pliki statyczne to miejsce, w którym model Cloudflare jest najprostszy: są darmowe, bez limitu, „always served from the location nearest the request” i nigdy nie uruchamiają Twojego kodu, a `run_worker_first` decyduje, które ścieżki w ogóle docierają do Workera. saasyland.com uruchamia Workera dla każdej strony i pozwala, by `/_build/*` i `/fonts/*` go omijały. Na Vercelu pliki statyczne też są szybkie; różnicą jest tam licznik, bo każdy plik to żądanie CDN.
+Pliki statyczne to miejsce, w którym model Cloudflare jest najprostszy: są darmowe, bez limitu, „always served from the location nearest the request” i nigdy nie uruchamiają Twojego kodu, a `run_worker_first` decyduje, które ścieżki w ogóle docierają do Workera. saasyland.com uruchamia Workera dla każdej strony i pozwala, by magazyn zasobów odpowiadał na każdy plik, który ma. Na Vercelu pliki statyczne też są szybkie; różnicą jest tam licznik, bo każdy plik to żądanie CDN.
 
 Dwa pomiary z serwisu pokazują, ile są warte pierwsze kilobajty. Wysyłanie podpowiedzi czcionek jako `103 Early Hints` skróciło First Contentful Paint ze 168–208 ms do 144–164 ms. A `robots.txt` i `llms.txt` omijają Workera, bo Lighthouse pobiera je z dwusekundowym limitem czasu, a wolna odpowiedź Workera kiedyś oblała jego audyty SEO i gotowości na agentów AI.
 

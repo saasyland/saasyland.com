@@ -8,13 +8,15 @@ import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attach
 import { uploadFormData } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 
+import { ROUTES } from "~/src/routes"
+
 const LESSON_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c001"
 const TITLE = { [I18N.SUPPORTED_LOCALE.EN_US]: "Slides" }
 
 const firstMessage = ({ error }: zod.ZodSafeParseResult<unknown>) => error?.issues[0]?.message
 
 describe("link attachments", () => {
-  it.each(["/docs", "/docs/getting-started", "/docs/features/courses#data-model", "https://github.com/saasyland/cli"])(
+  it.each([ROUTES.DOCS.INDEX, ROUTES.DOCS.GETTING_STARTED, "/docs/features/courses#data-model", "https://github.com/saasyland/cli"])(
     "accepts %s",
     (url) => {
       expect(lessonAttachmentZodSchemas.createLessonAttachment.parse({ lessonId: LESSON_ID, title: TITLE, url })).toStrictEqual({
@@ -28,7 +30,7 @@ describe("link attachments", () => {
   it.each([
     "http://example.com",
     "ftp://example.com/notes.md",
-    "/admin",
+    ROUTES.ADMIN.INDEX,
     "//evil.example",
     "/docs/../admin",
     "docs/getting-started",

@@ -133,7 +133,7 @@ test.describe("lesson progress", () => {
         .getByText("Completed", { exact: true }),
     ).toBeAttached()
 
-    await appPage.open(`${ROUTES.COURSES}/${TEST_COURSE.slug}`)
+    await appPage.open(`${ROUTES.COURSES.INDEX}/${TEST_COURSE.slug}`)
     await expect(page.getByText(/^1\sof \d+\slessons completed$/u)).toBeVisible()
   })
 
@@ -190,12 +190,12 @@ test.describe("lesson progress", () => {
         .getByRole("navigation", { exact: true, name: "App navigation" })
         .getByRole("link", { exact: true, name: "Courses" })
         .click()
-      await expect(page).toHaveURL(ROUTES.COURSES)
+      await expect(page).toHaveURL(ROUTES.COURSES.INDEX)
       await page
         .getByRole("link", { name: new RegExp(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US], "u") })
         .first()
         .click()
-      await expect(page).toHaveURL(`${ROUTES.COURSES}/${TEST_COURSE.slug}`)
+      await expect(page).toHaveURL(`${ROUTES.COURSES.INDEX}/${TEST_COURSE.slug}`)
       await expect(page.getByText(NO_LESSON_COMPLETED)).toBeVisible()
       await expect(page.getByText(ONE_LESSON_COMPLETED)).toHaveCount(0)
     })

@@ -46,10 +46,10 @@ Un composant formate toutes les dates, tous les montants, tous les nombres et to
 
 ## Liens
 
-Les liens du routeur n’ont pas à gérer la locale : `<Link to={ROUTES.AUTH.SIGN_IN}>` reçoit le préfixe grâce au `rewrite` du routeur. Une URL brute dans la locale courante, comme un `callbackURL` de Better Auth, vient elle aussi du routeur, qui applique le même rewrite et sérialise les paramètres de recherche (`useAuthRedirect` dans `src/hooks/auth/use-auth-redirect.ts`) :
+Les liens du routeur n’ont pas à gérer la locale : `<Link to={ROUTES.AUTH.SIGN_IN}>` reçoit le préfixe grâce au `rewrite` du routeur. Une URL brute dans la locale courante, comme un `callbackURL` de Better Auth, vient elle aussi du routeur, qui applique le même rewrite et sérialise les paramètres de recherche (`useSocialSignIn` dans `src/hooks/auth/use-social-sign-in.ts`) :
 
-```ts title="src/hooks/auth/use-auth-redirect.ts"
-router.buildLocation({ search: { redirect }, to: page }).publicHref
+```ts title="src/hooks/auth/use-social-sign-in.ts"
+callbackURL: router.buildLocation({ search: { ...search }, to: ROUTES.AUTH.CALLBACK }).publicHref,
 ```
 
 `localizePathname({ locale, pathname })` construit une URL pour une locale donnée : les liens du sélecteur de langue et les liens dans les e-mails, que le serveur construit sans routeur. `localizeHref({ href, locale })` fait de même pour un lien qui peut porter une query ou un fragment et les conserve après le chemin localisé ; les liens MDX et les liens React Aria l’utilisent.

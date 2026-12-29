@@ -36,7 +36,7 @@ vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: vi.fn<typeof 
 
 const AUTHOR = BLOG.AUTHORS[BLOG.AUTHOR.PIOTR_BOROWIECKI]
 
-const AUTHOR_PATH = `${ROUTES.AUTHORS}/${BLOG.AUTHOR.PIOTR_BOROWIECKI}`
+const AUTHOR_PATH = `${ROUTES.AUTHORS.BASE}/${BLOG.AUTHOR.PIOTR_BOROWIECKI}`
 
 const GUIDE = indexedPost({
   description: "Article description",

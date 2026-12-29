@@ -20,8 +20,9 @@ import { Reddit } from "~/src/presentation/components/custom/icons/reddit"
 import { XLogo } from "~/src/presentation/components/custom/icons/x-logo"
 
 import { APP_URL } from "~/src/presentation/branding"
+import { ROUTE_IDS } from "~/src/routes"
 
-const route = getRouteApi("/_site/_marketing/blog/$")
+const route = getRouteApi(ROUTE_IDS.BLOG.POST)
 
 const ICON_STROKE = 1.75
 

@@ -18,6 +18,17 @@ const loadEveryImage = async (page: Page): Promise<void> => {
     }
 
     await Promise.all(images.map((image) => image.decode()))
+
+    // Why each image keeps one file: /docs/testing/browser-tests#visual-tests
+    for (const image of images) {
+      image.src = image.currentSrc
+    }
+
+    for (const element of document.querySelectorAll("[srcset]")) {
+      element.removeAttribute("srcset")
+    }
+
+    await Promise.all(images.map((image) => image.decode()))
     await document.fonts.ready
   })
 }

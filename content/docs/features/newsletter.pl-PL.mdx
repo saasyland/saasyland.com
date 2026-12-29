@@ -47,7 +47,7 @@ Gdy Resend odrzuci całą partię, rezerwacja zostaje zwolniona, administrator w
 
 ## Wypisywanie się [#unsubscribing]
 
-Każdy e-mail kończy się zdaniem, dlaczego czytelnik go dostaje, i linkiem do `/newsletter/unsubscribe?token=` w języku subskrybenta, który buduje `unsubscribeUrl`. Ma też nagłówek `List-Unsubscribe` z tym adresem i `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, więc program pocztowy może pokazać własny przycisk wypisania. Ten przycisk wysyła `POST` pod ten sam adres, na który odpowiada sama trasa (`server.handlers.POST` w `_site._marketing.newsletter.unsubscribe.tsx`), i od razu wypisuje. Samo otwarcie adresu nadal tylko pyta; nic się nie zmienia, dopóki czytelnik nie naciśnie przycisku.
+Każdy e-mail kończy się zdaniem, dlaczego czytelnik go dostaje, i linkiem do `/newsletter/unsubscribe?token=` w języku subskrybenta, który buduje `newsletterUrl`. Ma też nagłówek `List-Unsubscribe` z tym adresem i `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, więc program pocztowy może pokazać własny przycisk wypisania. Ten przycisk wysyła `POST` pod ten sam adres, na który odpowiada sama trasa (`server.handlers.POST` w `_site._marketing.newsletter.unsubscribe.tsx`), i od razu wypisuje. Samo otwarcie adresu nadal tylko pyta; nic się nie zmienia, dopóki czytelnik nie naciśnie przycisku.
 
 ## Numery [#issues]
 

@@ -184,7 +184,7 @@ test("a console link opens its page at the top of the scroller, and Back returns
   await expect.poll(scrollTop).toBe(SCROLLED_OFFSET)
 
   await sidebar.getByRole("link", { exact: true, name: paymentsNavigation.admin.orders }).click()
-  await expect(page).toHaveURL((url) => url.pathname === ROUTES.ADMIN.ORDERS)
+  await expect(page).toHaveURL((url) => url.pathname === ROUTES.ADMIN.ORDERS.INDEX)
   await appPage.waitForAppReady()
   await expect.poll(scrollTop).toBe(0)
 

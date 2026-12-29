@@ -87,6 +87,7 @@ const TIER_PAGES = new Set<string>([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])
 const licenseSearch = zod.object({
   checkoutId: searchParamsZodSchemas.param(zod.uuid()),
   redirect: searchParamsZodSchemas.param(authZodSchemas.callbackPath),
+  tables: searchParamsZodSchemas.tables(),
   tier: searchParamsZodSchemas.option(LICENSE.TIERS),
 })
 

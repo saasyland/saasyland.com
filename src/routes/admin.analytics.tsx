@@ -65,10 +65,13 @@ const AnalyticsPage = (): JSX.Element => {
   )
 }
 
-const SEARCH_DEFAULTS = { range: TIME_SERIES.RANGE.LAST_30_DAYS }
+const SEARCH_DEFAULTS = { breakdown: ANALYTICS.TRAFFIC.BREAKDOWN.PAGES, range: TIME_SERIES.RANGE.LAST_30_DAYS }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  validateSearch: zod.object({
+    breakdown: searchParamsZodSchemas.choice({ choices: ANALYTICS.TRAFFIC.BREAKDOWNS, fallback: SEARCH_DEFAULTS.breakdown }),
+    range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }),
+  }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),

@@ -33,13 +33,13 @@ Il prezzo regionale continua ad applicarsi agli acquirenti segnalati: il referra
 
 ## Configurazione
 
-Il tracciamento resta disattivato, anche a programma aperto, finché il Worker non ha `AFFONSO_PROGRAM_ID`. Il valore è pubblico (compare nel tag dello script), quindi è una semplice variabile e non un secret. Impostalo solo per la modalità che riceve pagamenti reali, nel suo `env` in `cloudflare.config.ts`:
+Il tracciamento resta disattivato, anche a programma aperto, finché il Worker non ha `AFFONSO_PROGRAM_ID`. Il valore è pubblico (compare nel tag dello script), quindi è una semplice variabile e non un secret. Impostalo solo per la modalità che riceve pagamenti reali: scrivi l’ID del programma fornito da Affonso in `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`), che l’`env` di quella modalità in `cloudflare.config.ts` legge:
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-Il Worker di produzione di SaaSy Land lo imposta in `cloudflare.config.ts`, così il sito pubblico traccia i referral non appena il programma apre. I Worker di sviluppo e di preview non ne impostano nessuno, e `test` imposta un ID fittizio per i test nel browser.
+Il Worker di produzione di SaaSy Land imposta il suo, così il sito pubblico traccia i referral non appena il programma apre. I Worker di sviluppo e di preview non ne impostano nessuno, e `test` imposta un ID fittizio per i test nel browser.
 
 Poi, una sola volta:
 

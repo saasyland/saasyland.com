@@ -20,7 +20,7 @@ metaTitle: "すべての言語で公開ページを追加する手順"
 
 ## 2. メッセージを書く
 
-すべての言語で `messages/<locale>/pages.legal.terms.json` を作成します。loader が文書のヘッダー情報をここから読むため、`metadata` は必須です。
+すべての言語で `messages/<locale>/pages.legal.terms.json` を作成します。`pageHead` が文書のヘッダー情報をここから読むため、`metadata` は必須です。
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ metaTitle: "すべての言語で公開ページを追加する手順"
 
 ## 3. ルートファイルを作成する
 
-`src/routes/_site._marketing.terms.tsx` を作成します。アンダースコアで始まる名前はレイアウトで、アドレスには現れません。ルートには、ページのコンポーネント、`staticData`、loader、`head`、`pendingComponent` を置きます。
+`src/routes/_site._marketing.terms.tsx` を作成します。アンダースコアで始まる名前はレイアウトで、アドレスには現れません。ルートには、ページのコンポーネント、`staticData`、`head`、`pendingComponent` を置きます。
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` は、loader の `metadata` からタイトル、説明文、正規アドレス、ほかの言語へのリンクを組み立てます。
-- `TermsPage` は、ページの `title` と `lead` を渡して `ContentPage` を描画するので、どのコンテンツページでもタイトルが同じ位置に来ます。また、`buildWebPageStructuredData` を `StructuredData` に渡します。
+- `pageHead` は、ページのメッセージの `metadata` からタイトル、説明文、正規アドレス、ほかの言語へのリンクを組み立てます。
+- `TermsPage` は、ページの `title`、`lead`、各セクションを渡して `LegalPage` を描画します。`LegalPage` はどのコンテンツページでもタイトルが同じ位置に来るように `ContentPage` を描画し、ページの構造化データを書き出す `WebPageStructuredData` も描画します。
 - `LegalPending` は、ページの形をなぞったスケルトンです（[スケルトン](/docs/conventions/routes#skeletons)）。
 
 ## 4. ページへのリンクを追加する

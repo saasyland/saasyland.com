@@ -9,7 +9,9 @@ import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { SessionEnded } from "~/src/presentation/components/custom/auth/session-ended"
 
-const route = getRouteApi("/auth/sign-in")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.AUTH.SIGN_IN)
 
 export const SignInNotice = (): JSX.Element | undefined => {
   const t = useTranslations("auth.errors")

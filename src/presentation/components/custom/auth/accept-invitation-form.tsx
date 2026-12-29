@@ -17,7 +17,7 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/accept-invitation"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -31,8 +31,9 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/feedb
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
-const route = getRouteApi("/auth/invite")
+const route = getRouteApi(ROUTES.AUTH.INVITE)
 
 export const AcceptInvitationForm = ({ email }: { readonly email: Invitation["select"]["email"] }): JSX.Element => {
   const t = useTranslations()
@@ -40,7 +41,7 @@ export const AcceptInvitationForm = ({ email }: { readonly email: Invitation["se
   const errorMessage = useErrorMessage()
 
   const { token = "" } = route.useSearch()
-  const { finishSignIn } = useAuthRedirect()
+  const finishSignIn = useFinishSignIn()
 
   const accept = useMutation({
     ...acceptInvitationMutation,

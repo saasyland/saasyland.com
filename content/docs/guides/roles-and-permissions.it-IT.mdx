@@ -68,7 +68,7 @@ Per aggiungere le organizzazioni, parti dal plugin delle organizzazioni di Bette
 | Guardia della pagina    | `requirePermission({ course: ["read"] })` nel `beforeLoad` di una pagina di amministrazione richiede la dichiarazione propria di quella pagina                                             |
 | Funzione server         | `authorized({ product: ["update"] })` su ogni operazione protetta                                                                                                                          |
 | Solo utenti autenticati | `authorized()` per le operazioni sui dati del chiamante                                                                                                                                    |
-| Menu                    | `hasPermission({ permission, role })`, con il ruolo da `usePermission()` (`src/hooks/auth/use-permission.ts`), nasconde ciò che il ruolo non può aprire o leggere                          |
+| Menu                    | `can(permission)`, la funzione che `usePermission()` (`src/hooks/auth/use-permission.ts`) restituisce, nasconde ciò che il ruolo non può aprire o leggere                                  |
 | Ovunque altrove         | `hasPermission({ permission, role })` restituisce un booleano                                                                                                                              |
 
 Le guardie della route e della pagina decidono solo quali pagine vengono mostrate. Le funzioni server possono essere chiamate direttamente via RPC, quindi ognuna deve controllare il proprio permesso. Nascondere un pulsante è presentazione, non autorizzazione.

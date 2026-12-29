@@ -14,15 +14,17 @@ import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { totalOf } from "~/src/lib/collections/total"
 
+import { ROUTES } from "~/src/routes"
+
 export const CourseUnlocks = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.course-unlocks")
   const tTier = useTranslations("components.custom.pricing.tiers")
   const format = useFormat()
   const headingId = useId()
 
-  const { data } = useSuspenseQuery(catalogueQuery({ locale: getCurrentLocale() }))
+  const { courses } = useSuspenseQuery(catalogueQuery({ locale: getCurrentLocale() })).data
 
-  const locked = data.courses.filter(({ paid }) => paid > 0)
+  const locked = courses.filter(({ paid }) => paid > 0)
 
   if (locked.length === 0) {
     return
@@ -44,7 +46,7 @@ export const CourseUnlocks = (): JSX.Element | undefined => {
             <Link
               className="group flex items-center gap-3 py-3.5 text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               params={{ course: course.slug }}
-              to="/courses/$course"
+              to={ROUTES.COURSES.COURSE}
             >
               <Lock aria-hidden className="size-3.5 shrink-0 text-ring" strokeWidth={2.25} />
               <span className="min-w-0 flex-1 font-medium text-foreground">{course.title}</span>

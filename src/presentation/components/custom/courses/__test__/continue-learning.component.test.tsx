@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COURSE } from "~/src/modules/course/course.constants"
+import { COURSES_READ_AT, currentCourse } from "~/src/modules/course/__test__/fixtures/current-course"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
@@ -21,28 +21,7 @@ import { ContinueLearningPending } from "~/src/presentation/components/custom/co
 import messages from "~/messages/en-US/components.custom.continue-learning.json"
 import { ROUTES } from "~/src/routes"
 
-const CREATED = new Date("2026-10-01T09:00:00.000Z")
-const READ_AT = new Date("2026-12-13T09:00:00.000Z")
-
 const onIntlError = vi.fn<(error: IntlError) => void>()
-
-const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["currentCourse"] => ({
-  completed: 0,
-  cover: null,
-  createdAt: CREATED,
-  icon: COURSE.ICON.BOOK_OPEN,
-  id: "course-1",
-  kind: COURSE.KIND.COURSE,
-  lastOpenedAt: undefined,
-  lessons: 6,
-  level: COURSE.LEVEL.BEGINNER,
-  locked: 0,
-  next: { slug: "first-lesson", title: "First lesson" },
-  slug: "the-walkthrough",
-  summary: "How it works.",
-  title: "The walkthrough",
-  ...overrides,
-})
 
 const renderCard = ({
   courses,
@@ -53,11 +32,10 @@ const renderCard = ({
 }) => {
   const queryClient = new QueryClient()
   if (courses) {
-    queryClient.setQueryData(
-      currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey,
-      { courses: [...courses] },
-      { updatedAt: READ_AT.getTime() },
-    )
+    queryClient.setQueryData(currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey, {
+      courses: [...courses],
+      readAt: COURSES_READ_AT,
+    })
   }
 
   return renderWithRouter({
@@ -85,9 +63,9 @@ describe("continue learning", () => {
   it("resumes the course opened last at its first unfinished lesson, with its progress", () => {
     renderCard({
       courses: [
-        courseOf({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z"), slug: "older", title: "Older course" }),
-        courseOf({ completed: 2, lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") }),
-        courseOf({ id: "untouched", slug: "untouched", title: "Untouched course" }),
+        currentCourse({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z"), slug: "older", title: "Older course" }),
+        currentCourse({ completed: 2, lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") }),
+        currentCourse({ id: "untouched", slug: "untouched", title: "Untouched course" }),
       ],
     })
 
@@ -98,21 +76,21 @@ describe("continue learning", () => {
     expect(screen.getByText("2 of 6 lessons · opened 2 days ago")).toBeVisible()
     expect(onIntlError).not.toHaveBeenCalled()
     expect(screen.getByRole("link", { name: messages.resume })).toHaveAttribute("href", "/courses/the-walkthrough/first-lesson")
-    expect(screen.getByRole("link", { name: messages.all })).toHaveAttribute("href", ROUTES.COURSES)
+    expect(screen.getByRole("link", { name: messages.all })).toHaveAttribute("href", ROUTES.COURSES.INDEX)
   })
 
   it("offers to review a course whose open lessons are all finished", () => {
-    renderCard({ courses: [courseOf({ completed: 6, lastOpenedAt: new Date("2026-12-12T09:00:00.000Z"), next: undefined })] })
+    renderCard({ courses: [currentCourse({ completed: 6, lastOpenedAt: new Date("2026-12-12T09:00:00.000Z"), next: undefined })] })
 
     expect(screen.getByText(messages.finished)).toBeVisible()
     expect(screen.getByRole("link", { name: messages.review })).toHaveAttribute("href", "/courses/the-walkthrough")
   })
 
   it("points to the courses when none has been started", () => {
-    renderCard({ courses: [courseOf()] })
+    renderCard({ courses: [currentCourse()] })
 
     expect(screen.getByText(messages.none.title)).toBeVisible()
-    expect(screen.getByRole("link", { name: messages.none.action })).toHaveAttribute("href", ROUTES.COURSES)
+    expect(screen.getByRole("link", { name: messages.none.action })).toHaveAttribute("href", ROUTES.COURSES.INDEX)
   })
 
   it("draws the skeleton of the state the card will show", () => {
@@ -122,7 +100,7 @@ describe("continue learning", () => {
 
     unmount()
 
-    const empty = renderCard({ courses: [courseOf()], ui: <ContinueLearningPending /> })
+    const empty = renderCard({ courses: [currentCourse()], ui: <ContinueLearningPending /> })
 
     expect(empty.container.querySelector(".aspect-video")).toBeNull()
   })

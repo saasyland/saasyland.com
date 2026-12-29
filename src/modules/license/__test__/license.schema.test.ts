@@ -9,6 +9,8 @@ import { user } from "~/src/modules/user/user.schema"
 
 import { foreignKeysOf, relationsOf } from "~/src/lib/testing/lib/database-schema"
 
+import { ROUTES } from "~/src/routes"
+
 describe("license schema", () => {
   it("ties a licence to the user who bought it, and keeps it with no account when that account is deleted", () => {
     expect(foreignKeysOf(license)).toStrictEqual([{ columns: ["user_id"], onDelete: "set null", parent: "user", parentColumns: ["id"] }])
@@ -36,7 +38,8 @@ describe("license schema", () => {
       }).success,
     ).toBe(true)
     expect(
-      licenseZodSchemas.startCheckout.safeParse({ locale: I18N.SUPPORTED_LOCALE.EN_US, returnPath: "/app", tier: "enterprise" }).success,
+      licenseZodSchemas.startCheckout.safeParse({ locale: I18N.SUPPORTED_LOCALE.EN_US, returnPath: ROUTES.APP.INDEX, tier: "enterprise" })
+        .success,
     ).toBe(false)
     expect(
       licenseZodSchemas.startCheckout.safeParse({ locale: I18N.SUPPORTED_LOCALE.EN_US, tier: LICENSE.TIER.COMPLETE }).error?.issues,

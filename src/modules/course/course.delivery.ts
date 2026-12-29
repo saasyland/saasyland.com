@@ -16,9 +16,9 @@ import { course } from "~/src/modules/course/course.schema"
 import { coursePath, lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.server"
-import { isFreePreview } from "~/src/modules/lesson/lesson.utils"
+import { isBeingRecorded, isFreePreview } from "~/src/modules/lesson/lesson.utils"
 import { video } from "~/src/modules/video/video.schema"
+import { playableVideo } from "~/src/modules/video/video.server"
 
 import { emptyResponse } from "~/src/lib/http/http"
 import { buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/seo/sitemap"
@@ -101,7 +101,7 @@ const listCoursePages = async (): Promise<Seo["sitemapPage"][]> => {
   }
 
   return [
-    ...localizedSitemapPages({ baseUrl: APP_URL, modified: latest(pages.map(({ modified }) => modified)), pathname: ROUTES.COURSES }),
+    ...localizedSitemapPages({ baseUrl: APP_URL, modified: latest(pages.map(({ modified }) => modified)), pathname: ROUTES.COURSES.INDEX }),
     ...pages.flatMap((page) => page.pages),
     ...pages.flatMap((page) => page.lessons),
   ]

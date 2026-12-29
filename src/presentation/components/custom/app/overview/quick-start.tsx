@@ -15,9 +15,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
 
-import { ROUTES } from "~/src/routes"
+import { ROUTES, ROUTE_IDS } from "~/src/routes"
 
-const route = getRouteApi("/app/")
+const route = getRouteApi(ROUTE_IDS.APP.INDEX)
 
 export const QuickStart = (): JSX.Element | undefined => {
   const t = useTranslations("pages.license")

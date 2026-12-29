@@ -5,6 +5,7 @@ import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 const signInAsCustomer = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
   await page.locator("#sign-in-email").fill(TEST_CUSTOMER.email)
@@ -35,7 +36,7 @@ test.describe("returning after sign-in", () => {
   }
 
   test("the return path survives the switch from sign-in to sign-up and back", async ({ authPage, page }) => {
-    await authPage.open("/app/settings")
+    await authPage.open(ROUTES.APP.SETTINGS.INDEX)
 
     await page.getByRole("main").getByRole("link", { exact: true, name: "Sign up" }).click()
     await expect(page).toHaveURL(`/auth/sign-up?redirect=${encodeURIComponent("/app/settings")}`)
@@ -46,11 +47,11 @@ test.describe("returning after sign-in", () => {
   test("a signed-in visitor who follows a sign-in link goes straight to its return path", async ({ authPage, page }) => {
     await authPage.gotoSignIn()
     await signInAsCustomer({ authPage, page })
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
 
     await page.goto(`/auth/sign-in?redirect=${encodeURIComponent("/app/settings")}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-    await expect(page).toHaveURL("/app/settings")
+    await expect(page).toHaveURL(ROUTES.APP.SETTINGS.INDEX)
     await expect(page.getByRole("heading", { exact: true, level: 1, name: "Settings" })).toBeVisible()
   })
 
@@ -59,6 +60,6 @@ test.describe("returning after sign-in", () => {
 
     await signInAsCustomer({ authPage, page })
 
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
   })
 })

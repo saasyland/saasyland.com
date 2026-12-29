@@ -59,7 +59,7 @@ const PAGE_SOURCES: readonly {
       "src/modules/_core/constants/cli.ts",
     ],
   },
-  { pathname: ROUTES.AUTHORS, sources: [BLOG_MESSAGES, "src/modules/_core/constants/blog.ts", BLOG_POSTS] },
+  { pathname: ROUTES.AUTHORS.BASE, sources: [BLOG_MESSAGES, "src/modules/_core/constants/blog.ts", BLOG_POSTS] },
   { pathname: ROUTES.BLOG.INDEX, sources: [BLOG_MESSAGES, "src/modules/_core/constants/blog.ts", BLOG_POSTS] },
   { pathname: ROUTES.DOCS.INDEX, sources: [`content/docs${PATH}.${LOCALE}.mdx`, `content/docs${PATH}/index.${LOCALE}.mdx`] },
   { pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, sources: [`content/changelog/*.${LOCALE}.mdx`] },

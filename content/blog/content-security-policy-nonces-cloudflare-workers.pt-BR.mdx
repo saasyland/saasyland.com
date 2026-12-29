@@ -502,7 +502,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-O primeiro script precisa rodar, e o segundo precisa ser bloqueado e relatado como uma violação de `script-src`, em uma página pré-renderizada e em uma renderizada. Todo pull request e toda execução da fila de merge rodam a suíte no Chromium e no WebKit, um push na `main` a roda de novo no WebKit, e uma execução agendada semanal roda os dois. Os testes unitários em `server.test.ts` e `workers.content-security-policy.test.ts` cobrem as strings da política, um nonce novo por resposta e todos os ramos do rewriter.
+O primeiro script precisa rodar, e o segundo precisa ser bloqueado e relatado como uma violação de `script-src`, em uma página pré-renderizada e em uma renderizada. A suíte roda no Chromium e no WebKit antes de cada merge, e de novo todas as noites. Os testes unitários em `server.test.ts` e `workers.content-security-policy.test.ts` cobrem as strings da política, um nonce novo por resposta e todos os ramos do rewriter.
 
 ## Erros que desligam uma política sem que ninguém perceba
 

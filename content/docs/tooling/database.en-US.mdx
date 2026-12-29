@@ -82,7 +82,7 @@ Both commands apply pending migrations to the local database first. For an empty
 
 Each of these is one element of `LOCAL_SEEDS` in `e2e/data/local.seed.ts`, written in its feature's own file: the admin in `src/lib/local/seed-local-admin.ts`, the curriculum and the covers in `src/lib/local/seed-local-courses.ts`, the licences in `e2e/data/license.seed.ts`, and the demo users in `DEMO_LOCAL_SEED` (`e2e/data/demo.seed.ts`), which `auth.demo.seed.ts`, `courses.demo.seed.ts` and `newsletter.demo.seed.ts` write. A site built without a feature has no element for it and seeds the rest.
 
-`DEMO_README_SEED` in the same file adds sign-ins for the demo admin, with two-factor authentication, and for one demo learner, both with the password <RepositoryFact name="testPassword" /> of the test accounts, and the orders and licences of `license.demo.seed.ts`, in US dollars, euros and pounds, one of them refunded and two from buyers without an account, each also an order in the Polar double. Only the `test` build's Worker writes it: `/__test/demo` (`e2e/data/demo.worker.ts`) dates everything by the Worker's own clock. The demo data is there for pictures of a site in use; no test reads it.
+`DEMO_README_SEED` in `e2e/data/demo.worker.ts` adds sign-ins for the demo admin, with two-factor authentication, and for one demo learner, both with the password <RepositoryFact name="testPassword" /> of the test accounts, and the orders and licences of `license.demo.seed.ts`, in US dollars, euros and pounds, one of them refunded and two from buyers without an account, each also an order in the Polar double. Only the `test` build's Worker writes it: `/__test/demo` (`e2e/data/demo.worker.ts`) dates everything by the Worker's own clock. The demo data is there for pictures of a site in use; no test reads it.
 
 Sign in at `/auth/sign-in` on <RepositoryFact name="devServerOrigin" /> with the admin and open `/admin/courses` to see the courses.
 
@@ -105,11 +105,11 @@ bun run courses:sync:preview
 
 It copies no `video` rows and leaves each lesson's `video_id` out of the copy: a video's files are in production's `MEDIA` bucket, so a lesson new to preview starts without a video and shows as [being recorded](/docs/features/courses#being-recorded) instead of failing to play, and a lesson preview already has keeps the video uploaded in preview's lesson editor.
 
-Within the courses it copies, it deletes the chapters, lessons and link attachments that production no longer has, with preview's progress on those lessons, and it deletes a preview course that production no longer publishes. It copies no file attachments, whose files are in production's bucket, and nothing outside these tables: no users, sessions, licences, orders, subscriptions, uploads or progress.
+Within the courses it copies, it deletes the chapters, lessons and link attachments that production no longer has, with preview's progress on those lessons, and it deletes a preview course that production has set back to a draft. A course deleted in production stays in preview until you delete it there. It copies no file attachments, whose files are in production's bucket, and nothing outside these tables: no users, sessions, licences, orders, subscriptions, uploads or progress.
 
 It leaves `course.cover` out of the copy: a cover's files are in production's `MEDIA` bucket, so a course new to preview has no cover, and a course preview already has keeps the cover uploaded there.
 
-It stops before writing when a preview course has the slug of a production course with another id, such as one imported from the curriculum file; delete that course in preview's admin, then run it again. It prints what it created, updated and removed in each table, then counts the rows in preview and fails if they differ from production's.
+It stops before writing when a preview course has the slug of a production course with another id, such as one imported from the curriculum file; delete that course in preview's admin, then run it again. It counts the copied rows in preview and fails when one is missing, then prints how many rows of each table it copied and removed.
 
 ## Discounts and billing countries of older orders
 

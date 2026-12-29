@@ -62,7 +62,7 @@ const courseTrail = ({
   readonly catalogue: string
   readonly course: Pick<Course["page"]["course"], "slug" | "title">
 }): Seo["breadcrumb"][] => [
-  { name: catalogue, pathname: ROUTES.COURSES },
+  { name: catalogue, pathname: ROUTES.COURSES.INDEX },
   { name: course.title, pathname: coursePath(course.slug) },
 ]
 
@@ -141,7 +141,7 @@ export const catalogueStructuredData = ({
   readonly title: string
 }): Seo["structuredData"] => {
   const list = {
-    "@id": `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.COURSES })}#courses`,
+    "@id": `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.COURSES.INDEX })}#courses`,
     "@type": "ItemList",
     itemListElement: courses.map((entry, index) => ({
       "@type": "ListItem",
@@ -156,7 +156,7 @@ export const catalogueStructuredData = ({
     description,
     locale,
     mainEntity: { "@id": list["@id"] },
-    pathname: ROUTES.COURSES,
+    pathname: ROUTES.COURSES.INDEX,
     title,
     type: SEO.WEB_PAGE_TYPE.COLLECTION,
   })

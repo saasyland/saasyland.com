@@ -18,11 +18,11 @@ export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   })
 ```
 
-| 読み取りの種類                   | エクスポートするもの                                                                                                     | 例                                                      |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| 入力を受け取る                   | オプションを返す関数。`<noun>Query` と命名する                                                                           | `courseEditorQuery(input)`、`courseQuery(input)`        |
-| 入力を受け取らない               | `<noun>Query` という名前の定数                                                                                           | `currentLicenseQuery`                                   |
-| テーブル用のページ分割された一覧 | `get<Things>PageQuery(input)`（loader は `dataGridPageSize(id)` がテーブルの Cookie から読み取るページサイズで呼び出す） | `getOrdersPageQuery`、`dataGridPageSize(ORDER_GRID_ID)` |
+| 読み取りの種類                   | エクスポートするもの                                                                                                       | 例                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 入力を受け取る                   | オプションを返す関数。`<noun>Query` と命名する                                                                             | `courseEditorQuery(input)`、`courseQuery(input)`                      |
+| 入力を受け取らない               | `<noun>Query` という名前の定数                                                                                             | `currentLicenseQuery`                                                 |
+| テーブル用のページ分割された一覧 | `get<Things>PageQuery(input)`（loader は `addressRequest` がアドレスとテーブルの Cookie から読み取るリクエストで呼び出す） | `getOrdersPageQuery`、`addressRequest({ id: ORDER_GRID_ID, tables })` |
 
 検索やページ番号のように、人が入力を変える一覧を読む `queryFn` は、受け取った `signal` をサーバー関数に渡します（`queryFn: ({ signal }) => getOrders({ data: input, signal })`）。こうすると、もう誰も待っていないリクエストを TanStack Query が中止します（[query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)）。まだ問い合わせるものがないクエリは、`queryFn` に [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) を指定します。TanStack 自身の Query 向け lint プラグインのルールは `exhaustive-deps` を含めて有効なので、入力を含め忘れたキーは lint に失敗します。
 

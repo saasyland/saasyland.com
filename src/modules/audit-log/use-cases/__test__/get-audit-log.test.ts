@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -16,6 +16,7 @@ import { signInAs } from "~/src/lib/testing/lib/session"
 const ADMIN = { email: "grace@example.test", id: "01900000-0000-7000-8000-00000000a001", name: "Grace Admin" }
 const CUSTOMER = { email: "ada@example.test", id: "01900000-0000-7000-8000-00000000c001", name: "Ada Customer" }
 const DELETED_ID = "01900000-0000-7000-8000-00000000d001"
+const READ_AT = new Date("2026-12-13T09:00:00.000Z")
 
 const BANNED = {
   action: AUDIT_LOG.ACTION.BAN,
@@ -57,7 +58,19 @@ beforeEach(async () => {
   signInAs({ id: ADMIN.id, role: AUTH.ROLE.ADMIN })
 })
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe("getAuditLog", () => {
+  it("returns the moment it read them, from which the dashboard counts how long ago each happened", async () => {
+    vi.useFakeTimers({ now: READ_AT, toFake: ["Date"] })
+
+    const { readAt } = await executeQuery(getAuditLogPageQuery())
+
+    expect(readAt).toStrictEqual(READ_AT)
+  })
+
   it("lists every entry newest first with the accounts that still exist, the details and the country", async () => {
     const { rows, total } = await executeQuery(getAuditLogPageQuery())
 

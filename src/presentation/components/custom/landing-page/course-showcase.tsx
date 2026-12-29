@@ -62,7 +62,7 @@ export const CourseShowcase = (): JSX.Element => {
               COURSE_SHOWCASE_CLASSES.LINK,
               "group inline-flex items-center gap-2 text-body-sm font-medium text-foreground hover:text-muted-foreground",
             )}
-            to={ROUTES.COURSES}
+            to={ROUTES.COURSES.INDEX}
           >
             {t("browse")}
             <ArrowRight

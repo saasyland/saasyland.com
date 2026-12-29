@@ -9,6 +9,8 @@ import { createTestRouter } from "~/src/lib/testing/render/render"
 
 import { BlogContent } from "~/src/presentation/components/custom/blog/blog-content"
 
+import { ROUTE_IDS } from "~/src/routes"
+
 const PATH = "post.mdx"
 
 const rootRoute = createRootRoute()
@@ -17,7 +19,7 @@ const postRoute = createRoute({
   component: BlogContent,
   getParentRoute: () => rootRoute,
   loader: () => ({ post: { path: PATH } }),
-  path: "/_site/_marketing/blog/$",
+  path: ROUTE_IDS.BLOG.POST,
 })
 
 describe(BlogContent, () => {

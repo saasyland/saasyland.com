@@ -9,9 +9,9 @@ import { blogPostLink } from "~/src/lib/blog/blog-link"
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 
-import { ROUTES } from "~/src/routes"
+import { ROUTES, ROUTE_IDS } from "~/src/routes"
 
-const route = getRouteApi("/_site/_marketing/blog/$")
+const route = getRouteApi(ROUTE_IDS.BLOG.POST)
 
 export const PostRelated = (): JSX.Element | undefined => {
   const t = useTranslations("pages.blog.post")

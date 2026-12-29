@@ -1,33 +1,25 @@
 import type { ReactElement } from "react"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import {
-  RouterContextProvider,
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  stripSearchParams,
-} from "@tanstack/react-router"
+import { QueryClient } from "@tanstack/react-query"
+import { createRootRoute, createRoute, stripSearchParams } from "@tanstack/react-router"
 import { render } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { vi } from "vite-plus/test"
-
-import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
-import { localeRewrite } from "~/src/integrations/use-intl/i18n.locale"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import type { Testing } from "~/src/modules/_core/types/testing"
 import type { Account } from "~/src/modules/account/account.types"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+import { TestProviders, createTestRouter } from "~/src/lib/testing/render/render"
 
 import { ROUTES } from "~/src/routes"
 
@@ -56,11 +48,7 @@ const settingsRouter = (path: string) => {
     }),
   )
 
-  return createRouter({
-    history: createMemoryHistory({ initialEntries: [path] }),
-    rewrite: localeRewrite,
-    routeTree: rootRoute.addChildren(pages),
-  })
+  return createTestRouter({ path, routeTree: rootRoute.addChildren(pages) })
 }
 
 const settingsQueryClient = ({
@@ -82,15 +70,11 @@ export const renderSettings = ({ ui, ...options }: Testing["settingsPage"] & { r
   const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   const router = settingsRouter(path)
   const result = render(
-    <QueryClientProvider client={queryClient}>
-      <RouterContextProvider router={router}>
-        <AriaProvider>
-          <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
-            {ui}
-          </IntlProvider>
-        </AriaProvider>
-      </RouterContextProvider>
-    </QueryClientProvider>,
+    <TestProviders queryClient={queryClient} router={router}>
+      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        {ui}
+      </IntlProvider>
+    </TestProviders>,
   )
 
   return { ...result, invalidate, queryClient, router, user: userEvent.setup({ delay: null }) }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -22,6 +22,10 @@ const currentCourses = () => executeQuery(currentCoursesQuery({ locale: I18N.SUP
 
 beforeEach(async () => {
   await seedCatalogue()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe("getCurrentCourses", () => {
@@ -55,6 +59,15 @@ describe("getCurrentCourses", () => {
 
     expect(walkthrough).toMatchObject({ completed: 1, locked: 0, next: { slug: "sessions", title: "Sessions" } })
     expect(walkthrough?.lastOpenedAt).toBeInstanceOf(Date)
+  })
+
+  it("returns the moment it read them, from which the page counts how long ago a course was opened", async () => {
+    vi.useFakeTimers({ now: LATER, toFake: ["Date"] })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
+
+    const { readAt } = await currentCourses()
+
+    expect(readAt).toStrictEqual(LATER)
   })
 
   it("skips a lesson that is still being recorded and has no next lesson once every open lesson is finished", async () => {

@@ -5,7 +5,7 @@ metaTitle: "バリデーション済みの検索パラメーターでページ�
 metaDescription: "タブ、ビュー、ワンタイムトークンをバリデーション済みの検索パラメーターに保持し、再読み込みや共有リンクでも同じ画面を開けるようにします。"
 ---
 
-検索パラメーターには、再読み込みや共有リンクの後も維持されるべき状態を保持します。選択中のタブやビュー、認証ページ間で受け渡すメールアドレス、検証トークンなどです。それ以外はすべて React の state に置きます。`DataGrid` は、ページネーション、ソート、選択、検索、フィルターをコンポーネントの state に、レイアウトをブラウザのストレージに保持します。
+検索パラメーターには、再読み込みや共有リンクの後も維持されるべき状態を保持します。選択中のタブやビュー、テーブルの絞り込みとソートとページ、認証ページ間で受け渡すメールアドレス、検証トークンなどです。それ以外はすべて React の state に置きます。`DataGrid` は、自分の表示をアドレスに（[アドレスに残る表示](/docs/ui/data-grid#view)）、選択をコンポーネントの state に、レイアウトを Cookie に保持します。
 
 ## パラメーターを宣言する
 
@@ -14,7 +14,7 @@ metaDescription: "タブ、ビュー、ワンタイムトークンをバリデ�
 ```tsx title="src/integrations/better-auth/auth.zod.ts"
 const settingsSearch = zod.object({
   error: searchParamsZodSchemas.text(),
-  tab: searchParamsZodSchemas.choice({ choices: SETTINGS.TABS, fallback: SETTINGS.TAB.PROFILE }),
+  tab: searchParamsZodSchemas.choice({ choices: Object.values(SETTINGS.TAB), fallback: SETTINGS.TAB.PROFILE }),
 })
 ```
 
@@ -24,20 +24,22 @@ const settingsSearch = zod.object({
 
 - ルートコンポーネント内：`const { tab } = Route.useSearch()`。
 - セレクターを使うと、選択した値が変わったときだけコンポーネントが再レンダリングされます：`Route.useSearch({ select: (search) => search.tier })`。
-- ルートファイル外のコンポーネントやフック：`src/hooks/auth/use-verify-email-state.ts` のように `getRouteApi("/auth/verify-email").useSearch()` を使います。`ResetPasswordForm` も同じ方法で `token` を読み取るので、ページは props を渡しません。
+- ルートファイル外のコンポーネントやフック：`src/hooks/auth/use-verify-email-state.ts` のように `getRouteApi(ROUTES.AUTH.VERIFY_EMAIL).useSearch()` を使います。`ResetPasswordForm` も同じ方法で `token` を読み取るので、ページは props を渡しません。
 - パスなど、アドレスのそれ以外の部分：`useLocation({ select: (location) => location.pathname })` を使います。`useSearch` のセレクターと同じく、選んだ値が変わったときだけ再レンダリングします。`useRouterState` はルーターの状態全体を返すので、ナビゲーションの状態のように、それにしかない値に限って使います。
-- 複数のルートが描画するフックやコンポーネント（`useAuthRedirect`、`usePrefilledEmail`、`ConnectedAccountsCard` など）と、ページのマッチができる前に描画されるレイアウトのスケルトンは、ロケーションを読み、その search をページのスキーマで解析します。そのため、ルートがパラメーターを宣言していないページでも値は検証され、マッチも必要ありません：`useLocation({ select: (location) => authZodSchemas.authSearch.parse(location.search).redirect })`。
+- 複数のルートが描画するフックやコンポーネント（`SettingsTabs`、`usePrefilledEmail`、`ConnectedAccountsCard` など）：`useSearch({ strict: false })` を使います。それぞれのルートかその上のレイアウトがパラメーターを宣言するため、値は読み取られる前にルーターが検証済みで、`location.search` を改めてパースするコードはありません。
 
 ## 変更する
 
 - リンク：`<Link search={{ tier: higher }} to={ROUTES.APP.LICENSE}>`。
-- `src/presentation/components/custom/settings/settings-tabs.tsx` の `TabsLink` のように `href` を持つ React Aria コンポーネントは、`href={linkOptions({ search: { tab: section }, to })}` のようにルーターのオプションを受け取り、`AriaProvider` が React Aria と TanStack Router を接続しているため、ルーターを通じて遷移します。
+- `src/presentation/components/custom/settings/settings-tabs.tsx` の `TabsLink` のように `href` を持つ React Aria コンポーネントは、`href={linkOptions({ search: { tab }, to: "." })}` のようにルーターのオプションを受け取り、`AriaProvider` が React Aria と TanStack Router を接続しているため、ルーターを通じて遷移します。
 - コード：`router.navigate({ search: { email }, to: ROUTES.AUTH.VERIFY_EMAIL })`。
+- ページが自分のパラメーターを変更する場合は、ルートファイルでは `Route.useNavigate()`、コンポーネントでは `getRouteApi(...).useNavigate()` を使います。`search` はそのルートの型を持ちます。`AnalyticsRangePicker` (`src/presentation/components/custom/admin/analytics/analytics-range-picker.tsx`) がその例です。
+- あるグループのページへのすべてのリンクが引き継ぐパラメーター：読み取って各リンクに渡すのではなく、`src/routes/auth.tsx` のようにレイアウトで `search: { middlewares: [retainSearchParams(["redirect"])] }` を宣言します。
 - ガードとローダー：`throw redirect({ replace: true, to: ROUTES.AUTH.CALLBACK })`。
 
 ## パラメーターからデータを読み込む
 
-コンポーネントは `Route.useSearch()` で検索パラメーターを読み取ります。検索パラメーターに依存するローダーは、それを `loaderDeps` で宣言し、`deps` から読み取ります。プリロード、クローラー、メールスキャナーはいずれもローダーを実行するため、URL のトークンをローダーで消費してはいけません。ニュースレターの確認ページと配信停止ページはトークンを読み取り、訪問者がボタンを押したときにだけ処理します。
+コンポーネントは `Route.useSearch()` で検索パラメーターを読み取ります。検索パラメーターに依存するローダーは、それを `loaderDeps` で宣言し、`deps` から読み取ります。テーブルのページのローダーは代わりに、`/admin` がコンテキストに入れる `tables` を読み取るため、ページを開くときにだけ実行されます。プリロード、クローラー、メールスキャナーはいずれもローダーを実行するため、URL のトークンをローダーで消費してはいけません。ニュースレターの確認ページと配信停止ページはトークンを読み取り、訪問者がボタンを押したときにだけ処理します。
 
 ```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
 const { status, token } = Route.useSearch()
@@ -46,5 +48,5 @@ const { status, token } = Route.useSearch()
 ## ロケールと URL
 
 - ルーターのリンク（`<Link to={ROUTES.X}>`）には、ルーターの `rewrite` によってロケールのプレフィックスが付きます。英語にはプレフィックスがなく（`/docs`）、他のロケールには付きます（`/pl-PL/docs`）。
-- 現在のロケールの生の URL は `router.buildLocation({ search, to }).publicHref` で組み立てます。これは URL をローカライズし、検索パラメーターをシリアライズします。`useAuthRedirect` は Better Auth の `callbackURL` と `errorCallbackURL` をこの方法で組み立てます。`localizePathname({ locale, pathname })` は、メール内のリンクなど、指定したロケールの URL を組み立てます。`/api` のパスと外部 URL は変更されません。
+- 現在のロケールの生の URL は `router.buildLocation({ search, to }).publicHref` で組み立てます。これは URL をローカライズし、検索パラメーターをシリアライズします。`useSocialSignIn` は Better Auth の `callbackURL` と `errorCallbackURL` をこの方法で組み立てます。`localizePathname({ locale, pathname })` は、メール内のリンクなど、指定したロケールの URL を組み立てます。`/api` のパスと外部 URL は変更されません。
 - ロケールスイッチャーは、別のロケールの同じパス名にリンクし、ページ全体を読み込み直します。クエリとハッシュは引き継がれません。

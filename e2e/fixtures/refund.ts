@@ -35,7 +35,7 @@ export const openRefundDialog = async ({
   const { orderId } = await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
 
   await signInAsAdmin(page)
-  await appPage.open(`${ROUTES.ADMIN.ORDERS}/${orderId}`)
+  await appPage.open(`${ROUTES.ADMIN.ORDERS.INDEX}/${orderId}`)
   await page.getByRole("button", { exact: true, name: refund.open }).click()
 
   return { dialog: page.getByRole("dialog", { name: refund.title }), orderId, userId }

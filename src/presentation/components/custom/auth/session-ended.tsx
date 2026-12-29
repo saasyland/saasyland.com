@@ -11,11 +11,13 @@ import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { Alert, AlertTitle } from "~/src/presentation/components/shadcn/alert"
 
+import { ROUTES } from "~/src/routes"
+
 const SIGNED_IN_PAGES = [...APP_NAVIGATION.PAGES, ...ADMIN_NAVIGATION.GROUPS.flatMap(({ items }) => items)]
 
 const QUERY_OR_HASH = /[?#]/u
 
-const route = getRouteApi("/auth/sign-in")
+const route = getRouteApi(ROUTES.AUTH.SIGN_IN)
 
 export const SessionEnded = (): JSX.Element => {
   const t = useTranslations()

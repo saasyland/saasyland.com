@@ -29,12 +29,12 @@ const WORKER_RENDERED_PAGES: readonly {
   { cookieOf: administratorCookie, pages: [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX], status: HTTP.STATUS.OK },
   {
     cookieOf: visitorCookie,
-    pages: [ROUTES.API.INDEX, ROUTES.AUTH.SIGN_IN, ROUTES.COURSES, ROUTES.NEWSLETTER.CONFIRM, ROUTES.PREVIEW.LANDING],
+    pages: [ROUTES.API.INDEX, ROUTES.AUTH.SIGN_IN, ROUTES.COURSES.INDEX, ROUTES.NEWSLETTER.CONFIRM, ROUTES.PREVIEW.LANDING],
     status: HTTP.STATUS.OK,
   },
   {
     cookieOf: visitorCookie,
-    pages: ["/unknown-page", "/blog/unknown-post", "/docs/unknown-page"],
+    pages: ["/unknown-page", `${ROUTES.BLOG.INDEX}/unknown-post`, `${ROUTES.DOCS.INDEX}/unknown-page`],
     status: HTTP.STATUS.NOT_FOUND,
   },
 ]

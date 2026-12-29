@@ -6,7 +6,7 @@ const choice = <const Choice extends string>({
   choices,
   fallback,
 }: {
-  readonly choices: readonly [Choice, ...Choice[]]
+  readonly choices: readonly Choice[]
   readonly fallback: NoInfer<Choice>
 }): zod.ZodCatch<zod.ZodDefault<zod.ZodEnum<{ [Key in Choice]: Key }>>> => zod.enum(choices).default(fallback).catch(fallback)
 
@@ -18,6 +18,10 @@ const option = <const Option extends string>(
   options: readonly [Option, ...Option[]],
 ): zod.ZodCatch<zod.ZodOptional<zod.ZodEnum<{ [Key in Option]: Key }>>> => param(zod.enum(options))
 
+const tableView = zod.record(zod.string(), zod.json())
+
+const tables = () => param(zod.record(zod.string(), tableView))
+
 const text = (): zod.ZodCatch<zod.ZodOptional<zod.ZodString>> => param(zod.string().nonempty())
 
-export const searchParamsZodSchemas = { choice, flag, number, option, param, text }
+export const searchParamsZodSchemas = { choice, flag, number, option, param, tables, text }

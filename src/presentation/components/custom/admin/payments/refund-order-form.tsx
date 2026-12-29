@@ -5,10 +5,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
-import { useLocale, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { fieldErrorsOf, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { ORDER } from "~/src/modules/order/order.constants"
@@ -25,7 +26,9 @@ import { RefundAmountField } from "~/src/presentation/components/custom/admin/pa
 import { RefundCommentField } from "~/src/presentation/components/custom/admin/payments/refund-comment-field"
 import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
-const route = getRouteApi("/admin/orders/$orderId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ORDERS.ORDER)
 
 interface RefundOrderFormProps extends Pick<Order["refundOrder"], "idempotencyKey"> {
   readonly refundable: Order["money"]
@@ -34,7 +37,7 @@ interface RefundOrderFormProps extends Pick<Order["refundOrder"], "idempotencyKe
 export const RefundOrderForm = ({ idempotencyKey, refundable }: RefundOrderFormProps): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
   const format = useFormat()
-  const locale = useLocale()
+  const locale = getCurrentLocale()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const dialog = use(OverlayTriggerStateContext)

@@ -67,7 +67,7 @@ Para adicionar organizações, comece pelo plugin de organizações do Better Au
 | Guard de página         | `requirePermission({ course: ["read"] })` no `beforeLoad` de uma página administrativa exige a declaração própria dessa página                                                       |
 | Função de servidor      | `authorized({ product: ["update"] })` em toda operação protegida                                                                                                                     |
 | Apenas logado           | `authorized()` para operações sobre os dados de quem chama                                                                                                                           |
-| Menus                   | `hasPermission({ permission, role })`, com o papel de `usePermission()` (`src/hooks/auth/use-permission.ts`), esconde o que o papel não pode abrir nem ler                           |
+| Menus                   | `can(permission)`, a função que `usePermission()` (`src/hooks/auth/use-permission.ts`) retorna, esconde o que o papel não pode abrir nem ler                                         |
 | Em qualquer outro lugar | `hasPermission({ permission, role })` retorna um booleano                                                                                                                            |
 
 Os guards de rota e de página só decidem quais páginas são renderizadas. As funções de servidor podem ser chamadas diretamente por RPC, então cada uma precisa verificar sua própria permissão. Esconder um botão é apresentação, não autorização.

@@ -49,7 +49,7 @@ export const renderPostEditor = async ({
 } = {}) => {
   const page = await renderPage({
     account: { role: AUTH.ROLE.ADMIN },
-    path: `${ROUTES.ADMIN.BLOG}/${POST_SLUG}`,
+    path: `${ROUTES.ADMIN.BLOG.INDEX}/${POST_SLUG}`,
 
     seed: (queryClient) => {
       queryClient.setQueryData(postEditorQuery({ slug: POST_SLUG }).queryKey, post, { updatedAt: Date.parse(TODAY) })

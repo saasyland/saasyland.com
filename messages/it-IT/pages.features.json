@@ -58,7 +58,7 @@
     "indexNow": "Ogni deploy in produzione invia a Bing e agli altri motori di ricerca IndexNow le pagine che ha aggiunto, modificato o rimosso.",
     "noTrackers": "Nessun tracker pubblicitario, nessun servizio di analytics di terze parti e nessun cookie di tracciamento o pubblicitario; font, immagini e video arrivano dal dominio del sito stesso.",
     "securityHeaders": "Una Content Security Policy basata su nonce, HSTS e il blocco dell’incorporamento in frame.",
-    "accessibility": "axe controlla ogni pagina pubblica rispetto a WCAG 2.2 AA, nel tema chiaro e in quello scuro, a ogni pull request.",
+    "accessibility": "axe controlla ogni tipo di pagina pubblica rispetto a WCAG 2.2 AA, nel tema chiaro e in quello scuro, a ogni pull request.",
     "withdrawal": "Un link «{withdrawal}» in ogni pagina, e una conferma di ricezione via email con data e ora.",
     "consent": "Richiesto al checkout e confermato nell’email di acquisto.",
     "legalPages": "Condizioni di servizio, informativa sulla privacy e politica di rimborso in ogni lingua del sito.",

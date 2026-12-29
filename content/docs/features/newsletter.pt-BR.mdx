@@ -47,7 +47,7 @@ Quando o Resend recusa um lote inteiro, a reserva é liberada, o admin vê o err
 
 ## Cancelamento da inscrição [#unsubscribing]
 
-Todo e-mail termina com uma linha explicando por que o leitor o recebe e um link para `/newsletter/unsubscribe?token=` no idioma do assinante, montado por `unsubscribeUrl`. Ele também leva o cabeçalho `List-Unsubscribe` com esse endereço e `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, para que o cliente de e-mail ofereça o próprio botão de cancelar inscrição. Esse botão envia um `POST` ao mesmo endereço, que a própria rota responde (`server.handlers.POST` em `_site._marketing.newsletter.unsubscribe.tsx`) e que cancela a inscrição na hora. Abrir o endereço continua apenas perguntando; nada muda até o leitor pressionar o botão.
+Todo e-mail termina com uma linha explicando por que o leitor o recebe e um link para `/newsletter/unsubscribe?token=` no idioma do assinante, montado por `newsletterUrl`. Ele também leva o cabeçalho `List-Unsubscribe` com esse endereço e `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, para que o cliente de e-mail ofereça o próprio botão de cancelar inscrição. Esse botão envia um `POST` ao mesmo endereço, que a própria rota responde (`server.handlers.POST` em `_site._marketing.newsletter.unsubscribe.tsx`) e que cancela a inscrição na hora. Abrir o endereço continua apenas perguntando; nada muda até o leitor pressionar o botão.
 
 ## Edições [#issues]
 

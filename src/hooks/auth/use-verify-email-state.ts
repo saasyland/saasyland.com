@@ -7,7 +7,9 @@ import { verifyEmailStatus } from "~/src/modules/verification/verification.utils
 
 import { useEmailVerification } from "~/src/hooks/auth/use-email-verification"
 
-const routeApi = getRouteApi("/auth/verify-email")
+import { ROUTES } from "~/src/routes"
+
+const routeApi = getRouteApi(ROUTES.AUTH.VERIFY_EMAIL)
 
 export const useVerifyEmailState = () => {
   const { email, error, unverified = false, verified = false } = routeApi.useSearch()

@@ -58,7 +58,7 @@
     "indexNow": "Każde wdrożenie produkcyjne zgłasza Bingowi i innym wyszukiwarkom obsługującym IndexNow strony, które dodało, zmieniło lub usunęło.",
     "noTrackers": "Bez trackerów reklamowych, zewnętrznej analityki i plików cookie służących do śledzenia lub reklam; czcionki, obrazy i wideo pochodzą z własnej domeny strony.",
     "securityHeaders": "Content Security Policy oparta na nonce, HSTS i zakaz osadzania w ramkach.",
-    "accessibility": "axe sprawdza każdą stronę publiczną pod kątem WCAG 2.2 AA, w jasnym i ciemnym motywie, przy każdym pull requeście.",
+    "accessibility": "axe sprawdza każdy rodzaj strony publicznej pod kątem WCAG 2.2 AA, w jasnym i ciemnym motywie, przy każdym pull requeście.",
     "withdrawal": "Link „{withdrawal}” na każdej stronie i potwierdzenie przyjęcia e-mailem z datą i godziną.",
     "consent": "Zbierana przy płatności i potwierdzana w e-mailu o zakupie.",
     "legalPages": "Regulamin, polityka prywatności i zasady zwrotów w każdym języku strony.",

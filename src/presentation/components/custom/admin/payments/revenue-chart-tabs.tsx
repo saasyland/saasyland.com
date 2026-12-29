@@ -1,20 +1,20 @@
 import type { JSX } from "react"
 
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import type { TimeSeries } from "~/src/modules/_core/types/time-series"
-import type { Order } from "~/src/modules/order/order.types"
+import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
+
+import { useDashboardPeriod } from "~/src/hooks/admin/use-dashboard-period"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/components/shadcn/tabs"
 
 import { RevenueChartCurrency } from "~/src/presentation/components/custom/admin/payments/revenue-chart-currency"
 
-interface RevenueChartTabsProps extends Pick<Order["revenue"], "currencies"> {
-  readonly period: TimeSeries["period"]
-}
-
-export const RevenueChartTabs = ({ currencies, period }: RevenueChartTabsProps): JSX.Element => {
+export const RevenueChartTabs = (): JSX.Element => {
   const t = useTranslations("dashboard.payments.revenue")
+  const period = useDashboardPeriod()
+  const { currencies } = useSuspenseQuery(revenueQuery({ period })).data
 
   return (
     <Tabs key={period}>
@@ -27,7 +27,7 @@ export const RevenueChartTabs = ({ currencies, period }: RevenueChartTabsProps):
       </TabsList>
       {currencies.map((revenue) => (
         <TabsContent className="mt-3" id={revenue.currency} key={revenue.currency}>
-          <RevenueChartCurrency period={period} revenue={revenue} />
+          <RevenueChartCurrency revenue={revenue} />
         </TabsContent>
       ))}
     </Tabs>

@@ -5,11 +5,11 @@ metaTitle: "Barrierefreiheit: WCAG 2.2 AA und Tastatur"
 metaDescription: "Jede Seite erfüllt WCAG 2.2 AA in beiden Themes, geprüft von axe, dazu die Regeln für Tastatur und Screenreader, die axe nicht erkennen kann."
 ---
 
-Jede öffentliche Seite, jede Seite der Dokumentation, jeder Blogbeitrag und jede Seite des Admin- und des Kundenbereichs erfüllen WCAG 2.2 in der Konformitätsstufe AA im hellen und im dunklen Theme. Das ist eine Voraussetzung für jedes Release, kein Ziel: `e2e/specs/accessibility.spec.ts` scannt sie bei jedem Pull-Request und schlägt bei jedem Verstoß fehl.
+Jede öffentliche Seite, jede Seite der Dokumentation, jeder Blogbeitrag und jede Seite des Admin- und des Kundenbereichs erfüllen WCAG 2.2 in der Konformitätsstufe AA im hellen und im dunklen Theme. Das ist eine Voraussetzung für jedes Release, kein Ziel. Bei jedem Pull-Request scannt `e2e/specs/accessibility.spec.ts` jede Art öffentlicher Seite und `e2e/specs/workspaces.spec.ts` die Seiten beider Bereiche; die Specs der Einladungen, des Beitragseditors und der Kontolöschung scannen die Seiten dieser Abläufe. Jeder Verstoß lässt den Test fehlschlagen.
 
 ## Der Scan
 
-Die Spec führt axe-core über `@axe-core/playwright` mit den A- und AA-Regeln von WCAG 2.0, 2.1 und 2.2 sowie den Best Practices von axe aus und nutzt dafür die Hilfsfunktionen in `e2e/fixtures/accessibility.ts`, die auch `checkout-funnel.spec.ts` verwendet:
+Beide Specs führen axe-core über `@axe-core/playwright` mit den A- und AA-Regeln von WCAG 2.0, 2.1 und 2.2 sowie den Best Practices von axe aus und nutzen dafür die Hilfsfunktionen in `e2e/fixtures/accessibility.ts`, die auch `checkout-funnel.spec.ts` verwendet:
 
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]

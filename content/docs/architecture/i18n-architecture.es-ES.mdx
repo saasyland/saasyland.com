@@ -46,10 +46,10 @@ Un componente formatea toda fecha, importe, número y lista con `const format = 
 
 ## Enlaces
 
-Los enlaces del router no necesitan gestionar el locale: `<Link to={ROUTES.AUTH.SIGN_IN}>` recibe el prefijo del `rewrite` del router. Una URL sin procesar en el locale actual, como un `callbackURL` de Better Auth, también sale del router, que aplica el mismo rewrite y serializa los parámetros de búsqueda (`useAuthRedirect` en `src/hooks/auth/use-auth-redirect.ts`):
+Los enlaces del router no necesitan gestionar el locale: `<Link to={ROUTES.AUTH.SIGN_IN}>` recibe el prefijo del `rewrite` del router. Una URL sin procesar en el locale actual, como un `callbackURL` de Better Auth, también sale del router, que aplica el mismo rewrite y serializa los parámetros de búsqueda (`useSocialSignIn` en `src/hooks/auth/use-social-sign-in.ts`):
 
-```ts title="src/hooks/auth/use-auth-redirect.ts"
-router.buildLocation({ search: { redirect }, to: page }).publicHref
+```ts title="src/hooks/auth/use-social-sign-in.ts"
+callbackURL: router.buildLocation({ search: { ...search }, to: ROUTES.AUTH.CALLBACK }).publicHref,
 ```
 
 `localizePathname({ locale, pathname })` construye una URL para un locale concreto: los enlaces del selector de idioma y los enlaces de los correos, que el servidor construye sin router. `localizeHref({ href, locale })` hace lo mismo con un enlace que puede llevar una query o un fragmento y los conserva tras la ruta localizada; lo usan los enlaces de MDX y los de React Aria.

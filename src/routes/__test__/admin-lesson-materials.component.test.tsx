@@ -29,6 +29,7 @@ import { fillPolishInPanel, renderAdminCourses } from "~/src/presentation/compon
 import validations from "~/messages/en-US/course.validations.json"
 import errors from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
+import { ROUTES } from "~/src/routes"
 
 const renderMaterials = () => renderAdminCourses({ editor: editorWithLesson({ video: null }), path: LESSON_PATH })
 
@@ -197,7 +198,7 @@ describe("new lesson materials", () => {
     await user.click(screen.getByRole("button", { name: labels.materials.addLink }))
     const dialog = within(await screen.findByRole("dialog"))
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Docs", user })
-    await fill({ field: dialog.getByLabelText(labels.materials.url), text: "/docs", user })
+    await fill({ field: dialog.getByLabelText(labels.materials.url), text: ROUTES.DOCS.INDEX, user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
     await waitFor(() => {
@@ -241,11 +242,11 @@ describe("lesson material changes", () => {
     expect(linkDialog.getByLabelText(labels.materials.url)).toHaveValue(LINK.url)
 
     await user.clear(linkDialog.getByLabelText(labels.materials.url))
-    await fill({ field: linkDialog.getByLabelText(labels.materials.url), text: "/docs", user })
+    await fill({ field: linkDialog.getByLabelText(labels.materials.url), text: ROUTES.DOCS.INDEX, user })
     await user.click(linkDialog.getByRole("button", { name: labels.materials.save }))
     await waitFor(() => {
       expect(updateLessonAttachmentMutation.mutationFn).toHaveBeenCalledWith(
-        { attachmentId: LINK.id, title: LINK.title, url: "/docs" },
+        { attachmentId: LINK.id, title: LINK.title, url: ROUTES.DOCS.INDEX },
         expect.anything(),
       )
     })

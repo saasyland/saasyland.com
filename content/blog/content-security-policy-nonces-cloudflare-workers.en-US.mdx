@@ -497,7 +497,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-The first script must run and the second must be blocked and reported as a `script-src` violation, on a prerendered page and on a rendered one. Every pull request and every merge-queue run runs the suite in Chromium and in WebKit, a push to `main` runs it again in WebKit, and a weekly schedule runs both. Unit tests in `server.test.ts` and `workers.content-security-policy.test.ts` cover the policy strings, a fresh nonce per response and every branch of the rewriter.
+The first script must run and the second must be blocked and reported as a `script-src` violation, on a prerendered page and on a rendered one. The suite runs in Chromium and in WebKit before every merge, and again every night. Unit tests in `server.test.ts` and `workers.content-security-policy.test.ts` cover the policy strings, a fresh nonce per response and every branch of the rewriter.
 
 ## Mistakes that quietly turn a policy off
 

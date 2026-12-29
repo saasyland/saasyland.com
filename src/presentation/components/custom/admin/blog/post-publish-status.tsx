@@ -15,9 +15,11 @@ import { PostPublishPullRequest } from "~/src/presentation/components/custom/adm
 import { PostPublishStep } from "~/src/presentation/components/custom/admin/blog/post-publish-step"
 import { PostPublishWaiting } from "~/src/presentation/components/custom/admin/blog/post-publish-waiting"
 
+import { ROUTES } from "~/src/routes"
+
 const PUBLISH_STATUS_POLL_MS = 30_000
 
-const route = getRouteApi("/admin/blog/$slug")
+const route = getRouteApi(ROUTES.ADMIN.BLOG.POST)
 
 export const PostPublishStatus = ({ hasDraft }: { readonly hasDraft: boolean }): JSX.Element => {
   const t = useTranslations("pages.admin.blog.editor.status")

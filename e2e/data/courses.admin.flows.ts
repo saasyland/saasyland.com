@@ -431,4 +431,12 @@ export const COURSES_ADMIN_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_COURSES,
+    id: "admin-courses-table-address",
+    outcome:
+      "The table of courses that is filtered, sorted and on its second page shows the same rows after a reload, from a link opened in a browser without the saved layout and with the back button",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "course-admin.spec.ts", title: "the courses table keeps its filter, sorting and page in the address" }],
+  },
 ] as const satisfies readonly E2e["flow"][]

@@ -23,7 +23,7 @@ import { startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leavi
 import { MISSING_CHUNK } from "~/src/lib/browser/__test__/fixtures/stale-build"
 import { present } from "~/src/lib/testing/lib/present"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminQueryClient, dashboardRouter, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { DASHBOARD_STATS, DashboardStats } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats-pending"
 import { DefaultError } from "~/src/presentation/components/custom/page/default-error"
@@ -33,6 +33,7 @@ import coursesDashboardMessages from "~/messages/en-US/dashboard.courses.json"
 import newsletterDashboardMessages from "~/messages/en-US/dashboard.newsletter.json"
 import paymentsDashboardMessages from "~/messages/en-US/dashboard.payments.json"
 import dashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
+import { ROUTES } from "~/src/routes"
 
 const currency = ({
   code,
@@ -119,7 +120,7 @@ describe("the dashboard's figures", () => {
         subscribers: [0, 0],
       },
     })
-    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_SERIES.RANGE.LAST_30_DAYS} /> })
+    renderAdmin({ queryClient, router: dashboardRouter(TIME_SERIES.RANGE.LAST_30_DAYS), ui: <DashboardStats /> })
 
     expect(tile(paymentsDashboardMessages.netRevenue)).toHaveTextContent("$300.00")
     expect(tile(paymentsDashboardMessages.netRevenue)).toHaveTextContent("+50%vs previous 30 days")
@@ -128,7 +129,7 @@ describe("the dashboard's figures", () => {
     expect(tile(authDashboardMessages.signups.title)).toHaveTextContent("No change vs previous 30 days")
     expect(tile(coursesDashboardMessages.newLearners)).toHaveTextContent("None in the previous 30 days")
     expect(tile(newsletterDashboardMessages.newSubscribers)).toHaveTextContent("0None in the previous 30 days")
-    expect(screen.getByRole("link", { name: paymentsDashboardMessages.netRevenue })).toHaveAttribute("href", "/admin/orders")
+    expect(screen.getByRole("link", { name: paymentsDashboardMessages.netRevenue })).toHaveAttribute("href", ROUTES.ADMIN.ORDERS.INDEX)
   })
 
   it("counts in the store's currency when nothing sold in either period, and names the length of the period it compares", () => {
@@ -138,7 +139,7 @@ describe("the dashboard's figures", () => {
       queryClient,
       trends: { learners: [2, 4], orders: [], signups: [1, 0], subscribers: [3, 1] },
     })
-    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_SERIES.RANGE.LAST_7_DAYS} /> })
+    renderAdmin({ queryClient, router: dashboardRouter(TIME_SERIES.RANGE.LAST_7_DAYS), ui: <DashboardStats /> })
 
     expect(tile(paymentsDashboardMessages.netRevenue)).toHaveTextContent("$0.00None in the previous 7 days")
     expect(tile(coursesDashboardMessages.newLearners)).toHaveTextContent("-50%vs previous 7 days")
@@ -155,7 +156,7 @@ describe("the dashboard's figures", () => {
     })
     failFigure({ error: new Error("D1 unavailable"), query: newLearnersQuery({ period: TIME_SERIES.RANGE.LAST_90_DAYS }), queryClient })
     vi.spyOn(console, "error").mockReturnValue()
-    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_SERIES.RANGE.LAST_90_DAYS} /> })
+    renderAdmin({ queryClient, router: dashboardRouter(TIME_SERIES.RANGE.LAST_90_DAYS), ui: <DashboardStats /> })
 
     expect(within(tile(coursesDashboardMessages.newLearners)).getByRole("definition")).toHaveTextContent(dashboardMessages.unavailable.stat)
     expect(tile(newsletterDashboardMessages.newSubscribers)).toHaveTextContent("No change vs previous 90 days")
@@ -169,9 +170,10 @@ describe("the dashboard's figures", () => {
     vi.spyOn(console, "error").mockReturnValue()
     const { container } = renderAdmin({
       queryClient,
+      router: dashboardRouter(TIME_SERIES.RANGE.LAST_90_DAYS),
       ui: (
         <CatchBoundary errorComponent={DefaultError} getResetKey={() => "page"}>
-          <DashboardStats period={TIME_SERIES.RANGE.LAST_90_DAYS} />
+          <DashboardStats />
         </CatchBoundary>
       ),
     })
@@ -189,7 +191,7 @@ describe("the dashboard's figures", () => {
       queryClient,
       trends: { learners: [1, 0], orders: [], signups: [0, 0], subscribers: [1, 0] },
     })
-    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_SERIES.RANGE.LAST_30_DAYS} /> })
+    renderAdmin({ queryClient, router: dashboardRouter(TIME_SERIES.RANGE.LAST_30_DAYS), ui: <DashboardStats /> })
 
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toStrictEqual([
       coursesDashboardMessages.newLearners,

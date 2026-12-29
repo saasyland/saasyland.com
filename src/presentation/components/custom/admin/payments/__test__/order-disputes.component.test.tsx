@@ -53,8 +53,8 @@ const renderDisputes = async (disputes: Order["polarDetail"]["disputes"]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(orderPolarQuery({ orderId: ORDER_ID }).queryKey, { disputes, polar: { outcome: READ_OUTCOME.UNAVAILABLE } })
   const root = createRootRoute()
-  const order = createRoute({ component: OrderDisputes, getParentRoute: () => root, path: `${ROUTES.ADMIN.ORDERS}/$orderId` })
-  const router = createTestRouter({ path: `${ROUTES.ADMIN.ORDERS}/${ORDER_ID}`, routeTree: root.addChildren([order]) })
+  const order = createRoute({ component: OrderDisputes, getParentRoute: () => root, path: `${ROUTES.ADMIN.ORDERS.INDEX}/$orderId` })
+  const router = createTestRouter({ path: `${ROUTES.ADMIN.ORDERS.INDEX}/${ORDER_ID}`, routeTree: root.addChildren([order]) })
   render(
     <QueryClientProvider client={queryClient}>
       <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>

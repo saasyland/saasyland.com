@@ -1,9 +1,10 @@
 import type { JSX } from "react"
 
-import { Link, Outlet, createFileRoute, useMatch } from "@tanstack/react-router"
+import { Link, Outlet, createFileRoute, retainSearchParams, useMatch } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
@@ -86,6 +87,8 @@ const AuthLayout = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: authZodSchemas.authSearch,
+  search: { middlewares: [retainSearchParams(["redirect"])] },
   component: AuthLayout,
   pendingComponent: AuthPending,
   staticData: {

@@ -16,9 +16,11 @@ import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog
 import { BlogPending } from "~/src/presentation/components/custom/blog/blog-pending"
 import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
 
+import { ROUTES } from "~/src/routes"
+
 describe("path-aware skeletons", () => {
   it.each([
-    ["/blog", BlogIndexPending],
+    [ROUTES.BLOG.INDEX, BlogIndexPending],
     ["/ja-JP/blog", BlogIndexPending],
     ["/blog/page/2", BlogArchivePending],
     ["/pl-PL/blog/page/3", BlogArchivePending],

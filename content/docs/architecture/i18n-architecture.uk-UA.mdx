@@ -46,10 +46,10 @@ description: "Як локалі відображаються в URL-адреса
 
 ## Посилання
 
-Посиланням роутера не потрібна обробка локалі: `<Link to={ROUTES.AUTH.SIGN_IN}>` отримує префікс від `rewrite` роутера. Сира URL-адреса в поточній локалі, як-от `callbackURL` для Better Auth, теж надходить від роутера, який застосовує той самий rewrite і серіалізує параметри пошуку (`useAuthRedirect` у `src/hooks/auth/use-auth-redirect.ts`):
+Посиланням роутера не потрібна обробка локалі: `<Link to={ROUTES.AUTH.SIGN_IN}>` отримує префікс від `rewrite` роутера. Сира URL-адреса в поточній локалі, як-от `callbackURL` для Better Auth, теж надходить від роутера, який застосовує той самий rewrite і серіалізує параметри пошуку (`useSocialSignIn` у `src/hooks/auth/use-social-sign-in.ts`):
 
-```ts title="src/hooks/auth/use-auth-redirect.ts"
-router.buildLocation({ search: { redirect }, to: page }).publicHref
+```ts title="src/hooks/auth/use-social-sign-in.ts"
+callbackURL: router.buildLocation({ search: { ...search }, to: ROUTES.AUTH.CALLBACK }).publicHref,
 ```
 
 `localizePathname({ locale, pathname })` будує URL-адресу для заданої локалі: посилання перемикача локалі й посилання в листах, які сервер будує без роутера. `localizeHref({ href, locale })` робить те саме для посилання, яке може мати query або фрагмент, і зберігає їх після локалізованого шляху; його використовують посилання в MDX і посилання React Aria.

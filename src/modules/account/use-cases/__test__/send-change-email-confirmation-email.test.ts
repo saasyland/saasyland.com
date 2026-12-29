@@ -14,6 +14,7 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 import deMessages from "~/messages/de-DE/emails.change-email-confirmation-email.json"
 import enMessages from "~/messages/en-US/emails.change-email-confirmation-email.json"
 import plMessages from "~/messages/pl-PL/emails.change-email-confirmation-email.json"
+import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const confirmUrl = (callbackURL: string) => `${ORIGIN}/api/auth/verify-email?${new URLSearchParams({ callbackURL, token: "change-token" })}`
@@ -24,7 +25,7 @@ const sha256 = (value: string): string => createHash("sha256").update(value).dig
 
 describe("change email confirmation delivery", () => {
   it.each([
-    { callbackURL: "/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, locale: I18N.SUPPORTED_LOCALE.EN_US, messages: enMessages },
+    { callbackURL: ROUTES.APP.INDEX, cookie: I18N.SUPPORTED_LOCALE.PL_PL, locale: I18N.SUPPORTED_LOCALE.EN_US, messages: enMessages },
     { callbackURL: "/pl-PL/app", cookie: I18N.SUPPORTED_LOCALE.DE_DE, locale: I18N.SUPPORTED_LOCALE.PL_PL, messages: plMessages },
     { callbackURL: "/de-DE/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, locale: I18N.SUPPORTED_LOCALE.DE_DE, messages: deMessages },
   ])(

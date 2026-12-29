@@ -311,7 +311,7 @@ describe("Polar webhooks", () => {
     expect(confirmations[0]?.html).toContain('lang="pl-PL"')
     expect(confirmations[0]?.html).toContain("prawo odstąpienia od umowy nie dotyczy tego zamówienia")
     expect(confirmations[0]?.html).toContain(CLI.LINE.INIT.command)
-    expect(confirmations[0]?.html).toContain(`${TESTING.APP_URL}/pl-PL${ROUTES.COURSES}`)
+    expect(confirmations[0]?.html).toContain(`${TESTING.APP_URL}/pl-PL${ROUTES.COURSES.INDEX}`)
     await expect(currentLicense(buyer)).resolves.toMatchObject({ withdrawalConsentAt: new Date(order.created_at) })
   })
 

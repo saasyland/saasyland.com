@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
@@ -38,7 +38,7 @@ export const TwoFactorDialog = ({ intent, isOpen, onClose }: TwoFactorDialogProp
     | (Pick<TwoFactor["setup"], "backupCodes"> & { readonly step: typeof TWO_FACTOR_STEP.CODES })
   >({ step: TWO_FACTOR_STEP.PASSWORD })
 
-  const { finishSignIn } = useAuthRedirect()
+  const finishSignIn = useFinishSignIn()
   const can = usePermission()
   const opensConsole = intent === TWO_FACTOR.INTENT.ENABLE && can({ admin: ["access"] })
 

@@ -11,6 +11,7 @@ import {
 import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { HTTP } from "~/src/modules/_core/constants/http"
@@ -37,7 +38,9 @@ const titleOf = (file: string) => /^title: "(?<title>.+)"$/mu.exec(readFileSync(
 
 const INSTALLATION_TITLE = titleOf("content/docs/getting-started/installation.en-US.mdx")
 const DOCS_TITLE = titleOf("content/docs/index.en-US.mdx")
-const ENGLISH_MDX_CHUNK = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}[\w.-]+\.en-US-[\w-]+\.js$`, "u")
+const mdxChunkIn = (locale: I18n["locale"]): RegExp =>
+  new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}[\w.-]+\.${locale}-[\w-]+\.js$`, "u")
+const ENGLISH_MDX_CHUNK = mdxChunkIn(I18N.SUPPORTED_LOCALE.EN_US)
 const ENGLISH_DOCS_INDEX_CHUNK = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}docs-index-en-US-[\w-]+\.js$`, "u")
 const SEARCH_INDEX = new RegExp(String.raw`^${STATIC_FILES.PATH_PREFIX.BUILD}search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$`, "u")
 const STATIC_FILE = new RegExp(`^(?:${STATIC_FILES.PATH_PREFIX.BUILD}|/fonts/|/images/)`, "u")
@@ -45,7 +48,7 @@ const GETTING_STARTED_PATH = `${ROUTES.DOCS.INDEX}/getting-started`
 const INSTALLATION_PATH = `${GETTING_STARTED_PATH}/installation`
 const GUIDE_PATH = `${ROUTES.DOCS.INDEX}/guides/add-a-feature`
 const GUIDE_STEPS = /^## \d+\. /gmu
-const INSTALLATION_CHUNK = "/installation.en-US-"
+const INSTALLATION_CHUNK = "/installation."
 const PAGER = `#${ELEMENT_IDS.DOCS_CONTENT} > :last-child a`
 const PHONE_CONTENTS = `#${ELEMENT_IDS.DOCS_CONTENT} details`
 const HEADING_COPY_LINKS = `#${ELEMENT_IDS.DOCS_CONTENT} h2 > [data-heading-link]`
@@ -147,7 +150,7 @@ test("documentation loads MDX and follows a sidebar link through the router befo
     await mdx.promise
     await route.continue()
   })
-  await page.goto("/docs/getting-started")
+  await page.goto(ROUTES.DOCS.GETTING_STARTED)
   await appPage.waitForAppReady()
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page.evaluate(() => (document.documentElement.dataset["docsNavigation"] = "same-document"))
@@ -464,7 +467,7 @@ test("the changelog answers a page or a day it does not have as not found", asyn
 test("blog opens a published article without browser errors", async ({ appPage, page }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await page.goto("/blog")
+  await page.goto(ROUTES.BLOG.INDEX)
   await appPage.waitForAppReady()
   await page.locator('main h3 a[href^="/blog/"]').first().click()
   await expect(page).toHaveURL(/\/blog\/.+/u)
@@ -474,7 +477,7 @@ test("blog opens a published article without browser errors", async ({ appPage, 
 
 test.describe("server rendering and client navigation", () => {
   test("/blog renders its heading before JavaScript runs", async ({ pageWithoutJavaScript }) => {
-    await pageWithoutJavaScript.goto("/blog")
+    await pageWithoutJavaScript.goto(ROUTES.BLOG.INDEX)
     await expect(pageWithoutJavaScript.getByRole("heading", { level: 1 })).toBeVisible()
     await expect(pageWithoutJavaScript.locator('main h3 a[href^="/blog/"]').first()).toBeVisible()
   })
@@ -482,18 +485,23 @@ test.describe("server rendering and client navigation", () => {
   for (const locale of [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.JA_JP, I18N.SUPPORTED_LOCALE.PT_BR]) {
     test(`${localizePathname({ locale, pathname: ROUTES.HOME })} docs navigation during hydration keeps the next page intact`, async ({
       appPage,
-      browserName,
       page,
     }) => {
-      test.info().skip(browserName !== "chromium", "CPU throttling uses the Chrome DevTools Protocol")
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))
-      const devtools = await page.context().newCDPSession(page)
-      await devtools.send("Emulation.setCPUThrottlingRate", { rate: 6 })
+      const pressed = Promise.withResolvers<void>()
+      await page.route(mdxChunkIn(locale), async (route) => {
+        if (!route.request().url().includes(INSTALLATION_CHUNK)) {
+          await pressed.promise
+        }
+
+        await route.continue()
+      })
       const installation = localizePathname({ locale, pathname: INSTALLATION_PATH })
       await page.goto(localizePathname({ locale, pathname: GETTING_STARTED_PATH }))
       await appPage.waitForAppReady()
       await page.locator(`a[href="${installation}"]`).first().click()
+      pressed.resolve()
       await expect(page).toHaveURL(new RegExp(`${installation}$`, "u"))
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await expect(page.locator("html")).toHaveAttribute("lang", locale)

@@ -11,12 +11,13 @@ import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
+import { useFormat } from "~/src/hooks/intl/use-format"
+
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 
 import { DashboardCardHeader } from "~/src/presentation/components/custom/admin/dashboard/dashboard-card-header"
 import { NewestUsersEmpty } from "~/src/presentation/components/custom/admin/dashboard/newest-users-empty"
-import { RelativeTime } from "~/src/presentation/components/custom/admin/dashboard/relative-time"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 
 import { DASHBOARD_LIST_CLASS } from "~/src/presentation/styles/classes/dashboard"
@@ -25,17 +26,18 @@ import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 import { ROUTES } from "~/src/routes"
 
 export const NewestUsers = (): JSX.Element => {
+  const format = useFormat()
   const t = useTranslations("pages.admin.dashboard.users")
 
-  const { data, dataUpdatedAt } = useSuspenseQuery(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }))
+  const { readAt, rows } = useSuspenseQuery(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW })).data
 
   return (
     <Card>
       <DashboardCardHeader description={t("description")} title={t("title")} to={ROUTES.ADMIN.USERS.ALL} />
       <CardContent className="flex flex-1 flex-col">
-        {data.rows.length === 0 && <NewestUsersEmpty />}
+        {rows.length === 0 && <NewestUsersEmpty />}
         <ul className={DASHBOARD_LIST_CLASS}>
-          {data.rows.map((user) => {
+          {rows.map((user) => {
             const status = getUserStatus(user)
 
             return (
@@ -47,14 +49,16 @@ export const NewestUsers = (): JSX.Element => {
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <Link className={cn("truncate text-body-sm", TEXT_LINK_CLASS)} params={{ userId: user.id }} to="/admin/users/$userId">
+                  <Link className={cn("truncate text-body-sm", TEXT_LINK_CLASS)} params={{ userId: user.id }} to={ROUTES.ADMIN.USERS.USER}>
                     {user.name}
                   </Link>
                   <span className="truncate text-spec text-muted-foreground">{user.email}</span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   {status !== USER.STATUS.ACTIVE && <UserStatusBadge status={status} />}
-                  <RelativeTime className="text-spec text-muted-foreground" date={user.createdAt} now={dataUpdatedAt} />
+                  <time className="text-spec text-muted-foreground" dateTime={user.createdAt.toISOString()}>
+                    {format.relativeTime(user.createdAt, readAt)}
+                  </time>
                 </div>
               </li>
             )

@@ -53,11 +53,11 @@ Komponent sam pobiera swoje teksty i dane:
 
 - tłumaczenia przez `useTranslations`, ograniczone do własnej przestrzeni nazw (zobacz [Tłumaczenia i treści](/docs/conventions/translations));
 - dane zapytań przez `useSuspenseQuery(options)`, wcześniej pobrane przez loader trasy;
-- dane trasy przez `Route.useParams()` w pliku trasy lub `getRouteApi("/_site/_marketing/blog/$")` w pliku komponentu, tak jak w `post-rail.tsx`.
+- dane trasy przez `Route.useParams()` w pliku trasy lub `getRouteApi(ROUTE_IDS.BLOG.POST)` w pliku komponentu, tak jak w `post-rail.tsx`.
 
 Właściwości przenoszą tylko to, co zna wyłącznie rodzic, na przykład rekord edytowany przez formularz (`chapter`). Komponent, który może sam odczytać etykietę, listę lub wynik zapytania, nie otrzymuje ich przez właściwość, a wartość nigdy nie przechodzi przez komponent, który jej nie używa. Mapy znaczników tekstu sformatowanego dla `t.rich` są stałymi na poziomie modułu obok używającego ich komponentu, nigdy obiektami tworzonymi podczas renderowania.
 
-O uprawnienie wszędzie pyta się w jeden sposób. Komponent wywołuje `const can = usePermission()` i pyta `can({ order: ["refund"] })`, a lista zostawia wpisy, które rola może zobaczyć, przez `.filter(({ permission }) => can(permission))`. Loader, który nie ma hooków, wywołuje `hasPermission({ permission, role })` z `auth.access.ts` z `context.session.user.role`. Pracownicy to role, które mają `admin: ["access"]`. Uprawnienie zapisuje się w wywołaniu, tak jak funkcja serwerowa zapisuje `authorized({ order: ["refund"] })`, a nie w stałej nad nim.
+O uprawnienie wszędzie pyta się w jeden sposób. Komponent wywołuje `const can = usePermission()` i pyta `can({ order: ["refund"] })`, a lista zostawia wpisy, które rola może zobaczyć, przez `.filter(({ permission }) => can(permission))`. Loader, który nie ma hooków, wywołuje `hasPermission({ permission, role })` z `auth.access.ts` z `context.session.user.role`. Pracownicy to role, które mają `admin: ["access"]`. Uprawnienie zapisuje się w wywołaniu, tak jak funkcja serwerowa zapisuje `authorized({ order: ["refund"] })`, a nie w stałej nad nim. Odpowiedzi też nie przekazuje się propem: pyta o nią komponent, który jej potrzebuje.
 
 ### Co przyjmuje komponent [#what-a-component-takes]
 
@@ -191,7 +191,7 @@ React Aria trzyma popover, menu, podpowiedź albo okno dialogowe na stronie, aż
 
 Provider, którego wartość zmienia się po hydratacji, nigdy nie otacza `<Outlet />` trasy. Montuje się go obok komponentów, które z niego korzystają:
 
-- `AriaProvider` otacza główny outlet w `__root.tsx`, a `TranslationsProvider` treść dokumentu, ponieważ potrzebuje ich każdy ekran, a ich wartości są gotowe w chwili hydratacji. Na każdą bibliotekę przypada jeden provider: `TranslationsProvider` podaje use-intl także strefę czasową, którą guardy `/app`, `/admin` i `/auth` wpisują z sesji do kontekstu trasy, więc żaden layout nie zagnieżdża drugiego.
+- `AriaProvider` otacza główny outlet w `__root.tsx`, a `TranslationsProvider` treść dokumentu, ponieważ potrzebuje ich każdy ekran, a ich wartości są gotowe w chwili hydratacji. Na każdą bibliotekę przypada jeden provider: `TranslationsProvider` podaje use-intl także strefę czasową, którą guardy `/app`, `/admin` i `/auth/two-factor-setup` wpisują z sesji do kontekstu trasy, więc żaden layout nie zagnieżdża drugiego.
 - `ThemeProvider` otacza tylko `Toaster` w `__root.tsx` i `ThemeSwitch` w `_site.docs.tsx`.
 - `MotionProvider` otacza tylko te części strony, które mają animacje, na przykład sekcje strony głównej i karty pakietów w `license-tiers.tsx`; strona [Providery](/docs/architecture/providers) wymienia każde miejsce, w którym jest montowany.
 

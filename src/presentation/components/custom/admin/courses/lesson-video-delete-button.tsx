@@ -17,7 +17,9 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
-const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.ADMIN.COURSES.LESSON)
 
 interface LessonVideoDeleteButtonProps {
   readonly video: NonNullable<Course["editorLesson"]["video"]>

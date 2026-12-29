@@ -62,10 +62,10 @@ const signInToLicence = async ({
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
-  await expect(page).toHaveURL("/app")
+  await expect(page).toHaveURL(ROUTES.APP.INDEX)
   await authPage.waitForAppReady()
   await appNavigation(page).getByRole("link", { exact: true, name: "Licence" }).click()
-  await expect(page).toHaveURL("/app/license")
+  await expect(page).toHaveURL(ROUTES.APP.LICENSE)
   await authPage.waitForAppReady()
 }
 
@@ -143,7 +143,7 @@ test("customer opens the licence from the mobile app sidebar and signing out pro
     await sidebar.getByRole("button", { exact: true, name: "Sign out" }).click()
     await expect(page).toHaveURL(/\/auth\/sign-in$/u)
     await appPage.waitForAppReady()
-    await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent("/app/license")}`)
     await appPage.waitForAppReady()
     await expect(authPage.signInSubmitButton()).toBeEnabled()
@@ -211,17 +211,17 @@ test.describe("cached data when the account changes", () => {
     const navigation = appNavigation(page)
     await page.clock.install()
     await signInThroughTheApi({ email: TEST_LICENSED_ACCOUNT.email, origin, request: page.request })
-    await appPage.open("/app/license")
+    await appPage.open(ROUTES.APP.LICENSE)
     await showLicenseKey(page)
     await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toBeVisible()
     await navigation.getByRole("link", { exact: true, name: "Overview" }).click()
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.waitForAppReady()
 
     await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
     await page.clock.fastForward(SESSION.STALE_TIME_MS)
     await navigation.getByRole("link", { exact: true, name: "Licence" }).click()
-    await expect(page).toHaveURL("/app/license")
+    await expect(page).toHaveURL(ROUTES.APP.LICENSE)
     await appPage.waitForAppReady()
 
     await expectOnlyTheCustomersData(page)
@@ -235,7 +235,7 @@ test.describe("cached data when the account changes", () => {
     await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toBeVisible()
 
     await page.getByRole("button", { exact: true, name: "Sign out" }).click()
-    await expect(page).toHaveURL("/auth/sign-in")
+    await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
     await authPage.waitForAppReady()
     await signInToLicence({ authPage, email: TEST_CUSTOMER.email, page })
 
@@ -254,7 +254,7 @@ test.describe("display preferences", () => {
     await authPage.emailField().fill(TEST_LICENSED_ACCOUNT.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
     await authPage.signInSubmitButton().click()
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
 
     await test.step("save New York as the time zone", async () => {
       const { tab } = await openInNewTab({ context, path: PREFERENCES })
@@ -266,7 +266,7 @@ test.describe("display preferences", () => {
     })
 
     await test.step("the licence page shows its times in New York", async () => {
-      const { tab } = await openInNewTab({ context, path: "/app/license" })
+      const { tab } = await openInNewTab({ context, path: ROUTES.APP.LICENSE })
       await expect(activation(tab)).toContainText("Jan 1, 2025, 7:00 AM EST")
       await tab.close()
     })
@@ -280,7 +280,7 @@ test.describe("display preferences", () => {
       await saveAndWait(tab)
 
       await appNavigation(tab).getByRole("link", { exact: true, name: "Licence" }).click()
-      await expect(tab).toHaveURL("/app/license")
+      await expect(tab).toHaveURL(ROUTES.APP.LICENSE)
       await expect(activation(tab)).toContainText("Jan 1, 2025, 9:00 PM GMT+9")
     })
 

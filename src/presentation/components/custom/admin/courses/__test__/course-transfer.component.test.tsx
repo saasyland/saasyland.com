@@ -20,6 +20,7 @@ import { ImportCoursesDialog } from "~/src/presentation/components/custom/admin/
 import validations from "~/messages/en-US/course.validations.json"
 import errors from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
+import { ROUTES } from "~/src/routes"
 
 const exportCourses = vi.hoisted(() => vi.fn<NonNullable<typeof exportCoursesMutation.mutationFn>>())
 const importCourses = vi.hoisted(() => vi.fn<NonNullable<typeof importCoursesMutation.mutationFn>>())
@@ -82,7 +83,7 @@ const renderTransfer = () => {
 
   return {
     ...renderAdmin({
-      path: "/admin/courses",
+      path: ROUTES.ADMIN.COURSES.INDEX,
       queryClient,
       ui: (
         <>

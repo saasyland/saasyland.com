@@ -1,3 +1,5 @@
+import { QueryClient } from "@tanstack/react-query"
+import { cleanup } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
@@ -5,14 +7,17 @@ import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/ren
 
 import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/app-delete-account-pending"
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
-import { AppSettingsPending } from "~/src/presentation/components/custom/app/app-settings-pending"
+import { SettingsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
 describe("customer app skeletons", () => {
-  it.each(["/app/settings", "/ja-JP/app/settings"])("renders the settings skeleton at %s", (path) => {
-    const page = markupOf(<AppSettingsPending />)
-    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <AppPending /> })
+  it.each([ROUTES.APP.SETTINGS.INDEX, "/ja-JP/app/settings"])("renders the settings skeleton at %s", (path) => {
+    const queryClient = new QueryClient()
+    const page = renderWithRouter({ queryClient, ui: <SettingsPending /> }).container.innerHTML
+    cleanup()
+    const { container } = renderWithRouter({ queryClient, router: createTestRouter({ path, routeTree }), ui: <AppPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

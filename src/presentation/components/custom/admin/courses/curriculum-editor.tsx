@@ -14,7 +14,9 @@ import { DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 import { ChapterDialog } from "~/src/presentation/components/custom/admin/courses/chapter-dialog"
 import { CurriculumList } from "~/src/presentation/components/custom/admin/courses/curriculum-list"
 
-const route = getRouteApi("/admin/courses/$courseId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.COURSES.COURSE)
 
 export const CurriculumEditor = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.curriculum")

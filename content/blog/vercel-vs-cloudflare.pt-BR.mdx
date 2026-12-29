@@ -433,7 +433,7 @@ A **Cloudflare** inicia isolates rápido e com frequência. Um isolate “conseg
 
 Em qualquer uma das plataformas, um cold start custa o que o seu código custa para carregar. O saasyland.com mediu três mudanças no que o Worker dele carrega:
 
-- **Um único import estático** do nome de um cabeçalho, vindo de um módulo que também importava o cliente da Polar, colocou cerca de 1,4 MB de SDK em todo cold start, e o primeiro byte da landing page chegou a levar 1,4 segundo. O build agora segue os imports estáticos da entrada do Worker e falha quando eles chegam ao SDK da Polar, ao Drizzle ou ao Resend, como registra a [convenção de desempenho](/docs/conventions/performance).
+- **Um único import estático** do nome de um cabeçalho, vindo de um módulo que também importava o cliente da Polar, colocou cerca de 1,4 MB de SDK em todo cold start, e o primeiro byte da landing page chegou a levar 1,4 segundo. O build agora segue os imports estáticos da entrada do Worker e falha quando eles chegam ao Drizzle ou ao Resend, como registra a [convenção de desempenho](/docs/conventions/performance).
 - **Conteúdo no Worker.** Antes do [#239](https://github.com/saasyland/saasyland.com/pull/239), o Worker incluía no bundle a documentação e o blog compilados. Movê-los para arquivos estáticos levou o upload de 30.115 KiB para 13.465 KiB, a espera mediana antes de o handler rodar em um isolate novo, de 934 ms para 561 ms, e o time to first byte mediano, de 1.145 ms para 676 ms, no deploy de preview.
 - **Um terço a menos de código.** O [#600](https://github.com/saasyland/saasyland.com/pull/600) tirou do Worker implantado as páginas pré-renderizadas do changelog, de 35,3 MB para 24,0 MB de JavaScript. As respostas que encontraram um isolate novo continuaram igualmente frequentes e igualmente lentas, de 0,9 a 1,8 segundo: nesse tamanho, o tempo de um isolate novo não acompanhava o tamanho do Worker. O build agora falha acima de <RepositoryFact name="workerMaxMebibytes" /> MiB de código para proteger a memória de cada isolate, não a inicialização dele.
 
@@ -468,7 +468,7 @@ Dois detalhes importam na prática. Na Cloudflare, uma resposta servida pelo Wor
 
 ### Arquivos estáticos
 
-É nos arquivos estáticos que o modelo da Cloudflare é mais simples: eles são gratuitos, ilimitados, “sempre servidos a partir do local mais próximo da requisição” e nunca executam o seu código, e `run_worker_first` decide quais caminhos chegam ao Worker. O saasyland.com executa o Worker em todas as páginas e deixa `/_build/*` e `/fonts/*` de fora dele. Os arquivos estáticos também são rápidos na Vercel; a diferença ali é o medidor, porque cada arquivo é uma requisição de CDN.
+É nos arquivos estáticos que o modelo da Cloudflare é mais simples: eles são gratuitos, ilimitados, “sempre servidos a partir do local mais próximo da requisição” e nunca executam o seu código, e `run_worker_first` decide quais caminhos chegam ao Worker. O saasyland.com executa o Worker em todas as páginas e deixa o armazenamento de arquivos estáticos responder a todo arquivo que ele tem. Os arquivos estáticos também são rápidos na Vercel; a diferença ali é o medidor, porque cada arquivo é uma requisição de CDN.
 
 Duas medições do site mostram quanto valem os primeiros kilobytes. Anunciar as fontes em `103 Early Hints` levou o First Contentful Paint de 168–208 ms para 144–164 ms. E `robots.txt` e `llms.txt` não passam pelo Worker porque o Lighthouse os busca com um timeout de dois segundos, e uma resposta lenta do Worker já reprovou o site nas auditorias de SEO e de prontidão para agentes.
 

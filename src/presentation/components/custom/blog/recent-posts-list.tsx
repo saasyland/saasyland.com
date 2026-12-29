@@ -8,7 +8,9 @@ import { blogPostLink } from "~/src/lib/blog/blog-link"
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 
-const route = getRouteApi("/_site/_marketing/blog/")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.INDEX)
 
 interface RecentPostsListProps {
   readonly list: keyof Pick<ReturnType<typeof route.useLoaderData>, "latest" | "updated">

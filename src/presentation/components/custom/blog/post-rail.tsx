@@ -5,7 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import { PostRailList } from "~/src/presentation/components/custom/blog/post-rail-list"
 
-const route = getRouteApi("/_site/_marketing/blog/$")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.POST)
 
 export const PostRail = (): JSX.Element => {
   const t = useTranslations("pages.blog.post")

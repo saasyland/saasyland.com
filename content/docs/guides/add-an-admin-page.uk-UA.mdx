@@ -17,7 +17,7 @@ description: "Зареєструйте маршрут, пункт бічної �
 
 ## 2. Створіть файл маршруту
 
-Створіть `src/routes/admin.analytics.tsx`. Маршрут визначає лише компонент сторінки, `staticData`, loader, `head` і `pendingComponent`, а цей ще й свій дозвіл та період, який тримає в адресі ([Збереження стану сторінки в URL](/docs/guides/url-state)); генератор роутера реєструє файл у `src/routeTree.gen.ts`.
+Створіть `src/routes/admin.analytics.tsx`. Маршрут визначає лише компонент сторінки, `staticData`, loader, `head` і `pendingComponent`, а цей ще й свій дозвіл та період і список трафіку, які тримає в адресі ([Збереження стану сторінки в URL](/docs/guides/url-state)); генератор роутера реєструє файл у `src/routeTree.gen.ts`.
 
 ```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
@@ -52,10 +52,13 @@ const AnalyticsPage = (): JSX.Element => {
   )
 }
 
-const SEARCH_DEFAULTS = { range: TIME_SERIES.RANGE.LAST_30_DAYS }
+const SEARCH_DEFAULTS = { breakdown: ANALYTICS.TRAFFIC.BREAKDOWN.PAGES, range: TIME_SERIES.RANGE.LAST_30_DAYS }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  validateSearch: zod.object({
+    breakdown: searchParamsZodSchemas.choice({ choices: ANALYTICS.TRAFFIC.BREAKDOWNS, fallback: SEARCH_DEFAULTS.breakdown }),
+    range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }),
+  }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
@@ -77,7 +80,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 `requirePermission` називає декларацію, потрібну запитам сторінки, і повертає на `/admin` співробітника, який її не має ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Сторінка, яку може відкрити будь-який співробітник, обходиться без неї.
 
-Запити, потрібні першій частині відповіді сторінки, додаються до того самого `Promise.all`, наприклад `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` у `src/routes/admin.users.all.tsx`; секція, яка може зачекати, як-от статистика чи панель, натомість надходить потоково у свій скелетон ([Потокові секції](/docs/conventions/routes#streamed-sections)). `pageHead` будує заголовок, опис, канонічний URL і посилання на інші мовні версії з `metadata` loader. `AdminAnalyticsPending` — це власний скелетон сторінки, який показується лише тоді, коли перехід триває понад <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Напишіть його в окремому файлі поруч із компонентами сторінки, тут у `custom/admin/analytics/admin-analytics-pending.tsx`, з `PageHeaderPending` з `page-header-pending.tsx` для заголовка та зі скелетонів її блоків, як-от `DataGridPending` із `data-grid-pending.tsx`, щоб він відтворював структуру сторінки. Скелетон layout адмін-панелі читає його з маршруту, тож він показується й тоді, коли хтось заходить на `/admin/analytics` ззовні адмін-панелі.
+Запити, потрібні першій частині відповіді сторінки, додаються до того самого `Promise.all`, наприклад `context.queryClient.query({ ...orderFiltersQuery, staleTime: "static" })` у `src/routes/admin.orders.index.tsx`; секція, яка може зачекати, як-от статистика чи панель, натомість надходить потоково у свій скелетон ([Потокові секції](/docs/conventions/routes#streamed-sections)). `pageHead` будує заголовок, опис, канонічний URL і посилання на інші мовні версії з `metadata` повідомлень сторінки. `AdminAnalyticsPending` — це власний скелетон сторінки, який показується лише тоді, коли перехід триває понад <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Напишіть його в окремому файлі поруч із компонентами сторінки, тут у `custom/admin/analytics/admin-analytics-pending.tsx`, з `PageHeaderPending` з `page-header-pending.tsx` для заголовка та зі скелетонів її блоків, як-от `DataGridPending` із `data-grid-pending.tsx`, щоб він відтворював структуру сторінки. Скелетон layout адмін-панелі читає його з маршруту, тож він показується й тоді, коли хтось заходить на `/admin/analytics` ззовні адмін-панелі.
 
 Див. [Скелетони](/docs/conventions/routes#skeletons).
 
@@ -98,7 +101,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 ## 4. Додайте повідомлення сторінки
 
-Створіть `messages/<locale>/pages.admin.analytics.json` для кожної мови. `metadata` обов’язковий, бо loader читає його для заголовка документа:
+Створіть `messages/<locale>/pages.admin.analytics.json` для кожної мови. `metadata` обов’язковий, бо `pageHead` читає його для заголовка документа:
 
 ```json
 {

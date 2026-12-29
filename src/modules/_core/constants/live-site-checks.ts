@@ -33,7 +33,7 @@ export const LIVE_SITE_CHECKS: readonly LiveSite["check"][] = [
     post: signInPost(provider),
   })),
   { contentType: HTTP.CONTENT_TYPE.XML, path: ROUTES.BLOG.FEED },
-  { contentType: withUtf8Charset(HTTP.CONTENT_TYPE.HTML), path: ROUTES.COURSES },
+  { contentType: withUtf8Charset(HTTP.CONTENT_TYPE.HTML), path: ROUTES.COURSES.INDEX },
   { contentType: HTTP.CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.COURSES },
   ...STATIC_FILES.IMMUTABLE_PATH_PREFIXES.map((prefix) => ({
     cacheControl: HTTP.CACHE_CONTROL.NO_STORE,

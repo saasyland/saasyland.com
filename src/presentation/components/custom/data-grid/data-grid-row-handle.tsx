@@ -38,8 +38,12 @@ export const DataGridRowHandle = ({ row }: { readonly row: Table["row"] }): JSX.
     >
       <Button
         aria-label={t("handle")}
+        autoFocus={drag.followed === row}
         className="size-7 cursor-grab text-muted-foreground/60 hover:bg-transparent hover:text-foreground active:cursor-grabbing data-disabled:cursor-not-allowed"
         isDisabled={!drag.isEnabled}
+        onBlur={() => {
+          drag.unfollow()
+        }}
         onKeyDown={(event) => {
           const offset = ROW_OFFSETS[event.key]
           if (typeof offset === "number") {

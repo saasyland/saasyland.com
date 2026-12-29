@@ -8,6 +8,8 @@ import { useBlogAuthor } from "~/src/hooks/blog/use-blog-author"
 import { AuthorLinks } from "~/src/presentation/components/custom/blog/author-links"
 import { AuthorPhoto } from "~/src/presentation/components/custom/blog/author-photo"
 
+import { ROUTES } from "~/src/routes"
+
 export const PostAuthor = (): JSX.Element => {
   const t = useTranslations("pages.blog")
 
@@ -23,7 +25,7 @@ export const PostAuthor = (): JSX.Element => {
             className="rounded-sm underline decoration-border underline-offset-4 transition-colors duration-200 ease-exp hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             params={{ author: id }}
             rel="author"
-            to="/authors/$author"
+            to={ROUTES.AUTHORS.AUTHOR}
           >
             {name}
           </Link>

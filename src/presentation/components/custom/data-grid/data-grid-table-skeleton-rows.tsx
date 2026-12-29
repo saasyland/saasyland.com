@@ -1,27 +1,24 @@
 import type { JSX } from "react"
 
-import type { Column } from "@tanstack/react-table"
-
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { isDataColumn, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
 import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
-import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { TableCell, TableRow } from "~/src/presentation/components/shadcn/table"
 
 const SKELETON_ROWS = Array.from({ length: PAGINATION.PAGE_SIZE.DEFAULT }, (_, index) => index)
 
-export const DataGridTableSkeletonRows = <TData extends Table["row"]>({
-  columns,
-}: {
-  readonly columns: readonly Column<Table["features"], TData>[]
-}): JSX.Element[] =>
-  SKELETON_ROWS.map((row) => (
+export const DataGridTableSkeletonRows = (): JSX.Element[] => {
+  const { table } = useDataGridTable()
+
+  return SKELETON_ROWS.map((row) => (
     <TableRow className="hover:bg-transparent" key={row}>
-      {columns.map((column) => {
+      {table.getVisibleLeafColumns().map((column) => {
         const pinning = pinningOf(column)
 
         return (
@@ -46,3 +43,4 @@ export const DataGridTableSkeletonRows = <TData extends Table["row"]>({
       })}
     </TableRow>
   ))
+}

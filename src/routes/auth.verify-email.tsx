@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { createFileRoute, redirect } from "@tanstack/react-router"
+import * as zod from "zod"
 
 import { redirectIfVerified } from "~/src/integrations/better-auth/auth.routes"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
@@ -25,7 +26,7 @@ const VerifyEmailPage = (): JSX.Element => (
 )
 
 export const Route = createFileRoute("/auth/verify-email")({
-  validateSearch: authZodSchemas.authSearch.extend({
+  validateSearch: zod.object({
     email: searchParamsZodSchemas.text(),
     error: searchParamsZodSchemas.text(),
     token: searchParamsZodSchemas.text(),
@@ -42,10 +43,7 @@ export const Route = createFileRoute("/auth/verify-email")({
     const { token } = search
     if (token) {
       const email = readUnverifiedJwtPayload({ token, schema: authZodSchemas.emailForm })?.email
-      const verified = buildLocation({
-        search: { email, redirect: search.redirect, verified: true },
-        to: ROUTES.AUTH.VERIFY_EMAIL,
-      })
+      const verified = buildLocation({ search: { email, verified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
       const query = new URLSearchParams({ callbackURL: verified.publicHref, token })
       throw redirect({ href: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`, reloadDocument: true, replace: true })
     }

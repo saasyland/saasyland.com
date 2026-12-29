@@ -34,7 +34,6 @@ import { ROUTES } from "~/src/routes"
 const OrderPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail")
   const can = usePermission()
-  const canRefund = can({ order: ["refund"] })
 
   const { orderId } = Route.useParams()
 
@@ -45,7 +44,7 @@ const OrderPage = (): JSX.Element => {
       <PageHeader
         actions={
           <>
-            {canRefund && (
+            {can({ order: ["refund"] }) && (
               <Suspense>
                 <RefundOrderButton />
               </Suspense>
@@ -56,7 +55,7 @@ const OrderPage = (): JSX.Element => {
             </AnchorButton>
           </>
         }
-        back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.ORDERS }) }}
+        back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.ORDERS.INDEX }) }}
         title={order.description}
       >
         <div className="flex flex-wrap items-center gap-2">

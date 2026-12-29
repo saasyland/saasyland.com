@@ -67,12 +67,12 @@ The formatter prints without semicolons, with double quotes, trailing commas and
 
 A page renders twice: on the server, and again in the browser when React hydrates the HTML. Both renders must print the same text, or React reports a hydration mismatch (error #418) and renders the page again. So render code never reads the clock or the runtime's locale, which differ between the two: no `new Date()` without an argument, no `Date.now`, and no `toLocaleString`, `toLocaleDateString` or `toLocaleTimeString`. Use a value both sides share:
 
-- a relative time counts from the `dataUpdatedAt` of the query that read its data, as [Internationalization and locales](/docs/features/internationalization) shows;
+- a relative time counts from the query's `dataUpdatedAt` when the loader awaits the query, and from the `readAt` its server function returns when the loader streams it, as [Internationalization and locales](/docs/features/internationalization) shows;
 - a year the site prints comes from the build: the footer ends its copyright in `REPOSITORY_FACTS.buildYear`, the UTC year the site was built in;
 - numbers and dates go through `useFormat`, in the page's locale and the user's time zone;
 - a wait in the browser, such as the activation timeout of `CheckoutActivation`, is a timer started in `useEffect`, so the first render is the server's.
 
-`hydration/no-clock-or-locale-in-render`, the rule of the repository's own oxlint plugin in `src/lib/lint/hydration-plugin.ts`, enforces this in `src/hooks`, `src/presentation`, `src/providers` and `src/routes/*.tsx`. Everything there counts as render code except a function that runs later: an `on…` event handler, as a JSX prop, an object property or a variable; a `queryFn` or a `mutationFn`; and a callback passed to `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` or `addEventListener`. A function declared inside a component or a hook runs later too unless render calls it, directly in the body or inside a callback that render runs, such as one passed to `map`, `useMemo` or `useState`. Those lists in the plugin are the allow-list: another kind of deferred callback is added there, with a case in `src/lib/lint/__test__/hydration-plugin.test.ts`, never with a disable comment.
+Two rules hold this in the code. oxlint's `react/purity` refuses `new Date()` and `Date.now` while a component renders, and `code-style/one-formatter` refuses the `toLocale…String` methods everywhere. No lint rule sees that the `dataUpdatedAt` of a streamed query differs between the server and the browser, so `workspace-overview.spec.ts` and `admin-users.spec.ts` open their pages in a browser whose clock is not the server's.
 
 ## Comments
 

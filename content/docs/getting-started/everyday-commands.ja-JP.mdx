@@ -32,7 +32,7 @@ bun run test:watch
 
 ## コミットの前に
 
-`pre-commit` フックは `bun run check:pre-commit` を実行します。これはステージしたファイルのフォーマットと lint を修正し、`bun run check` のチェックの一部を実行します。`commit-msg` フックは、メッセージが [Conventional Commits](/docs/conventions/git-workflow) の形式かを確認し、AI の帰属表示と、[Issue](/docs/conventions/git-workflow#issue-links) を示していないコミットを拒否し、絵文字を付けます。ステージする前に自分のファイルをフォーマットして lint するには、次を実行します。
+`pre-commit` フックは `bun run check:pre-commit` を実行します。これはステージしたファイルのフォーマットと lint を修正し、`bun run check` のチェックの一部と重複コードの検索を実行します。`commit-msg` フックは、メッセージが [Conventional Commits](/docs/conventions/git-workflow) の形式かを確認し、AI の帰属表示と、[Issue](/docs/conventions/git-workflow#issue-links) を示していないコミットを拒否し、絵文字を付けます。ステージする前に自分のファイルをフォーマットして lint するには、次を実行します。
 
 ```sh
 bunx vp fmt <files>

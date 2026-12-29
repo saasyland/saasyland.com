@@ -11,7 +11,7 @@
     },
     "suites": {
       "claim": "jsdomではなく、実際のブラウザ",
-      "evidence": "{e2eSpecsPath}: {e2eSpecs, plural, other {#個のPlaywrightスイート}}。プルリクエストごとにChromiumとWebKitで実行し、マージキューでも再度実行"
+      "evidence": "{e2eSpecsPath}: {e2eSpecs, plural, other {#個のPlaywrightスイート}}。マージの前に必ずChromiumとWebKitで実行"
     },
     "flows": {
       "claim": "{e2eTests, plural, other {#件のブラウザE2Eテスト}}",

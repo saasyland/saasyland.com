@@ -56,8 +56,8 @@ faq:
   - question: How do I know an AI coding agent is really done?
     answer: >-
       Ask for exit codes, not a summary. Done means every command of your definition of done exited 0,
-      in order, on the commit the pull request points at, and CI passed on that same commit and again
-      in the merge queue. A
+      in order, on the commit the pull request points at, and CI passed on that same commit, and again
+      in the merge queue when main has moved since. A
       background run that has not finished has no exit code, a commit that was not pushed is not in the
       pull request, and a rebase invalidates every earlier result.
   - question: What should a brief for an AI coding agent contain?
@@ -270,7 +270,7 @@ Git conflicts are the easy kind: Git tells you. The dangerous kind is two pull r
 
 - **Symptom:** `main` fails a check that every merged pull request passed.
 - **Root cause:** #221’s checks ran against a `main` that did not yet contain #220. Our required status checks do not require a branch to be up to date before merging.
-- **Fix:** #222 repaired `main`. Our script rebased only when GitHub refused a merge, which a pull request that is merely behind does not trigger, so for a while agents rebased and ran the definition of done again right before their pull request entered the queue. Since 21 November, GitHub’s merge queue runs every required check on the pull request’s squash commit on top of the current main and of the pull requests ahead of it, and moves main to the commit it tested. #221 would now fail in the queue instead of on `main`.
+- **Fix:** #222 repaired `main`. Our script rebased only when GitHub refused a merge, which a pull request that is merely behind does not trigger, so for a while agents rebased and ran the definition of done again right before their pull request entered the queue. Since 21 November, GitHub’s merge queue runs every required check on the pull request’s squash commit on top of the current main and of the pull requests ahead of it, unless they already passed on exactly that code, and moves main to the commit it tested. #221 would now fail in the queue instead of on `main`.
 - **Rule:** a result is valid for one pair of commits, the branch and the main it was tested on. Change either and it expires.
 
 Requiring branches to be up to date is the strict answer; GitHub’s rulesets offer it. Its price is throughput. The median of our last 33 successful pull request runs was 21 minutes when we measured it on 20 November, so a strictly serial queue in which every merge forces the next pull request to rebuild merges about three pull requests an hour, at best. Agents produce more than that. Choose deliberately: strict and slow, a merge queue that batches, or a looser rule plus a cheap check of what changed on main since the branch’s CI ran. We chose the merge queue; the update below has the numbers.
@@ -297,7 +297,7 @@ Our definition of done has two parts. Before the push, the agent runs the types,
 - **Root cause:** local state reported as remote state.
 - **Rule:** done includes `git status -sb` showing nothing ahead of the remote, and the pull request’s head commit being the one you tested.
 
-**After a rebase, everything is unverified again.** A rebase produces new commits. The tests you ran before it ran on commits that no longer exist, against a main that has moved. Our agents run the definition of done again after every rebase, and the merge queue runs CI once more on the combination it is about to merge; #220 and #221 above are why.
+**After a rebase, everything is unverified again.** A rebase produces new commits. The tests you ran before it ran on commits that no longer exist, against a main that has moved. Our agents run the definition of done again after every rebase, and the merge queue runs CI once more on the combination it is about to merge, unless CI has already passed on exactly that code; #220 and #221 above are why.
 
 **CI is the gate; local runs are the filter.** Local runs catch most problems minutes before CI would, and an agent should never push something it has not run. But the result that counts is the one on the commit you merge, produced by a machine nobody else is using. Some failures only CI or the deploy can find: Cloudflare’s upload limit once failed a deployment that every other check had passed. For a while that made the shared preview deployment a required step, because it was the only one that uploaded the Worker; now a required check uploads every pull request’s Worker as a version that is not deployed, and Cloudflare validates it as it would a deploy.
 

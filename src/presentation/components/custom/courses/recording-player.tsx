@@ -5,9 +5,9 @@ import { I18nProvider } from "@videojs/react/i18n"
 import { HlsVideo } from "@videojs/react/media/hls-video"
 import { VideoSkin } from "@videojs/react/video"
 import "@videojs/react/video/skin.css"
-import { useLocale } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { VIDEO } from "~/src/modules/video/video.constants"
@@ -32,7 +32,7 @@ export const RecordingPlayer = ({
   startAt = 0,
   title,
 }: RecordingPlayerProps): JSX.Element => {
-  const locale = useLocale()
+  const locale = getCurrentLocale()
   const hydrated = useHydrated()
 
   return (

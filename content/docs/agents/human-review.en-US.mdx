@@ -45,7 +45,7 @@ The ruleset that protects `main` requires this check, so a pull request that cha
 - skipping the Git hooks, with `--no-verify`, `git commit -n` or `-c core.hooksPath`;
 - merging by hand with `gh pr merge`; the merge queue merges ([Review, merge queue and changelog](/docs/agents/review-and-merge));
 - `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, any command with `--remote` or `--secrets-file`, and the deploy scripts;
-- the scripts that migrate, inspect or change the preview and production databases, and the scripts that grant admin roles, backfill orders, sync courses or publish videos;
+- the scripts that migrate or inspect the preview and production databases, and the scripts that grant admin roles, backfill orders, sync courses or publish videos;
 - `bun run check:fix` and `vp check --fix`, which rewrite files the change did not touch;
 - `bun test`, which runs Bun's test runner instead of Vitest;
 - reading `.env*` other than `.env.example` and `.env.test`, `.dev.vars*` and `.cloudflare/secrets.*`.

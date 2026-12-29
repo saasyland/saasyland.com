@@ -8,12 +8,13 @@ import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { totalOf } from "~/src/lib/collections/total"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminQueryClient, dashboardRouter, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 import { SignupsChart } from "~/src/presentation/components/custom/admin/dashboard/signups-chart"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 
 import dashboardMessages from "~/messages/en-US/dashboard.auth.json"
+import { ROUTES } from "~/src/routes"
 
 beforeAll(() => TimeSeriesBars.preload?.())
 
@@ -59,7 +60,7 @@ const renderChart = ({
   const queryClient = adminQueryClient()
   queryClient.setQueryData(userSignupsQuery({ period }).queryKey, signups({ before, perDay, period }))
 
-  return renderAdmin({ queryClient, ui: <SignupsChart period={period} /> })
+  return renderAdmin({ queryClient, router: dashboardRouter(period), ui: <SignupsChart /> })
 }
 
 describe("new users panel", () => {
@@ -75,7 +76,7 @@ describe("new users panel", () => {
 
     expect(days).toHaveLength(30)
     expect(days.at(-1)).toHaveTextContent("Jan 1, 202513")
-    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/users/all")
+    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", ROUTES.ADMIN.USERS.ALL)
   })
 
   it("still draws a week without accounts when the week before had some", () => {

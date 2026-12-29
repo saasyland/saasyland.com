@@ -6,7 +6,7 @@ import { PlusCircle } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
+import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { COURSE } from "~/src/modules/course/course.constants"
@@ -87,9 +87,12 @@ const CoursesPage = (): JSX.Element => {
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
-  loader: async ({ context }) => {
-    const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = courseZodSchemas.getCourses.safeParse(addressRequest({ id: COURSE_GRID_ID, tables }))
+
+    if (request.success) {
+      await queryClient.query({ ...getCoursesPageQuery(request.data), staleTime: "static" })
+    }
   },
 
   head: pageHead,

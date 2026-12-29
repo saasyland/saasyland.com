@@ -16,9 +16,9 @@ import { absoluteUrl, breadcrumbList, postDates } from "~/src/lib/seo/seo"
 import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 
 import { APP_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
+import { ROUTES, ROUTE_IDS } from "~/src/routes"
 
-const route = getRouteApi("/_site/_marketing/blog/$")
+const route = getRouteApi(ROUTE_IDS.BLOG.POST)
 
 export const PostStructuredData = (): JSX.Element => {
   const t = useTranslations("pages.blog")

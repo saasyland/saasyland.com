@@ -194,4 +194,16 @@ export const PAYMENTS_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_PAYMENTS,
+    id: "admin-payments-tables-address",
+    outcome:
+      "The tables of orders and customers, filtered, sorted and on their second page, show the same rows after a reload, from a link opened in a browser without the saved layout and with the back button, and an address with wrong parameters opens the standard view",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "admin-orders.spec.ts", title: "the orders table keeps its filter, sorting and page in the address" },
+      { spec: "admin-orders.spec.ts", title: "the customers table keeps its filter, sorting and page in the address" },
+      { spec: "admin-orders.spec.ts", title: "an address with wrong parameters opens the standard view of a table" },
+    ],
+  },
 ] as const satisfies readonly E2e["flow"][]

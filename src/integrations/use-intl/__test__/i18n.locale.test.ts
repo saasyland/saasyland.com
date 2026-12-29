@@ -13,7 +13,7 @@ describe(getCurrentLocale, () => {
   it.each([
     ...I18N.SUPPORTED_LOCALES.map((locale) => ({ locale, pathname: localizePathname({ locale, pathname: ROUTES.REFUNDS }) })),
     { locale: I18N.SUPPORTED_LOCALE.PL_PL, pathname: "/pl-PL" },
-    { locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: "/docs" },
+    { locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: ROUTES.DOCS.INDEX },
     { locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: "/zz-ZZ/docs" },
   ])("reads $locale from a request for $pathname", ({ locale, pathname }) => {
     vi.mocked(getRequest).mockReturnValue(new Request(createTestRequestUrl(pathname)))

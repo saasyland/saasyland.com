@@ -14,7 +14,7 @@ import { Wordmark } from "~/src/presentation/components/custom/navigation/wordma
 
 import { ROUTES } from "~/src/routes"
 
-const route = getRouteApi("/app")
+const route = getRouteApi(ROUTES.APP.INDEX)
 
 export const AppSidebar = (): JSX.Element => {
   const t = useTranslations()

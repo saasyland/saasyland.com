@@ -48,7 +48,7 @@ export const AppSidebarNavigation = (): JSX.Element => {
                   <item.icon aria-hidden className={cn({ "text-muted-foreground": !isActive, "text-ring": isActive })} strokeWidth={1.5} />
                   <span>{t(item.label)}</span>
                 </SidebarMenuLink>
-                {item.to === ROUTES.COURSES && (
+                {item.to === ROUTES.COURSES.INDEX && (
                   <SidebarMenuBadge>
                     <CourseProgressBadge />
                   </SidebarMenuBadge>

@@ -1,10 +1,11 @@
 import { THEME } from "~/src/modules/_core/constants/theme"
 
 import { expect, test } from "~/e2e/fixtures/test"
+import { ROUTES } from "~/src/routes"
 
 test("documentation theme selector changes and persists the selected theme", async ({ appPage, origin, page }) => {
   await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: THEME.NAME.DARK }])
-  await page.goto("/docs/getting-started")
+  await page.goto(ROUTES.DOCS.GETTING_STARTED)
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: /Dark/u }).click()
   await page.getByRole("option", { exact: true, name: "Light" }).click()

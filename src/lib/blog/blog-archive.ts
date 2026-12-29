@@ -9,7 +9,7 @@ import { firstDifference } from "~/src/lib/collections/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
-export const blogAuthorPath = (author: Blog["author"]): string => `${ROUTES.AUTHORS}/${author}`
+export const blogAuthorPath = (author: Blog["author"]): string => `${ROUTES.AUTHORS.BASE}/${author}`
 
 export const blogArchivePageCount = (posts: number): number => Math.max(BLOG.ARCHIVE.FIRST_PAGE, Math.ceil(posts / BLOG.ARCHIVE.PAGE_SIZE))
 

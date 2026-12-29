@@ -9,7 +9,7 @@ import { createTestRouter } from "~/src/lib/testing/render/render"
 import { ROUTES, isRequestRenderedRoute } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-const PUBLIC_REQUEST_RENDERED_ROUTES = [ROUTES.API.INDEX, ROUTES.COURSES]
+const PUBLIC_REQUEST_RENDERED_ROUTES = [ROUTES.API.INDEX, ROUTES.COURSES.INDEX]
 
 const ROUTE_PATHS = Object.keys(createTestRouter({ path: ROUTES.HOME, routeTree }).routesByPath)
 
@@ -29,10 +29,10 @@ describe("which pages search engines may index", () => {
 
   it("lets every prerendered page and every course page be indexed", () => {
     const prerendered = ROUTE_PATHS.filter((path) => !isRequestRenderedRoute(path))
-    const coursePages = ROUTE_PATHS.filter((path) => path.startsWith(ROUTES.COURSES))
+    const coursePages = ROUTE_PATHS.filter((path) => path.startsWith(ROUTES.COURSES.INDEX))
 
     expect(prerendered).toContain(ROUTES.DOCS.INDEX)
-    expect(coursePages).toContain(ROUTES.COURSES)
+    expect(coursePages).toContain(ROUTES.COURSES.INDEX)
     expect([...prerendered, ...coursePages].filter((path) => !isIndexable(path))).toStrictEqual([])
   })
 })

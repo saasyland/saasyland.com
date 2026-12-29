@@ -152,12 +152,12 @@ test.describe("the sign-in page", () => {
   })
 
   test("/auth/sign-in renders its heading before JavaScript runs", async ({ pageWithoutJavaScript }) => {
-    await pageWithoutJavaScript.goto("/auth/sign-in")
+    await pageWithoutJavaScript.goto(ROUTES.AUTH.SIGN_IN)
     await expect(pageWithoutJavaScript.getByRole("heading", { level: 1 })).toBeVisible()
     await expect(pageWithoutJavaScript.getByLabel("Email", { exact: true })).toBeVisible()
   })
 
-  for (const authPath of ["/auth/sign-in", "/auth/sign-up"]) {
+  for (const authPath of [ROUTES.AUTH.SIGN_IN, ROUTES.AUTH.SIGN_UP]) {
     test(`Back to home from ${authPath} returns to the home page without server-function errors`, async ({ appPage, page }) => {
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))

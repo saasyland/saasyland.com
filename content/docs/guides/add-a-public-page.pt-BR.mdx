@@ -20,7 +20,7 @@ Se a página pertence a uma funcionalidade que um projeto pode deixar de fora, a
 
 ## 2. Escreva as mensagens
 
-Crie `messages/<locale>/pages.legal.terms.json` em todos os idiomas. `metadata` é obrigatório porque o loader lê dele o cabeçalho do documento:
+Crie `messages/<locale>/pages.legal.terms.json` em todos os idiomas. `metadata` é obrigatório porque o `pageHead` o lê para o cabeçalho do documento:
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ Crie `messages/<locale>/pages.legal.terms.json` em todos os idiomas. `metadata` 
 
 ## 3. Crie o arquivo de rota
 
-Crie `src/routes/_site._marketing.terms.tsx`. Os nomes que começam com sublinhado são os layouts e não aparecem no endereço. A rota contém o componente da página, o seu `staticData`, o loader, `head` e `pendingComponent`:
+Crie `src/routes/_site._marketing.terms.tsx`. Os nomes que começam com sublinhado são os layouts e não aparecem no endereço. A rota contém o componente da página, o seu `staticData`, `head` e `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` monta, a partir de `metadata` do loader, o título, a descrição, o endereço canônico e os links para os outros idiomas.
-- `TermsPage` renderiza `ContentPage` com `title` e `lead` da página, para que toda página de conteúdo tenha o título no mesmo lugar, e passa `buildWebPageStructuredData` para `StructuredData`.
+- `pageHead` monta, a partir dos `metadata` das mensagens da página, o título, a descrição, o endereço canônico e os links para os outros idiomas.
+- `TermsPage` renderiza `LegalPage` com `title`, `lead` e as seções da página. `LegalPage` renderiza `ContentPage`, para que toda página de conteúdo tenha o título no mesmo lugar, e `WebPageStructuredData`, que grava os dados estruturados da página.
 - `LegalPending` é o esqueleto que reproduz a página ([Esqueletos](/docs/conventions/routes#skeletons)).
 
 ## 4. Crie o link para a página

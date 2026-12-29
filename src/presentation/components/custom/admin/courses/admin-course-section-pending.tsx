@@ -2,4 +2,6 @@ import type { JSX } from "react"
 
 import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
 
-export const AdminCourseSectionPending = (): JSX.Element => <PagePending layout="/admin/courses" />
+import { ROUTES } from "~/src/routes"
+
+export const AdminCourseSectionPending = (): JSX.Element => <PagePending layout={ROUTES.ADMIN.COURSES.INDEX} />

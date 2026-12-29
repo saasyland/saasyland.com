@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
 import { useLastLoginMethod } from "~/src/hooks/auth/use-last-login-method"
 import { useSocialSignIn } from "~/src/hooks/auth/use-social-sign-in"
@@ -13,9 +14,9 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { LastUsedBadge } from "~/src/presentation/components/custom/auth/last-used-badge"
 import { ProviderIcon } from "~/src/presentation/components/custom/auth/provider-icon"
 
-export const OAuthButtons = ({ returnsToPage = false }: { readonly returnsToPage?: boolean }): JSX.Element => {
+export const OAuthButtons = ({ search }: { readonly search?: Auth["authSearch"] }): JSX.Element => {
   const t = useTranslations("auth")
-  const signInWithProvider = useSocialSignIn({ returnsToPage })
+  const signInWithProvider = useSocialSignIn(search)
 
   const isLastUsed = useLastLoginMethod()
 

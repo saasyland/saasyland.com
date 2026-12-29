@@ -32,7 +32,7 @@ const RootComponent = () => (
 
 - **TranslationsProvider** sits in the shell's `<body>`, so every screen is translated, including the default error and not-found components and the route skeletons. It reads two things that depend on the page from the matched routes:
   - **The messages.** `pageNamespaces` lists the root namespaces and those each matched route declares in `staticData`, and `useNamespaceMessages` takes them from the query cache and builds one message tree. Its `combine` is declared outside the hook, so a render with the same namespaces keeps the tree instead of building it again.
-  - **The time zone** of the signed-in user, from the route context. The guards of `/app`, `/admin` and `/auth` load the session and return `timeZone` from `beforeLoad`; every other page formats in `UTC`.
+  - **The time zone** of the signed-in user, from the route context. The guards of `/app`, `/admin` and `/auth/two-factor-setup` load the session and return `timeZone` from `beforeLoad`; every other page formats in `UTC`.
 
   Both come through a `select` on `useMatches`, so the provider renders again only when the page's namespaces or its time zone change, not on every change to the matched routes.
 

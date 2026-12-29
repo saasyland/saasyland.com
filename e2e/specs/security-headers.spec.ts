@@ -35,7 +35,7 @@ const responsesOf = async (request: APIRequestContext) => {
 
   return [
     { label: "a prerendered page", response: await request.get("/"), status: HTTP.STATUS.OK },
-    { label: "a page rendered on request", response: await request.get(ROUTES.COURSES), status: HTTP.STATUS.OK },
+    { label: "a page rendered on request", response: await request.get(ROUTES.COURSES.INDEX), status: HTTP.STATUS.OK },
     { label: "a missing page", response: await request.get("/this-page-does-not-exist"), status: HTTP.STATUS.NOT_FOUND },
     {
       label: "an auth API answer",

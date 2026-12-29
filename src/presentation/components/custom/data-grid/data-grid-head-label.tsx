@@ -31,7 +31,7 @@ export const DataGridHeadLabel = ({ header }: { readonly header: Header<Table["f
         <span className="line-clamp-2 min-w-0" data-slot="data-grid-header-label">
           <table.FlexRender header={header} />
         </span>
-        <DataGridTableSortIndicator column={column} sorts={table.state.sorting.length} />
+        <DataGridTableSortIndicator column={column} />
       </Button>
     )
   }

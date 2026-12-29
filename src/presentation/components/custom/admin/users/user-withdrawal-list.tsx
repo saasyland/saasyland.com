@@ -8,7 +8,9 @@ import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-use
 
 import { UserWithdrawalStatement } from "~/src/presentation/components/custom/admin/users/user-withdrawal-statement"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const UserWithdrawalList = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.license.withdrawals")

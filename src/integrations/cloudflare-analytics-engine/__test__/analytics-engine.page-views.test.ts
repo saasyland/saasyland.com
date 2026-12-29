@@ -192,7 +192,7 @@ describe(isCountedPath, () => {
     ROUTES.DOCS.INDEX,
     "/pl-PL/blog",
     ROUTES.AUTH.SIGN_UP,
-    ROUTES.ADMIN.ANALYTICS.replace("/admin", "/administration"),
+    ROUTES.ADMIN.ANALYTICS.replace(ROUTES.ADMIN.INDEX, "/administration"),
   ])("counts the public page %s", (path) => {
     expect(isCountedPath(path)).toBe(true)
   })

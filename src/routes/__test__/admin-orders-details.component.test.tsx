@@ -35,7 +35,7 @@ describe("order page", () => {
       "href",
       "https://sandbox.polar.sh/dashboard/saasyland/sales/ord_complete",
     )
-    expect(screen.getByRole("link", { name: detail.back })).toHaveAttribute("href", ROUTES.ADMIN.ORDERS)
+    expect(screen.getByRole("link", { name: detail.back })).toHaveAttribute("href", ROUTES.ADMIN.ORDERS.INDEX)
     expect(valueOf(detail.mirror.fields.invoiceNumber)).toHaveTextContent("SAASY-0001")
     expect(valueOf(detail.mirror.fields.subscription)).toHaveTextContent(detail.none)
     expect(valueOf(detail.mirror.fields.customerId)).toHaveTextContent("cus_ada")

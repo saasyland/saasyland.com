@@ -19,7 +19,9 @@ import { ContentPage } from "~/src/presentation/components/custom/page/content-p
 
 import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 
-const route = getRouteApi("/_site/_marketing/newsletter/confirm")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.NEWSLETTER.CONFIRM)
 
 export const NewsletterConfirmPrompt = (): JSX.Element => {
   const t = useTranslations("pages.newsletter.confirm")

@@ -1,6 +1,6 @@
-import { type JSX, useDeferredValue } from "react"
+import type { JSX } from "react"
 
-import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router"
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
@@ -10,6 +10,8 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
+
+import { useDashboardPeriod } from "~/src/hooks/admin/use-dashboard-period"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -25,14 +27,12 @@ import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashb
 import { RangePicker } from "~/src/presentation/components/custom/admin/range-picker"
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
-import { ROUTES } from "~/src/routes"
-
 const DashboardPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard")
-  const navigate = useNavigate()
+  const navigate = Route.useNavigate()
 
   const { period } = Route.useSearch()
-  const shown = useDeferredValue(period)
+  const shown = useDashboardPeriod()
 
   return (
     <div className="flex w-full animate-in flex-col gap-8 pb-8 duration-500 fade-in-50">
@@ -41,7 +41,7 @@ const DashboardPage = (): JSX.Element => {
           <>
             <RangePicker
               onChange={(option) => {
-                void navigate({ replace: true, resetScroll: false, search: { period: option }, to: ROUTES.ADMIN.INDEX })
+                void navigate({ replace: true, resetScroll: false, search: { period: option } })
               }}
               range={period}
               ranges={TIME_SERIES.PERIODS}
@@ -54,8 +54,8 @@ const DashboardPage = (): JSX.Element => {
       />
 
       <div aria-busy={shown !== period} className={cn("flex flex-col gap-6", { grayscale: shown !== period })}>
-        <DashboardStats period={shown} />
-        <DashboardCharts period={shown} />
+        <DashboardStats />
+        <DashboardCharts />
       </div>
 
       <DashboardPanels />

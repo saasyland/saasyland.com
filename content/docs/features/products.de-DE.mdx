@@ -50,7 +50,7 @@ Die Spalten sind das Produkt mit seiner Beschreibung, seine Preise mit dem Abrec
 
 ## Anlegen, bearbeiten und archivieren
 
-Die Seite ändert Produkte in Polar über drei Serverfunktionen in `src/integrations/polar/polar.products.ts`, die ihre Eingabe mit `polarZodSchemas` prüfen und den Scope `products:write` auf `POLAR_ACCESS_TOKEN` brauchen:
+Die Seite ändert Produkte in Polar über drei Serverfunktionen in `src/integrations/polar/polar.products.ts`, die ihre Eingabe mit `productZodSchemas` (`src/modules/product/product.zod.ts`) prüfen und den Scope `products:write` auf `POLAR_ACCESS_TOKEN` brauchen:
 
 - `createPolarProduct` (`product: ["create"]`) hinter **Neues Produkt** im Seitenkopf legt ein Produkt mit Name, Beschreibung und Status (öffentlich, privat oder Entwurf) und einem festen Preis in `DEFAULT_CURRENCY.CODE` an, der einmal bezahlt wird. Ein Preis unter Polars Minimum, `POLAR.PRICE.MINIMUM_AMOUNT` in der kleinsten Währungseinheit, wird abgelehnt, bevor er Polar erreicht.
 - `updatePolarProduct` (`product: ["update"]`) hinter **Bearbeiten** im Menü jeder Zeile speichert Name, Beschreibung und Status.

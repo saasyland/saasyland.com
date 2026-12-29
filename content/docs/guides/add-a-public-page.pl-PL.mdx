@@ -20,7 +20,7 @@ Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj jej pli
 
 ## 2. Napisz komunikaty
 
-Utwórz `messages/<locale>/pages.legal.terms.json` w każdym języku. `metadata` jest wymagane, bo loader czyta z niego nagłówek dokumentu:
+Utwórz `messages/<locale>/pages.legal.terms.json` w każdym języku. `metadata` jest wymagane, bo `pageHead` czyta z niego nagłówek dokumentu:
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ Utwórz `messages/<locale>/pages.legal.terms.json` w każdym języku. `metadata`
 
 ## 3. Utwórz plik trasy
 
-Utwórz `src/routes/_site._marketing.terms.tsx`. Nazwy zaczynające się od podkreślenia to layouty i nie pojawiają się w adresie. Trasa zawiera komponent strony, jego `staticData`, loader, `head` i `pendingComponent`:
+Utwórz `src/routes/_site._marketing.terms.tsx`. Nazwy zaczynające się od podkreślenia to layouty i nie pojawiają się w adresie. Trasa zawiera komponent strony, jego `staticData`, `head` i `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` buduje z `metadata` loadera tytuł, opis, adres kanoniczny i linki do pozostałych języków.
-- `TermsPage` renderuje `ContentPage` z `title` i `lead` strony, dzięki czemu każda strona z treścią ma tytuł w tym samym miejscu, i przekazuje `buildWebPageStructuredData` do `StructuredData`.
+- `pageHead` buduje z `metadata` komunikatów strony tytuł, opis, adres kanoniczny i linki do pozostałych języków.
+- `TermsPage` renderuje `LegalPage` z `title`, `lead` i sekcjami strony. `LegalPage` renderuje `ContentPage`, dzięki czemu każda strona z treścią ma tytuł w tym samym miejscu, oraz `WebPageStructuredData`, który zapisuje dane strukturalne strony.
 - `LegalPending` to szkielet, który odwzorowuje stronę ([Szkielety](/docs/conventions/routes#skeletons)).
 
 ## 4. Podlinkuj stronę

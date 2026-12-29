@@ -16,19 +16,19 @@ import {
   testLessonPath,
 } from "~/e2e/data/courses"
 import { LAPTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
-import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
 import { paintFrames } from "~/e2e/fixtures/frames"
+import { layoutShifts, recordLayoutShifts } from "~/e2e/fixtures/layout-shifts"
 import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
 import { expect, test } from "~/e2e/fixtures/test"
 import { tabToLinksKey } from "~/e2e/pages/base-page"
 import type { LandingPage } from "~/e2e/pages/landing-page"
+import { ROUTES } from "~/src/routes"
 
 const OVERLONG_TITLE_REPEATS = 12
 const overlong = (title: string): string => Array.from({ length: OVERLONG_TITLE_REPEATS }, () => title).join(" ")
 const OVERLONG_COURSE_TITLE = overlong(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US])
 const OVERLONG_LESSON_TITLE = overlong(TEST_PREVIEW_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US])
-const LAYOUT_SHIFTS_KEY = "__layoutShifts"
 const NO_COURSES = /^No course is published yet/u
 const SHOWCASE_FIELD = '"lessonCount"'
 const META_GAP_PX = 8
@@ -134,16 +134,6 @@ const tileHeights = (article: Element): number[] => {
   throw new Error("The course showcase has no tiles to measure")
 }
 
-const recordLayoutShifts = (key: string): void => {
-  const shifts: number[] = []
-  Reflect.set(globalThis, key, shifts)
-  new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-      shifts.push(entry.startTime)
-    }
-  }).observe({ buffered: true, type: "layout-shift" })
-}
-
 const glowOf = (item: Locator): Locator => item.locator(":scope > [aria-hidden]")
 
 test.describe("the courses on the landing page", () => {
@@ -175,7 +165,7 @@ test.describe("the courses on the landing page", () => {
     ).toContainText("Coming soon")
     await expect(tile.locator("[data-slot=lesson-number]")).toHaveText(["01", "02", "03", "04", "05", "06"])
     await expect(tile.getByRole("link", { name: /more lessons?$/u })).toHaveCount(0)
-    await expect(showcase.getByRole("link", { name: "Browse all courses" })).toHaveAttribute("href", "/courses")
+    await expect(showcase.getByRole("link", { name: "Browse all courses" })).toHaveAttribute("href", ROUTES.COURSES.INDEX)
 
     await tile.getByRole("link", { name: new RegExp(`^${TEST_PREVIEW_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US]}`, "u") }).click()
     await expect(page).toHaveURL(testLessonPath(TEST_PREVIEW_LESSON.slug))
@@ -573,10 +563,9 @@ test.describe("the course block", () => {
       expect(lines).toBeLessThanOrEqual(maxEmptyLines)
     })
 
-    test(`moves nothing on a ${name} screen when the courses fill the block below it`, async ({ browserName, landingPage, page }) => {
-      test.info().skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
+    test(`moves nothing on a ${name} screen when the courses fill the block below it`, async ({ landingPage, page }) => {
       await page.setViewportSize(viewport)
-      await page.addInitScript(recordLayoutShifts, LAYOUT_SHIFTS_KEY)
+      await recordLayoutShifts({ page })
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
       const courses = await holdCourses({ page, settle: (request) => request.continue() })
@@ -590,10 +579,9 @@ test.describe("the course block", () => {
 
       courses.release()
       await expect(showcase).toHaveAttribute("aria-busy", "false")
-      await paintFrames({ count: 2, page })
-      const shifts = e2eZodSchemas.shiftTimes.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), LAYOUT_SHIFTS_KEY))
 
-      expect(shifts.filter((time) => time >= since)).toEqual([])
+      const shifts = await layoutShifts(page)
+      expect(shifts.filter(({ time }) => time >= since)).toEqual([])
     })
   }
 })

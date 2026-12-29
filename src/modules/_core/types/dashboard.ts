@@ -17,6 +17,6 @@ export interface Dashboard {
     readonly icon: LucideIcon
     readonly label: string
     readonly to: string
-    readonly Value: (props: { readonly period: TimeSeries["period"] }) => JSX.Element
+    readonly Value: () => JSX.Element
   }
 }

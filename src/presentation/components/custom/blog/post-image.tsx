@@ -4,7 +4,9 @@ import { getRouteApi } from "@tanstack/react-router"
 
 import { BLOG } from "~/src/modules/_core/constants/blog"
 
-const route = getRouteApi("/_site/_marketing/blog/$")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.POST)
 
 export const PostImage = (): JSX.Element | undefined => {
   const { image, imageAlt, imageSrcSet } = route.useLoaderData().post

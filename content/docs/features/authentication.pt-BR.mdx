@@ -38,7 +38,7 @@ O layout `/auth` pré-carrega os namespaces `auth.*` e coloca todas as páginas 
 
 `SignUpForm` pede um nome de até <RepositoryFact name="nameMaxLength" /> caracteres, um e-mail e uma única senha. O botão com o ícone de olho mostra o que foi digitado, então não há campo de confirmação, e o campo de senha não tem placeholder. `PasswordRequirements` marca a regra de comprimento como cumprida enquanto o visitante digita e avisa que a verificação de vazamentos acontece quando ele continua. Depois que o visitante deixa o campo de e-mail, `EmailSuggestion` oferece o endereço provável para um domínio digitado errado (`suggestEmail` em `src/lib/forms/email-suggestion.ts`, a partir de `EMAIL_DOMAINS` em `src/modules/_core/constants/email-domains.ts`), e um clique na sugestão preenche o campo. Todo cadastro vai para `/auth/verify-email` com um toast que indica a caixa de entrada, tenha o endereço uma conta ou não.
 
-Uma requisição recusada em qualquer página de autenticação, como uma senha errada, um link de redefinição já usado, um código de dois fatores errado ou tentativas demais, mostra a sua mensagem de `auth.errors` em um único `Alert` destrutivo acima do botão da página (`AuthError` em `custom/auth/auth-error.tsx`) e some na tentativa seguinte; as mensagens de sucesso continuam sendo toasts.
+Um formulário recusado em uma página de autenticação, depois de uma senha errada, um código de dois fatores errado ou tentativas demais, mostra a sua mensagem de `auth.errors` em um único `Alert` destrutivo acima do botão da página (`AuthError` em `custom/auth/auth-error.tsx`), que some na tentativa seguinte. Um link de redefinição já usado ou expirado mostra o mesmo alerta com um botão para pedir um novo. Os botões dos provedores, o reenvio de um link e o formulário de convite respondem com um toast, assim como todo sucesso.
 
 Todo formulário e endpoint do Better Auth que recebe um endereço de e-mail aceita até <RepositoryFact name="emailMaxLength" /> caracteres (`AUTH.LIMITS.emailMaxLength` em `auth.constants.ts`), o endereço mais longo que a RFC 5321 permite a um servidor de e-mail entregar.
 
@@ -65,13 +65,13 @@ Acima do formulário, `/auth/sign-up` renderiza `SignUpIntro` (`custom/auth/sign
 1. `SignInForm` chama `signIn.email` do cliente do Better Auth.
 2. Uma recusa fica acima do botão como um alerta curto até a próxima tentativa. Para um e-mail ou uma senha errados, ganha destaque **Esqueceu a senha?**, ao lado do rótulo da senha, que leva a `/auth/forgot-password` com o endereço digitado e `redirect`. Uma conta cujo endereço não está confirmado recebe `EMAIL_NOT_VERIFIED`, o Better Auth envia um link de verificação novo (`sendOnSignIn`) no idioma da página de login e com o `redirect` dela, e o formulário abre `/auth/verify-email` com o endereço de e-mail, `redirect` e `unverified`.
 3. Uma conta com autenticação em dois fatores recebe `twoFactorRedirect`; `SignInForm` abre `/auth/two-factor`, mantendo `redirect`.
-4. Em caso de sucesso, `finishSignIn` de `useAuthRedirect` remove os dados do usuário anterior do cache de queries, limpa o cache do router e navega para `/auth/callback`, que continua para `redirect` ou para a área de trabalho do papel.
+4. Em caso de sucesso, `finishSignIn` de `useFinishSignIn` remove os dados do usuário anterior do cache de queries, limpa o cache do router e navega para `/auth/callback`, que continua para `redirect` ou para a área de trabalho do papel.
 
 Os erros que o Better Auth informa por redirecionamento chegam como `?error=` em `/auth/sign-in` e são exibidos a partir de `auth.errors`.
 
 ## Cadastro e verificação de e-mail
 
-1. `SignUpForm` valida `authZodSchemas.signUp` e chama `signUpWithPasswordMutation`, uma função de servidor com limite de requisições que chama `auth.api.signUpEmail`.
+1. `SignUpForm` valida `accountZodSchemas.signUpWithPassword` e chama `signUpWithPasswordMutation`, uma função de servidor com limite de requisições que chama `auth.api.signUpEmail`.
 2. O Better Auth cria o usuário e chama `sendVerifyEmail` com o `callbackURL` do formulário, o `/auth/callback` localizado com `redirect`. O e-mail aponta para `/auth/verify-email` neste site, no idioma do callback e com o `redirect` dele, além do `token`. Cadastrar-se de novo com um endereço não verificado envia um link que aplica o nome e a senha novos só quando é aberto (`restartUnconfirmedSignUp`), e com um endereço verificado, o e-mail de conta existente. No máximo <RepositoryFact name="recipientEmailsPerHour" /> e-mails de verificação vão para um mesmo endereço por hora; as solicitações seguintes não enviam nada.
 3. Nenhum cadastro recebe sessão: o formulário vai para `/auth/verify-email?email=…` com `redirect`, a mesma tela, seja o endereço novo, confirmado ou não. Enquanto o visitante espera ali sem login, a página consulta a sessão a cada <RepositoryFact name="verificationPollSeconds" unit="second" /> e segue sozinha assim que o link, aberto em outra aba, faz o login do navegador.
 4. Ao abrir o link, o `beforeLoad` da rota entrega o token a `/api/auth/verify-email`. O Better Auth o verifica, faz o login do usuário e volta para `/auth/verify-email?verified=true`, que continua para `redirect`. Um link inválido ou expirado volta com `error`, e a página oferece um novo para o endereço que ele trazia.
@@ -118,13 +118,9 @@ Um visitante que abre uma página protegida sem estar logado deve chegar a essa 
 - Quando a sessão de um visitante logado termina, `requireSignedIn` acrescenta `error=SESSION_EXPIRED`, e a página de login diz **Sua sessão terminou** e indica a página de `redirect` pelo nome que ela tem no menu do cliente ou do admin.
 - `/auth/callback` continua para `redirect` ou, quando não há, para a área de trabalho do papel. Um visitante logado que abre o login ou o cadastro segue o mesmo caminho.
 
-Os componentes de autenticação o obtêm de `useAuthRedirect` em `src/hooks/auth/use-auth-redirect.ts`:
+O parâmetro é mantido em um só lugar. `src/routes/auth.tsx` declara `search: { middlewares: [retainSearchParams(["redirect"])] }`, então cada link, navegação e `router.buildLocation` para uma página sob `/auth`, exceto `/auth/invite`, que mantém apenas o seu `token`, leva o `redirect` do endereço atual, e um link entre essas páginas não o repassa. Um componente que mostra algo em função dele, como `SignUpIntro`, o lê com `useSearch`. Um link que indica o próprio `redirect` mantém esse, como fazem os botões de OAuth de `/auth/invite` com o endereço do convite. Um link sem um omite a chave, porque `{ redirect: undefined }` removeria o parâmetro.
 
-| Membro                   | Uso                                                                                                                                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `redirect`               | A página aonde chegar depois do login, para links e para a navegação entre páginas de autenticação; com `returnsToPage`, definido pelos botões OAuth de `/auth/invite`, o endereço da página na tela |
-| `hrefWithRedirect(page)` | Uma URL localizada para `/auth/callback`, `/auth/sign-in` ou `/auth/reset-password` que mantém `redirect`, passada ao Better Auth como `callbackURL`, `errorCallbackURL` e `redirectTo`              |
-| `finishSignIn()`         | Remove os dados do usuário anterior do cache de queries, limpa o cache do router e continua para `/auth/callback` após o login ou a verificação em dois fatores                                      |
+Após o login ou a verificação em dois fatores, `useFinishSignIn`, em `src/hooks/auth/use-finish-sign-in.ts`, remove os dados do usuário anterior do cache de queries, limpa o cache do router e continua para `/auth/callback`.
 
 ## Logout
 

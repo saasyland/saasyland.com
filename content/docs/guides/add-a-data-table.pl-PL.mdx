@@ -95,7 +95,7 @@ const OrdersPage = (): JSX.Element => {
 }
 ```
 
-Z `data` siatka wyszukuje, filtruje, sortuje i stronicuje wiersze w przeglądarce. Z `query` wysyła `{ filters, pageIndex, pageSize, search, sorting }`, a całą resztę robi serwer.
+Z `data` siatka wyszukuje, filtruje, sortuje i stronicuje wiersze w przeglądarce. Z `query` wysyła `{ filters, pageIndex, pageSize, search, sorting }`, a całą resztę robi serwer. W obu przypadkach siatka trzyma wyszukiwanie, filtry, sortowanie i stronę w adresie pod swoim `id` ([Widok w adresie](/docs/ui/data-grid#view)). Każda strona pod `/admin` jest na to gotowa; trasa w innym miejscu deklaruje `tables: searchParamsZodSchemas.tables()` w swoim `validateSearch`.
 
 ## 3. Odczytaj żądanie na serwerze
 
@@ -122,7 +122,22 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 `paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` i `paginationZodSchemas.sorting` pochodzą z `src/modules/_core/zod/pagination.ts`, limity `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` i `PAGINATION.MAX_FILTER_VALUES` z `src/modules/_core/constants/pagination.ts`, a `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` i `fieldsZodSchemas.dateRange` z `src/modules/_core/zod/fields.ts`. Siatka używa tych samych limitów, więc pole wyszukiwania przyjmuje <RepositoryFact name="dataGridSearchMaxLength" /> znaków, a siatka sortuje według maksymalnie <RepositoryFact name="dataGridMaxSortedColumns" /> kolumn. `getOrders` zamienia każdy filtr na SQL; zakres kwot porównuje każde zamówienie w jego własnej walucie przez `inMinorUnits`.
 
-Pierwszą stronę wczytaj z wyprzedzeniem w loaderze trasy przez `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; pierwsze żądanie siatki po sparsowaniu daje ten sam klucz zapytania.
+Wiersze, o które prosi adres, wczytaj z wyprzedzeniem w loaderze trasy. `addressRequest` buduje z adresu i zapisanego rozmiaru strony to samo żądanie, które siatka wysyła jako pierwsze, więc oba mają ten sam klucz zapytania dla każdego adresu zapisanego przez siatkę. `/admin` umieszcza widok w kontekście, więc loader działa tylko przy otwarciu strony, a każdy kolejny widok wczytuje siatka:
+
+```tsx title="src/routes/admin.orders.index.tsx"
+export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission({ order: ["read"] }),
+  component: OrdersPage,
+
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
+    await Promise.all([
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+    ])
+  },
+```
 
 ## 4. Odwzoruj ją w szkielecie
 

@@ -38,7 +38,7 @@ describe("admin course editor", () => {
     await renderAdminCourses({ path: COURSE_PATH })
 
     expect(screen.getByRole("heading", { level: 1, name: "The walkthrough" })).toBeVisible()
-    expect(screen.getByRole("link", { name: labels.editor.view })).toHaveAttribute("href", `${ROUTES.COURSES}/${EDITED_COURSE.slug}`)
+    expect(screen.getByRole("link", { name: labels.editor.view })).toHaveAttribute("href", `${ROUTES.COURSES.INDEX}/${EDITED_COURSE.slug}`)
     expect(screen.getByLabelText(labels.form.courseTitle)).toHaveValue("The walkthrough")
     expect(screen.getByLabelText(labels.form.slug)).toHaveValue(EDITED_COURSE.slug)
   })

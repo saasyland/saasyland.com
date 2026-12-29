@@ -1,0 +1,8 @@
+- Novità: ogni tabella della console di amministrazione conserva pagina, ordinamento, filtri e ricerca nell’indirizzo. Dopo un ricaricamento, da un link condiviso e con il pulsante Indietro si vedono le stesse righe, e una tabella senza filtri né ordinamento ha un indirizzo pulito. Vedi [Griglia dati](/docs/ui/data-grid#view).
+- Modificato: solo il router legge e scrive i parametri degli indirizzi del sito. Ogni route li dichiara, e un parametro mancante o errato apre la vista standard della pagina. Vedi [Mantenere lo stato della pagina nell’URL](/docs/guides/url-state).
+- Modificato: ogni test del browser ora gira sia in Chromium sia in WebKit. Alcuni giravano solo in uno dei due. Vedi [Test](/docs/conventions/testing).
+- Corretto: dopo l’accesso da un invito, si torna all’invito nella lingua in cui era stato aperto.
+- Corretto: spostare un corso nel catalogo non cambia più la data in **Aggiornato** dei corsi che nessuno ha modificato, quindi la sitemap non segnala più le loro pagine come cambiate. Vedi [Corsi](/docs/features/courses).
+- Corretto: in Safari, nei titoli giapponesi nessuna riga inizia più con ー o con un altro carattere che non sta mai a inizio riga, per esempio nel blog e nell’elenco dei corsi. Vedi [Tema](/docs/ui/theme#type-scale).
+- Corretto: la panoramica dell’area di lavoro non viene più renderizzata due volte quando il tempo trascorso dall’ultima lezione cambia durante il caricamento della pagina. Vedi [Internazionalizzazione e lingue](/docs/features/internationalization).
+- Corretto: `bun run db:seed:local` riempie di nuovo il database locale di un nuovo clone. Vedi [Database](/docs/tooling/database).

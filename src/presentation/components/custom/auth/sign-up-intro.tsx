@@ -10,25 +10,23 @@ import { signUpIntroFor } from "~/src/lib/account/sign-up-intro"
 
 import { SignUpOrderSummary } from "~/src/presentation/components/custom/auth/sign-up-order-summary"
 
-type IntroComponent = (props: Readonly<{ redirect: string }>) => JSX.Element
+import { ROUTES } from "~/src/routes"
 
-const INTROS: Readonly<Record<Account["signUpIntro"], IntroComponent>> = {
-  [ACCOUNT.SIGN_UP_INTRO.ORDER_SUMMARY]: SignUpOrderSummary,
+const INTROS: Readonly<Record<Account["signUpIntro"], JSX.Element>> = {
+  [ACCOUNT.SIGN_UP_INTRO.ORDER_SUMMARY]: <SignUpOrderSummary />,
 }
 
-const route = getRouteApi("/auth/sign-up")
+const route = getRouteApi(ROUTES.AUTH.SIGN_UP)
 
 export const SignUpIntro = (): JSX.Element => {
   const t = useTranslations("pages.auth.sign-up")
 
-  const { redirect = "" } = route.useSearch()
+  const { redirect } = route.useSearch()
 
   const intro = signUpIntroFor(redirect)
 
   if (intro) {
-    const Intro: IntroComponent = INTROS[intro.key]
-
-    return <Intro redirect={redirect} />
+    return INTROS[intro.key]
   }
 
   return <p className="mt-3 text-body text-pretty text-muted-foreground">{t("form.description")}</p>

@@ -16,7 +16,6 @@ import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -35,8 +34,6 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
   const errorMessage = useErrorMessage()
 
   const router = useRouter()
-
-  const { hrefWithRedirect } = useAuthRedirect()
 
   const currentUser = useSuspenseQuery(getCurrentSessionQuery).data?.user
 
@@ -72,12 +69,11 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      const returnHere = router.buildLocation({
-        search: { redirect: router.state.location.publicHref },
+      const callback = router.buildLocation({
+        search: { ...(currentUser?.emailVerified === true && { redirect: router.state.location.publicHref }) },
         to: ROUTES.AUTH.CALLBACK,
-      }).publicHref
-      const callbackURL = currentUser?.emailVerified === true ? returnHere : hrefWithRedirect(ROUTES.AUTH.CALLBACK)
-      changeEmail.mutate({ callbackURL, newEmail: value.newEmail })
+      })
+      changeEmail.mutate({ callbackURL: callback.publicHref, newEmail: value.newEmail })
     },
 
     validators: { onChange: accountZodSchemas.changeEmailForm },

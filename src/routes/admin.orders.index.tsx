@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
+import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
@@ -46,11 +46,12 @@ export const Route = createFileRoute("/admin/orders/")({
   beforeLoad: requirePermission({ order: ["read"] }),
   component: OrdersPage,
 
-  loader: async ({ context }) => {
-    const pageSize = dataGridPageSize(ORDER_GRID_ID)
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
     await Promise.all([
-      context.queryClient.query({ ...getOrdersPageQuery({ pageSize }), staleTime: "static" }),
-      context.queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
     ])
   },
 

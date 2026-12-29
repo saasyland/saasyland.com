@@ -53,11 +53,11 @@ Un componente obtiene por sí mismo sus textos y sus datos:
 
 - las traducciones, con `useTranslations`, limitadas a su propio espacio de nombres (consulta [Traducciones y contenido](/docs/conventions/translations));
 - los datos de consultas, con `useSuspenseQuery(options)`, que el loader de la ruta ya ha precargado;
-- los datos de la ruta, con `Route.useParams()` en el archivo de ruta o con `getRouteApi("/_site/_marketing/blog/$")` en un archivo de componente, como hace `post-rail.tsx`.
+- los datos de la ruta, con `Route.useParams()` en el archivo de ruta o con `getRouteApi(ROUTE_IDS.BLOG.POST)` en un archivo de componente, como hace `post-rail.tsx`.
 
 Las props llevan solo lo que únicamente sabe el padre, como el registro que edita un formulario (`chapter`). Un componente que puede leer por sí mismo una etiqueta, una lista o el resultado de una consulta no lo recibe como prop, y un valor nunca pasa por un componente que no lo usa. Los mapas de etiquetas de texto enriquecido para `t.rich` son constantes a nivel de módulo junto al componente que las usa, nunca objetos creados durante el renderizado.
 
-Un permiso se consulta de una sola forma en todas partes. Un componente llama a `const can = usePermission()` y pregunta `can({ order: ["refund"] })`, y una lista conserva las entradas que el rol puede ver con `.filter(({ permission }) => can(permission))`. Un loader, que no tiene hooks, llama a `hasPermission({ permission, role })` de `auth.access.ts` con `context.session.user.role`. El personal son los roles que tienen `admin: ["access"]`. El permiso se escribe en la llamada, como una función de servidor escribe `authorized({ order: ["refund"] })`, no en una constante encima.
+Un permiso se consulta de una sola forma en todas partes. Un componente llama a `const can = usePermission()` y pregunta `can({ order: ["refund"] })`, y una lista conserva las entradas que el rol puede ver con `.filter(({ permission }) => can(permission))`. Un loader, que no tiene hooks, llama a `hasPermission({ permission, role })` de `auth.access.ts` con `context.session.user.role`. El personal son los roles que tienen `admin: ["access"]`. El permiso se escribe en la llamada, como una función de servidor escribe `authorized({ order: ["refund"] })`, no en una constante encima. La respuesta tampoco se pasa como prop: la pide el componente que la necesita.
 
 ### Qué recibe un componente [#what-a-component-takes]
 
@@ -191,7 +191,7 @@ React Aria mantiene un popover, un menú, un tooltip o un diálogo en la página
 
 Un proveedor cuyo valor cambia después de la hidratación nunca envuelve un `<Outlet />` de ruta. Se monta junto a los componentes que lo consumen:
 
-- `AriaProvider` envuelve el outlet raíz en `__root.tsx` y `TranslationsProvider` envuelve el cuerpo del documento, porque todas las pantallas los necesitan y sus valores ya están listos en la hidratación. Hay un provider por librería: `TranslationsProvider` también da a use-intl la zona horaria, que los guards de `/app`, `/admin` y `/auth` ponen en el contexto de la ruta a partir de la sesión, así que ningún layout anida un segundo.
+- `AriaProvider` envuelve el outlet raíz en `__root.tsx` y `TranslationsProvider` envuelve el cuerpo del documento, porque todas las pantallas los necesitan y sus valores ya están listos en la hidratación. Hay un provider por librería: `TranslationsProvider` también da a use-intl la zona horaria, que los guards de `/app`, `/admin` y `/auth/two-factor-setup` ponen en el contexto de la ruta a partir de la sesión, así que ningún layout anida un segundo.
 - `ThemeProvider` envuelve solo el `Toaster` en `__root.tsx` y el `ThemeSwitch` en `_site.docs.tsx`.
 - `MotionProvider` envuelve solo las partes de una página que se animan, como las secciones de la página de inicio y las tarjetas de planes en `license-tiers.tsx`; [Providers](/docs/architecture/providers) enumera todos los lugares donde se monta.
 

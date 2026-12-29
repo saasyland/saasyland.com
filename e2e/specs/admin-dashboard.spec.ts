@@ -443,7 +443,7 @@ test("a customer is sent to the workspace and never sees the dashboard's figures
   await new AuthPage(page).signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
 
-  await new BasePage(page).open("/admin")
+  await new BasePage(page).open(ROUTES.ADMIN.INDEX)
 
   await expect(page).toHaveURL(/\/app\/?$/u)
   await expect(page.getByRole("heading", { name: revenue.title })).toHaveCount(0)

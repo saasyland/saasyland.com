@@ -19,7 +19,7 @@ Trasy to płaskie pliki w `src/routes`. Kropki stają się segmentami ścieżki:
 | `_site.docs.$.tsx`                | `/docs/*`          | Trasa splat dla stron dokumentacji          |
 | `api/auth.$.ts`                   | `/api/auth/*`      | Handler HTTP bez komponentu                 |
 
-Identyfikatory w `createFileRoute("…")` to literały tekstowe utrzymywane przez generator routera, który zapisuje też `src/routeTree.gen.ts`. Pliki w folderach `__test__` są ignorowane. Każdy URL ma stałą w `ROUTES` (`src/routes.ts`), a linki używają `<Link to={ROUTES.X}>`.
+Identyfikatory w `createFileRoute("…")` to literały tekstowe utrzymywane przez generator routera, który zapisuje też `src/routeTree.gen.ts`. Pliki w folderach `__test__` są ignorowane. Każda strona ma stałą w `ROUTES` (`src/routes.ts`), a linki używają `<Link to={ROUTES.X}>`.
 
 Jak napisać trasę strony i trasę layoutu, czyli loader, guard, parametry adresu URL i szkielet, opisuje strona [Pliki tras](/docs/conventions/routes). Pliki pod `src/routes/api` odpowiadają na żądania HTTP i niczego nie renderują ([Handlery HTTP w TanStack Start](/docs/architecture/api-layer)). Loadery dokumentacji, bloga i strony głównej czytają indeksy treści z `virtual:content-indexes`, czyli z plików pod `/_build/`, więc nie potrzebują funkcji serwerowej i przy nawigacji po stronie klienta działają w przeglądarce (zobacz [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 

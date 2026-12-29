@@ -64,7 +64,7 @@ describe(useWorkspacePreload, () => {
       ROUTES.HOME,
       ROUTES.ADMIN.INDEX,
       `${ROUTES.ADMIN.INDEX}/`,
-      ROUTES.ADMIN.ORDERS,
+      ROUTES.ADMIN.ORDERS.INDEX,
     ])
     expect(vi.mocked(preloadNamespaces).mock.calls.flatMap(([{ namespaces }]) => namespaces)).toStrictEqual([
       ...I18N.ROOT_NAMESPACES,

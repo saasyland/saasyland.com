@@ -15,7 +15,9 @@ import { Card } from "~/src/presentation/components/shadcn/card"
 
 import { ChurnFigure } from "~/src/presentation/components/custom/admin/analytics/churn-figure"
 
-const route = getRouteApi("/admin/analytics")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ANALYTICS)
 
 export const ChurnFigures = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.churn")

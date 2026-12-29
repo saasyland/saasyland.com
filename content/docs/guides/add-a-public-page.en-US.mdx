@@ -20,7 +20,7 @@ When the page belongs to a feature that a project can leave out, add its files t
 
 ## 2. Write the messages
 
-Create `messages/<locale>/pages.legal.terms.json` in every locale. `metadata` is required because the loader reads it for the document head:
+Create `messages/<locale>/pages.legal.terms.json` in every locale. `metadata` is required because `pageHead` reads it for the document head:
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ Create `messages/<locale>/pages.legal.terms.json` in every locale. `metadata` is
 
 ## 3. Create the route file
 
-Create `src/routes/_site._marketing.terms.tsx`. The names that start with an underscore are the layouts and do not appear in the address. The route holds the page component, its `staticData`, the loader, `head` and `pendingComponent`:
+Create `src/routes/_site._marketing.terms.tsx`. The names that start with an underscore are the layouts and do not appear in the address. The route holds the page component, its `staticData`, `head` and `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` builds the title, the description, the canonical address and the links to the other languages from the loader's `metadata`.
-- `TermsPage` renders `ContentPage` with the page's `title` and `lead`, so that every content page has its title in the same place, and passes `buildWebPageStructuredData` to `StructuredData`.
+- `pageHead` builds the title, the description, the canonical address and the links to the other languages from the `metadata` of the page's messages.
+- `TermsPage` renders `LegalPage` with the page's `title`, `lead` and sections. `LegalPage` renders `ContentPage`, so that every content page has its title in the same place, and `WebPageStructuredData`, which writes the page's structured data.
 - `LegalPending` is the skeleton that mirrors the page ([Skeletons](/docs/conventions/routes#skeletons)).
 
 ## 4. Link the page

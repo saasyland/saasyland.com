@@ -43,7 +43,7 @@ describe("searchOrders", () => {
         detail: `${PAID_CORE.id} · ${PAID_CORE.description}`,
         id: PAID_CORE.id,
         title: "Ada Buyer",
-        to: `${ROUTES.ADMIN.ORDERS}/${PAID_CORE.id}`,
+        to: `${ROUTES.ADMIN.ORDERS.INDEX}/${PAID_CORE.id}`,
       },
     ])
   })

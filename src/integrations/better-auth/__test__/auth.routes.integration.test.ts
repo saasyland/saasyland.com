@@ -46,7 +46,7 @@ const trackedQueryClient = (): QueryClient => {
 const routeContext = (queryClient = trackedQueryClient()) => ({ context: { queryClient } })
 const protectedPageContext = ({
   cause = "enter",
-  publicHref = "/app",
+  publicHref = ROUTES.APP.INDEX,
 }: { readonly cause?: AnyRouteMatch["cause"]; readonly publicHref?: string } = {}) => ({
   ...routeContext(),
   cause,
@@ -68,37 +68,37 @@ describe("route authorization and locale handling", () => {
   it("redirects a signed-out callback to sign-in", async () => {
     signedOut()
 
-    await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", "/auth/sign-in")
+    await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
   })
 
   it("redirects an admin callback to the admin area", async () => {
     session(AUTH.ROLE.ADMIN)
 
-    await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", "/admin")
+    await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", ROUTES.ADMIN.INDEX)
   })
 
   it("redirects a customer callback to the app area", async () => {
     session(AUTH.ROLE.CUSTOMER)
 
-    await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", "/app")
+    await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
   })
 
   it("protects app routes", async () => {
     signedOut()
 
-    await expect(requireSignedIn(protectedPageContext())).rejects.toHaveProperty("options.to", "/auth/sign-in")
+    await expect(requireSignedIn(protectedPageContext())).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
   })
 
   it("protects admin routes", async () => {
     signedOut()
 
-    await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty("options.to", "/auth/sign-in")
+    await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
   })
 
   it("redirects customers out of the admin area", async () => {
     session(AUTH.ROLE.CUSTOMER)
 
-    await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty("options.to", "/app")
+    await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
   })
 
   it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])(
@@ -126,8 +126,8 @@ describe("route authorization and locale handling", () => {
   })
 
   it.each([
-    [AUTH.ROLE.ADMIN, "/admin"],
-    [AUTH.ROLE.CUSTOMER, "/app"],
+    [AUTH.ROLE.ADMIN, ROUTES.ADMIN.INDEX],
+    [AUTH.ROLE.CUSTOMER, ROUTES.APP.INDEX],
   ] as const)("redirects signed-in %s away from guest routes", async (role, to) => {
     session(role)
 
@@ -159,17 +159,20 @@ describe("route guards over the cached session", () => {
       expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
     })
 
-    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/auth/sign-in")
+    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
     expect(getSession).toHaveBeenCalledTimes(2)
   })
 
   it("tells a visitor moving within the workspace that the session ended after another check already emptied the cached session", async () => {
-    const context = protectedPageContext({ cause: "stay", publicHref: "/app/settings" })
+    const context = protectedPageContext({ cause: "stay", publicHref: ROUTES.APP.SETTINGS.INDEX })
     context.context.queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
 
     await expect(requireSignedIn(context)).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: "/app/settings" }, to: "/auth/sign-in" }),
+      expect.objectContaining({
+        search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: ROUTES.APP.SETTINGS.INDEX },
+        to: ROUTES.AUTH.SIGN_IN,
+      }),
     )
     expect(getSession).not.toHaveBeenCalled()
   })
@@ -185,7 +188,7 @@ describe("route guards over the cached session", () => {
       expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toHaveProperty("user.role", AUTH.ROLE.CUSTOMER)
     })
 
-    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
+    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
   })
 
   it("shares an in-flight session check and caches it for page consumers", async () => {
@@ -208,7 +211,7 @@ describe("route guards over the cached session", () => {
     await redirectIfSignedIn(context)
     session(AUTH.ROLE.CUSTOMER)
 
-    await expect(redirectAfterAuth(context)).rejects.toHaveProperty("options.to", "/app")
+    await expect(redirectAfterAuth(context)).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
     expect(getSession).toHaveBeenCalledTimes(2)
   })
 
@@ -300,7 +303,7 @@ describe("cached data when the visitor changes", () => {
     await fillCache(context.context.queryClient)
     session(AUTH.ROLE.CUSTOMER)
 
-    await expect(redirectAfterAuth(context)).rejects.toHaveProperty("options.to", "/app")
+    await expect(redirectAfterAuth(context)).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
 
     expectOnlyPublicData(context.context.queryClient)
   })
@@ -317,7 +320,7 @@ describe("cached data when the visitor changes", () => {
       expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
     })
 
-    await expect(requireSignedIn(context)).rejects.toHaveProperty("options.to", "/auth/sign-in")
+    await expect(requireSignedIn(context)).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
 
     expectOnlyPublicData(context.context.queryClient)
   })
@@ -401,7 +404,7 @@ describe("cached data when another account signs in", () => {
     const context = routeContext(new QueryClient())
     await fillCache(context.context.queryClient)
     session(AUTH.ROLE.CUSTOMER)
-    await requireSignedIn({ ...context, cause: "enter", location: { publicHref: "/app" } })
+    await requireSignedIn({ ...context, cause: "enter", location: { publicHref: ROUTES.APP.INDEX } })
     expectOnlyPublicData(context.context.queryClient)
   })
 })
@@ -412,7 +415,7 @@ describe("return path through authentication", () => {
 
     await expect(requireSignedIn(protectedPageContext({ publicHref: "/pl-PL/app/settings" }))).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { redirect: "/pl-PL/app/settings" }, to: "/auth/sign-in" }),
+      expect.objectContaining({ search: { redirect: "/pl-PL/app/settings" }, to: ROUTES.AUTH.SIGN_IN }),
     )
   })
 
@@ -428,18 +431,18 @@ describe("return path through authentication", () => {
   it("continues a callback to the return path", async () => {
     session(AUTH.ROLE.ADMIN)
 
-    await expect(redirectAfterAuth(authPageContext({ redirect: "/admin/users/all" }))).rejects.toHaveProperty(
+    await expect(redirectAfterAuth(authPageContext({ redirect: ROUTES.ADMIN.USERS.ALL }))).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ href: "/admin/users/all", replace: true }),
+      expect.objectContaining({ href: ROUTES.ADMIN.USERS.ALL, replace: true }),
     )
   })
 
   it("keeps the return path when a signed-out callback goes back to sign-in", async () => {
     signedOut()
 
-    await expect(redirectAfterAuth(authPageContext({ redirect: "/app/settings" }))).rejects.toHaveProperty(
+    await expect(redirectAfterAuth(authPageContext({ redirect: ROUTES.APP.SETTINGS.INDEX }))).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { redirect: "/app/settings" }, to: "/auth/sign-in" }),
+      expect.objectContaining({ search: { redirect: ROUTES.APP.SETTINGS.INDEX }, to: ROUTES.AUTH.SIGN_IN }),
     )
   })
 })
@@ -447,7 +450,7 @@ describe("return path through authentication", () => {
 const guardedRouter = () => ({ invalidate: vi.fn<() => Promise<void>>().mockResolvedValue(undefined), isServer: false })
 
 const signedInContext = async (role: Auth["role"]) => {
-  const context = protectedPageContext({ publicHref: "/admin/courses" })
+  const context = protectedPageContext({ publicHref: ROUTES.ADMIN.COURSES.INDEX })
   session(role)
   await requireSignedIn(context)
 
@@ -480,7 +483,10 @@ describe("the background check of a stale cached session", () => {
 
     await expect(requireSignedIn({ ...context, cause: "stay" })).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: "/admin/courses" }, to: "/auth/sign-in" }),
+      expect.objectContaining({
+        search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: ROUTES.ADMIN.COURSES.INDEX },
+        to: ROUTES.AUTH.SIGN_IN,
+      }),
     )
   })
 
@@ -526,7 +532,7 @@ describe("the background check of a stale cached session", () => {
     signedOut()
     outliveTheCachedSession()
 
-    await expect(requireSignedIn({ ...context, preload: true })).rejects.toHaveProperty("options.to", "/auth/sign-in")
+    await expect(requireSignedIn({ ...context, preload: true })).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
     expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
   })
 
@@ -557,7 +563,10 @@ describe("a server function that refuses the cached session", () => {
     expect(watched.invalidate).toHaveBeenCalledOnce()
     await expect(requireAdmin(context)).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: "/admin/courses" }, to: "/auth/sign-in" }),
+      expect.objectContaining({
+        search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: ROUTES.ADMIN.COURSES.INDEX },
+        to: ROUTES.AUTH.SIGN_IN,
+      }),
     )
     expect(queryClient.getQueryData(SESSION.QUERY_KEYS.ACTIVE)).toBeUndefined()
   })
@@ -569,7 +578,7 @@ describe("a server function that refuses the cached session", () => {
     await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN), queryClient: context.context.queryClient, router: watched })
 
     expect(watched.invalidate).toHaveBeenCalledOnce()
-    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
+    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
   })
 
   it("leaves the page alone when the session is unchanged, so a refusal can never loop", async () => {
@@ -640,7 +649,7 @@ describe("admin page permissions", () => {
     const context = protectedPageContext()
     session(AUTH.ROLE.CUSTOMER)
 
-    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
+    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
     await expect(Promise.try(requirePermission({ admin: ["access"] }), context)).rejects.toHaveProperty("options.to", ROUTES.ADMIN.INDEX)
     await expect(Promise.try(requirePermission({ auditLog: ["read"] }), routeContext())).rejects.toHaveProperty(
       "options.to",

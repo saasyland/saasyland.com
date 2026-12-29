@@ -32,7 +32,7 @@ const nextSteps = async ({ locale, userId }: { readonly locale: I18n["locale"]; 
   if (await holdsCourseLicense(userId)) {
     const t = await loadTranslator({ locale, namespace: NAMESPACES.PURCHASE_EMAIL.COURSES })
 
-    return [{ link: t("link"), text: t("text"), url: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.COURSES }) }]
+    return [{ link: t("link"), text: t("text"), url: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.COURSES.INDEX }) }]
   }
 
   return []

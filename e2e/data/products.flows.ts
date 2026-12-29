@@ -128,4 +128,15 @@ export const PRODUCTS_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_PRODUCTS,
+    id: "admin-products-tables-address",
+    outcome:
+      "Each table of products and discount codes that is filtered, sorted and on its second page shows the same rows after a reload, from a link opened in a browser without the saved layout and with the back button",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "admin-products.spec.ts", title: "the products table keeps its filter, sorting and page in the address" },
+      { spec: "admin-discounts.spec.ts", title: "the discount codes table keeps its filter, sorting and page in the address" },
+    ],
+  },
 ] as const satisfies readonly E2e["flow"][]

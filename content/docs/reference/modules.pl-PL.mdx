@@ -35,7 +35,7 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `lesson-attachment/lesson-attachment.server.ts`: lekcja, do której trafia nowy plik lub link (`attachmentTarget`), linki i pliki lekcji oraz usuwanie z R2 plików usuniętych lekcji
 - `lesson/lesson.access.ts`: `hasLessonAccess`, czyli kto może otworzyć lekcję, `mustConfirmEmail`, czyli czy widz musi najpierw potwierdzić swój adres, i `opensPurchase`, czyli czy jej otwarcie jest pierwszym użyciem licencji
 - `lesson/lesson.form.ts`: wartości początkowe formularzy lekcji, dla nowej lekcji (`newLessonValues`) i dla zapisanej (`lessonFormValues`)
-- `lesson/lesson.server.ts`: `resolveViewer`, który buduje widza z sesji, roli i licencji, `resolveStoredViewer`, który buduje go z sesji w D1 dla `getLesson` i `getLessonPlayback`, `playableVideo`, złączenie z wideo lekcji wideo, oraz `isBeingRecorded`, która odróżnia lekcję wideo bez wideo od lekcji tekstowej
+- `lesson/lesson.server.ts`: `resolveViewer`, który buduje widza z sesji, roli i licencji, oraz `resolveStoredViewer`, który buduje go z sesji w D1 dla `getLesson` i `getLessonPlayback`
 - `license/license.api.ts`: `licenseApiHandlers`, czyli API licencji CLI, które obsługują `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: klucz R2 i podpisany adres URL paczki szablonów wydania (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.checkout.ts`: ile płaci kupujący z bieżącego żądania: `buyerTierPrice`, cena, którą nalicza płatność za licencję, `buyerTierAmount`, cena wyższego pakietu z migawki cen z Polara, oraz `upgradePrice`, cena wyższego pakietu pomniejszona o to, co klient już zapłacił za licencje
@@ -61,7 +61,7 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `video/video.encoding.ts`: plan FFmpeg (warianty, argumenty, storyboard), który wykonują `scripts/publish-video.ts` i `scripts/encode-videos.ts`
 - `video/video.pipeline.ts`: to, co wspólne dla `scripts/publish-video.ts` i `scripts/encode-videos.ts`: odczytuje nagranie, wykonuje plan FFmpeg i przesyła pliki do R2
 - `video/video.playback.ts`: podpisane ścieżki odtwarzania (`createPlayback`, `verifyPlayback`)
-- `video/video.server.ts`: `removeVideoObjects`, który usuwa z R2 wszystkie pliki filmu
+- `video/video.server.ts`: `playableVideo`, złączenie z wideo lekcji wideo, oraz `removeVideoObjects`, który usuwa z R2 wszystkie pliki filmu
 - `withdrawal/withdrawal.form.ts`: `newWithdrawalValues`, czyli wartości, z którymi zaczyna formularz odstąpienia od umowy
 - `withdrawal/withdrawal.server.ts`: `matchContract` i `accountContract`, aktywna licencja wskazana w oświadczeniu o odstąpieniu od umowy i jej warunki zwrotu w danej chwili
 

@@ -25,6 +25,8 @@ import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
+import { ROUTES } from "~/src/routes"
+
 const CURRICULUM = readFileSync(COURSE.CURRICULUM_FILE, "utf8")
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const OBJECT_KEY = "attachments/attachment-file/notes.pdf"
@@ -92,7 +94,7 @@ const addAttachments = () =>
       lessonId: LESSON_IDS.PREVIEW,
       position: 1,
       title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" },
-      url: "/docs",
+      url: ROUTES.DOCS.INDEX,
     },
     {
       id: "link-two",
@@ -191,7 +193,7 @@ describe("importing an edited export", () => {
     const fresh = { ...lessonOf({ document, slug: "sessions" }), slug: "fresh", videoId: IDS.VIDEO }
     const boundaries = {
       ...lessonOf({ document, slug: "boundaries" }),
-      links: [{ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" }, url: "/docs" }],
+      links: [{ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" }, url: ROUTES.DOCS.INDEX }],
     }
     walkthrough.chapters = [
       {
@@ -225,7 +227,7 @@ describe("importing an edited export", () => {
     const walkthrough = walkthroughOf(document)
     const second = required(walkthrough.chapters[1])
     const boundaries = lessonOf({ document, slug: "boundaries" })
-    boundaries.links = [{ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Read the docs" }, url: "/docs" }]
+    boundaries.links = [{ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Read the docs" }, url: ROUTES.DOCS.INDEX }]
     second.lessons = [lessonOf({ document, slug: "unfinished" }), lessonOf({ document, slug: "billing" })]
     walkthrough.chapters.push({
       lessons: [{ ...boundaries, links: [], slug: "extra" }],

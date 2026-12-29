@@ -4,11 +4,12 @@ import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
-import { useLocale, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { createPolarProductMutation } from "~/src/integrations/polar/polar.products"
 import { fieldErrorsOf, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { newProductValues, productTerms } from "~/src/modules/product/product.form"
@@ -25,7 +26,7 @@ import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog
 export const CreatePolarProductForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.products.form")
   const tStatus = useTranslations("pages.admin.products.table.statusLabels")
-  const locale = useLocale()
+  const locale = getCurrentLocale()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const dialog = use(OverlayTriggerStateContext)

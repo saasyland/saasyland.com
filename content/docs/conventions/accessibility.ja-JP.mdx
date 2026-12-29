@@ -5,11 +5,11 @@ metaTitle: "アクセシビリティ：WCAG 2.2 AA とキーボード操作"
 metaDescription: "両方のテーマの全ページで満たす WCAG 2.2 AA、ブラウザーのスイートでの axe によるチェック、axe では検出できないキーボードとスクリーンリーダーのルール。"
 ---
 
-すべての公開ページ、すべてのドキュメントページとブログ記事、そして管理画面と顧客ワークスペースのすべてのページは、ライトテーマとダークテーマの両方で WCAG 2.2 レベル AA を満たします。これは目標ではなくリリースの要件です。`e2e/specs/accessibility.spec.ts` がすべてのプルリクエストでこれらをスキャンし、違反が 1 つでもあれば失敗します。
+すべての公開ページ、すべてのドキュメントページとブログ記事、そして管理画面と顧客ワークスペースのすべてのページは、ライトテーマとダークテーマの両方で WCAG 2.2 レベル AA を満たします。これは目標ではなくリリースの要件です。すべてのプルリクエストで、`e2e/specs/accessibility.spec.ts` があらゆる種類の公開ページを、`e2e/specs/workspaces.spec.ts` が両方のワークスペースのページをスキャンします。招待、記事エディター、アカウント削除のページは、それぞれのフローのスペックがスキャンします。違反が 1 つでもあればテストは失敗します。
 
 ## スキャン
 
-このスペックは `@axe-core/playwright` を通して axe-core を実行し、WCAG 2.0、2.1、2.2 の A と AA のルール、そして axe のベストプラクティスを適用します。使うのは `e2e/fixtures/accessibility.ts` のヘルパーで、`checkout-funnel.spec.ts` も同じヘルパーを使っています。
+どちらのスペックも `@axe-core/playwright` を通して axe-core を実行し、WCAG 2.0、2.1、2.2 の A と AA のルール、そして axe のベストプラクティスを適用します。使うのは `e2e/fixtures/accessibility.ts` のヘルパーで、`checkout-funnel.spec.ts` も同じヘルパーを使っています。
 
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]

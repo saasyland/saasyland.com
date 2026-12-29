@@ -10,6 +10,8 @@ import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
 import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
+import { ROUTES } from "~/src/routes"
+
 export const ActivityTarget = ({ entry }: { readonly entry: AuditLog["listRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.audit-log.table")
   const kind = AUDIT_LOG.ACTION_TARGETS[entry.action]
@@ -25,7 +27,7 @@ export const ActivityTarget = ({ entry }: { readonly entry: AuditLog["listRow"] 
 
   if (entry.target) {
     return (
-      <Link className={cn("truncate", TEXT_LINK_CLASS)} params={{ userId: entry.targetId }} to="/admin/users/$userId">
+      <Link className={cn("truncate", TEXT_LINK_CLASS)} params={{ userId: entry.targetId }} to={ROUTES.ADMIN.USERS.USER}>
         {entry.target.name}
       </Link>
     )

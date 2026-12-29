@@ -5,6 +5,6 @@ import { DocsContentPending } from "~/src/presentation/components/custom/docs/do
 
 export const DocsPagePending = (): JSX.Element => (
   <DocsContentPending>
-    <DocsArticlePending hasBreadcrumb />
+    <DocsArticlePending />
   </DocsContentPending>
 )

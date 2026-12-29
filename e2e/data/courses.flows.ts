@@ -451,6 +451,11 @@ export const COURSES_FLOWS = [
         spec: "workspace-overview.spec.ts",
         title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses",
       },
+      {
+        spec: "workspace-overview.spec.ts",
+        title:
+          "workspace overview › a browser whose clock is a day ahead hydrates how long ago the course was opened as the server printed it",
+      },
     ],
   },
 ] as const satisfies readonly E2e["flow"][]

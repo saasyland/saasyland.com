@@ -14,6 +14,7 @@ import { addChapter, addLesson, createCourse } from "~/e2e/fixtures/course-admin
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import { SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 const SIGNED_PATH = /^\/media\/[\da-z]+\.[\da-f]{64}\//u
 const FORGED_SIGNATURE = "0".repeat(64)
@@ -220,7 +221,7 @@ test.describe("lesson videos", () => {
   test("a customer cannot open the course admin or stream a video without a signed path", async ({ authPage, page }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(/\/app\/?$/u)
-    await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)
 
     const unsigned = await page.request.get(`/media/zz.${FORGED_SIGNATURE}/${TEST_VIDEO.id}/master.m3u8`)

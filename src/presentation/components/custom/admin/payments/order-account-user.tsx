@@ -10,7 +10,9 @@ import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 
 import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
-const route = getRouteApi("/admin/orders/$orderId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ORDERS.ORDER)
 
 export const OrderAccountUser = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.account")
@@ -21,7 +23,7 @@ export const OrderAccountUser = (): JSX.Element => {
   if (user) {
     return (
       <div className="flex flex-col gap-1">
-        <Link className={cn("w-fit", TEXT_LINK_CLASS)} params={{ userId: user.id }} to="/admin/users/$userId">
+        <Link className={cn("w-fit", TEXT_LINK_CLASS)} params={{ userId: user.id }} to={ROUTES.ADMIN.USERS.USER}>
           {user.name}
         </Link>
         <span className="text-muted-foreground">{user.email}</span>

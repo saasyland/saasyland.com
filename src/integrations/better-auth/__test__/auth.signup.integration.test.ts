@@ -156,7 +156,7 @@ describe("production signup verification delivery", () => {
   })
 
   it.each([
-    { callbackURL: "/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, path: "" },
+    { callbackURL: ROUTES.APP.INDEX, cookie: I18N.SUPPORTED_LOCALE.PL_PL, path: "" },
     { callbackURL: "/de-DE/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, path: "/de-DE" },
     { callbackURL: "/pl-PL/app", cookie: I18N.SUPPORTED_LOCALE.DE_DE, path: "/pl-PL" },
   ])(
@@ -312,7 +312,7 @@ describe("repeated sign-up of an existing account", () => {
     expect(deliveries[1]?.html).toContain('lang="pl-PL"')
     expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings"`)
     expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/pl-PL/auth/forgot-password"`)
-    expect(deliveries[1]?.html).not.toContain("/auth/verify-email")
+    expect(deliveries[1]?.html).not.toContain(ROUTES.AUTH.VERIFY_EMAIL)
   })
 
   it("answers an existing verified and an existing unverified email like a new one, and signs none of them in", async () => {
@@ -559,7 +559,7 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
     expect(getSentEmails(email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
       ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT,
     ])
-    expect(getSentEmails(email)[0]?.html).not.toContain("/auth/verify-email")
+    expect(getSentEmails(email)[0]?.html).not.toContain(ROUTES.AUTH.VERIFY_EMAIL)
     await expect(signInStatus({ email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 

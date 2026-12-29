@@ -66,7 +66,7 @@ To add organizations, start from the Better Auth organization plugin. New tables
 | Page guard      | `requirePermission({ course: ["read"] })` in an admin page's `beforeLoad` requires that page's own statement                                                                    |
 | Server function | `authorized({ product: ["update"] })` on every protected operation                                                                                                              |
 | Signed-in only  | `authorized()` for operations on the caller's own data                                                                                                                          |
-| Menus           | `hasPermission({ permission, role })`, with the role from `usePermission()` (`src/hooks/auth/use-permission.ts`), hides what the role cannot open or read                       |
+| Menus           | `can(permission)`, the function that `usePermission()` (`src/hooks/auth/use-permission.ts`) returns, hides what the role cannot open or read                                    |
 | Anywhere else   | `hasPermission({ permission, role })` returns a boolean                                                                                                                         |
 
 The route and page guards only decide which pages render. Server functions are callable directly over RPC, so each one must check its own permission. Hiding a button is presentation, not authorization.

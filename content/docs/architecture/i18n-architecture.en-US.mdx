@@ -46,10 +46,10 @@ A component formats every date, amount, number and list with `const format = use
 
 ## Links
 
-Router links need no locale handling: `<Link to={ROUTES.AUTH.SIGN_IN}>` gets the prefix from the router's `rewrite`. A raw URL in the current locale, such as a Better Auth `callbackURL`, comes from the router too, which applies the same rewrite and serializes the search params (`useAuthRedirect` in `src/hooks/auth/use-auth-redirect.ts`):
+Router links need no locale handling: `<Link to={ROUTES.AUTH.SIGN_IN}>` gets the prefix from the router's `rewrite`. A raw URL in the current locale, such as a Better Auth `callbackURL`, comes from the router too, which applies the same rewrite and serializes the search params (`useSocialSignIn` in `src/hooks/auth/use-social-sign-in.ts`):
 
-```ts title="src/hooks/auth/use-auth-redirect.ts"
-router.buildLocation({ search: { redirect }, to: page }).publicHref
+```ts title="src/hooks/auth/use-social-sign-in.ts"
+callbackURL: router.buildLocation({ search: { ...search }, to: ROUTES.AUTH.CALLBACK }).publicHref,
 ```
 
 `localizePathname({ locale, pathname })` builds a URL for a given locale: the locale switcher's links and the links in emails, which the server builds without a router. `localizeHref({ href, locale })` does the same for a link that can carry a query or a fragment and keeps them after the localized path; MDX links and React Aria links use it.

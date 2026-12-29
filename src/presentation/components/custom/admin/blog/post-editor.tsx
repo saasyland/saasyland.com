@@ -25,7 +25,7 @@ import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 
-const route = getRouteApi("/admin/blog/$slug")
+const route = getRouteApi(ROUTES.ADMIN.BLOG.POST)
 
 interface PostEditorProps {
   readonly post: Blog["editablePost"]
@@ -61,7 +61,7 @@ export const PostEditor = ({ post, today }: PostEditorProps): JSX.Element => {
             <PostPublishButton form={form} head={head} />
           </>
         }
-        back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }}
+        back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG.INDEX }) }}
         description={postUrl(slug)}
         title={title.trim().length === 0 ? t("newTitle") : title}
       />

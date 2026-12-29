@@ -254,9 +254,9 @@ test("localized newsletter signup, confirmation and unsubscribe survive hydratio
 })
 
 for (const { path, heading } of [
-  { heading: "That link is spent.", path: "/newsletter/confirm" },
+  { heading: "That link is spent.", path: ROUTES.NEWSLETTER.CONFIRM },
   { heading: "Ten link jest już zużyty.", path: "/pl-PL/newsletter/confirm?token=invalid" },
-  { heading: "We could not unsubscribe this address.", path: "/newsletter/unsubscribe" },
+  { heading: "We could not unsubscribe this address.", path: ROUTES.NEWSLETTER.UNSUBSCRIBE },
   { heading: "Nie udało się wypisać tego adresu.", path: "/pl-PL/newsletter/unsubscribe?token=invalid" },
 ]) {
   test(path, async ({ appPage, page }) => {

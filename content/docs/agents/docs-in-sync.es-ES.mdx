@@ -5,14 +5,19 @@ metaDescription: "Qué textos actualiza el cambio de un agente, cómo la documen
 metaTitle: "Documentación, README y artículos fieles al código"
 ---
 
-Un cambio que deja una frase en falso no está terminado. `AGENTS.md` pide a cada cambio que actualice el README, la documentación en cada idioma y los textos del sitio a los que afecta, y a un cambio en la página de inicio que vuelva a grabar las imágenes del README. Esta página muestra cómo los textos siguen siendo ciertos: los números salen del código, las comprobaciones detectan la mayoría de las desviaciones y quien lee detecta el resto. La skill [write-content](/docs/agents/skills/write-content) guía a un agente que escribe documentación, mensajes, entradas o el registro de cambios.
+Un cambio que deja una frase en falso no está terminado. `AGENTS.md` pide a cada cambio, sea el que sea, que deje la documentación, las skills, el README, los artículos del blog, la hoja de ruta y los textos del sitio al día, correctos y coherentes en todos los idiomas, y a un cambio en la página de inicio que vuelva a grabar las imágenes del README. Esta página muestra cómo los textos siguen siendo ciertos: los números salen del código, las comprobaciones detectan la mayoría de las desviaciones y quien lee detecta el resto. La skill [write-content](/docs/agents/skills/write-content) guía a un agente que escribe documentación, mensajes, entradas o el registro de cambios. La skill [ship-change](/docs/agents/skills/ship-change) exige textos fieles antes de cada commit.
 
 ## Qué actualiza un cambio [#what-a-change-updates]
 
 - **Las páginas de la documentación** que describen lo que cambió, en los <RepositoryFact name="languages" /> idiomas, escritas como describe [Traducciones y contenido](/docs/conventions/translations).
+- **Las skills** de `.agents/skills`, cuando un paso o una regla describe lo que cambió.
 - **El README**, cuando dice lo que cambió.
+- **Los artículos del blog** que describen lo que cambió, en todos los idiomas.
+- **La [hoja de ruta](/docs/project/roadmap)**: un elemento que se publica sale de ella, uno que empieza pasa a «En curso», y uno que cambia o se descarta se corrige o se elimina. Un elemento con una issue pública la enlaza.
 - **Los textos del sitio**: la página de inicio, las páginas de funcionalidades y los mensajes de `messages/<locale>/`. Un cambio en lo que muestran la página de inicio o la de funcionalidades también vuelve a grabar el recorrido y las imágenes del README con `bun run readme:media`.
 - **La entrada del registro de cambios** de la pull request ([Revisión, cola de fusión y registro de cambios](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Para encontrar esos textos, escribe con palabras sencillas qué hace el cambio de forma distinta y busca cada una de ellas, no solo los nombres que han cambiado. Una entrada publicada del registro de cambios es historia: se queda como está, salvo que fuera errónea desde el principio.
 
 Una inexactitud en código que el cambio no toca lleva una pull request propia.
 

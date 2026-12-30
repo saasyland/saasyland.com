@@ -1,6 +1,6 @@
 - New: every table of the admin console keeps its page, sorting, filters and search in the address. A reload, a shared link and the back button show the same rows, and a table without filters or sorting has a clean address. See [Data grid](/docs/ui/data-grid#view).
-- Changed: only the router reads and writes the parameters of the site's own addresses. Each route declares them, and a missing or wrong one opens the standard view of the page. See [Keep page state in the URL](/docs/guides/url-state).
-- Changed: every browser test now runs in both Chromium and WebKit. Some used to run in only one of them. See [Testing](/docs/conventions/testing).
+- Changed: a page reads and writes the parameters of its address only through the router. Each route declares them, and a missing or wrong one opens the standard view of the page. See [Keep page state in the URL](/docs/guides/url-state).
+- Changed: every browser test, except the comparisons of screenshots, now runs in both Chromium and WebKit. Some used to run in only one of them. See [Testing](/docs/conventions/testing).
 - Fixed: after signing in from an invitation, you return to it in the language you opened it in.
 - Fixed: moving a course in the catalogue no longer changes the **Updated** date of courses that nobody edited, so the sitemap no longer reports their pages as changed. See [Courses](/docs/features/courses).
 - Fixed: in Safari, Japanese titles no longer start a line with ー or another character that never comes first, for example on the blog and the course list. See [Theme](/docs/ui/theme#type-scale).

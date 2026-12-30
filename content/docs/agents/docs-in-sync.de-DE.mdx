@@ -5,14 +5,19 @@ metaDescription: "Welche Texte die Änderung eines Agenten mitändert, wie die D
 metaTitle: "Doku, README und Beiträge im Einklang mit dem Code"
 ---
 
-Eine Änderung, die einen Satz unwahr macht, ist nicht fertig. `AGENTS.md` verlangt von jeder Änderung, das README, die Doku in jeder Locale und die Texte der Website zu aktualisieren, die sie betrifft, und von einer Änderung an der Landingpage, die Bilder des README neu aufzunehmen. Diese Seite zeigt, wie die Texte wahr bleiben: Zahlen kommen aus dem Code, Prüfungen finden den Großteil der Abweichungen, und ein Mensch beim Lesen findet den Rest. Der Skill [write-content](/docs/agents/skills/write-content) leitet einen Agenten an, der Doku, Oberflächentexte, Beiträge oder den Changelog schreibt.
+Eine Änderung, die einen Satz unwahr macht, ist nicht fertig. `AGENTS.md` verlangt von jeder Änderung, ganz gleich welcher, die Doku, die Skills, das README, die Blogbeiträge, die Roadmap und die Texte der Website in jeder Locale aktuell, korrekt und widerspruchsfrei zu hinterlassen, und von einer Änderung an der Landingpage, die Bilder des README neu aufzunehmen. Diese Seite zeigt, wie die Texte wahr bleiben: Zahlen kommen aus dem Code, Prüfungen finden den Großteil der Abweichungen, und ein Mensch beim Lesen findet den Rest. Der Skill [write-content](/docs/agents/skills/write-content) leitet einen Agenten an, der Doku, Oberflächentexte, Beiträge oder den Changelog schreibt. Der Skill [ship-change](/docs/agents/skills/ship-change) verlangt vor jedem Commit wahre Texte.
 
 ## Was eine Änderung aktualisiert [#what-a-change-updates]
 
 - **Die Doku-Seiten**, die beschreiben, was sich geändert hat, in allen <RepositoryFact name="languages" /> Locales, geschrieben wie in [Übersetzungen und Inhalte](/docs/conventions/translations) beschrieben.
+- **Die Skills** in `.agents/skills`, wenn ein Schritt oder eine Regel das Geänderte beschreibt.
 - **Das README**, wenn es nennt, was sich geändert hat.
+- **Die Blogbeiträge**, die beschreiben, was sich geändert hat, in jeder Locale.
+- **Die [Roadmap](/docs/project/roadmap)**: Ein erschienener Punkt verlässt sie, ein begonnener wandert nach „Aktuell in Arbeit“, und ein geänderter oder hinfälliger wird korrigiert oder entfernt. Ein Punkt mit einem öffentlichen Issue verlinkt es.
 - **Die Texte der Website**: die Landingpage, die Feature-Seiten und die Nachrichten in `messages/<locale>/`. Eine Änderung an dem, was die Landingpage oder die Feature-Seite zeigt, nimmt auch die Tour und die Bilder des README mit `bun run readme:media` neu auf.
 - **Der Changelog-Eintrag** des Pull-Requests ([Review, Merge-Queue und Changelog](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Um diese Texte zu finden, schreib in einfachen Worten auf, was die Änderung anders macht, und suche nach jeder dieser Aussagen, nicht nur nach den Namen, die sich geändert haben. Ein veröffentlichter Changelog-Eintrag ist Geschichte: Er bleibt, wie er ist, außer er war von Anfang an falsch.
 
 Eine Ungenauigkeit in Code, den die Änderung nicht berührt, bekommt einen eigenen Pull-Request.
 

@@ -4,14 +4,19 @@ description: "Quais textos a mudança de um agente atualiza, como a documentaç�
 metaTitle: "Manter a documentação, o README e os posts fiéis ao código"
 ---
 
-Uma mudança que torna uma frase falsa não está pronta. O `AGENTS.md` pede que toda mudança atualize o README, a documentação em todos os idiomas e os textos do site que ela afeta, e que uma mudança na landing page grave de novo as imagens do README. Esta página mostra como os textos continuam verdadeiros: os números vêm do código, as verificações pegam a maior parte das divergências, e um leitor pega o resto. A skill [write-content](/docs/agents/skills/write-content) orienta um agente que escreve a documentação, as mensagens, os posts ou o changelog.
+Uma mudança que torna uma frase falsa não está pronta. O `AGENTS.md` pede que toda mudança, qualquer que seja, deixe a documentação, as skills, o README, os posts do blog, o roadmap e os textos do site atualizados, corretos e consistentes em todos os idiomas, e que uma mudança na landing page grave de novo as imagens do README. Esta página mostra como os textos continuam verdadeiros: os números vêm do código, as verificações pegam a maior parte das divergências, e um leitor pega o resto. A skill [write-content](/docs/agents/skills/write-content) orienta um agente que escreve a documentação, as mensagens, os posts ou o changelog. A skill [ship-change](/docs/agents/skills/ship-change) exige textos verdadeiros antes de cada commit.
 
 ## O que uma mudança atualiza [#what-a-change-updates]
 
 - **As páginas da documentação** que descrevem o que mudou, em todos os <RepositoryFact name="languages" /> idiomas, escritas como descreve [Traduções e conteúdo](/docs/conventions/translations).
+- **As skills** em `.agents/skills`, quando um passo ou uma regra descreve o que mudou.
 - **O README**, quando ele afirma o que mudou.
+- **Os posts do blog** que descrevem o que mudou, em todos os idiomas.
+- **O [roadmap](/docs/project/roadmap)**: um item lançado sai dele, um item iniciado passa para “Em andamento”, e um item que muda ou é abandonado é corrigido ou removido. Um item com uma issue pública traz o link para ela.
 - **Os textos do site**: a landing page, as páginas de funcionalidades e as mensagens em `messages/<locale>/`. Uma mudança no que a landing page ou a página de funcionalidades mostra também grava de novo o tour e as imagens do README com `bun run readme:media`.
 - **A entrada do changelog** do pull request ([Revisão, fila de mesclagem e changelog](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Para encontrar esses textos, escreva em palavras simples o que a mudança faz de diferente e procure cada uma delas, não apenas os nomes que mudaram. Uma entrada publicada do changelog é história: fica como está, a menos que estivesse errada desde o início.
 
 Uma imprecisão encontrada em código que a mudança não toca ganha um pull request próprio.
 

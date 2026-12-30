@@ -24,6 +24,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Link the skill at `.claude/skills/<name>` with a relative link to `../../.agents/skills/<name>`.
 - [ ] Write `content/docs/agents/skills/<name>.<locale>.mdx` in every locale with `<SkillFile name="<name>" />`, and link it from each docs page the skill reads first.
 - [ ] Name the skill in the task index of `AGENTS.md`, unless only a person starts it.
+- [ ] Correct every text that the skill makes outdated or untrue, in every locale: the docs, the skills, the README, the blog posts, the roadmap and the site copy.
 - [ ] Run the skill on two or three past tasks, with and without it, and keep it only if it changes the result.
 
 ## Done when

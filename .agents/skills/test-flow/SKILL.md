@@ -22,6 +22,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Wait for the page's own signals and settled requests instead of fixed timeouts, and leave a page only after its requests have finished.
 - [ ] Pick a free port from 3020 to 3029 (`lsof -nP -iTCP:<port> -sTCP:LISTEN` prints nothing) and run `PLAYWRIGHT_BASE_URL=http://127.0.0.1:<port> bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium --project=webkit`, which resets the test database and builds the test Worker before it starts its own server. CI runs every spec in both browsers, so never skip a test in one: where the browsers differ, expect what each of them does, and put what Playwright can do only in Chromium in a test of its own with the tag `CHROMIUM_TAG` from `e2e/fixtures/chromium.ts`, beside the flow's test in both. Never stop or reuse a server you did not start.
 - [ ] Run the test several times: CI fails a test that passes only on a retry, so fix a flaky test at its cause, never with a retry, a longer timeout or a fixed wait.
+- [ ] Correct every text that the test proves wrong or makes outdated, in every locale: the docs, the skills, the README, the blog posts, the roadmap and the site copy. A flow without a browser test is in the roadmap's table of known gaps, which reads the flow list.
 
 ## Done when
 

@@ -5,14 +5,19 @@ metaDescription: "Quali testi aggiorna la modifica di un agente, come la documen
 metaTitle: "Documentazione, README e articoli fedeli al codice"
 ---
 
-Una modifica che rende falsa una frase non è finita. `AGENTS.md` chiede a ogni modifica di aggiornare il README, la documentazione in ogni lingua e i testi del sito che tocca, e a una modifica della landing page di registrare di nuovo le immagini del README. Questa pagina mostra come i testi restano veri: i numeri vengono dal codice, i controlli trovano la maggior parte degli scostamenti e chi legge trova il resto. La skill [write-content](/docs/agents/skills/write-content) guida un agente che scrive la documentazione, i messaggi, gli articoli o il changelog.
+Una modifica che rende falsa una frase non è finita. `AGENTS.md` chiede a ogni modifica, di qualunque tipo, di lasciare la documentazione, le skill, il README, gli articoli del blog, la roadmap e i testi del sito aggiornati, corretti e coerenti in ogni lingua, e a una modifica della landing page di registrare di nuovo le immagini del README. Questa pagina mostra come i testi restano veri: i numeri vengono dal codice, i controlli trovano la maggior parte degli scostamenti e chi legge trova il resto. La skill [write-content](/docs/agents/skills/write-content) guida un agente che scrive la documentazione, i messaggi, gli articoli o il changelog. La skill [ship-change](/docs/agents/skills/ship-change) richiede testi veritieri prima di ogni commit.
 
 ## Che cosa aggiorna una modifica [#what-a-change-updates]
 
 - **Le pagine della documentazione** che descrivono che cosa è cambiato, in tutte le <RepositoryFact name="languages" /> lingue, scritte come descrive [Traduzioni e contenuti](/docs/conventions/translations).
+- **Le skill** in `.agents/skills`, quando un passo o una regola descrive ciò che è cambiato.
 - **Il README**, quando dice che cosa è cambiato.
+- **Gli articoli del blog** che descrivono ciò che è cambiato, in tutte le lingue.
+- **La [roadmap](/docs/project/roadmap)**: una voce rilasciata la lascia, una iniziata passa in «In corso», e una che cambia o viene abbandonata va corretta o rimossa. Una voce con una issue pubblica la collega.
 - **I testi del sito**: la landing page, le pagine delle funzionalità e i messaggi in `messages/<locale>/`. Una modifica a ciò che mostrano la landing page o la pagina delle funzionalità registra di nuovo anche il tour e le immagini del README con `bun run readme:media`.
 - **La voce del changelog** della pull request ([Revisione, coda di merge e changelog](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Per trovare questi testi, annota con parole semplici che cosa la modifica fa in modo diverso e cerca ciascuna di queste cose, non solo i nomi che sono cambiati. Una voce del changelog già pubblicata è storia: resta com’è, a meno che non fosse sbagliata fin dall’inizio.
 
 Un’inesattezza trovata in codice che la modifica non tocca riceve una pull request a sé.
 

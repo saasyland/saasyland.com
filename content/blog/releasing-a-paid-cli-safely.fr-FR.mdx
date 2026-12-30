@@ -6,7 +6,7 @@ metaDescription: "Publier une CLI payante sur npm sans risque : staged publishi
 excerpt: "Une version publiée sur npm est définitive, et une CLI payante télécharge en plus ce qu’elle génère et dialogue avec un serveur de licences. Ce guide présente le pipeline de publication qui laisse les agents IA tout faire jusqu’au registre, pendant qu’une personne approuve la seule étape irréversible, avec les incidents qui l’ont façonné."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trois rangées de carrés franchissent une ligne cyan en passant du gris au blanc, et le dernier carré de chaque rangée est encadré de cyan."
 tags:
@@ -159,7 +159,7 @@ Les préversions sortent d’une branche `beta`, dans le mode préversion (pre m
 
 ### Le README sur npm fait partie de la publication
 
-Jusqu’à la première version stable, `latest` est la version provisoire : un README qui indique `npx saasyland init` lance donc la version provisoire, où aucune commande ne fonctionne. Dans la `saasyland` 0.1.0-beta.1, les README empaquetés faisaient exactement cela, et les commandes `create` sans tag se résolvaient elles aussi vers `latest`. Un smoke test lit désormais le README de chaque tarball empaqueté et échoue quand une commande nomme l’un des paquets sans le dist-tag, ou avec un autre. Le dist-tag qu’attendent les tests est déclaré une seule fois, et le changer fait partie des étapes de la première version stable. Le [guide de la CLI](/docs/cli) du site affiche ses commandes à partir d’une seule constante, <RepositoryFact name="cliPackageSpec" />, pour la même raison.
+Au début, le tag `latest` de npm désignait la version provisoire : un README qui indiquait `npx saasyland init` lançait donc la version provisoire, où aucune commande ne fonctionne. Dans la `saasyland` 0.1.0-beta.1, les README empaquetés faisaient exactement cela, et les commandes `create` sans tag se résolvaient elles aussi vers `latest`. Un smoke test lit désormais le README de chaque tarball empaqueté et échoue quand une commande nomme l’un des paquets sans le dist-tag, ou avec un autre. Le dist-tag qu’attendent les tests est déclaré une seule fois, et le changer fait partie des étapes de la première version stable. Le [guide de la CLI](/docs/cli) du site affiche ses commandes à partir d’une seule constante, <RepositoryFact name="cliPackageSpec" />, pour la même raison.
 
 ## Le staged publishing : c’est au registre qu’un humain tient la clé
 
@@ -198,7 +198,7 @@ Le trusted publishing permet à la CI de publier « au moyen de jetons à court
 - **Le trusted publisher peut mettre en attente, et rien d’autre.** Avec la CLI de npm, c’est `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, sans `--allow-publish`. Pour un trusted publisher, indique la documentation de npm, « `npm stage publish` est toujours autorisé », alors que la publication directe et les modifications de dist-tags sont des options distinctes, désactivées tant qu’un mainteneur ne les active pas.
 - **L’accès en publication exige l’authentification à deux facteurs et refuse les jetons.** npm note que ce réglage « ne concerne que l’authentification traditionnelle par jeton » : le trusted publisher continue donc de fonctionner, alors qu’aucun jeton, où qu’il soit stocké, ne peut publier.
 
-Un trusted publisher se configure dans les réglages d’un paquet sur npmjs.com : un nouveau nom de paquet coûte donc une étape manuelle. Un mainteneur publie à la main une version provisoire `0.0.0`, avec l’authentification à deux facteurs, puis ajoute le trusted publisher et le réglage d’accès. C’est pourquoi `latest` contient aujourd’hui `0.0.0`.
+Un trusted publisher se configure dans les réglages d’un paquet sur npmjs.com : un nouveau nom de paquet coûte donc une étape manuelle. Un mainteneur publie à la main une version provisoire `0.0.0`, avec l’authentification à deux facteurs, puis ajoute le trusted publisher et le réglage d’accès. C’est pourquoi `latest` contenait `0.0.0` pendant les premières préversions.
 
 Côté GitHub, le workflow commence par `permissions: {}`, et chaque job demande ce dont il a besoin. Le guide de Changesets le dit sans détour : « assurez-vous que `id-token: write` n’est défini que sur le job qui doit publier ».
 
@@ -439,7 +439,7 @@ Une version publiée sur npm est définitive : revenir en arrière signifie all
 Dans l’esprit du reste de la série, voici les points faibles de notre propre processus de publication.
 
 - **Pas de provenance.** Le dépôt est privé : les paquets portent donc la signature du registre npm, sans attestation de provenance.
-- **Pas encore de canal stable.** `latest` est toujours la version provisoire, et chaque commande que nous publions nomme le tag <RepositoryFact name="cliReleaseChannel" />. La première version stable devra basculer ensemble les README, les tests qui les vérifient et les commandes du site.
+- **Pas encore de canal stable.** `latest` désigne une préversion qui peut être plus ancienne que la plus récente, et chaque commande que nous publions nomme le tag <RepositoryFact name="cliReleaseChannel" />. La première version stable devra basculer ensemble les README, les tests qui les vérifient et les commandes du site.
 - **Un point de contrôle multiplateforme superficiel.** Sous macOS et Windows, la publication vérifie `--version` et `--help` avec chaque runtime, pas un `init` complet, et elle construit sur chaque runner au lieu d’installer le tarball qui sera mis en attente.
 - **L’approbation se fonde sur le résumé.** `npm stage download` de npm récupère un tarball en attente « pour une inspection locale » sans second facteur : la personne qui approuve pourrait donc installer et exécuter exactement ces octets avant d’approuver. Nous ne le faisons pas encore.
 - **Aucune alerte pour « rien à faire ».** Une exécution de publication qui ne sélectionne aucun travail alors que la version de la branche manque sur npm ne fait rien échouer.

@@ -4,14 +4,19 @@ description: "What SaaSy Land is working on, what comes next, and what is planne
 metaTitle: "Roadmap: what is in progress and what is next"
 ---
 
-Nothing on this page has a date. Each list is in build order: an item usually waits on the ones above it. The tables print from the code, so an option, a tier feature or a flow changes here in the same commit that changes it in the product. When an item ships it leaves this page and appears in the [changelog](/docs/project/changelog) or the [CLI release notes](/docs/cli/releases).
+Nothing on this page has a date. Each list is in build order: an item usually waits on the ones above it. An item with a public issue links it, and the [board](https://github.com/orgs/saasyland/projects/1) shows where each issue stands. The tables print from the code, so an option, a tier feature or a flow changes here in the same commit that changes it in the product. When an item ships it leaves this page and appears in the [changelog](/docs/project/changelog) or the [CLI release notes](/docs/cli/releases).
 
 ## Currently working on
 
+- On this site: four bugs in payments and access. The net revenue in the admin console keeps the tax of a refunded order ([#1209](https://github.com/saasyland/saasyland.com/issues/1209)), a buyer with a regional discount sees one price and is asked to pay another after a price changes in Polar ([#1217](https://github.com/saasyland/saasyland.com/issues/1217)), the only administrator can delete their own account ([#1215](https://github.com/saasyland/saasyland.com/issues/1215)), and an order that Polar reports again after an upgrade fails on its purchase email ([#1216](https://github.com/saasyland/saasyland.com/issues/1216)).
+- On this site: code as the maintainers of TanStack, React and TypeScript recommend it, with one way to do each thing. Sessions, data loading, server functions, head tags and forms are in work ([#1062](https://github.com/saasyland/saasyland.com/issues/1062)).
+- On this site: one typed way to handle every error, with each failed action shown in one place and the reason logged when Polar or Better Auth refuses a request ([#1157](https://github.com/saasyland/saasyland.com/issues/1157)).
+- On this site: every bug found in a library or a browser reported to its authors, with a fix where we can write one, and tracked until a release has the fix and the workaround here can go ([#1070](https://github.com/saasyland/saasyland.com/issues/1070)).
 - <CliRoadmapWorkingOn />
 
 ## Next
 
+- On this site, the rest of the work on its code ([#1062](https://github.com/saasyland/saasyland.com/issues/1062)), then the first items under “Application” below.
 - In the CLI, the options under “Coming next, in order” below.
 
 ## CLI: what it generates
@@ -43,7 +48,7 @@ CI generates <RepositoryFact name="cliTestedStacks" /> stacks, each on every pul
 - `change`, which runs the CLI again on an existing project with different answers: modules first, platform switches later.
 - `update`, which brings a project to a newer release in one command, with a three-way merge that keeps your own edits. Update and change scenarios run every night across recent releases.
 - A generated reference of every command and flag in the [CLI guide](/docs/cli), and guides for upgrading the CLI, rotating a licence key, troubleshooting, and updating or changing a project. Every command in the guide runs in CI against the CLI under test.
-- The stable release on npm's default tag. Until then, run the CLI as <RepositoryFact name="cliPackageSpec" />. Stable ships when the course extra is in, and when the nightly journey generates a project with each package manager, builds it, runs its tests and checks the licence end to end. The site then switches its commands to the default tag and publishes the release notes and a release post.
+- The stable release, 1.0, on npm's default tag. Until then, run the CLI as <RepositoryFact name="cliPackageSpec" />. Stable ships when the CLI generates every option of the configurator, and when the nightly journey generates a project with each package manager, builds it, runs its tests and checks the licence end to end. The site then switches its commands to the default tag and publishes the release notes and a release post.
 
 ## Tiers
 
@@ -59,15 +64,20 @@ Waitlists and recordings:
 
 ## Application
 
-1. The licence checkout charges the prices the site already reads from Polar, so that a price changes in one place.
-2. Pricing models from the admin, one-time and recurring, through Polar.
-3. Moving to a lower tier from the licence page. Today it is done by email to support.
-4. A role editor: defining a role with its permissions and giving it to a user.
-5. Organizations and teams, then Agency's team seats.
-6. Editing the docs from the admin, on the same Git and pull request path as the blog editor.
-7. The visual page designer for the sections of the landing page, then a pricing page, a section library and campaign pages.
-8. The affiliate programme opens.
-9. Apple Pay and Google Pay in the embedded checkout, which Polar has to enable for embedded checkouts.
+1. Payments, licences and emails keep working when Polar or Resend fails for a moment: a request that is safe to repeat is sent again ([#1152](https://github.com/saasyland/saasyland.com/issues/1152)).
+2. The site moves to Polar's API version 2027-01 before Polar removes the version in use today ([#1034](https://github.com/saasyland/saasyland.com/issues/1034)).
+3. A newsletter issue reaches every subscriber after the admin closes the tab ([#1156](https://github.com/saasyland/saasyland.com/issues/1156)).
+4. The person who runs the site gets a message when production starts to fail ([#1177](https://github.com/saasyland/saasyland.com/issues/1177)).
+5. Trusted Types: the browser blocks a script that writes HTML into a page without a named policy ([#1056](https://github.com/saasyland/saasyland.com/issues/1056)).
+6. Every component takes its colours from the theme's tokens, so one changed token restyles the whole site, and brings its own translations ([#1061](https://github.com/saasyland/saasyland.com/issues/1061)).
+7. Pricing models from the admin, one-time and recurring, through Polar.
+8. Moving to a lower tier from the licence page. Today it is done by email to support.
+9. A role editor: defining a role with its permissions and giving it to a user.
+10. Organizations and teams, then Agency's team seats.
+11. Editing the docs from the admin, on the same Git and pull request path as the blog editor.
+12. The visual page designer for the sections of the landing page, then a pricing page, a section library and campaign pages.
+13. The affiliate programme opens.
+14. Apple Pay and Google Pay in the embedded checkout, which Polar has to enable for embedded checkouts.
 
 Later:
 
@@ -75,7 +85,7 @@ Later:
 
 ## Courses
 
-- The recordings: lessons publish as they are recorded, and until then each shows "Recording now".
+- The recordings: lessons publish as they are recorded, and until then each shows **Coming soon**.
 - Encoding in the browser during the upload, so a lesson's video is ready without a separate encoding step.
 - Captions added with the upload in the admin.
 - Markdown descriptions for courses and lessons, and a detail page for each video.
@@ -83,22 +93,25 @@ Later:
 
 ## Content and docs
 
-- The AI engineering series continues with a further post.
-- Every number about SaaSy Land in the posts printed from the code, with guards against untitled code excerpts, "Last updated" lines and typed statuses.
+- The AI engineering series continues with a post on planning, specifying and shipping work with coding agents on GitHub ([#1040](https://github.com/saasyland/saasyland.com/issues/1040)).
+- A README that is short enough to read in one sitting and says who builds the project and how, with the details moved to the docs ([#1227](https://github.com/saasyland/saasyland.com/issues/1227)).
+- The reasons for the main technical decisions, each on one short page of the docs with the options, what the choice costs and the evidence ([#1228](https://github.com/saasyland/saasyland.com/issues/1228)).
+- Every number and status about SaaSy Land in the posts printed from the code, and every code excerpt checked against it.
 - The landing page's feature counts printed from what a generated project contains, beside the counts of this repository.
 - A style guide and a glossary for Spanish, French, Italian, Japanese, Portuguese and Ukrainian, as [German](/docs/conventions/german-style) and [Polish](/docs/conventions/polish-style) have, so that the glossary check covers those languages too.
 - A native-quality review of the rest of the docs in those languages, as the getting-started, CLI and feature docs have had, and of the configurator's questions and options in Spanish, Italian, Japanese and Portuguese.
 
 ## Quality and engineering
 
-- The nightly journey suite against the preview site and Polar's sandbox extended to generate a project with the CLI, build it and run its tests with each package manager.
-- A browser test for every flow listed below as missing, and the flows still to build as their features ship.
+- Every licence and payment flow run against Polar's sandbox, such as a replaced key, a partial refund and a declined card ([#1112](https://github.com/saasyland/saasyland.com/issues/1112)).
+- The nightly journey suite against the preview site and Polar's sandbox extended to generate a project with the CLI, build it and run its tests with each package manager. That covers the flow listed below that has no browser test.
 - Mutation testing on the licence, payments and access code, and browser code coverage of the Playwright suite.
-- A lint rule for non-null assertions, and guardrails for coding agents: a registry of the rules with checks and repository skills generated from the conventions with a drift check.
-- A boundary lint rule in generated projects, and generated projects built every night on the latest dependencies.
-- Performance: course pages cached at the edge for signed-out visitors, Server-Timing on the Worker, and licence activations streamed to the page.
-- Dependencies kept on their latest releases, with each patch dropped when its fix is released upstream.
-- Old issues from the earlier Next.js codebase closed with a note.
+- The planning process of this repository, shipped with SaaSy Land and with every generated project: issue forms, a pull request template, a command that sets up the board, and agent skills ([#1022](https://github.com/saasyland/saasyland.com/issues/1022)).
+- Coding agents that cost less and get more right: skills grouped, kept current and measured, and a check for every acceptance criterion of an issue ([#1120](https://github.com/saasyland/saasyland.com/issues/1120)).
+- Generated projects brought up to this site's current code, with a lint rule for the boundaries between their modules, and built every night on the latest dependencies.
+- PageSpeed Insights from one documented command, which measures pages and compares a preview with production ([#1054](https://github.com/saasyland/saasyland.com/issues/1054)).
+- Performance: the admin console's lists of orders and subscribers read through an index ([#1218](https://github.com/saasyland/saasyland.com/issues/1218)), a `Server-Timing` header that shows where a request spends its time, and measurements that decide on read replicas of the database ([#1219](https://github.com/saasyland/saasyland.com/issues/1219)), on the React Compiler ([#1220](https://github.com/saasyland/saasyland.com/issues/1220)), on showing a result before the server answers ([#1221](https://github.com/saasyland/saasyland.com/issues/1221)) and on course pages cached at the edge for signed-out visitors.
+- This repository offered as a GitHub template, so that a project of your own starts from it in one step ([#1226](https://github.com/saasyland/saasyland.com/issues/1226)).
 
 ## Known gaps
 
@@ -114,10 +127,12 @@ Partial today:
 
 - A generated project's admin console has the dashboard, users and settings, and with billing the products, orders and customers. Leaving sign-in out leaves the admin console out too.
 - Moving to a lower tier is done by email.
+- A newsletter issue to a long list of subscribers stops when the admin closes the tab, and **Resume sending** continues it ([#1156](https://github.com/saasyland/saasyland.com/issues/1156)).
 - Lesson videos are encoded after the upload on a machine with FFmpeg, and captions are added from the command line.
-- Every course lesson shows "Recording now".
+- No course lesson is recorded yet: each shows **Coming soon**.
 - Every CLI command that needs the licence checks it online; there is no offline mode.
 - The affiliate programme is not open yet; the affiliates page asks partners to write in.
 - `updates.yml` looks for dependency updates on the schedule <RepositoryFact name="updatesSchedule" /> in UTC. Between runs a few packages trail their latest release, and a patched package stays pinned until its fix is released upstream.
+- The bugs we know of are the [open issues with the label `bug`](https://github.com/saasyland/saasyland.com/issues?q=is%3Aissue+is%3Aopen+label%3Abug).
 
 Contributions are welcome through GitHub issues and pull requests.

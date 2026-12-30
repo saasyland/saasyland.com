@@ -5,14 +5,19 @@ metaDescription: "Quels textes la modification d’un agent met à jour, comment
 metaTitle: "Une documentation, un README et des articles fidèles au code"
 ---
 
-Une modification qui rend une phrase fausse n’est pas terminée. `AGENTS.md` demande à chaque modification de mettre à jour le README, la documentation dans chaque langue et les textes du site qu’elle touche, et à une modification de la page d’accueil d’enregistrer de nouveau les images du README. Cette page montre comment les textes restent vrais : les nombres viennent du code, les vérifications trouvent la plupart des écarts, et un lecteur trouve le reste. La skill [write-content](/docs/agents/skills/write-content) guide un agent qui écrit la documentation, les messages, les articles ou le changelog.
+Une modification qui rend une phrase fausse n’est pas terminée. `AGENTS.md` demande à chaque modification, quelle qu’elle soit, de laisser la documentation, les skills, le README, les articles du blog, la feuille de route et les textes du site à jour, exacts et cohérents dans toutes les langues, et à une modification de la page d’accueil d’enregistrer de nouveau les images du README. Cette page montre comment les textes restent vrais : les nombres viennent du code, les vérifications trouvent la plupart des écarts, et un lecteur trouve le reste. La skill [write-content](/docs/agents/skills/write-content) guide un agent qui écrit la documentation, les messages, les articles ou le changelog. La skill [ship-change](/docs/agents/skills/ship-change) exige des textes vrais avant chaque commit.
 
 ## Ce qu’une modification met à jour [#what-a-change-updates]
 
 - **Les pages de la documentation** qui décrivent ce qui a changé, dans les <RepositoryFact name="languages" /> langues, écrites comme le décrit [Traductions et contenu](/docs/conventions/translations).
+- **Les skills** de `.agents/skills`, quand une étape ou une règle décrit ce qui a changé.
 - **Le README**, quand il énonce ce qui a changé.
+- **Les articles du blog** qui décrivent ce qui a changé, dans toutes les langues.
+- **La [feuille de route](/docs/project/roadmap)** : un élément livré la quitte, un élément commencé passe dans « En cours », et un élément qui change ou qui est abandonné est corrigé ou retiré. Un élément qui a une issue publique y renvoie.
 - **Les textes du site** : la page d’accueil, les pages des fonctionnalités et les messages de `messages/<locale>/`. Une modification de ce que montrent la page d’accueil ou la page des fonctionnalités enregistre aussi de nouveau la visite et les images du README avec `bun run readme:media`.
 - **L’entrée du journal des modifications** de la pull request ([Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Pour trouver ces textes, notez en mots simples ce que la modification fait différemment et cherchez chacun d’eux, pas seulement les noms qui ont changé. Une entrée publiée du journal des modifications appartient à l’histoire : elle reste telle quelle, sauf si elle était fausse dès le départ.
 
 Une inexactitude trouvée dans du code que la modification ne touche pas reçoit sa propre pull request.
 

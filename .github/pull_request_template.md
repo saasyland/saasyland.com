@@ -34,7 +34,7 @@ CI adds the link here once the preview is ready.
 
 ## Documentation
 
-<!-- List the README sections, docs pages, skills and posts that you updated in every locale, and the changelog entry. -->
+<!-- List the README sections, docs pages, skills, posts and site copy that you updated in every locale, what changed on the roadmap, and the changelog entry. -->
 
 ## Human review
 

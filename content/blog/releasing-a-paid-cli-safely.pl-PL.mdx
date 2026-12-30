@@ -6,7 +6,7 @@ metaDescription: "Bezpieczne wydanie płatnego CLI: publikacja etapowa z 2FA, za
 excerpt: "Wersja w npm zostaje na zawsze, a płatne CLI dodatkowo pobiera to, z czego generuje projekty, i rozmawia z serwerem licencji. Ten przewodnik opisuje proces wydawania, w którym agenci AI robią wszystko aż do rejestru, a człowiek zatwierdza jedyny krok, którego nie da się cofnąć, razem z incydentami, które ten proces ukształtowały."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe, a ostatni kwadrat każdego rzędu ma turkusową ramkę."
 tags:
@@ -159,7 +159,7 @@ Wersje zapoznawcze wychodzą z gałęzi `beta` w trybie wydań przedpremierowych
 
 ### README w npm jest częścią wydania
 
-Do pierwszego stabilnego wydania w `latest` jest wydanie zastępcze, więc README, które każe uruchomić `npx saasyland init`, uruchamia wydanie zastępcze, w którym nie działa żadne polecenie. W `saasyland` 0.1.0-beta.1 spakowane pliki README robiły dokładnie to, a polecenia `create` bez tagu też trafiały na `latest`. Teraz test dymny czyta README w każdym spakowanym pakiecie i kończy się błędem, gdy polecenie podaje któryś z pakietów bez dist-tagu albo z innym dist-tagiem. Dist-tag, którego oczekują testy, jest zadeklarowany w jednym miejscu, a jego zmiana to jeden z kroków pierwszego stabilnego wydania. Z tego samego powodu [przewodnik po CLI](/docs/cli) w naszym serwisie wypisuje swoje polecenia z jednej stałej, <RepositoryFact name="cliPackageSpec" />.
+Na początku tag `latest` w npm wskazywał wydanie zastępcze, więc README, które kazało uruchomić `npx saasyland init`, uruchamiało wydanie zastępcze, w którym nie działa żadne polecenie. W `saasyland` 0.1.0-beta.1 spakowane pliki README robiły dokładnie to, a polecenia `create` bez tagu też trafiały na `latest`. Teraz test dymny czyta README w każdym spakowanym pakiecie i kończy się błędem, gdy polecenie podaje któryś z pakietów bez dist-tagu albo z innym dist-tagiem. Dist-tag, którego oczekują testy, jest zadeklarowany w jednym miejscu, a jego zmiana to jeden z kroków pierwszego stabilnego wydania. Z tego samego powodu [przewodnik po CLI](/docs/cli) w naszym serwisie wypisuje swoje polecenia z jednej stałej, <RepositoryFact name="cliPackageSpec" />.
 
 ## Publikacja etapowa: człowiek trzyma klucz w samym rejestrze
 
@@ -198,7 +198,7 @@ Publikacja przez zaufanego wydawcę (trusted publishing) pozwala CI publikować 
 - **Zaufany wydawca może tylko wystawiać.** W CLI npm to `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, bez `--allow-publish`. Dokumentacja npm mówi, że dla zaufanego wydawcy „`npm stage publish` jest zawsze dozwolone”, a bezpośrednia publikacja i zmiany dist-tagów to osobne opcje, wyłączone, dopóki nie włączy ich opiekun pakietu.
 - **Prawo publikacji wymaga uwierzytelniania dwuskładnikowego i zabrania tokenów.** npm zaznacza, że to ustawienie „dotyczy tylko tradycyjnego uwierzytelniania tokenami”, więc zaufany wydawca dalej działa, a żaden token, gdziekolwiek zapisany, nie może publikować.
 
-Zaufanego wydawcę konfiguruje się w ustawieniach pakietu na npmjs.com, więc nowa nazwa pakietu kosztuje jeden ręczny krok: opiekun pakietu sam publikuje wydanie zastępcze `0.0.0`, z uwierzytelnianiem dwuskładnikowym, a potem dodaje zaufanego wydawcę i ustawienie dostępu. Dlatego w `latest` jest dziś `0.0.0`.
+Zaufanego wydawcę konfiguruje się w ustawieniach pakietu na npmjs.com, więc nowa nazwa pakietu kosztuje jeden ręczny krok: opiekun pakietu sam publikuje wydanie zastępcze `0.0.0`, z uwierzytelnianiem dwuskładnikowym, a potem dodaje zaufanego wydawcę i ustawienie dostępu. Dlatego podczas pierwszych wersji zapoznawczych w `latest` było `0.0.0`.
 
 Po stronie GitHuba workflow zaczyna się od `permissions: {}`, a każde zadanie prosi o to, czego potrzebuje. Przewodnik Changesets ujmuje to prosto: „upewnij się, że `id-token: write` jest ustawione tylko w zadaniu, które musi publikować”.
 
@@ -439,7 +439,7 @@ Wersja w npm zostaje na zawsze, więc wycofanie oznacza ruch naprzód.
 W duchu całej serii: oto miejsca, w których nasz własny proces wydań jest słaby.
 
 - **Brak poświadczenia pochodzenia.** Repozytorium jest prywatne, więc pakiety mają podpis rejestru npm i żadnego poświadczenia pochodzenia.
-- **Jeszcze brak stabilnego kanału.** `latest` to wciąż wydanie zastępcze, a każde publikowane przez nas polecenie podaje tag <RepositoryFact name="cliReleaseChannel" />. Pierwsze stabilne wydanie musi jednocześnie zmienić pliki README, testy, które je sprawdzają, i polecenia w serwisie.
+- **Jeszcze brak stabilnego kanału.** `latest` wskazuje wersję zapoznawczą, która może być starsza od najnowszej, a każde publikowane przez nas polecenie podaje tag <RepositoryFact name="cliReleaseChannel" />. Pierwsze stabilne wydanie musi jednocześnie zmienić pliki README, testy, które je sprawdzają, i polecenia w serwisie.
 - **Płytka kontrola na wielu platformach.** Na macOS i Windows wydanie sprawdza `--version` i `--help` pod każdym środowiskiem uruchomieniowym, a nie pełne `init`, i buduje na każdym runnerze, zamiast instalować spakowany pakiet, który zostanie wystawiony.
 - **Zatwierdzenie opiera się na podsumowaniu.** `npm stage download` pobiera wystawiony pakiet „do lokalnego sprawdzenia” bez drugiego składnika, więc osoba zatwierdzająca mogłaby przed zatwierdzeniem zainstalować i uruchomić dokładnie te bajty. Jeszcze tego nie robimy.
 - **Brak alarmu przy „nie ma nic do zrobienia”.** Przebieg wydania, który uznaje, że nie ma nic do zrobienia, choć w npm brakuje wersji z gałęzi, nie zgłasza żadnego błędu.

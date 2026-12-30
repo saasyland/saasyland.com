@@ -6,7 +6,7 @@ metaDescription: "Release a paid CLI on npm safely: staged publishing with 2FA a
 excerpt: "A version on npm is permanent, and a paid CLI also downloads what it generates and talks to a licence server. This guide covers the release pipeline that lets AI agents do everything up to the registry while a person approves the one step that cannot be undone, with the incidents that shaped it."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white, and the last square of every row is framed in cyan."
 tags:
@@ -153,7 +153,7 @@ Previews go out from a `beta` branch in Changesets’ pre mode. Its documentatio
 
 ### The README on npm is part of the release
 
-Until the first stable release, `latest` is the placeholder, so a README that says `npx saasyland init` runs the placeholder, where no command works. In `saasyland` 0.1.0-beta.1 the packed READMEs did exactly that, and untagged `create` commands resolved `latest` too. A smoke test now reads the README inside each packed tarball and fails when a command names one of the packages without the dist-tag, or with another one. The dist-tag the tests expect is declared once, and switching it is a step of the first stable release. The website’s own [CLI guide](/docs/cli) prints its commands from one constant, <RepositoryFact name="cliPackageSpec" />, for the same reason.
+At first npm’s `latest` tag named the placeholder, so a README that said `npx saasyland init` ran the placeholder, where no command works. In `saasyland` 0.1.0-beta.1 the packed READMEs did exactly that, and untagged `create` commands resolved `latest` too. A smoke test now reads the README inside each packed tarball and fails when a command names one of the packages without the dist-tag, or with another one. The dist-tag the tests expect is declared once, and switching it is a step of the first stable release. The website’s own [CLI guide](/docs/cli) prints its commands from one constant, <RepositoryFact name="cliPackageSpec" />, for the same reason.
 
 ## Staged publishing: the human key sits at the registry
 
@@ -192,7 +192,7 @@ Trusted publishing lets CI publish "using short-lived, cryptographically-signed 
 - **The trusted publisher may stage and nothing else.** With npm’s CLI that is `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, leaving `--allow-publish` off. For a trusted publisher, npm’s docs say, "`npm stage publish` is always allowed", while direct publishing and dist-tag changes are separate options, off unless a maintainer turns them on.
 - **Publishing access requires two-factor authentication and disallows tokens.** npm notes that this "only affects traditional token authentication", so the trusted publisher keeps working while no token, stored anywhere, can publish.
 
-A trusted publisher is configured in a package’s settings on npmjs.com, so a new package name costs one manual step: a maintainer publishes a `0.0.0` placeholder by hand, with two-factor authentication, then adds the trusted publisher and the access setting. That is why `latest` holds `0.0.0` today.
+A trusted publisher is configured in a package’s settings on npmjs.com, so a new package name costs one manual step: a maintainer publishes a `0.0.0` placeholder by hand, with two-factor authentication, then adds the trusted publisher and the access setting. That is why `latest` held `0.0.0` during the first previews.
 
 On GitHub’s side, the workflow starts with `permissions: {}`, and each job asks for what it needs. The Changesets guide puts it plainly: "make sure the `id-token: write` is only set on the job that needs to publish."
 
@@ -433,7 +433,7 @@ A version on npm is permanent, so rollback means moving forward.
 In the spirit of the rest of the series, here is where our own release process is weak.
 
 - **No provenance.** The repository is private, so the packages carry npm’s registry signature and no provenance attestation.
-- **No stable channel yet.** `latest` is still the placeholder, and every command we publish names the <RepositoryFact name="cliReleaseChannel" /> tag. The first stable release has to switch the READMEs, the tests that check them and the website’s commands together.
+- **No stable channel yet.** `latest` names a preview that can be older than the newest one, and every command we publish names the <RepositoryFact name="cliReleaseChannel" /> tag. The first stable release has to switch the READMEs, the tests that check them and the website’s commands together.
 - **A shallow cross-platform gate.** On macOS and Windows the release checks `--version` and `--help` under each runtime, not a full `init`, and it builds on each runner instead of installing the tarball that will be staged.
 - **Approval reads the summary.** npm’s `npm stage download` fetches a staged tarball "for local inspection" without a second factor, so an approver could install and run the exact bytes before approving. We do not do that yet.
 - **No alarm for "nothing to do".** A release run that selects no work while the branch’s version is missing from npm fails nothing.

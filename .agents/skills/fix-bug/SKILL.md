@@ -21,6 +21,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Keep the test as the regression test, named after the behaviour it protects, and make sure it fails without the fix.
 - [ ] Remove every debugging log and temporary file you added.
 - [ ] Look for the same mistake elsewhere and fix it there too, or say in the report where it may still be.
+- [ ] Correct every text that described the faulty behaviour, or that the fix makes outdated or untrue, in every locale: the docs, the skills, the README, the blog posts, the roadmap and the site copy.
 - [ ] Write the root cause and the evidence in the pull request, then ship with the `ship-change` skill.
 
 ## Done when

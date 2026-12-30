@@ -15,7 +15,7 @@
 - 変更: 管理画面のブログ一覧と記事エディターの各部分は、コンポーネントごとに専用のファイルを持ち、記事のアドレスが必要な部分は、props で受け取らずにルートから読み取ります（[コンポーネントが受け取るもの](/docs/conventions/components#what-a-component-takes)）。翻訳した記事の入力欄がどの言語のものかを、コースと同じようにスクリーンリーダーが読み上げるようになりました。
 - 修正: 記事のカバー画像のパスが `/` で始まっていないとき、記事エディターは一般的なメッセージではなく、その旨を入力欄の下に表示します。
 - 変更: 法務ページ、撤回フォーム、ニュースレター、MDX の見出しは、`src/presentation/components/custom/` の下にそれぞれ専用のフォルダーを持ち、1 つのファイルに 1 つのコンポーネントを置いています。目次のために読んでいるセクションを追うのは `src/lib/reading-tracker.ts` の `trackReading` で、撤回の受領確認は、エフェクトではなく ref コールバックでフォーカスを受け取ります（[コンポーネント](/docs/conventions/components)）。ページの見た目と動作は変わりません。
-- 変更: `src/platform`、`src/integrations`、`scripts` のコードは、存在しないことのある値を `undefined` と比較する代わりに、読み取る箇所で既定値を与えます（[コードスタイル](/docs/conventions/code-style)）。`video:publish` は、`--poster` が空の場合、オプションを省略したときと同じように、録画のフレームからポスターを作成します（[動画](/docs/features/videos#publish-a-recording-from-your-machine)）。
+- 変更: `src/platform`、`src/integrations`、`scripts` のコードの多くは、存在しないことのある値を `undefined` と比較する代わりに、読み取る箇所で既定値を与えます（[コードスタイル](/docs/conventions/code-style)）。`video:publish` は、`--poster` が空の場合、オプションを省略したときと同じように、録画のフレームからポスターを作成します（[動画](/docs/features/videos#publish-a-recording-from-your-machine)）。
 - 変更: ブログのコンポーネントを、`custom/blog` に 1 つずつ別のファイルとして置きました。アーカイブの絞り込み、一覧、ページのリンクは、記事とアドレスをルートから受け取らず、自分で読み取ります。ブログの見た目と動作は変わりません（[ブログ](/docs/features/blog)）。
 - 変更: [Better Auth](/docs/integrations/better-auth) と [Polar](/docs/integrations/polar) の連携は、存在しないことのあるユーザー、権限、商品、割引を、場所によって `undefined` や `null` と比較する代わりに、真偽値として評価する一つの方法で確認し、`authErrorKey` はメッセージを一つの式で選びます。サインイン、セッション、Polar の検証の結果は以前と同じです。
 - 修正: [リントとフォーマット](/docs/testing/lint-and-format#lint-exceptions)にあるリントの例外の表が、すべての言語でメッセージのキーではなく本文を表示するようになりました。ドキュメントの表は自分のセルが使うメッセージだけを読み込むため、各ページが読み込むのは、そのページに表示される表の文言だけです。

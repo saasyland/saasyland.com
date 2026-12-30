@@ -4,14 +4,19 @@ description: "Nad czym trwa praca w SaaSy Land, co będzie dalej i co jest w prz
 metaTitle: "Plan rozwoju: nad czym trwa praca i co dalej"
 ---
 
-Nic na tej stronie nie ma daty. Każda lista jest ułożona w kolejności realizacji: pozycja zwykle czeka na te, które stoją nad nią. Tabele są generowane z kodu, więc opcja, funkcja pakietu czy przepływ zmienia się tutaj w tym samym commicie co w produkcie. Wydana pozycja znika z tej strony i pojawia się na [liście zmian](/docs/project/changelog) albo w [informacjach o wydaniach CLI](/docs/cli/releases).
+Nic na tej stronie nie ma daty. Każda lista jest ułożona w kolejności realizacji: pozycja zwykle czeka na te, które stoją nad nią. Pozycja, która ma publiczne zgłoszenie, linkuje do niego, a [tablica](https://github.com/orgs/saasyland/projects/1) pokazuje, na jakim etapie jest każde zgłoszenie. Tabele są generowane z kodu, więc opcja, funkcja pakietu czy przepływ zmienia się tutaj w tym samym commicie co w produkcie. Wydana pozycja znika z tej strony i pojawia się na [liście zmian](/docs/project/changelog) albo w [informacjach o wydaniach CLI](/docs/cli/releases).
 
 ## Prace w toku
 
+- W tym serwisie: cztery błędy w płatnościach i dostępie. Przychody netto w panelu administracyjnym nadal zawierają podatek zwróconego zamówienia ([#1209](https://github.com/saasyland/saasyland.com/issues/1209)), kupujący z rabatem regionalnym po zmianie ceny w Polarze widzi jedną cenę, a ma zapłacić inną ([#1217](https://github.com/saasyland/saasyland.com/issues/1217)), jedyny administrator może usunąć własne konto ([#1215](https://github.com/saasyland/saasyland.com/issues/1215)), a zamówienie, które Polar zgłasza ponownie po przejściu na wyższy pakiet, zatrzymuje się na e-mailu o zakupie ([#1216](https://github.com/saasyland/saasyland.com/issues/1216)).
+- W tym serwisie: kod taki, jaki zalecają opiekunowie TanStacka, Reacta i TypeScriptu, z jednym sposobem na każdą rzecz. Trwają prace nad sesjami, wczytywaniem danych, funkcjami serwerowymi, znacznikami w head i formularzami ([#1062](https://github.com/saasyland/saasyland.com/issues/1062)).
+- W tym serwisie: jeden otypowany sposób obsługi każdego błędu, tak żeby każda nieudana akcja była pokazywana w jednym miejscu, a powód trafiał do logów, gdy Polar lub Better Auth odrzuci żądanie ([#1157](https://github.com/saasyland/saasyland.com/issues/1157)).
+- W tym serwisie: każdy błąd znaleziony w bibliotece lub przeglądarce zgłaszany jej autorom, z poprawką tam, gdzie potrafimy ją napisać, i śledzony, dopóki nie pojawi się wydanie z poprawką i nie będzie można usunąć tutejszego obejścia ([#1070](https://github.com/saasyland/saasyland.com/issues/1070)).
 - <CliRoadmapWorkingOn />
 
 ## Następnie
 
+- W tym serwisie reszta prac nad kodem ([#1062](https://github.com/saasyland/saasyland.com/issues/1062)), a potem pierwsze pozycje z sekcji „Aplikacja” poniżej.
 - W CLI opcje z listy „Następne, po kolei” poniżej.
 
 ## CLI: co generuje
@@ -43,7 +48,7 @@ CI generuje <RepositoryFact name="cliTestedStacks" /> stacków, każdy przy pull
 - Polecenie `change`, które ponownie uruchamia CLI na istniejącym projekcie z innymi odpowiedziami: najpierw moduły, później zmiany platformy.
 - Polecenie `update`, które w jednym kroku przenosi projekt na nowsze wydanie, ze scaleniem trójstronnym, które zachowuje Twoje zmiany. Scenariusze aktualizacji i zmiany projektu będą uruchamiane co noc na ostatnich wydaniach.
 - Generowana dokumentacja referencyjna każdego polecenia i każdej flagi w [przewodniku po CLI](/docs/cli) oraz poradniki: aktualizacja CLI, wymiana klucza licencyjnego, rozwiązywanie problemów oraz aktualizacja i zmiana projektu. Każde polecenie z przewodnika będzie uruchamiane w CI na testowanej wersji CLI.
-- Stabilne wydanie pod domyślnym tagiem npm. Do tego czasu uruchamiaj CLI jako <RepositoryFact name="cliPackageSpec" />. Stabilne wydanie pojawi się, gdy będzie gotowy dodatek „Kurs w subskrypcji”, a nocny zestaw testów ścieżki klienta wygeneruje projekt z każdym menedżerem pakietów, zbuduje go, uruchomi jego testy i sprawdzi licencję end-to-end. Wtedy strona przełączy swoje polecenia na domyślny tag i opublikuje informacje o wydaniu oraz wpis na blogu.
+- Stabilne wydanie, 1.0, pod domyślnym tagiem npm. Do tego czasu uruchamiaj CLI jako <RepositoryFact name="cliPackageSpec" />. Stabilne wydanie pojawi się, gdy CLI będzie generować każdą opcję z konfiguratora, a nocny zestaw testów ścieżki klienta wygeneruje projekt z każdym menedżerem pakietów, zbuduje go, uruchomi jego testy i sprawdzi licencję end-to-end. Wtedy strona przełączy swoje polecenia na domyślny tag i opublikuje informacje o wydaniu oraz wpis na blogu.
 
 ## Pakiety
 
@@ -59,15 +64,20 @@ Listy oczekujących i nagrania:
 
 ## Aplikacja
 
-1. Płatność za licencję naliczająca ceny, które strona już odczytuje z Polara, żeby cenę zmieniało się w jednym miejscu.
-2. Modele cenowe z panelu administracyjnego, jednorazowe i cykliczne, przez Polar.
-3. Przejście na niższy pakiet ze strony licencji. Dziś odbywa się to przez e-mail do pomocy technicznej.
-4. Edytor ról: definiowanie roli z jej uprawnieniami i nadawanie jej użytkownikowi.
-5. Organizacje i zespoły, a po nich stanowiska dla zespołu w pakiecie Agencja.
-6. Edycja dokumentacji z panelu administracyjnego, tą samą drogą przez Git i pull request co edytor bloga.
-7. Wizualny kreator stron dla sekcji strony głównej, potem strona cennika, biblioteka sekcji i strony kampanii.
-8. Start programu partnerskiego.
-9. Apple Pay i Google Pay w płatności osadzonej na stronie; Polar musi je najpierw włączyć dla płatności osadzonych.
+1. Płatności, licencje i e-maile działają dalej, gdy Polar lub Resend na chwilę zawiedzie: żądanie, które można bezpiecznie powtórzyć, jest wysyłane ponownie ([#1152](https://github.com/saasyland/saasyland.com/issues/1152)).
+2. Serwis przechodzi na wersję 2027-01 API Polara, zanim Polar usunie wersję używaną dzisiaj ([#1034](https://github.com/saasyland/saasyland.com/issues/1034)).
+3. Numer newslettera dociera do każdego subskrybenta, także po zamknięciu karty przez administratora ([#1156](https://github.com/saasyland/saasyland.com/issues/1156)).
+4. Osoba prowadząca serwis dostaje wiadomość, gdy na produkcji zaczynają się błędy ([#1177](https://github.com/saasyland/saasyland.com/issues/1177)).
+5. Trusted Types: przeglądarka blokuje skrypt, który wpisuje HTML do strony bez nazwanej polityki ([#1056](https://github.com/saasyland/saasyland.com/issues/1056)).
+6. Każdy komponent bierze kolory z tokenów motywu, więc zmiana jednego tokenu zmienia wygląd całego serwisu, i ma własne tłumaczenia ([#1061](https://github.com/saasyland/saasyland.com/issues/1061)).
+7. Modele cenowe z panelu administracyjnego, jednorazowe i cykliczne, przez Polar.
+8. Przejście na niższy pakiet ze strony licencji. Dziś odbywa się to przez e-mail do pomocy technicznej.
+9. Edytor ról: definiowanie roli z jej uprawnieniami i nadawanie jej użytkownikowi.
+10. Organizacje i zespoły, a po nich stanowiska dla zespołu w pakiecie Agencja.
+11. Edycja dokumentacji z panelu administracyjnego, tą samą drogą przez Git i pull request co edytor bloga.
+12. Wizualny kreator stron dla sekcji strony głównej, potem strona cennika, biblioteka sekcji i strony kampanii.
+13. Start programu partnerskiego.
+14. Apple Pay i Google Pay w płatności osadzonej na stronie; Polar musi je najpierw włączyć dla płatności osadzonych.
 
 Później:
 
@@ -75,7 +85,7 @@ Później:
 
 ## Kursy
 
-- Nagrania: lekcje są publikowane w miarę nagrywania, a do tego czasu każda pokazuje „Trwa nagrywanie”.
+- Nagrania: lekcje są publikowane w miarę nagrywania, a do tego czasu każda pokazuje **Wkrótce**.
 - Kodowanie w przeglądarce podczas przesyłania, żeby nagranie lekcji było gotowe bez osobnego kroku kodowania.
 - Napisy dodawane w panelu administracyjnym razem z przesyłanym nagraniem.
 - Opisy kursów i lekcji w Markdownie oraz osobna strona każdego nagrania.
@@ -83,22 +93,25 @@ Później:
 
 ## Treści i dokumentacja
 
-- Kolejny wpis z serii o programowaniu z AI.
-- Każda liczba o SaaSy Land we wpisach wyświetlana z kodu, wraz z kontrolami, które nie przepuszczą fragmentów kodu bez tytułu, linijek „Ostatnia aktualizacja” ani statusów wpisanych ręcznie.
+- Seria o programowaniu z AI będzie kontynuowana wpisem o planowaniu, specyfikowaniu i dostarczaniu pracy z agentami AI do programowania na GitHubie ([#1040](https://github.com/saasyland/saasyland.com/issues/1040)).
+- README, które da się przeczytać za jednym razem i które mówi, kto tworzy projekt i w jaki sposób, a szczegóły przenosi do dokumentacji ([#1227](https://github.com/saasyland/saasyland.com/issues/1227)).
+- Powody najważniejszych decyzji technicznych, każda na jednej krótkiej stronie dokumentacji z rozważanymi opcjami, ceną wyboru i dowodami ([#1228](https://github.com/saasyland/saasyland.com/issues/1228)).
+- Każda liczba i każdy status dotyczący SaaSy Land we wpisach wyświetlane z kodu, a każdy fragment kodu sprawdzany z kodem źródłowym.
 - Liczby funkcji na stronie głównej wyliczane z tego, co zawiera wygenerowany projekt, obok liczb z tego repozytorium.
 - Przewodnik stylu i słownik dla hiszpańskiego, francuskiego, włoskiego, japońskiego, portugalskiego i ukraińskiego, takie jak dla [niemieckiego](/docs/conventions/german-style) i [polskiego](/docs/conventions/polish-style), żeby kontrola słownika objęła też te języki.
 - Dopracowanie pozostałej dokumentacji w tych językach do poziomu rodzimego użytkownika języka, tak jak wcześniej sekcji Pierwsze kroki, CLI i Funkcje, oraz pytań i opcji konfiguratora po hiszpańsku, włosku, japońsku i portugalsku.
 
 ## Jakość i inżynieria
 
-- Nocny zestaw testów ścieżki klienta na wdrożeniu podglądowym i w sandboksie Polara rozszerzony tak, żeby generował projekt przez CLI, budował go i uruchamiał jego testy z każdym menedżerem pakietów.
-- Test w przeglądarce dla każdego przepływu, który niżej figuruje jako brakujący, a dla przepływów, które dopiero powstaną – w miarę wydawania ich funkcji.
+- Każdy przepływ licencji i płatności sprawdzany w sandboksie Polara, na przykład wymiana klucza, częściowy zwrot i odrzucona karta ([#1112](https://github.com/saasyland/saasyland.com/issues/1112)).
+- Nocny zestaw testów ścieżki klienta na wdrożeniu podglądowym i w sandboksie Polara rozszerzony tak, żeby generował projekt przez CLI, budował go i uruchamiał jego testy z każdym menedżerem pakietów, co obejmie przepływ wymieniony niżej jako pozbawiony testu w przeglądarce.
 - Testy mutacyjne kodu licencji, płatności i dostępu oraz pomiar pokrycia kodu przez testy Playwright w przeglądarce.
-- Reguła lintera dla asercji non-null oraz zabezpieczenia dla agentów AI do programowania: rejestr reguł z kontrolami i umiejętności agentów w repozytorium generowane z konwencji wraz z kontrolą, że się od nich nie rozjechały.
-- Reguła lintera pilnująca granic między modułami w generowanych projektach oraz generowane projekty budowane co noc na najnowszych wersjach zależności.
-- Wydajność: strony kursów w cache na serwerach brzegowych dla niezalogowanych odwiedzających, Server-Timing w Workerze i aktywacje licencji przesyłane na stronę strumieniowo.
-- Zależności utrzymywane na najnowszych wydaniach, a każda łatka usuwana, gdy jej poprawka trafi do wydania projektu źródłowego.
-- Stare zgłoszenia z dawnej bazy kodu na Next.js zamknięte z komentarzem.
+- Proces planowania z tego repozytorium dostarczany z SaaSy Land i z każdym wygenerowanym projektem: formularze zgłoszeń, szablon pull requesta, polecenie, które zakłada tablicę, i umiejętności agentów ([#1022](https://github.com/saasyland/saasyland.com/issues/1022)).
+- Agenci AI do programowania, którzy kosztują mniej i częściej robią rzeczy dobrze: umiejętności pogrupowane, aktualizowane i mierzone oraz kontrola każdego kryterium akceptacji ze zgłoszenia ([#1120](https://github.com/saasyland/saasyland.com/issues/1120)).
+- Generowane projekty doprowadzone do obecnego stanu kodu tego serwisu, z regułą lintera pilnującą granic między ich modułami, i budowane co noc na najnowszych wersjach zależności.
+- PageSpeed Insights z jednego udokumentowanego polecenia, które mierzy strony i porównuje wdrożenie podglądowe z produkcją ([#1054](https://github.com/saasyland/saasyland.com/issues/1054)).
+- Wydajność: listy zamówień i subskrybentów w panelu administracyjnym odczytywane przez indeks ([#1218](https://github.com/saasyland/saasyland.com/issues/1218)), nagłówek `Server-Timing`, który pokazuje, na co żądanie zużywa czas, oraz pomiary, które zdecydują o replikach bazy danych do odczytu ([#1219](https://github.com/saasyland/saasyland.com/issues/1219)), o React Compilerze ([#1220](https://github.com/saasyland/saasyland.com/issues/1220)), o pokazywaniu wyniku przed odpowiedzią serwera ([#1221](https://github.com/saasyland/saasyland.com/issues/1221)) i o trzymaniu stron kursów w cache na serwerach brzegowych dla niezalogowanych odwiedzających.
+- To repozytorium udostępnione jako szablon na GitHubie, tak żeby własny projekt powstawał z niego w jednym kroku ([#1226](https://github.com/saasyland/saasyland.com/issues/1226)).
 
 ## Znane braki
 
@@ -114,10 +127,12 @@ Dziś tylko częściowo:
 
 - Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia, a z płatnościami także produkty, zamówienia i klientów. Projekt bez logowania nie ma też panelu administracyjnego.
 - Przejście na niższy pakiet odbywa się przez e-mail.
+- Wysyłka numeru newslettera do długiej listy subskrybentów zatrzymuje się, gdy administrator zamknie kartę, a **Wznów wysyłkę** ją wznawia ([#1156](https://github.com/saasyland/saasyland.com/issues/1156)).
 - Nagrania lekcji są kodowane po przesłaniu, na komputerze z FFmpeg, a napisy dodaje się z wiersza poleceń.
-- Każda lekcja kursu pokazuje „Trwa nagrywanie”.
+- Żadna lekcja kursu nie jest jeszcze nagrana: każda pokazuje **Wkrótce**.
 - Każde polecenie CLI, które wymaga licencji, sprawdza ją online; nie ma trybu offline.
 - Program partnerski jeszcze nie ruszył; strona programu partnerskiego prosi partnerów o kontakt.
 - `updates.yml` szuka aktualizacji zależności według harmonogramu <RepositoryFact name="updatesSchedule" /> w UTC. Między uruchomieniami kilka pakietów zostaje w tyle za swoim najnowszym wydaniem, a pakiet z łatką pozostaje przypięty, dopóki jego poprawka nie trafi do wydania projektu źródłowego.
+- Znane nam błędy to [otwarte zgłoszenia z etykietą `bug`](https://github.com/saasyland/saasyland.com/issues?q=is%3Aissue+is%3Aopen+label%3Abug).
 
 Zgłoszenia i pull requesty na GitHubie są mile widziane.

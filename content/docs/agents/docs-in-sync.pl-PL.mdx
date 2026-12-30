@@ -4,14 +4,19 @@ description: "Które teksty aktualizuje zmiana agenta, jak dokumentacja wyświet
 metaTitle: "Dokumentacja, README i wpisy zgodne z kodem"
 ---
 
-Zmiana, przez którą zdanie przestaje być prawdą, nie jest ukończona. `AGENTS.md` wymaga, żeby każda zmiana aktualizowała README, dokumentację we wszystkich językach i teksty serwisu, których dotyczy, a zmiana strony głównej nagrywała od nowa obrazy w README. Ta strona pokazuje, jak teksty pozostają prawdziwe: liczby pochodzą z kodu, kontrole wyłapują większość rozbieżności, a resztę wyłapuje czytelnik. Umiejętność [write-content](/docs/agents/skills/write-content) prowadzi agenta, który pisze dokumentację, komunikaty, wpisy albo listę zmian.
+Zmiana, przez którą zdanie przestaje być prawdą, nie jest ukończona. `AGENTS.md` wymaga, żeby każda zmiana, jakakolwiek by była, zostawiała dokumentację, umiejętności, README, wpisy na blogu, plan rozwoju i teksty serwisu aktualne, poprawne i spójne we wszystkich językach, a zmiana strony głównej nagrywała od nowa obrazy w README. Ta strona pokazuje, jak teksty pozostają prawdziwe: liczby pochodzą z kodu, kontrole wyłapują większość rozbieżności, a resztę wyłapuje czytelnik. Umiejętność [write-content](/docs/agents/skills/write-content) prowadzi agenta, który pisze dokumentację, komunikaty, wpisy albo listę zmian. Umiejętność [ship-change](/docs/agents/skills/ship-change) wymaga prawdziwych tekstów przed każdym commitem.
 
 ## Co aktualizuje zmiana [#what-a-change-updates]
 
 - **Strony dokumentacji**, które opisują to, co się zmieniło, we wszystkich <RepositoryFact name="languages" /> językach, napisane tak, jak opisują [Tłumaczenia i treści](/docs/conventions/translations).
+- **Umiejętności** w `.agents/skills`, gdy któryś krok lub reguła opisuje to, co się zmieniło.
 - **README**, gdy opisuje to, co się zmieniło.
+- **Wpisy na blogu**, które opisują to, co się zmieniło, we wszystkich językach.
+- **[Plan rozwoju](/docs/project/roadmap)**: wydana pozycja z niego znika, rozpoczęta trafia do sekcji „Prace w toku”, a zmieniona lub porzucona zostaje poprawiona albo usunięta. Pozycja, która ma publiczne zgłoszenie, linkuje do niego.
 - **Teksty serwisu**: stronę główną, strony funkcji i komunikaty w `messages/<locale>/`. Zmiana tego, co pokazuje strona główna lub strona funkcji, nagrywa też od nowa prezentację i obrazy w README poleceniem `bun run readme:media`.
 - **Wpis na liście zmian** pull requesta ([Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Żeby znaleźć te teksty, zapisz prostymi słowami, co dzięki zmianie działa inaczej, i wyszukaj każde z tych stwierdzeń, a nie tylko nazwy, które się zmieniły. Opublikowany wpis na liście zmian to historia: zostaje taki, jaki jest, chyba że od początku był błędny.
 
 Nieścisłość znaleziona w kodzie, którego zmiana nie dotyczy, dostaje własny pull request.
 

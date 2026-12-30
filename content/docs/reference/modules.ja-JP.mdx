@@ -38,7 +38,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `lesson/lesson.server.ts`：セッション、ロール、ライセンスから視聴者を組み立てる `resolveViewer`、`getLesson` と `getLessonPlayback` のために D1 のセッションから視聴者を組み立てる `resolveStoredViewer`
 - `license/license.api.ts`：`src/routes/api/cli.v1.*.ts` が提供する CLI ライセンス API である `licenseApiHandlers`
 - `license/license.bundles.ts`：リリースのテンプレートバンドルの R2 のキーと署名済み URL（`bundleObjectKey`、`signBundle`、`verifyBundle`）
-- `license/license.checkout.ts`：現在のリクエストの購入者が支払う金額。ライセンスのチェックアウトが請求する価格である `buyerTierPrice`、アップグレード先のプランの価格を Polar の価格のスナップショットから求める `buyerTierAmount`、上位プランの価格から顧客がライセンスにすでに支払った額を差し引く `upgradePrice`
+- `license/license.checkout.ts`：現在のリクエストの購入者が支払う金額。`PRICING.TIER_PRICES` と購入者の地域区分から求める新しいライセンスの価格である `buyerTierPrice`、アップグレード先のプランの価格を Polar の価格のスナップショットから求める `buyerTierAmount`、上位プランの価格から顧客がライセンスにすでに支払った額を差し引く `upgradePrice`
 - `license/license.delivery.ts`：`/bundles/` リクエストに R2 から応答する `serveBundle`
 - `license/license.pricing.ts`: ライセンスのチェックアウトが請求する地域別価格（`regionalPrice`）、Worker がページに書き込む価格とブラウザーがそれを読み取る方法（`parseTierPrices`）、定価を支払うという訪問者の選択とそのリスナー、状態ごとのプランの機能（`tierFeaturesWith`、`tierFeatureStatuses`）
 - `license/license.refunds.ts`：同意と最初の使用（最初のテンプレートのダウンロードまたは最初の有料レッスン）から、購入を現時点で返金できるかどうかを求める `refundEligibility`

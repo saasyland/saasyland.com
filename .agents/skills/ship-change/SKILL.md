@@ -8,6 +8,7 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 ## Read first
 
 - `AGENTS.md`, sections "Commands" and "Definition of done".
+- `content/docs/agents/docs-in-sync.en-US.mdx` for the texts that a change updates.
 - `content/docs/conventions/issues-and-pull-requests.en-US.mdx` for the sections of an issue and of a pull request.
 - `content/docs/conventions/git-workflow.en-US.mdx` for commits, issue links, branch names, the review before the merge, rebasing and the merge queue.
 
@@ -17,6 +18,7 @@ Copy this list into your reply and tick each item as it passes.
 
 - [ ] Format and lint only the files you changed: `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, which the agent hook already runs after each edit in Claude Code.
 - [ ] Run `bun run check:types` and `bun run test <files>` with the tests of the code you changed, then the browser specs of the flows you changed with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029, which also resets the test database and builds the test Worker. CI runs everything else.
+- [ ] Leave every text true, whatever the change is. Write down in plain words what it does differently, and search the docs, the skills, the README, the blog posts, `messages/` and the roadmap (`content/docs/project/roadmap.en-US.mdx`) for it and for each name it adds, moves or removes. Correct in every locale what is outdated or untrue, and take out of the roadmap what ships, or correct what starts, changes or falls away. A published changelog entry stays as it is, unless it was wrong from the start.
 - [ ] Check that the branch is named after the open issue of the change, `<type>/<issue>-<short-name>`, because the `commit-msg` hook refuses a commit on any other. A change without an issue gets one first, with `gh issue create` and the sections of its form in `.github/ISSUE_TEMPLATE/`, and `git branch -m` corrects a name.
 - [ ] Commit once, with a conventional message that gives the change and its technical reasons. Its title ends with `(#<issue>)` and its last line is the footer `Refs #<issue>`. It has no AI attribution, no typed emoji and no account of a conversation, and it says when the change touches a path under human review.
 - [ ] Keep the branch one commit, rebase it onto `main`, never merge `main` in, and push a rewritten branch with `git push --force-with-lease`.
@@ -39,5 +41,6 @@ Copy this list into your reply and tick each item as it passes.
 
 ## Not covered by checks
 
+- Whether every text that speaks of the change is true, the roadmap included.
 - Whether the commit message and the pull request describe the change plainly.
 - Whether the browser specs you ran are the ones the change touches.

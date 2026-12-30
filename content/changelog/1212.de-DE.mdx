@@ -1,6 +1,6 @@
 - Neu: Jede Tabelle im Adminbereich hält Seite, Sortierung, Filter und Suche in der Adresse. Ein Neuladen, ein geteilter Link und die Zurück-Schaltfläche zeigen dieselben Zeilen, und eine Tabelle ohne Filter und Sortierung hat eine saubere Adresse. Siehe [Datenraster](/docs/ui/data-grid#view).
-- Geändert: Nur der Router liest und schreibt die Parameter der eigenen Adressen der Website. Jede Route deklariert sie, und ein fehlender oder falscher Parameter öffnet die Standardansicht der Seite. Siehe [Seitenzustand in der URL halten](/docs/guides/url-state).
-- Geändert: Jeder Browsertest läuft jetzt in Chromium und in WebKit. Einige liefen bisher nur in einem der beiden. Siehe [Testen](/docs/conventions/testing).
+- Geändert: Eine Seite liest und schreibt die Parameter ihrer Adresse nur über den Router. Jede Route deklariert sie, und ein fehlender oder falscher Parameter öffnet die Standardansicht der Seite. Siehe [Seitenzustand in der URL halten](/docs/guides/url-state).
+- Geändert: Jeder Browsertest außer den Screenshot-Vergleichen läuft jetzt in Chromium und in WebKit. Einige liefen bisher nur in einem der beiden. Siehe [Testen](/docs/conventions/testing).
 - Behoben: Nach der Anmeldung über eine Einladung öffnet sich diese wieder in der Sprache, in der sie zuvor geöffnet war.
 - Behoben: Wer einen Kurs im Katalog verschiebt, ändert damit nicht mehr das Datum unter **Aktualisiert** von Kursen, die niemand bearbeitet hat. Die Sitemap meldet deren Seiten daher nicht mehr als geändert. Siehe [Kurse](/docs/features/courses).
 - Behoben: In Safari beginnt in japanischen Titeln keine Zeile mehr mit ー oder einem anderen Zeichen, das nie am Zeilenanfang steht, zum Beispiel im Blog und in der Kursliste. Siehe [Theme](/docs/ui/theme#type-scale).

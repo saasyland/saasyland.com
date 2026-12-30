@@ -6,7 +6,7 @@ metaDescription: "Open SaaS è gratuito, popolare e basato sul framework Wasp. S
 excerpt: "Open SaaS è lo starter SaaS gratuito più popolare su GitHub e, per molti progetti, è la scelta giusta. SaaSy Land fa un compromesso diverso: codice standard nello stack che scegli, senza un nostro framework sottostante, e controlli che fanno fallire la pull request quando il tuo agente di programmazione rompe qualcosa. Ecco come capire di quale dei due ha bisogno il tuo progetto."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-09
+updated: 2026-12-30
 image: /images/blog/saasy-land-vs-open-saas.webp
 imageAlt: "Una griglia di quadrati grigi appoggiata su una base, accanto a una griglia di quadrati bianchi con un quadrato ciano che sta in piedi da solo."
 tags:
@@ -133,7 +133,7 @@ Niente di tutto questo è un difetto. È un compromesso, e per molti progetti un
 
 **SaaSy Land non poggia su nulla di proprio.** La CLI scrive codice ordinario per lo stack che hai scelto: oggi TanStack Start, React e Vite+, Better Auth, Drizzle o Prisma ORM su SQLite, Polar o Stripe, Resend o Plunk, e use-intl, su Cloudflare Workers o sul tuo server, dove Prisma è ancora in arrivo. Non c’è un runtime di SaaSy Land, nessun pacchetto di SaaSy Land importato dalla tua app e nessun nostro linguaggio di configurazione da imparare. Elimina la CLI il giorno dopo la generazione, e il progetto continua a installarsi, compilare, superare i test e andare in produzione, perché ogni sua riga è tua.
 
-Anche il costo di questa scelta è reale. Tutto ciò che Wasp avrebbe scritto per te, la CLI deve scriverlo nel tuo progetto come codice che poi possiedi: oggi sono l’autenticazione, la fatturazione, le email, la console di amministrazione, la documentazione e un blog, i test e il workflow di CI, ma non ancora i job o gli upload. E «lo stack che scegli» oggi vuol dire un solo framework, TanStack Start su React, con SQLite. La [roadmap](/docs/project/roadmap) dice cosa viene dopo, prima MongoDB, e raccoglie il resto tra gli sviluppi successivi, per gruppi e non in ordine: tra questi Next.js, React Router, Vue con Nuxt, Svelte con SvelteKit, Solid, Angular con Analog o Angular SSR, Postgres, Vercel e un’API Elysia. Ogni opzione viene abilitata solo quando un progetto generato con essa si installa, supera il controllo dei tipi e i suoi test, compila e si avvia nella CI.
+Anche il costo di questa scelta è reale. Tutto ciò che Wasp avrebbe scritto per te, la CLI deve scriverlo nel tuo progetto come codice che poi possiedi: oggi sono l’autenticazione, la fatturazione, le email, la console di amministrazione, la documentazione e un blog, i test e il workflow di CI, e non ci sono né job né upload. E «lo stack che scegli» oggi vuol dire un solo framework, TanStack Start su React, con SQLite. La [roadmap](/docs/project/roadmap) dice cosa viene dopo, prima MongoDB, e raccoglie il resto tra gli sviluppi successivi, per gruppi e non in ordine: tra questi Next.js, React Router, Vue con Nuxt, Svelte con SvelteKit, Solid, Angular con Analog o Angular SSR, Postgres, Vercel e un’API Elysia. Ogni opzione viene abilitata solo quando un progetto generato con essa si installa, supera il controllo dei tipi e i suoi test, compila e si avvia nella CI.
 
 ## Cosa offre ciascuno al tuo agente di programmazione
 

@@ -1,7 +1,7 @@
 - 変更: 型、Zod スキーマ、固定値の定義は、それぞれ 1 か所だけになりました。カラムの定義はテーブルからスキーマ、モジュールの型、コンポーネントへと流れるため、データベースの変更にコードが追随していない箇所があると `bun run check:types` が失敗します。[モジュール](/docs/conventions/modules#one-source-from-the-table-to-the-screen)を参照してください。
 - 新規: リントは、`string` 型の ID、1 回しか使わない型、同じものに付けた 2 つ目の名前、Zod ファイルの外にある Zod スキーマ、値をフォーマットする 2 つ目の方法を拒否します。[リントとフォーマット](/docs/testing/lint-and-format)を参照してください。
 - 新規: さらに 14 個のリントルールがすべてのファイルに適用されます。ドキュメントには無効なルールごとの理由があり、理由を書かずにルールを無効にするとテストが失敗します。[無効または設定を変えたルール](/docs/testing/lint-and-format#lint-exceptions)を参照してください。
-- 変更: 定数、型、Zod スキーマは、テーブルのモジュール、ベンダーのフォルダー、`src/modules/_core` のいずれかにあり、`src/lib` には関数だけを置きます。`src/data` はなくなりました。フックは内容に応じた名前のフォルダーにあり、`.ts` と `.tsx` のファイルが混在するフォルダーはなく、1 つの `tsconfig.json` がリポジトリ全体をチェックします。[ファイルと命名](/docs/conventions/files-and-naming#constants-types-and-schemas)を参照してください。
+- 変更: サイトが使う定数、型、Zod スキーマは、テーブルのモジュール、ベンダーのフォルダー、`src/modules/_core` のいずれかにあり、`src/lib` は関数の置き場所です。`src/data` はなくなりました。フックは内容に応じた名前のフォルダーにあり、`.ts` と `.tsx` のファイルが混在するフォルダーはなく、1 つの `tsconfig.json` がリポジトリ全体をチェックします。[ファイルと命名](/docs/conventions/files-and-naming#constants-types-and-schemas)を参照してください。
 - 変更: 日付、金額、数値、リストは、すべて 1 つのフォーマッター `useFormat()` で表示します。[翻訳とコンテンツ](/docs/conventions/translations#messages)を参照してください。
 - 変更: コンポーネントは自分の翻訳とデータを自分で読み、ダイアログはトリガーから開くため、必要な props と状態が減りました。[コンポーネントとスタイリング](/docs/conventions/components#effects-state-and-refs)を参照してください。
 - 変更: 公開ページが読み込むスクリプトファイルが減りました。ランディングページは 205 から 180 に、`/features` は 152 から 115 になりました。[エントリースクリプトとコード分割](/docs/conventions/performance/entry-script#shared-constants-load-in-one-file)を参照してください。

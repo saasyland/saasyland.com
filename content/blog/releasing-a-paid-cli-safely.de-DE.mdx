@@ -6,7 +6,7 @@ metaDescription: "Kostenpflichtige CLI sicher auf npm: Staged Publishing mit 2FA
 excerpt: "Eine Version auf npm ist endgültig, und eine kostenpflichtige CLI lädt außerdem herunter, was sie generiert, und spricht mit einem Lizenzserver. Dieser Leitfaden beschreibt die Release-Pipeline, in der KI-Agenten alles bis zur Registry erledigen, während eine Person den einen Schritt freigibt, der sich nicht rückgängig machen lässt, mit den Vorfällen, die sie geprägt haben."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Drei Reihen von Quadraten überqueren eine cyanfarbene Linie und werden von Grau zu Weiß; das letzte Quadrat jeder Reihe ist cyanfarben umrahmt."
 tags:
@@ -160,7 +160,7 @@ Vorabversionen erscheinen von einem Branch `beta` im Pre-Release-Modus von Chang
 
 ### Die README auf npm gehört zum Release
 
-Bis zum ersten stabilen Release ist `latest` der Platzhalter, also führt eine README, die `npx saasyland init` empfiehlt, den Platzhalter aus, in dem kein Befehl funktioniert. In `saasyland` 0.1.0-beta.1 taten die gepackten READMEs genau das, und `create`-Befehle ohne Tag lösten ebenfalls zu `latest` auf. Ein Smoke-Test liest jetzt die README in jedem gepackten Tarball und schlägt fehl, wenn ein Befehl eines der Pakete ohne das Dist-Tag nennt oder mit einem anderen. Das Dist-Tag, das die Tests erwarten, ist an einer einzigen Stelle deklariert, und es umzustellen ist ein Schritt des ersten stabilen Releases. Der [CLI-Leitfaden](/docs/cli) der Website gibt seine Befehle aus demselben Grund aus einer einzigen Konstante aus, <RepositoryFact name="cliPackageSpec" />.
+Anfangs zeigte das npm-Tag `latest` auf den Platzhalter, also führte eine README, die `npx saasyland init` empfahl, den Platzhalter aus, in dem kein Befehl funktioniert. In `saasyland` 0.1.0-beta.1 taten die gepackten READMEs genau das, und `create`-Befehle ohne Tag lösten ebenfalls zu `latest` auf. Ein Smoke-Test liest jetzt die README in jedem gepackten Tarball und schlägt fehl, wenn ein Befehl eines der Pakete ohne das Dist-Tag nennt oder mit einem anderen. Das Dist-Tag, das die Tests erwarten, ist an einer einzigen Stelle deklariert, und es umzustellen ist ein Schritt des ersten stabilen Releases. Der [CLI-Leitfaden](/docs/cli) der Website gibt seine Befehle aus demselben Grund aus einer einzigen Konstante aus, <RepositoryFact name="cliPackageSpec" />.
 
 ## Staged Publishing: Der Schlüssel einer Person liegt bei der Registry
 
@@ -199,7 +199,7 @@ Trusted Publishing lässt die CI veröffentlichen, und zwar „mit kurzlebigen, 
 - **Der Trusted Publisher darf bereitstellen und sonst nichts.** Mit der CLI von npm ist das `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, ohne `--allow-publish`. Für einen Trusted Publisher, so die Dokumentation von npm, „ist `npm stage publish` immer erlaubt“ („`npm stage publish` is always allowed“), während direktes Veröffentlichen und Änderungen an Dist-Tags eigene Optionen sind, die ausgeschaltet bleiben, bis ein Maintainer sie einschaltet.
 - **Der Veröffentlichungszugriff verlangt Zwei-Faktor-Authentifizierung und lässt keine Tokens zu.** npm merkt an, dass das „nur die klassische Token-Authentifizierung betrifft“ („only affects traditional token authentication“), also funktioniert der Trusted Publisher weiter, während kein Token, wo auch immer es gespeichert ist, veröffentlichen kann.
 
-Ein Trusted Publisher wird in den Einstellungen eines Pakets auf npmjs.com konfiguriert, deshalb kostet ein neuer Paketname einen manuellen Schritt: Ein Maintainer veröffentlicht einen Platzhalter `0.0.0` von Hand, mit Zwei-Faktor-Authentifizierung, und fügt dann den Trusted Publisher und die Zugriffseinstellung hinzu. Deshalb enthält `latest` heute `0.0.0`.
+Ein Trusted Publisher wird in den Einstellungen eines Pakets auf npmjs.com konfiguriert, deshalb kostet ein neuer Paketname einen manuellen Schritt: Ein Maintainer veröffentlicht einen Platzhalter `0.0.0` von Hand, mit Zwei-Faktor-Authentifizierung, und fügt dann den Trusted Publisher und die Zugriffseinstellung hinzu. Deshalb enthielt `latest` während der ersten Vorabversionen `0.0.0`.
 
 Auf der Seite von GitHub beginnt der Workflow mit `permissions: {}`, und jeder Job fordert an, was er braucht. Der Leitfaden von Changesets sagt es unverblümt: „Stell sicher, dass `id-token: write` nur bei dem Job gesetzt ist, der veröffentlichen muss“ („make sure the `id-token: write` is only set on the job that needs to publish.“).
 
@@ -440,7 +440,7 @@ Eine Version auf npm ist endgültig, also heißt Rollback, nach vorn zu gehen.
 Im Geist des Rests der Serie: Hier ist unser eigener Release-Prozess schwach.
 
 - **Keine Provenance.** Das Repository ist privat, also tragen die Pakete die Registry-Signatur von npm und keine Provenance-Attestierung.
-- **Noch kein stabiler Kanal.** `latest` ist noch der Platzhalter, und jeder Befehl, den wir veröffentlichen, nennt das Tag <RepositoryFact name="cliReleaseChannel" />. Das erste stabile Release muss die READMEs, die Tests, die sie prüfen, und die Befehle der Website gemeinsam umstellen.
+- **Noch kein stabiler Kanal.** `latest` nennt eine Vorabversion, die älter als die neueste sein kann, und jeder Befehl, den wir veröffentlichen, nennt das Tag <RepositoryFact name="cliReleaseChannel" />. Das erste stabile Release muss die READMEs, die Tests, die sie prüfen, und die Befehle der Website gemeinsam umstellen.
 - **Ein oberflächliches plattformübergreifendes Gate.** Unter macOS und Windows prüft das Release `--version` und `--help` mit jeder Laufzeitumgebung, kein vollständiges `init`, und es baut auf jedem Runner, statt den Tarball zu installieren, der bereitgestellt wird.
 - **Die Freigabe stützt sich auf die Zusammenfassung.** `npm stage download` holt einen bereitgestellten Tarball „zur lokalen Prüfung“ („for local inspection“) ohne zweiten Faktor, sodass die freigebende Person genau diese Bytes vor der Freigabe installieren und ausführen könnte. Das tun wir noch nicht.
 - **Kein Alarm für „nichts zu tun“.** Ein Release-Lauf, der keine Arbeit auswählt, während die Version des Branches auf npm fehlt, lässt nichts fehlschlagen.

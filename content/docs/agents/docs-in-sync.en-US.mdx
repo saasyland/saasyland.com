@@ -4,14 +4,19 @@ description: "Which prose an agent's change updates, how the docs print numbers 
 metaTitle: "Keep the docs, README and posts true to the code"
 ---
 
-A change that makes a sentence untrue is not finished. `AGENTS.md` asks every change to update the README, the docs in every locale and the site copy it affects, and a change to the landing page to record the README's pictures again. This page shows how the prose stays true: numbers come from the code, checks catch most drift, and a reader catches the rest. The skill [write-content](/docs/agents/skills/write-content) guides an agent that writes docs, messages, posts or the changelog.
+A change that makes a sentence untrue is not finished. `AGENTS.md` asks every change, whatever it is, to leave the docs, the skills, the README, the blog posts, the roadmap and the site copy up to date, correct and consistent in every locale, and a change to the landing page to record the README's pictures again. This page shows how the prose stays true: numbers come from the code, checks catch most drift, and a reader catches the rest. The skill [write-content](/docs/agents/skills/write-content) guides an agent that writes docs, messages, posts or the changelog. The skill [ship-change](/docs/agents/skills/ship-change) asks for true texts before each commit.
 
 ## What a change updates [#what-a-change-updates]
 
 - **The docs pages** that describe what changed, in all <RepositoryFact name="languages" /> locales, written as [Translations and content](/docs/conventions/translations) describes.
+- **The skills** in `.agents/skills`, when a step or a rule describes what changed.
 - **The README**, when it states what changed.
+- **The blog posts** that describe what changed, in every locale.
+- **The [roadmap](/docs/project/roadmap)**: an item that ships leaves it, one that starts moves to “Currently working on”, and one that changes or falls away is corrected or removed. An item with a public issue links it.
 - **The site copy**: the landing page, the feature pages and the messages in `messages/<locale>/`. A change to what the landing page or the features page shows also records the README's tour and pictures again with `bun run readme:media`.
 - **The changelog entry** of the pull request ([Review, merge queue and changelog](/docs/agents/review-and-merge#the-changelog-entry)).
+
+To find these texts, write down in plain words what the change does differently, and search for each of them, not only for the names that changed. A published changelog entry is history: it stays as it is, unless it was wrong from the start.
 
 An inaccuracy found in code the change does not touch gets a pull request of its own.
 

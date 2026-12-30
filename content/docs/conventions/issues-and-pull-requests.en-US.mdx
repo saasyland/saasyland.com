@@ -95,16 +95,16 @@ The board shows where each issue is:
 
 A new pull request opens with `.github/pull_request_template.md` in its description. Each section starts with a sentence of guidance, which is a comment and does not show:
 
-| Section               | What it says                                                                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Summary`             | What the pull request changes and why, in one to three sentences                                                                                                 |
-| `Related issue`       | The line `Closes #<issue>` for the open issue that it completes ([Issue links](/docs/conventions/git-workflow#issue-links))                                      |
-| `Preview`             | The link to the preview, which CI writes                                                                                                                         |
-| `Changes`             | Each change and its effect                                                                                                                                       |
-| `Testing`             | Each command and its result, what was checked by hand, and each check that was skipped, with the reason                                                          |
-| `Performance results` | The measurements before and after a change that affects speed or size                                                                                            |
-| `Documentation`       | The README sections, docs pages, skills and posts that were updated in every locale, and the [changelog entry](/docs/conventions/git-workflow#changelog-entries) |
-| `Human review`        | The changed paths under human review, each with the reason for the change                                                                                        |
+| Section               | What it says                                                                                                                                                                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Summary`             | What the pull request changes and why, in one to three sentences                                                                                                                                                                  |
+| `Related issue`       | The line `Closes #<issue>` for the open issue that it completes ([Issue links](/docs/conventions/git-workflow#issue-links))                                                                                                       |
+| `Preview`             | The link to the preview, which CI writes                                                                                                                                                                                          |
+| `Changes`             | Each change and its effect                                                                                                                                                                                                        |
+| `Testing`             | Each command and its result, what was checked by hand, and each check that was skipped, with the reason                                                                                                                           |
+| `Performance results` | The measurements before and after a change that affects speed or size                                                                                                                                                             |
+| `Documentation`       | The README sections, docs pages, skills, posts and site copy that were updated in every locale, what changed on the [roadmap](/docs/project/roadmap), and the [changelog entry](/docs/conventions/git-workflow#changelog-entries) |
+| `Human review`        | The changed paths under human review, each with the reason for the change                                                                                                                                                         |
 
 CI writes the preview between two hidden markers in the section Preview, so a new push replaces the link instead of adding one. A pull request from a fork gets no preview, because it cannot read the secrets of the repository. Its author writes "Not applicable: this pull request comes from a fork." in place of the text that waits for the link.
 

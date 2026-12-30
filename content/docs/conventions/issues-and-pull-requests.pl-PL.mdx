@@ -95,16 +95,16 @@ Tablica pokazuje, na jakim etapie jest każde zgłoszenie:
 
 Nowy pull request ma od razu w opisie zawartość `.github/pull_request_template.md`. Każda sekcja zaczyna się od zdania ze wskazówką, które jest komentarzem i się nie wyświetla:
 
-| Sekcja                | Co zawiera                                                                                                                                                                   |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Summary`             | Co zmienia pull request i dlaczego, w jednym do trzech zdań                                                                                                                  |
-| `Related issue`       | Wiersz `Closes #<issue>` dla otwartego zgłoszenia, które pull request kończy ([Powiązania ze zgłoszeniami](/docs/conventions/git-workflow#issue-links))                      |
-| `Preview`             | Link do podglądu, który wpisuje CI                                                                                                                                           |
-| `Changes`             | Każda zmiana i jej skutek                                                                                                                                                    |
-| `Testing`             | Każde polecenie i jego wynik, co sprawdzono ręcznie i każda pominięta kontrola z podaniem powodu                                                                             |
-| `Performance results` | Pomiary przed zmianą i po niej, gdy zmiana wpływa na szybkość lub rozmiar                                                                                                    |
-| `Documentation`       | Sekcje README, strony dokumentacji, umiejętności i wpisy zaktualizowane we wszystkich językach oraz [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries) |
-| `Human review`        | Zmienione ścieżki wymagające przeglądu przez człowieka, każda z powodem zmiany                                                                                               |
+| Sekcja                | Co zawiera                                                                                                                                                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Summary`             | Co zmienia pull request i dlaczego, w jednym do trzech zdań                                                                                                                                                                                    |
+| `Related issue`       | Wiersz `Closes #<issue>` dla otwartego zgłoszenia, które pull request kończy ([Powiązania ze zgłoszeniami](/docs/conventions/git-workflow#issue-links))                                                                                        |
+| `Preview`             | Link do podglądu, który wpisuje CI                                                                                                                                                                                                             |
+| `Changes`             | Każda zmiana i jej skutek                                                                                                                                                                                                                      |
+| `Testing`             | Każde polecenie i jego wynik, co sprawdzono ręcznie i każda pominięta kontrola z podaniem powodu                                                                                                                                               |
+| `Performance results` | Pomiary przed zmianą i po niej, gdy zmiana wpływa na szybkość lub rozmiar                                                                                                                                                                      |
+| `Documentation`       | Sekcje README, strony dokumentacji, umiejętności, wpisy i teksty serwisu zaktualizowane we wszystkich językach, zmiany w [planie rozwoju](/docs/project/roadmap) oraz [wpis na liście zmian](/docs/conventions/git-workflow#changelog-entries) |
+| `Human review`        | Zmienione ścieżki wymagające przeglądu przez człowieka, każda z powodem zmiany                                                                                                                                                                 |
 
 CI wpisuje podgląd między dwa ukryte znaczniki w sekcji Preview, więc nowy push podmienia link, zamiast dodawać kolejny. Pull request z forka nie dostaje podglądu, bo nie może odczytać sekretów repozytorium. Jego autor wpisuje „Not applicable: this pull request comes from a fork.” w miejsce tekstu, który czeka na link.
 

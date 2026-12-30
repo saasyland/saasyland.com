@@ -2,7 +2,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 export const TEST_VIDEO = {
   captionLocales: [I18N.SUPPORTED_LOCALE.EN_US],
-  durationMs: 2000,
+  durationMs: 18_000,
   fixture: "e2e/fixtures/video",
   height: 180,
   id: "0195a2b4-6c8d-7e9f-8a0b-00000000e2e0",

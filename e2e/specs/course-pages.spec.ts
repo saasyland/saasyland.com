@@ -24,6 +24,7 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
 import { boxOf, topOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { mediaTime, pauseOncePlaying } from "~/e2e/fixtures/player"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const LESSON_VIEW = {
@@ -133,8 +134,6 @@ const expectOneCentreLine = (alignment: Awaited<ReturnType<typeof curriculumAlig
 
 const signedPlaylist = (page: Page) =>
   page.waitForResponse((response) => /\/media\/[\da-z]+\.[\da-f]{64}\/.+\/master\.m3u8$/u.test(response.url()))
-
-const mediaTime = (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
 
 const LESSON_CHECKS: Record<LessonView, (visit: { readonly page: Page; readonly path: string }) => Promise<void>> = {
   [LESSON_VIEW.OFFER]: async ({ page, path }) => {
@@ -377,11 +376,13 @@ test.describe("the lesson page", () => {
     await expect(page.locator("#lesson-description").getByText(firstLine)).toBeVisible()
 
     const [moment] = TEST_PREVIEW_LESSON.keyMoments
+    const pausedAtMoment = await pauseOncePlaying(page)
     await page
       .getByRole("region", { name: "Key moments" })
       .getByRole("button", { name: `0:01 ${moment.label[I18N.SUPPORTED_LOCALE.EN_US]}` })
       .click()
-    await expect.poll(() => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
+    await pausedAtMoment()
+    expect(await mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
 
     const transcript = page.getByRole("region", { name: "Transcript" })
     await expect(transcript.getByRole("button", { name: "0:00 Every feature starts at a module." })).toBeVisible()

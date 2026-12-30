@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react"
+
 import { getRequest } from "@tanstack/react-start/server"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { VideoPlayer } from "@videojs/react/video"
@@ -30,7 +32,9 @@ const PLAYBACK: Video["playback"] = {
   storyboard: `${BASE}/storyboard.vtt`,
 }
 
+const CHOSEN_POSITION = 50
 const PLAYER_TITLE = "Middleware"
+const SAVED_POSITION = 42.5
 
 const renderPlayer = (locale: typeof I18N.SUPPORTED_LOCALE.EN_US | typeof I18N.SUPPORTED_LOCALE.PL_PL) => {
   const pathname = localizePathname({ locale, pathname: ROUTES.COURSES.INDEX })
@@ -43,6 +47,22 @@ const renderPlayer = (locale: typeof I18N.SUPPORTED_LOCALE.EN_US | typeof I18N.S
       </VideoPlayer>
     </IntlProvider>,
   )
+}
+
+const renderSavedPosition = (listeners?: Pick<ComponentProps<typeof RecordingPlayer>, "onEnded" | "onPause" | "onProgress">) => {
+  const { container } = render(
+    <IntlProvider
+      locale={I18N.SUPPORTED_LOCALE.EN_US}
+      messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+      timeZone={I18N.DEFAULT_TIMEZONE}
+    >
+      <VideoPlayer poster={PLAYBACK.poster} title="Module boundaries">
+        <RecordingPlayer {...listeners} playback={PLAYBACK} sizes="100vw" startAt={SAVED_POSITION} title={PLAYER_TITLE} />
+      </VideoPlayer>
+    </IntlProvider>,
+  )
+
+  return present(container.querySelector("video"))
 }
 
 describe(RecordingPlayer, () => {
@@ -82,55 +102,56 @@ describe(RecordingPlayer, () => {
     expect(screen.getAllByRole("button").length).toBeGreaterThan(0)
   })
 
-  it("resumes at the saved position and reports progress, a pause before the end and the end", () => {
-    const onEnded = vi.fn<() => void>()
-    const onPause = vi.fn<(seconds: number) => void>()
-    const onProgress = vi.fn<(seconds: number) => void>()
-    const { container } = render(
-      <IntlProvider
-        locale={I18N.SUPPORTED_LOCALE.EN_US}
-        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
-        timeZone={I18N.DEFAULT_TIMEZONE}
-      >
-        <VideoPlayer poster={PLAYBACK.poster} title="Module boundaries">
-          <RecordingPlayer
-            onEnded={onEnded}
-            onPause={onPause}
-            onProgress={onProgress}
-            playback={PLAYBACK}
-            sizes="100vw"
-            startAt={42.5}
-            title={PLAYER_TITLE}
-          />
-        </VideoPlayer>
-      </IntlProvider>,
-    )
-
-    const video = present(container.querySelector("video"))
+  it("resumes at the saved position", () => {
+    const video = renderSavedPosition()
 
     fireEvent.loadedMetadata(video)
 
-    expect(video.currentTime).toBe(42.5)
+    expect(video.currentTime).toBe(SAVED_POSITION)
+  })
 
-    video.currentTime = 50
+  it("keeps the position chosen while the video loads", () => {
+    const video = renderSavedPosition()
+    video.currentTime = CHOSEN_POSITION
+    vi.spyOn(video, "seeking", "get").mockReturnValue(true)
+
+    fireEvent.loadedMetadata(video)
+
+    expect(video.currentTime).toBe(CHOSEN_POSITION)
+  })
+
+  it("makes no jump, which would load the video, without a saved position", () => {
+    const { container } = renderPlayer(I18N.SUPPORTED_LOCALE.EN_US)
+    const video = present(container.querySelector("video"))
+    const setPosition = vi.spyOn(video, "currentTime", "set")
+
+    fireEvent.loadedMetadata(video)
+
+    expect(setPosition).not.toHaveBeenCalled()
+  })
+
+  it("reports progress, a pause before the end and the end", () => {
+    const onEnded = vi.fn<() => void>()
+    const onPause = vi.fn<(seconds: number) => void>()
+    const onProgress = vi.fn<(seconds: number) => void>()
+    const video = renderSavedPosition({ onEnded, onPause, onProgress })
+
+    video.currentTime = CHOSEN_POSITION
     fireEvent.timeUpdate(video)
     fireEvent.pause(video)
     Object.defineProperty(video, "ended", { value: true })
     fireEvent.pause(video)
     fireEvent.ended(video)
 
-    expect(onProgress).toHaveBeenCalledWith(50)
-    expect(onPause).toHaveBeenCalledExactlyOnceWith(50)
+    expect(onProgress).toHaveBeenCalledWith(CHOSEN_POSITION)
+    expect(onPause).toHaveBeenCalledExactlyOnceWith(CHOSEN_POSITION)
     expect(onEnded).toHaveBeenCalledOnce()
   })
 
-  it("starts from the beginning and ignores events without listeners", () => {
+  it("ignores events without listeners", () => {
     const { container } = renderPlayer(I18N.SUPPORTED_LOCALE.EN_US)
-
     const video = present(container.querySelector("video"))
 
-    video.currentTime = 12
-    fireEvent.loadedMetadata(video)
     fireEvent.timeUpdate(video)
     fireEvent.pause(video)
     fireEvent.ended(video)

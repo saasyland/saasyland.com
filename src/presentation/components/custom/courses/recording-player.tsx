@@ -56,8 +56,10 @@ export const RecordingPlayer = ({
           <HlsVideo
             className="absolute inset-0 size-full"
             onEnded={() => onEnded?.()}
-            onLoadedMetadata={(event) => {
-              event.currentTarget.currentTime = startAt
+            onLoadedMetadata={({ currentTarget }) => {
+              if (startAt > 0 && !currentTarget.seeking) {
+                currentTarget.currentTime = startAt
+              }
             }}
             onPause={({ currentTarget }) => {
               if (currentTarget.ended) {

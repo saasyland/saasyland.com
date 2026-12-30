@@ -21,12 +21,6 @@ export const KeyMomentsSeekable = (): JSX.Element => {
 
   useCreateTextTrack({ cues, kind: "chapters" })
 
-  const seek = async (seconds: number): Promise<void> => {
-    container?.scrollIntoView({ block: "nearest" })
-    await player.seek(seconds)
-    await player.play()
-  }
-
   return (
     <ol className="mt-4 flex flex-col">
       {keyMoments.map(({ label, seconds }) => (
@@ -37,7 +31,9 @@ export const KeyMomentsSeekable = (): JSX.Element => {
               KEY_MOMENT_CLASS,
             )}
             onPress={() => {
-              void seek(seconds)
+              container?.scrollIntoView({ block: "nearest" })
+              void player.seek(seconds)
+              void player.play()
             }}
           >
             <KeyMomentTime seconds={seconds} /> <span className="min-w-0 flex-1 text-pretty text-foreground">{label}</span>

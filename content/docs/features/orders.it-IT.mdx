@@ -52,7 +52,7 @@ La funzionalità `payments` aggiunge la scheda Clienti alla gestione utenti (una
 
 ## Importi degli ordini precedenti [#amounts-of-older-orders]
 
-`recordOrder` copia anche `subtotal_amount`, `net_amount` e `refunded_tax_amount`, che il [prezzo dell’upgrade](/docs/features/licences#upgrades) somma. Gli ordini copiati prima di `20261126155255_lively_black_tarantula.sql` li mantengono vuoti finché Polar non li invia di nuovo, e nel frattempo il prezzo dell’upgrade legge quegli ordini da Polar. `bun run orders:backfill-amounts:<local|preview|production>` mostra cosa copierebbe dall’API di Polar, e lo copia con `--apply`; vedi [Database](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` copia anche `subtotal_amount`, `net_amount` e `refunded_tax_amount`. Il [prezzo dell’upgrade](/docs/features/licences#upgrades) li somma, e i [ricavi al netto dei rimborsi](/docs/features/admin-dashboard#revenue) sottraggono `refunded_tax_amount`. Gli ordini copiati prima di `20261126155255_lively_black_tarantula.sql` li mantengono vuoti finché Polar non li invia di nuovo, e nel frattempo il prezzo dell’upgrade legge quegli ordini da Polar, mentre i ricavi contengono ancora le loro imposte rimborsate. `bun run orders:backfill-amounts:<local|preview|production>` mostra cosa copierebbe dall’API di Polar, e lo copia con `--apply`; vedi [Database](/docs/tooling/database#amounts-of-older-orders).
 
 ## Pagine correlate
 

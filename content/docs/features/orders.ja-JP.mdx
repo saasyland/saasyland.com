@@ -51,7 +51,7 @@ Polar に注文があり、返金できる残額があるとき、ヘッダー�
 
 ## 以前の注文の金額 [#amounts-of-older-orders]
 
-`recordOrder` は `subtotal_amount`、`net_amount`、`refunded_tax_amount` もコピーし、[アップグレードの価格](/docs/features/licences#upgrades)はそれらを合計します。`20261126155255_lively_black_tarantula.sql` より前にコピーされた注文は、Polar が再び送るまでそれらが空のままで、その間アップグレードの価格はそれらの注文を Polar から読み取ります。`bun run orders:backfill-amounts:<local|preview|production>` は Polar の API からコピーする内容を表示し、`--apply` を付けるとコピーします。[データベース](/docs/tooling/database#amounts-of-older-orders)を参照してください。
+`recordOrder` は `subtotal_amount`、`net_amount`、`refunded_tax_amount` もコピーします。[アップグレードの価格](/docs/features/licences#upgrades)はそれらを合計し、[返金後の売上](/docs/features/admin-dashboard#revenue)は `refunded_tax_amount` を差し引きます。`20261126155255_lively_black_tarantula.sql` より前にコピーされた注文は、Polar が再び送るまでそれらが空のままで、その間、アップグレードの価格はそれらの注文を Polar から読み取り、売上には返金された税が残ります。`bun run orders:backfill-amounts:<local|preview|production>` は Polar の API からコピーする内容を表示し、`--apply` を付けるとコピーします。[データベース](/docs/tooling/database#amounts-of-older-orders)を参照してください。
 
 ## 関連ページ
 

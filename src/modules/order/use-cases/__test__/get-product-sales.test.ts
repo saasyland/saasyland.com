@@ -9,7 +9,7 @@ import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TESTING } from "~/src/modules/_core/constants/testing"
-import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
+import { TAXED_ORDER, orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
@@ -61,6 +61,25 @@ describe("getProductSales", () => {
         ],
         sales: 2,
       },
+    ])
+  })
+
+  it("takes the refunded tax off with the refund", async () => {
+    await db.delete(order)
+    await insertEach({
+      rows: [
+        orderRow({ ...TAXED_ORDER.REFUNDED, productId: TEAM_ID }),
+        orderRow({ ...TAXED_ORDER.PARTLY_REFUNDED, productId: STARTER_ID }),
+        orderRow({ ...TAXED_ORDER.REFUNDED, productId: STARTER_ID }),
+      ],
+      table: order,
+    })
+
+    const { products } = await executeQuery(productSalesQuery)
+
+    expect(products.toSorted((first, second) => first.productId.localeCompare(second.productId))).toStrictEqual([
+      { productId: STARTER_ID, revenue: [{ amount: 73.8, currency: DEFAULT_CURRENCY.CODE }], sales: 2 },
+      { productId: TEAM_ID, revenue: [{ amount: 0, currency: DEFAULT_CURRENCY.CODE }], sales: 1 },
     ])
   })
 

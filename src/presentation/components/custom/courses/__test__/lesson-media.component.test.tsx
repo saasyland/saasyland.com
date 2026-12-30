@@ -214,11 +214,7 @@ describe(KeyMoments, () => {
     expect(screen.getByRole("heading", { level: 2, name: messages.lesson.keyMoments })).toBeVisible()
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" })
     expect(player.seek).toHaveBeenCalledWith(3725)
-
-    await vi.waitFor(() => {
-      expect(player.play).toHaveBeenCalledOnce()
-    })
-
+    expect(player.play).toHaveBeenCalledOnce()
     expect(createTrack).toHaveBeenCalledWith({
       cues: [
         { startTime: 75, text: "The modules folder" },
@@ -226,6 +222,16 @@ describe(KeyMoments, () => {
       ],
       kind: "chapters",
     })
+  })
+
+  it("plays with the click, while the jump still loads the video", async () => {
+    const user = userEvent.setup({ delay: null })
+    player.seek.mockReturnValue(Promise.withResolvers<void>().promise)
+    render({ ui: <KeyMoments /> })
+
+    await user.click(screen.getByRole("button", { name: "1:15 The modules folder" }))
+
+    expect(player.play).toHaveBeenCalledOnce()
   })
 
   it("seeks even before the player's frame has mounted", async () => {

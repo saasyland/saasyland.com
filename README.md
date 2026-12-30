@@ -325,7 +325,7 @@ Net revenue, paid orders, new users, new users who started a course and new news
 **Orders**
 
 - `/admin/orders` shows each order's account, product, total in the order's currency, refunds, discount, billing country and status, searched and filtered by status, product, discount, billing country and period on the server, and says when no order exists yet.
-- `bun run orders:backfill:<environment>` copies the discount and billing country of orders mirrored before they were kept. `bun run orders:backfill-amounts:<environment>` does the same for the subtotal, net amount and refunded tax that the upgrade price adds up, and writes them only with `--apply`.
+- `bun run orders:backfill:<environment>` copies the discount and billing country of orders mirrored before they were kept. `bun run orders:backfill-amounts:<environment>` does the same for the subtotal, net amount and refunded tax that the upgrade price adds up, and writes them only with `--apply`; the revenue after refunds subtracts the refunded tax too.
 - Each order's page adds Polar's live payment: subtotal, discount and its code, tax, refunds, billing name and country, and the invoice, and keeps the copy with a notice when Polar cannot be reached, and lists the payment disputes Polar records on the order.
 - While Polar has something left to refund, the order's page offers **Refund**: the amount starts at what is left, without the tax Polar adds to it, with a reason and an optional note, and once Polar reports a licence order fully refunded, its licence is marked refunded.
 

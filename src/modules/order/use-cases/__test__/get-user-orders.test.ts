@@ -9,6 +9,7 @@ import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TAXED_ORDER, orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -59,6 +60,21 @@ describe("getUserOrders", () => {
         { amount: 199, currency: DEFAULT_CURRENCY.CODE },
       ],
     })
+  })
+
+  it("takes the refunded tax off what the account paid, with the refund", async () => {
+    await db.delete(order)
+    await db.insert(order).values(orderRow({ ...TAXED_ORDER.REFUNDED, userId: BUYER_ID }))
+
+    const refundedInFull = await executeQuery(userOrdersQuery({ userId: BUYER_ID }))
+
+    expect(refundedInFull.revenue).toStrictEqual([{ amount: 0, currency: DEFAULT_CURRENCY.CODE }])
+
+    await db.insert(order).values(orderRow({ ...TAXED_ORDER.PARTLY_REFUNDED, userId: BUYER_ID }))
+
+    const refundedInPart = await executeQuery(userOrdersQuery({ userId: BUYER_ID }))
+
+    expect(refundedInPart.revenue).toStrictEqual([{ amount: 73.8, currency: DEFAULT_CURRENCY.CODE }])
   })
 
   it("leaves a pending order out of what the account paid", async () => {

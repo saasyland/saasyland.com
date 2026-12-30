@@ -50,7 +50,7 @@ The `payments` feature adds the Customers tab to user management (an entry of `A
 
 ## Amounts of older orders
 
-`recordOrder` also copies `subtotal_amount`, `net_amount` and `refunded_tax_amount`, which the [upgrade price](/docs/features/licences#upgrades) adds up. Orders copied before `20261126155255_lively_black_tarantula.sql` keep them empty until Polar sends them again, and the upgrade price reads those orders from Polar meanwhile. `bun run orders:backfill-amounts:<local|preview|production>` shows what it would copy from Polar's API, and copies it with `--apply`; see [Database](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` also copies `subtotal_amount`, `net_amount` and `refunded_tax_amount`. The [upgrade price](/docs/features/licences#upgrades) adds them up, and the [revenue after refunds](/docs/features/admin-dashboard#revenue) subtracts `refunded_tax_amount`. Orders copied before `20261126155255_lively_black_tarantula.sql` keep them empty until Polar sends them again, and meanwhile the upgrade price reads those orders from Polar, while the revenue still contains their refunded tax. `bun run orders:backfill-amounts:<local|preview|production>` shows what it would copy from Polar's API, and copies it with `--apply`; see [Database](/docs/tooling/database#amounts-of-older-orders).
 
 ## Related pages
 

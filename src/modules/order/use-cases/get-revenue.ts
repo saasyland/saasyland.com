@@ -17,11 +17,12 @@ import { firstDifference } from "~/src/lib/collections/sort-order"
 import { totalOf } from "~/src/lib/collections/total"
 import { isoDate } from "~/src/lib/time/iso-date"
 
-const netOf = ({ refunded, total }: Order["revenueRow"]): number => total - refunded
-
 const netByBucket = (rows: readonly Order["revenueRow"][]): Map<string, number> =>
   new Map(
-    [...Map.groupBy(rows, ({ bucket }) => bucket)].map(([bucket, bucketRows]) => [bucket, totalOf({ rows: bucketRows, value: netOf })]),
+    [...Map.groupBy(rows, ({ bucket }) => bucket)].map(([bucket, bucketRows]) => [
+      bucket,
+      totalOf({ rows: bucketRows, value: ({ net }) => net }),
+    ]),
   )
 
 const netPoints = ({
@@ -57,11 +58,11 @@ const revenueIn = ({
   return {
     currency,
     gross: fromMinorUnits({ currency, minorUnits: totalOf({ rows: currentRows, value: ({ total }) => total }) }),
-    net: fromMinorUnits({ currency, minorUnits: totalOf({ rows: currentRows, value: netOf }) }),
+    net: fromMinorUnits({ currency, minorUnits: totalOf({ rows: currentRows, value: ({ net }) => net }) }),
     orders: totalOf({ rows: currentRows, value: ({ orders }) => orders }),
     points: netPoints({ currency, rows: currentRows, series: current }),
     previous: {
-      net: fromMinorUnits({ currency, minorUnits: totalOf({ rows: previousRows, value: netOf }) }),
+      net: fromMinorUnits({ currency, minorUnits: totalOf({ rows: previousRows, value: ({ net }) => net }) }),
       orders: totalOf({ rows: previousRows, value: ({ orders }) => orders }),
       points: netPoints({ currency, rows: previousRows, series: previous }),
     },

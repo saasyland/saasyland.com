@@ -6,6 +6,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
+import { formatClock } from "~/src/lib/time/duration"
+
 import { TEST_COURSE, TEST_WORKBOOK } from "~/e2e/data/courses"
 import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { TEST_VIDEO } from "~/e2e/data/videos"
@@ -88,7 +90,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   await test.step("put a video from the library on the lesson", async () => {
     await useLibraryVideo(page)
     await page.getByRole("link", { name: "Shipping the first release" }).click()
-    await expect(page.getByText(`${TEST_VIDEO.title} · 0:02`)).toBeVisible()
+    await expect(page.getByText(`${TEST_VIDEO.title} · ${formatClock(TEST_VIDEO.durationMs)}`)).toBeVisible()
   })
 
   await test.step("a visitor watches the lesson", async () => {

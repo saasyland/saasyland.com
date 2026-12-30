@@ -103,7 +103,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 `getRevenue`（`order: ["read"]`）は、D1 に保持する Polar の注文のコピーを読み取ります（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)を参照）。
 
 - ステータスが <RepositoryFact name="revenueOrderStatuses" />（`src/modules/order/order.constants.ts` の `ORDER.REVENUE_STATUSES`）のいずれかで、期間内またはその前の期間に行われた注文を数えます。下書き、保留中、無効の注文は売上ではありません。
-- 通貨ごとに、注文数、`gross`（`total_amount` の合計）、`refunded`（`refunded_amount` の合計）、`net`（gross から refunded を引いた額）、そして各日の純額である `points` を返し、`previous` の下に前の期間の注文数、純額、ポイントを返します。金額は `fromMinorUnits` で変換した通貨の主単位で、Polar が課金したとおりの税を含みます。
+- 通貨ごとに、注文数、`gross`（`total_amount` の合計）、`refunded`（`refunded_amount` の合計。税は含みません）、`net`（`gross` から返金額とその税 `refunded_tax_amount` を引いた額。全額返金された注文の分は 0 になります）、そして各日の純額である `points` を返し、`previous` の下に前の期間の注文数、純額、ポイントを返します。金額は `fromMinorUnits` で変換した通貨の主単位で、`gross` と `net` は Polar が課金したとおりの税を含みます。
 - 返金は、返金対象の注文から、その注文が行われた日に差し引かれます。コピーには返金額はあっても、返金の時点がないためです。
 - 通貨どうしを合算することはありません。カードは、どちらかの期間に売れた通貨ごとにタブを表示し、期間内の注文が最も多い通貨を先頭にして、グラフの上に返金後の金額、注文数、返金額を示します。**純売上** の指標はこの先頭の通貨を表示し、**支払い済みの注文** はすべての通貨の注文を数えます。
 - どちらの期間にも支払い済みの注文がない場合、カードはその旨を表示し、グラフを描画しません。

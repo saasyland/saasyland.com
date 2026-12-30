@@ -1,11 +1,11 @@
-import type { JSX } from "react"
+import { type JSX, useState, useTransition } from "react"
 
 import { useTranslations } from "use-intl/react"
 
 import { useBlogView } from "~/src/hooks/blog/use-blog-view"
-import { useSearchDraft } from "~/src/hooks/browser/use-search-draft"
 
 import { omit } from "~/src/lib/collections/omit"
+import { omitEmpty } from "~/src/lib/collections/omit-empty"
 
 import { PostFinderActiveFilters } from "~/src/presentation/components/custom/blog/post-finder-active-filters"
 import { PostFinderFiltersSheet } from "~/src/presentation/components/custom/blog/post-finder-filters-sheet"
@@ -20,44 +20,33 @@ export const PostFinder = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
 
   const { filters, isIndex, show } = useBlogView()
-  const { draft, setDraft } = useSearchDraft(filters.q)
+  const [typed, setTyped] = useState("")
+  const [isSearching, startSearch] = useTransition()
 
-  const searchFor = (value: string): void => {
-    if (value.trim().length === 0) {
-      show(omit({ keys: ["q"], object: filters }))
+  const query = isIndex && !isSearching ? (filters.q ?? "") : typed
 
-      return
-    }
-
-    show({ ...filters, q: value })
+  const searchFor = (text: string): void => {
+    setTyped(text)
+    startSearch(() => show({ ...omit({ keys: ["q"], object: filters }), ...omitEmpty({ q: text.trimStart() }) }))
   }
 
   return (
     <aside aria-label={t("finder")} className={POST_FINDER_CLASSES.BAR}>
       <div className={POST_FINDER_CLASSES.PANEL}>
         <div className="flex shrink-0 items-center gap-2">
-          <PostFinderSearch
-            onChange={(value) => {
-              setDraft(value)
-              if (isIndex) {
-                searchFor(value)
-              }
-            }}
-            onSubmit={searchFor}
-            value={draft}
-          />
+          <PostFinderSearch onChange={isIndex ? searchFor : setTyped} onSubmit={searchFor} value={query} />
           <PostFinderFiltersSheet
             onShowResults={() => {
-              searchFor(draft)
+              searchFor(query)
             }}
-            query={draft}
+            query={query}
           />
         </div>
         <PostFinderActiveFilters />
         <div className={POST_FINDER_CLASSES.BODY}>
           <PostFinderSortOptions />
           <PostFinderTopicPreview />
-          <PostFinderIndex query={draft} />
+          <PostFinderIndex query={query} />
         </div>
       </div>
     </aside>

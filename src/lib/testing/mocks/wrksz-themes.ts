@@ -14,9 +14,9 @@ interface ThemeProviderProps<Themes extends string = Theme["name"]> extends Prop
 }
 
 export const ThemeProvider = <Themes extends string = Theme["name"]>(props: Readonly<ThemeProviderProps<Themes>>): ReactElement => {
-  const { children, ...rest } = props
+  const { children, enableSameDocumentSync = false } = props
 
-  return createElement("div", { "data-props": JSON.stringify(rest), "data-testid": "theme-provider" }, children)
+  return createElement("div", { "data-same-document-sync": enableSameDocumentSync, "data-testid": "theme-provider" }, children)
 }
 
 export { ThemeProvider as ClientThemeProvider }

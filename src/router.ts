@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query"
-import { type AnyRouter, createRouter } from "@tanstack/react-router"
+import { type RegisteredRouter, createRouter } from "@tanstack/react-router"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 import { getGlobalStartContext } from "@tanstack/react-start"
 
@@ -14,25 +14,29 @@ import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
 import { markSessionOnDocument } from "~/src/modules/session/session.document"
 
+import { preloadHeaderPages } from "~/src/lib/navigation/header-preload"
 import { moveFocusAfterNavigation } from "~/src/lib/navigation/navigation-focus"
+import { preloadWorkspacePages } from "~/src/lib/navigation/workspace-preload"
 
 import { DefaultError } from "~/src/presentation/components/custom/page/default-error"
 import { DefaultNotFound } from "~/src/presentation/components/custom/page/default-not-found"
 
 import { routeTree } from "~/src/routeTree.gen"
 
-interface QueryEvent {
+interface ListenerContext {
   readonly queryClient: QueryClient
-  readonly router: AnyRouter
+  readonly router: RegisteredRouter
 }
 
-const QUERY_ERROR_HANDLERS: readonly ((event: QueryEvent & { readonly error: Error }) => Promise<void>)[] = [recheckRefusedSession]
+const QUERY_ERROR_HANDLERS: readonly ((context: ListenerContext & { readonly error: Error }) => Promise<void>)[] = [recheckRefusedSession]
 
-const QUERY_CACHE_LISTENERS: readonly ((event: QueryEvent) => void)[] = [
+const QUERY_CACHE_LISTENERS: readonly ((context: ListenerContext) => void)[] = [
   recordUserDataOwner,
   rerouteRevalidatedSession,
   markSessionOnDocument,
 ]
+
+const PAGE_PRELOADS: readonly ((context: ListenerContext) => void)[] = [preloadHeaderPages, preloadWorkspacePages]
 
 export const getRouter = () => {
   const startContext = getGlobalStartContext()
@@ -83,6 +87,10 @@ export const getRouter = () => {
 
   setupRouterSsrQueryIntegration({ queryClient, router })
   moveFocusAfterNavigation(router)
+
+  for (const preloadPages of PAGE_PRELOADS) {
+    preloadPages({ queryClient, router })
+  }
 
   return router
 }

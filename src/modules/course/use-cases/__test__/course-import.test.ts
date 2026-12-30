@@ -22,6 +22,7 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
@@ -65,7 +66,7 @@ const importText = async ({ document, dryRun = false, removeMissing = false }: I
 }
 
 const importDocument = ({ document, ...options }: ImportOptions & { readonly document: Course["courseDocument"] }) =>
-  importText({ ...options, document: JSON.stringify(document) })
+  importText({ ...options, document: jsonFileText(document) })
 
 const walkthroughOf = (document: Course["courseDocument"]) => required(document.courses.find(({ slug }) => slug === "the-walkthrough"))
 

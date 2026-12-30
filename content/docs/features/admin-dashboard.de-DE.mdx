@@ -1,6 +1,6 @@
 ---
 title: "Admin-Dashboard"
-description: "Die /admin-Shell und das Dashboard: Kennzahlen für einen gewählten Zeitraum im Vergleich zum Zeitraum davor, Diagramme für Umsatz und neue Benutzer, letzte Aktivitäten, die neuesten Benutzer, Kursfortschritt, Lizenzen nach Paket und bezahlte Lizenzbestellungen ohne Lizenz, alles aus D1 gelesen, und die Lint-Regel, die Demo-Daten aus dem Adminbereich fernhält."
+description: "Die /admin-Shell und das Dashboard: Kennzahlen für einen gewählten Zeitraum im Vergleich zum Zeitraum davor, Diagramme für Umsatz und neue Benutzer, letzte Aktivitäten, die neuesten Benutzer, Kursfortschritt, Lizenzen nach Paket und bezahlte Lizenzbestellungen ohne Lizenz, alles aus D1 gelesen."
 metaTitle: "Admin-Dashboard: Umsatz, Benutzer und Lizenzen"
 metaDescription: "Die /admin-Shell und das Dashboard aus D1: Kennzahlen gegenüber dem Vorzeitraum, Umsatz- und Registrierungsdiagramme, letzte Aktivitäten und Lizenzen."
 ---
@@ -138,15 +138,7 @@ Die Karte listet die <RepositoryFact name="adminPreviewPageSize" /> zuletzt erst
 
 ## Nur echte Daten [#real-data-only]
 
-Jede Zahl und jede Zeile, die der Adminbereich zeigt, liest eine Serverfunktion hinter `authorized(...)`: aus D1 über einen Anwendungsfall eines Moduls, für die Produkte aus Polar und für die Blogliste aus den Blog-Indizes des Builds. Die Lint-Regel `admin-data/no-literal-data` in `src/lib/lint/admin-data-plugin.ts` sorgt dafür, dass das so bleibt: `bun run check` schlägt fehl, wenn eine Datei unter `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` oder `src/modules/_core/constants/{analytics,dashboard}.ts` Folgendes deklariert:
-
-- eine Liste aus zwei oder mehr Zahlen, also eine fest codierte Reihe;
-- eine Liste aus zwei oder mehr Datensätzen, die eine Zahl enthalten, außer ihrer Sortierposition (`order`);
-- eine E-Mail-Adresse, ein ISO-Datum oder einen SVG-Pfad, der aus Zahlen gezeichnet ist;
-- eine Konstante, die nach Demo-, Dummy-, Fake-, Lorem-, Mock- oder Beispieldaten benannt ist, oder eine Konstante in Großbuchstaben, die einen Platzhalter benennt;
-- eine Komponente, die `StatFigures`, die Zahl einer Dashboard-Statistik, rendert, ohne eine Query mit `useSuspenseQuery` oder `useQuery` zu lesen, oder eine `Value`-Eigenschaft, die inline geschrieben ist, statt eine Komponente zu nennen.
-
-Tests bauen ihre eigenen Zeilen, daher ist die Regel für sie abgeschaltet. `src/lib/lint/__test__/admin-data-plugin.test.ts` listet auf, was sie akzeptiert und was sie ablehnt. Eine Ansicht, deren Daten noch keine Quelle haben, wird erst gebaut, wenn die Quelle existiert.
+Jede Zahl und jede Zeile, die der Adminbereich zeigt, liest eine Serverfunktion hinter `authorized(...)`: aus D1 über einen Anwendungsfall eines Moduls, für die Produkte aus Polar und für die Blogliste aus den Blog-Indizes des Builds. Eine Ansicht, deren Daten noch keine Quelle haben, wird erst gebaut, wenn die Quelle existiert.
 
 ## Verwandte Anleitungen [#related-guides]
 

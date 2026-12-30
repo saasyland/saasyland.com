@@ -225,7 +225,7 @@ const runCheck = async ({
     title: TITLE,
   }
   const gh = createScriptedExecutable({
-    answers: [{ args: ["api", "graphql"], stdout: JSON.stringify({ data: { repository: { pullRequest } } }) }, ...answers],
+    answers: [{ args: ["api", "graphql"], stdout: { data: { repository: { pullRequest } } } }, ...answers],
     name: PROGRAMS.SYSTEM.GH,
   })
 

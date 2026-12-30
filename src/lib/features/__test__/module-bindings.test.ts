@@ -76,7 +76,7 @@ describe("analyzeModule: module bindings", () => {
   it("shares the references of declarations that merge under one name", () => {
     const { bindings } = analyzeModule({
       file: "src/probe.ts",
-      source: "function f(value: string): string\nfunction f(value: unknown) {\n  return value\n}\nf(1)\n",
+      source: "function f(value: string): string\nfunction f(value: number | string) {\n  return value\n}\nf(1)\n",
     })
 
     const [signature, implementation] = bindings
@@ -112,9 +112,9 @@ describe("analyzeModule: references", () => {
       "const object = { Item: 1, Item() {} }",
       "object.Item",
       "class Box { Item = 1; Item() {} static { Item: for (;;) { if (Box) continue Item; break Item } } }",
-      "interface Shape { Item: string; Item(): void; [key: string]: unknown }",
+      "interface Shape { Item: string; Item(): void; [key: string]: number }",
       "enum Kinds { Item }",
-      "type Guard = (value: unknown) => value is string",
+      "type Guard = (value: number | string) => value is string",
       "type Pair = [Item: string]",
       "type Name = Space.Item",
       "const element = <div Item={1}><item /><svg:Item /></div>",

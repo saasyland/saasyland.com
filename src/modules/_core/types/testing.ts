@@ -2,6 +2,7 @@ import type { MessageFormatElement } from "@formatjs/icu-messageformat-parser"
 import type { models } from "@polar-sh/sdk/2026-10"
 import type { QueryClient } from "@tanstack/react-query"
 import type { AbstractIntlMessages } from "use-intl"
+import type * as zod from "zod"
 
 import type { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
@@ -29,9 +30,6 @@ export interface Testing {
     readonly key: string
     readonly machine: string
   }
-  d1Binding: {
-    readonly prepare: (query: string) => object
-  }
   endpoint: {
     method: string
     pattern: URLPattern
@@ -53,7 +51,7 @@ export interface Testing {
     readonly path: string
     readonly removeFile: (file: string) => void
     readonly tag: (name: string) => void
-    readonly writeFile: (written: { readonly file: string; readonly source: string }) => void
+    readonly writeFile: (written: { readonly file: string; readonly source: object | string }) => void
   }
   gridRow: {
     readonly age: number
@@ -63,6 +61,7 @@ export interface Testing {
     readonly role: string
     readonly team: string
   }
+  jsonObject: Readonly<Record<string, zod.core.util.JSONType>>
   licenseBuyer: {
     readonly grant: models.BenefitGrantLicenseKeysWebhook
     readonly key: string
@@ -135,7 +134,7 @@ export interface Testing {
     readonly args: readonly string[]
     readonly readsInput?: boolean
     readonly status?: number
-    readonly stdout?: string
+    readonly stdout?: object | string
   }
   scriptedExecutable: Testing["fakeExecutable"] & {
     readonly inputs: () => string[]
@@ -155,6 +154,6 @@ export interface Testing {
         readonly updatedAt: Date
       }[]
     >[]
-    readonly owned?: (userId: string) => PromiseLike<readonly unknown[]>
+    readonly owned?: (userId: string) => PromiseLike<readonly object[]>
   }
 }

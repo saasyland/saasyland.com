@@ -37,7 +37,11 @@ const coverage = zod
 
 const coverageScope = zod.object({ exclude: zod.array(zod.string()), include: zod.array(zod.string()) })
 
-const test = zod.object({ coverage: coverage.and(coverageScope), projects: zod.array(zod.unknown()) })
+const testProject = zod.object({
+  test: zod.object({ hookTimeout: zod.number().optional(), name: zod.string(), testTimeout: zod.number().optional() }),
+})
+
+const test = zod.object({ coverage: coverage.and(coverageScope), projects: zod.array(testProject) })
 
 const config = zod.object({
   fmt: zod.object({ printWidth: zod.number(), tabWidth: zod.number() }),
@@ -47,7 +51,7 @@ const config = zod.object({
 
 const contentPage = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 
-const curriculum = zod.object({ courses: zod.array(zod.unknown()) })
+const curriculum = zod.object({ courses: zod.array(zod.object({})) })
 
 const directoryArgument = zod.tuple([zod.string().min(1)])
 
@@ -59,9 +63,9 @@ const engines = zod.object({ engines: zod.object({ node: zod.string() }) })
 
 const environment = zod.enum([ENVIRONMENT.NAME.PREVIEW, ENVIRONMENT.NAME.PRODUCTION, ENVIRONMENT.NAME.TEST])
 
-const nameMatch = zod.object({ name: zod.string() })
+const exportedValue = zod.json()
 
-const namedProject = zod.object({ test: zod.object({ name: zod.string() }) })
+const nameMatch = zod.object({ name: zod.string() })
 
 const oneFile = (error: string) => zod.tuple([zod.string()], { error })
 
@@ -86,8 +90,6 @@ const pageHead = zod.object({
 const permissionEntry = zod.object({ actions: zod.string(), resource: zod.string() })
 
 const playwright = zod.object({ testDir: zod.string() })
-
-const projectWithTimeout = zod.object({ test: zod.object({ testTimeout: zod.number() }) })
 
 const publication = zod.object({ published: zod.boolean().default(true) })
 
@@ -135,13 +137,12 @@ export const buildZodSchemas = {
   docsPages,
   engines,
   environment,
+  exportedValue,
   nameMatch,
-  namedProject,
   oneFile,
   pageHead,
   permissionEntry,
   playwright,
-  projectWithTimeout,
   publication,
   quotedAction,
   radiusScale,

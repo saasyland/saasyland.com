@@ -11,7 +11,9 @@ import type { Github } from "~/src/integrations/github/github.types"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { TIME } from "~/src/modules/_core/constants/time"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
+import { cacheValue } from "~/src/lib/testing/lib/cached-value"
 import { installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/lib/testing/lib/github-app"
 import { present } from "~/src/lib/testing/lib/present"
 import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
@@ -25,10 +27,10 @@ const credentials = (): Github["appCredentials"] => {
   return parsed
 }
 
-const decodedPayload = (jwt: string): unknown => {
+const decodedPayload = (jwt: string) => {
   const [, payload = ""] = jwt.split(".")
 
-  return JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/")))
+  return testingZodSchemas.jsonText.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/")))
 }
 
 beforeEach(() => {
@@ -89,7 +91,7 @@ describe(installationToken, () => {
     expect(second).toBe(first)
     expect(fetchSpy).toHaveBeenCalledOnce()
 
-    await env.CACHE.put(GITHUB.TOKEN.CACHE_KEY, JSON.stringify({ expiresAt: Date.now(), token: first }))
+    await cacheValue({ key: GITHUB.TOKEN.CACHE_KEY, value: { expiresAt: Date.now(), token: first } })
 
     await expect(installationToken(credentials())).resolves.not.toBe(first)
   })
@@ -104,10 +106,10 @@ describe(installationToken, () => {
 
 describe("the GitHub client", () => {
   it("fails a request that GitHub refuses with its status", async () => {
-    await env.CACHE.put(
-      GITHUB.TOKEN.CACHE_KEY,
-      JSON.stringify({ expiresAt: Date.now() + TIME.MILLISECONDS_PER_HOUR, token: "ghs_revoked" }),
-    )
+    await cacheValue({
+      key: GITHUB.TOKEN.CACHE_KEY,
+      value: { expiresAt: Date.now() + TIME.MILLISECONDS_PER_HOUR, token: "ghs_revoked" },
+    })
 
     await expect(readRepositoryFile({ credentials: credentials(), path: "README.md", ref: GITHUB.MAIN_BRANCH })).rejects.toMatchObject({
       name: "GitHubRequestError",

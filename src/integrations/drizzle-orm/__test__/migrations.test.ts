@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
-import { DatabaseSync } from "node:sqlite"
+import { DatabaseSync, type SQLOutputValue } from "node:sqlite"
 import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -41,11 +41,11 @@ const statements = (file: string): string[] =>
 const schemaOf = (database: DatabaseSync) =>
   database.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY tbl_name, type, name").all()
 
-const isMirror = (entry: Record<string, unknown>): boolean => MIRROR_TABLES.has(String(entry["tbl_name"]))
+const isMirror = (entry: Record<string, SQLOutputValue>): boolean => MIRROR_TABLES.has(String(entry["tbl_name"]))
 
-const isLicenseTable = (entry: Record<string, unknown>): boolean => entry["type"] === "table" && entry["tbl_name"] === LICENSE_TABLE
+const isLicenseTable = (entry: Record<string, SQLOutputValue>): boolean => entry["type"] === "table" && entry["tbl_name"] === LICENSE_TABLE
 
-const plain = (rows: readonly Record<string, unknown>[]): Record<string, unknown>[] => rows.map((row) => ({ ...row }))
+const plain = (rows: readonly Record<string, SQLOutputValue>[]): Record<string, SQLOutputValue>[] => rows.map((row) => ({ ...row }))
 
 const columnsOf = ({ database, table }: { readonly database: DatabaseSync; readonly table: string }) =>
   plain(database.prepare("SELECT * FROM pragma_table_info(?) ORDER BY cid").all(table))
@@ -166,10 +166,10 @@ const EXISTING_CHAPTER = { id: "migrated-chapter", title: '{"en-US":"Chapter"}' 
 const EXISTING_VIDEO = { id: "migrated-video", title: "Recording" }
 const EXISTING_LESSON = { id: "migrated-lesson", slug: "first", summary: '{"en-US":"First."}', title: '{"en-US":"First"}' }
 
-const isExtendedTable = (entry: Record<string, unknown>): boolean =>
+const isExtendedTable = (entry: Record<string, SQLOutputValue>): boolean =>
   entry["type"] === "table" && EXTENDED_TABLES.has(String(entry["tbl_name"]))
 
-const isAttachmentEntry = (entry: Record<string, unknown>): boolean => entry["tbl_name"] === ATTACHMENT_TABLE
+const isAttachmentEntry = (entry: Record<string, SQLOutputValue>): boolean => entry["tbl_name"] === ATTACHMENT_TABLE
 
 const rowOf = ({ database, id, table }: { readonly database: DatabaseSync; readonly id: string; readonly table: string }) =>
   plain(database.prepare(`SELECT * FROM ${table} WHERE id = ?`).all(id))[0]
@@ -282,7 +282,7 @@ describe("the migration that adds the course content", () => {
 const WITHDRAWALS = "20261122012118_true_garia.sql"
 const WITHDRAWAL_TABLE = "withdrawal"
 
-const isWithdrawalEntry = (entry: Record<string, unknown>): boolean => entry["tbl_name"] === WITHDRAWAL_TABLE
+const isWithdrawalEntry = (entry: Record<string, SQLOutputValue>): boolean => entry["tbl_name"] === WITHDRAWAL_TABLE
 
 describe("the migration that adds the withdrawal statements", () => {
   it("creates the withdrawal table and its index, and nothing else", () => {
@@ -389,7 +389,7 @@ const ORDER_TERM_COLUMNS = [
 ] as const
 const PLACED_ORDER = { currency: "usd", id: "ord_migrated", placed: PURCHASED_AT, status: "paid", total: 4900 }
 
-const isOrderTable = (entry: Record<string, unknown>): boolean => entry["type"] === "table" && entry["tbl_name"] === ORDER_TABLE
+const isOrderTable = (entry: Record<string, SQLOutputValue>): boolean => entry["type"] === "table" && entry["tbl_name"] === ORDER_TABLE
 
 describe("the migration that copies the discount and billing country of orders", () => {
   it("adds a nullable column for the billing country and for each part of the discount to the order table, and nothing else", () => {
@@ -442,7 +442,7 @@ describe("the migration that copies the discount and billing country of orders",
 const BUSINESS_PROFILE_MIGRATION = "20261125223438_sturdy_leech.sql"
 const BUSINESS_PROFILE_TABLE = "business_profile"
 
-const isBusinessProfileEntry = (entry: Record<string, unknown>): boolean => entry["tbl_name"] === BUSINESS_PROFILE_TABLE
+const isBusinessProfileEntry = (entry: Record<string, SQLOutputValue>): boolean => entry["tbl_name"] === BUSINESS_PROFILE_TABLE
 
 describe("the migration that adds the business profile", () => {
   it("creates the business profile table and its one row, and nothing else", () => {

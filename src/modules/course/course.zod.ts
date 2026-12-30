@@ -5,6 +5,7 @@ import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
 import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
 import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { jsonZodSchemas } from "~/src/modules/_core/zod/json"
 import { localizedTextZodSchemas } from "~/src/modules/_core/zod/localized-text"
 import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
@@ -81,6 +82,8 @@ const courseDocument = zod.strictObject({
   version: zod.literal(COURSE.DOCUMENT.VERSION, { error: "documentVersion" }),
 })
 
+const courseDocumentText = jsonZodSchemas.text(COURSE.DOCUMENT_INVALID.message).pipe(courseDocument)
+
 const coverImage = fieldsZodSchemas.requiredFile.max(COURSE.LIMITS.coverMaxMegabytes * FILE_SIZE.BYTES_PER_MEGABYTE, {
   error: "coverTooLarge",
 })
@@ -155,6 +158,7 @@ const reorderCurriculum = courseIdInput.extend({ chapters: zod.array(curriculumC
 export const courseZodSchemas = {
   courseCoverSource,
   courseDocument,
+  courseDocumentText,
   courseForm,
   courseIdInput,
   createCourse,

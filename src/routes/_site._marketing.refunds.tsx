@@ -37,7 +37,6 @@ const RefundsPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site/_marketing/refunds")({
   component: RefundsPage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.REFUNDS },

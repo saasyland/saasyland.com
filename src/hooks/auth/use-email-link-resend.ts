@@ -28,7 +28,7 @@ export const useEmailLinkResend = <Input extends Pick<User["select"], "email">>(
 
   const { remainingSeconds, start } = useCountdown()
 
-  const resend = useMutation({
+  const { isPending, mutate } = useMutation({
     ...link,
 
     onError: (error) => {
@@ -41,8 +41,6 @@ export const useEmailLinkResend = <Input extends Pick<User["select"], "email">>(
       start(VERIFICATION.RESEND.COOLDOWN_SECONDS)
     },
   })
-
-  const { isPending, mutate } = resend
 
   const send = (input: Input): void => {
     if (isPending || remainingSeconds > 0) {

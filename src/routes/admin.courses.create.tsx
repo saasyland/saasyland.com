@@ -26,7 +26,6 @@ const CourseCreatePage = (): JSX.Element => {
 export const Route = createFileRoute("/admin/courses/create")({
   beforeLoad: requirePermission({ course: ["create"] }),
   component: CourseCreatePage,
-
   head: pageHead,
   pendingComponent: AdminCourseCreatePending,
   staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.CREATE },

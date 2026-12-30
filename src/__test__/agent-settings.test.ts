@@ -1,14 +1,16 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
+
+import { readJson } from "~/src/lib/programs/read-json"
 
 const SETTINGS_FILE = ".claude/settings.json"
 const HOOK_SCRIPT = /^bun "\$CLAUDE_PROJECT_DIR\/(?<path>[^"]+)"(?: \/dev\/stdin)?$/u
 const CARVE_OUT = "Read(!"
 const ENV_FILES = "Read(.env*)"
 
-const SETTINGS = repositoryZodSchemas.agentSettings.parse(JSON.parse(readFileSync(SETTINGS_FILE, "utf8")))
+const SETTINGS = readJson({ path: SETTINGS_FILE, schema: repositoryZodSchemas.agentSettings })
 
 const hookScript = (command: string): string => repositoryZodSchemas.listedPath.parse(HOOK_SCRIPT.exec(command)?.groups).path
 

@@ -5,8 +5,9 @@ const WORKSPACES: readonly string[] = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX]
 
 const PATH_PARAM = "$"
 
-export const isWorkspaceRoute = (routeId: string): boolean =>
-  WORKSPACES.some((workspace) => isUnderPath({ parent: workspace, path: routeId }))
+export const workspaceOfPath = (path: string): string | undefined => WORKSPACES.find((parent) => isUnderPath({ parent, path }))
+
+export const isWorkspaceRoute = (routeId: string): boolean => Boolean(workspaceOfPath(routeId))
 
 export const isWorkspacePage = ({
   route: { fullPath },

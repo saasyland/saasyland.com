@@ -19,6 +19,7 @@ import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-cou
 import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
 import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { present } from "~/src/lib/testing/lib/present"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
@@ -245,13 +246,14 @@ describe("cover files of removed courses", () => {
     const { cover } = await upload()
     const exported = await executeMutation({ options: exportCoursesMutation, variables: { courseId: IDS.TUTORIAL } })
 
-    const read = readCourseDocument(JSON.stringify(exported))
+    const file = jsonFileText(exported)
+    const read = readCourseDocument(file)
     assert(read.outcome === COURSE.IMPORT.VALID, "The exported file does not read back")
 
     const plan = await planCourseImport({ document: read.document, removeMissing: true })
     await applyCourseImport(plan)
 
-    expect(JSON.stringify(exported)).not.toContain("cover")
+    expect(file).not.toContain("cover")
     expect(plan.objectKeys).toStrictEqual(coverObjectKeys(present(cover)))
     await expect(storedTexts(present(cover))).resolves.toStrictEqual(GONE)
   })

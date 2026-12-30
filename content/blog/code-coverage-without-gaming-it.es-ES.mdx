@@ -6,7 +6,7 @@ metaDescription: "Mantén la cobertura de código al máximo sin hacer trampas: 
 excerpt: "Un control de cobertura que no admite ninguna línea sin probar es fácil de cumplir y fácil de falsear, y los agentes de IA encuentran todos los caminos para rodearlo. Esta guía muestra cómo convertir cada línea sin probar en una decisión: eliminar la rama que no puede ejecutarse, probar la que sí puede, cerrar las vías de escape y verificar que las pruebas comprueban algo, con los rechazos, los incidentes y un sondeo de mutaciones de saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-30
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Filas de cuadrados grises cruzan una línea cian y salen de ella en blanco; en una fila, un cuadrado tachado se detiene antes de la línea, y esa fila continúa con un cuadrado menos, sin ningún hueco."
 tags:
@@ -160,7 +160,7 @@ Todas las herramientas de cobertura permiten que un comentario saque código del
 
 Nuestro repositorio prohíbe los comentarios, salvo una sola línea que enlaza al lugar donde está el motivo, y la comprobación de comentarios ya señalaba cualquier directiva `oxlint-disable`, `eslint-disable` o `@ts-` aunque terminara en un enlace. Mientras escribíamos este artículo probamos la vía evidente para rodearla, y funcionó: `// v8 ignore next https://vitest.dev/guide/coverage` son tres palabras y un enlace, así que pasaba tanto la regla de lint como `bun run check:comments`, y Vitest lo obedecía. En un archivo de sondeo, el `if` que venía después desapareció del informe, mientras que un valor de reserva con `??` sin comentario, más abajo en el mismo archivo, seguía apareciendo como rama sin cubrir. Ningún agente había usado todavía esa vía. La pull request que publica este artículo la cierra: el patrón que reconoce las directivas encuentra ahora las indicaciones de cobertura en cualquier parte de un comentario.
 
-```ts title="src/lib/lint/code-style-plugin.ts"
+```ts title="src/lib/checks/check-comments.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -236,7 +236,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 
 ### Haz que falle la forma que las esconde
 
-Eliminar las ramas de una en una no impide la siguiente. El 23 de noviembre, la #327 añadió una regla de lint, `code-style/no-undefined-branch`, que hace fallar un ternario con una rama `undefined` o `null` y un `return undefined`, las formas que más a menudo llevan una rama que nadie necesita. Medida sobre `main` ese día, señaló 210 sitios en el código que pasa por el linter. Una serie de pull requests los fue recorriendo carpeta a carpeta, revisando cada eliminación como un cambio de diseño y no como un buscar y reemplazar, hasta que la regla se cumplió en todas partes. Muchos de los 210 no eran inalcanzables en absoluto: arrastraban un valor ausente a través de varias funciones antes de que nada decidiera qué significaba, como hacía el precio de la mejora. La regla trasladó esa decisión al sitio donde se produce el valor, que es también donde una prueba puede producirlo. El 25 de noviembre, la #389 quitó las últimas carpetas de la lista de pendientes de la regla, que ahora se cumple en todo el repositorio.
+Eliminar las ramas de una en una no impide la siguiente. El 23 de noviembre, la #327 añadió una regla de lint que hace fallar un ternario con una rama `undefined` o `null` y un `return undefined`, las formas que más a menudo llevan una rama que nadie necesita. Medida sobre `main` ese día, señaló 210 sitios en el código que pasa por el linter. Una serie de pull requests los fue recorriendo carpeta a carpeta, revisando cada eliminación como un cambio de diseño y no como un buscar y reemplazar, hasta que la regla se cumplió en todas partes. Muchos de los 210 no eran inalcanzables en absoluto: arrastraban un valor ausente a través de varias funciones antes de que nada decidiera qué significaba, como hacía el precio de la mejora. La regla trasladó esa decisión al sitio donde se produce el valor, que es también donde una prueba puede producirlo. El 25 de noviembre, la #389 quitó las últimas carpetas de la lista de pendientes de la regla, que ahora se cumple en todo el repositorio.
 
 ### La cobertura no encuentra código muerto
 

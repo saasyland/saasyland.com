@@ -1,18 +1,11 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { runCf } from "~/src/integrations/cloudflare-workers/workers.cli"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
-import { createFakeExecutable } from "~/src/lib/testing/lib/fake-executable"
-
-const useVp = (source: string) => {
-  const fake = createFakeExecutable({ name: "vp", source })
-  vi.stubEnv(PROGRAMS.VARIABLE.VP, fake.path)
-
-  return fake
-}
+import { stubProgram } from "~/src/lib/testing/lib/scripted-executable"
 
 describe(runCf, () => {
   it.each([
@@ -21,7 +14,7 @@ describe(runCf, () => {
     { environment: ENVIRONMENT.NAME.PREVIEW, state: [] },
     { environment: ENVIRONMENT.NAME.PRODUCTION, state: [] },
   ])("runs cf through Vite+ on the resources of $environment and answers with what it prints", async ({ environment, state }) => {
-    const vp = useVp('process.stdout.write("printed")')
+    const vp = stubProgram({ answer: { stdout: "printed" }, variable: PROGRAMS.VARIABLE.VP })
 
     await expect(
       runCf({ command: ["r2", "objects", "list"], environment, options: ["--bucket-name", "media"], stdout: PROGRAMS.OUTPUT.CAPTURE }),
@@ -30,7 +23,7 @@ describe(runCf, () => {
   })
 
   it("names the command, the environment and the sign-in step when cf fails", async () => {
-    useVp("process.exit(1)")
+    stubProgram({ answer: { status: PROGRAMS.EXIT_CODE.FAILURE }, variable: PROGRAMS.VARIABLE.VP })
 
     await expect(
       runCf({ command: ["d1", "raw", "id"], environment: ENVIRONMENT.NAME.PREVIEW, options: ["--batch", "[]"] }),

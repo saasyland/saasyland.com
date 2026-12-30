@@ -13,6 +13,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { TIME } from "~/src/modules/_core/constants/time"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
@@ -327,7 +328,7 @@ describe("repeated sign-up of an existing account", () => {
       vi.mocked(getRequest).mockReturnValue(request)
       const response = await auth.handler(request)
       await flushWaitUntil()
-      const json: unknown = await response.json()
+      const json = await response.json<Testing["jsonObject"]>()
 
       return { json, setCookie: response.headers.get("set-cookie"), status: response.status }
     }

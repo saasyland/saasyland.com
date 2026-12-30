@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { type Query, eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/sqlite-proxy"
 import { globSync, readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
@@ -32,7 +32,7 @@ const migratedDatabase = () => {
   const client = new DatabaseSync(":memory:")
   client.exec(MIGRATIONS)
 
-  const answer = ({ params, sql }: { readonly params: readonly unknown[]; readonly sql: string }) => {
+  const answer = ({ params, sql }: Pick<Query, "params" | "sql">) => {
     const statement = client.prepare(sql)
     statement.setReturnArrays(true)
 

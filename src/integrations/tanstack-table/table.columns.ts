@@ -170,20 +170,22 @@ export const reorderColumn = <TData extends Table["row"]>({
   return directionOf({ columnId: column.id, ids: pinning[pinned], targetId: target.id })
 }
 
-export const exportValueOf = <TData extends Table["row"]>({
+const exportValueOf = <TData extends Table["row"]>({
   column,
+  index,
   row,
-  value,
 }: {
   readonly column: Table<TData>["column"]
+  readonly index: number
   readonly row: TData
-  readonly value: unknown
 }): string => {
   const exported = column.columnDef.meta?.export
 
   if (exported) {
     return exported(row)
   }
+
+  const value = column.accessorFn?.(row, index)
 
   if (value instanceof Date) {
     return value.toISOString()
@@ -203,6 +205,6 @@ export const csvOfRows = <TData extends Table["row"]>({
 
   return csvOf([
     columns.map((column) => columnLabel(column)),
-    ...rows.map((row, index) => columns.map((column) => exportValueOf({ column, row, value: column.accessorFn?.(row, index) }))),
+    ...rows.map((row, index) => columns.map((column) => exportValueOf({ column, index, row }))),
   ])
 }

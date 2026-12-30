@@ -12,7 +12,7 @@ const refreshAfterLastChange = async (client: QueryClient): Promise<void> => {
   }
 }
 
-export const courseEditorMutation = <TData, TVariables, TOnMutateResult = unknown>({
+export const courseEditorMutation = <TData, TVariables, TOnMutateResult>({
   applySaved,
   onError,
   onSuccess,

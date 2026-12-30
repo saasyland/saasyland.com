@@ -13,7 +13,7 @@ const PADDING_SEQUENCE = [96, 128, 112, 96]
 const EDITED_SHARE = 0.5
 
 export const alignmentAt = (frame: number): Alignment =>
-  ALIGNMENT_SEQUENCE[Math.min(ALIGNMENT_SEQUENCE.length - 1, Math.floor(frame / CYCLE))]
+  ALIGNMENT_SEQUENCE[Math.min(ALIGNMENT_SEQUENCE.length - 1, Math.floor(frame / CYCLE))] ?? "left"
 
 export const paddingAt = (frame: number): number =>
   Math.round(

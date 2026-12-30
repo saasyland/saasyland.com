@@ -22,7 +22,7 @@ const VENDOR = "resend"
 const LOCALES = [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE] as const
 const READ_FIRST_PAGE = `${FUMADOCS.DOCS.DIRECTORY}/guides/local-debugging.${I18N.DEFAULT_LOCALE}.mdx`
 const REFERENCE = "tests.md"
-const LINT_RULE = "code-style/no-comments"
+const LINT_RULE = "eslint-js/no-restricted-syntax"
 const CHECK = "Human review label"
 const FILE = `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${AGENT_FILES.SKILL.FILE}`
 const DESCRIPTION = "Fixes a bug at its cause. Use when something is broken."
@@ -117,12 +117,12 @@ describe(ownSkillProblems, () => {
   })
 
   it("names sections out of order and a section the shape does not have", () => {
-    const sections = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n\n## ${AGENT_FILES.SKILL.SECTION.NOT_COVERED_BY_CHECKS}\n`
-    const unknown = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n\n## ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${AGENT_FILES.SKILL.SECTION.NOT_COVERED_BY_CHECKS}\n\n## Gotchas\n`
+    const outOfOrder = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n\n## ${AGENT_FILES.SKILL.SECTION.NOT_COVERED_BY_CHECKS}\n`
+    const extraSection = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n\n## ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${AGENT_FILES.SKILL.SECTION.NOT_COVERED_BY_CHECKS}\n\n## Gotchas\n`
     const problem = `${FILE} must have the sections ${AGENT_FILES.SKILL.REQUIRED_SECTIONS.join(", ")}, and only the sections ${AGENT_FILES.SKILL.SECTIONS.join(", ")}, in that order`
 
-    expect(problemsOf({ references: [], source: sections })).toStrictEqual([problem])
-    expect(problemsOf({ references: [], source: unknown })).toStrictEqual([problem])
+    expect(problemsOf({ references: [], source: outOfOrder })).toStrictEqual([problem])
+    expect(problemsOf({ references: [], source: extraSection })).toStrictEqual([problem])
   })
 
   it("names a linked reference the skill lacks, a reference it does not link, and a nested folder", () => {
@@ -150,10 +150,10 @@ describe(ownSkillProblems, () => {
 
   it("names a lint rule the configuration lacks and a check no workflow runs, in the skill and its references", () => {
     const body = ` Keep \`${LINT_RULE}\` and \`src/lib\` passing, then wait for the \`${CHECK}\` check and the \`Missing job\` check.`
-    const references = [{ isFile: true, name: REFERENCE, source: "Fix `radius/no-off-scale` first." }]
+    const references = [{ isFile: true, name: REFERENCE, source: "Fix `react/no-rounded` first." }]
 
     expect(problemsOf({ references, source: skillSource(body) })).toStrictEqual([
-      `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/${REFERENCE} names the lint rule radius/no-off-scale, which the lint configuration does not have`,
+      `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/${REFERENCE} names the lint rule react/no-rounded, which the lint configuration does not have`,
       `${FILE} names the Missing job check, which no workflow runs`,
     ])
   })

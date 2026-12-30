@@ -40,18 +40,18 @@ describe("the tier prices a page carries", () => {
     tiers: { core: { regional: 174, regular: 249 } },
   }
 
+  const written = JSON.stringify(prices)
+
   it("reads the stamp the Worker writes", () => {
-    expect(parseTierPrices(JSON.stringify(prices))).toStrictEqual(prices)
+    expect(parseTierPrices(written)).toStrictEqual(prices)
   })
 
-  it.each([
-    "",
-    "{",
-    JSON.stringify({ ...prices, currency: "dollars" }),
-    JSON.stringify({ ...prices, tiers: { enterprise: { regular: 1 } } }),
-  ])("ignores a stamp it cannot trust: %j", (stamp) => {
-    expect(parseTierPrices(stamp)).toBeUndefined()
-  })
+  it.each(["", "{", written.replace(DEFAULT_CURRENCY.CODE, "dollars"), written.replace(LICENSE.TIER.CORE, "enterprise")])(
+    "ignores a stamp it cannot trust: %j",
+    (stamp) => {
+      expect(parseTierPrices(stamp)).toBeUndefined()
+    },
+  )
 
   it("counts the whole hours a price buys at the illustrative rate", () => {
     expect(priceInHours(LICENSE.ILLUSTRATIVE_HOURLY_RATE)).toBe(1)

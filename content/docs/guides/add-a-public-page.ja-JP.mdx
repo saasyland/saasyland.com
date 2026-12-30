@@ -40,7 +40,6 @@ metaTitle: "すべての言語で公開ページを追加する手順"
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },

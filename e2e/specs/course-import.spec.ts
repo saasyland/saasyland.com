@@ -1,11 +1,12 @@
 import type { Page } from "@playwright/test"
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { COURSE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
+
+import { readJson } from "~/src/lib/programs/read-json"
 
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { courseRow, openCatalogueOrder } from "~/e2e/fixtures/course-admin"
@@ -16,7 +17,7 @@ import { ROUTES } from "~/src/routes"
 const PLAN_TITLE = "Importing this file will make these changes:"
 const NO_CHANGES = "Nothing to import: the courses here already match the file."
 
-const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE.CURRICULUM_FILE, "utf8")))
+const curriculum = readJson({ path: COURSE.CURRICULUM_FILE, schema: courseZodSchemas.courseDocument })
 const [firstCourse] = curriculum.courses
 const DELETE_CURRICULUM = `Delete ${curriculum.courses.length} courses`
 

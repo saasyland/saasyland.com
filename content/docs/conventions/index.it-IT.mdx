@@ -33,7 +33,7 @@ La funzionalità dei corsi è la forma di riferimento da copiare. Comprende un m
 Violarne una basta a far rifiutare una modifica, qualunque altra cosa faccia bene.
 
 1. Nessun commento, a meno che non serva davvero, e in quel caso solo un link su una riga al punto in cui si trova la motivazione: una pagina della documentazione, il README, la roadmap o una issue a monte. Vedi [Stile del codice](/docs/conventions/code-style#comments).
-2. Nessun `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, cast con `as` o `any` per aggirare una regola. Correggi la causa.
+2. Nessun `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, cast con `as` o `any` per aggirare una regola. Correggi la causa. `unknown` indica solo ciò che è stato lanciato, perché JavaScript può lanciare qualsiasi cosa.
 3. Nessun ternario su più righe, nessun `?? undefined` e nessun confronto con `null` o `undefined`. Fuori dai test e da `src/lib/testing`, `null` compare solo dove lo impone un’API, come in un ref DOM di React (`useRef<HTMLElement>(null)`). Vedi [Stile del codice](/docs/conventions/code-style). Un errore è un `Result` di `src/lib/errors/result.ts`, mai un `try`, un `.catch()` o uno `switch`. Vedi [Errori e risultati](/docs/conventions/errors).
 4. Stati, tipologie, piani, ruoli e gli altri valori di dominio sono costanti con un nome, mai letterali stringa ripetuti, anche nei test. I test dello schema sono l’unico posto in cui un valore memorizzato si scrive per esteso. Vedi [Test](/docs/conventions/testing).
 5. Una cartella in `src/modules` esiste solo per una tabella del database. Vedi [Moduli](/docs/conventions/modules).

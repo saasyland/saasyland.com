@@ -12,7 +12,7 @@ const CYCLE = 1.2 * FPS + 0.13 * FPS
 export const sampleAt = (frame: number): { elapsed: number; locale: I18n["locale"] } => {
   const index = Math.min(SAMPLED_LOCALES.length - 1, Math.floor(frame / CYCLE))
 
-  return { elapsed: frame - index * CYCLE, locale: SAMPLED_LOCALES[index] }
+  return { elapsed: frame - index * CYCLE, locale: SAMPLED_LOCALES[index] ?? I18N.DEFAULT_LOCALE }
 }
 
 export const formatSample = (locale: I18n["locale"]): { date: string; language: string; number: string } => ({

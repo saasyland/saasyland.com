@@ -69,7 +69,7 @@ const renderWithLicense = ({
   })
 
 beforeEach(() => {
-  vi.mocked(triggerConfetti).mockReturnValue()
+  vi.mocked(triggerConfetti).mockReturnValue(vi.fn<() => void>())
 })
 
 describe("returning from checkout", () => {

@@ -2,6 +2,7 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { TEST_WORKER_KIND } from "~/e2e/data/worker"
 import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
 export const NEWSLETTER_TEST_WORKER = [
   {
@@ -9,8 +10,8 @@ export const NEWSLETTER_TEST_WORKER = [
     path: "/__test/newsletter",
 
     respond: async ({ env, url }) => {
-      const email = url.searchParams.get("email") ?? ""
-      if (email.endsWith("@example.test")) {
+      const email = e2eZodSchemas.testEmail.safeParse(url.searchParams.get("email")).data
+      if (email) {
         const subscriber = await env.DB.prepare(
           "SELECT locale, source, status, unsubscribe_token AS unsubscribeToken, unsubscribed_at AS unsubscribedAt FROM newsletter_subscriber WHERE email = ?",
         )

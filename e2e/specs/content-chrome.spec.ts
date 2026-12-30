@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 import { uiTranslations } from "fumadocs-ui/i18n"
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { setTimeout as delay } from "node:timers/promises"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -11,11 +11,16 @@ import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
+import { readJson } from "~/src/lib/programs/read-json"
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
+import { messageEntries } from "~/src/lib/translations/message-entries"
+
 import { TEST_COURSE, TEST_QUALITY_CHAPTER } from "~/e2e/data/courses"
 import { DESKTOP_VIEWPORT, LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { boxOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { pageRecord } from "~/e2e/fixtures/page-record"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
 import { APP_NAME } from "~/src/presentation/branding"
@@ -85,23 +90,11 @@ const TAGS_BLOCK = /^tags:\n(?<block>(?: {2}- .+\n)+)/mu
 const TAG_ITEM = /^ {2}- /u
 const TITLE_LINE = /^title: "(?<title>.+)"$/mu
 
-const readMessages = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): unknown =>
-  JSON.parse(readFileSync(`messages/${locale}/${namespace}.json`, "utf8"))
-
-const valuesOf = (messages: unknown): string[] => {
-  if (typeof messages === "string") {
-    return [messages]
-  }
-
-  return Object.values(e2eZodSchemas.messageTree.parse(messages)).flatMap((nested) => valuesOf(nested))
-}
+const messageFile = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): string =>
+  `messages/${locale}/${namespace}.json`
 
 const ownMessages = (locale: I18n["locale"]): Set<string> =>
-  new Set(
-    readdirSync(`messages/${locale}`)
-      .filter((file) => file.endsWith(".json"))
-      .flatMap((file) => valuesOf(readMessages({ locale, namespace: file.replace(/\.json$/u, "") }))),
-  )
+  new Set(messageEntries(loadLocaleMessages({ locale })).map(([, message]) => message))
 
 const fumadocsEnglishIn = ({ name, role }: { readonly name: string; readonly role: string }): string[] =>
   FUMADOCS_ENGLISH.filter((english) => name === english || (role === "button" && name.startsWith(`${english} `)))
@@ -288,7 +281,10 @@ for (const locale of LOCALES) {
           expect(await untranslatedFumadocsNames({ locale, page }), path).toEqual([])
         }
 
-        const { label } = e2eZodSchemas.sonnerMessages.parse(readMessages({ locale, namespace: NAMESPACES.COMPONENTS.SHADCN.SONNER }))
+        const { label } = readJson({
+          path: messageFile({ locale, namespace: NAMESPACES.COMPONENTS.SHADCN.SONNER }),
+          schema: e2eZodSchemas.sonnerMessages,
+        })
         await expect(page.getByRole("region", { name: `${label} ${SONNER_HOTKEY}` })).toHaveCount(1)
       })
     }
@@ -297,9 +293,10 @@ for (const locale of LOCALES) {
       browserName,
       page,
     }) => {
-      const { skipToContent } = e2eZodSchemas.siteNavigationMessages.parse(
-        readMessages({ locale, namespace: NAMESPACES.COMPONENTS.CUSTOM.NAVIGATION }),
-      )
+      const { skipToContent } = readJson({
+        path: messageFile({ locale, namespace: NAMESPACES.COMPONENTS.CUSTOM.NAVIGATION }),
+        schema: e2eZodSchemas.siteNavigationMessages,
+      })
       for (const { contentId, path } of SKIP_LINK_PAGES) {
         await visit({ page, path: localizePathname({ locale, pathname: path }) })
         const missing = await page
@@ -330,7 +327,7 @@ for (const locale of LOCALES) {
     })
 
     test(`show ${locale} blog tags in the page's language`, async ({ page }) => {
-      const { tags } = e2eZodSchemas.blogMessages.parse(readMessages({ locale, namespace: NAMESPACES.PAGES.BLOG }))
+      const { tags } = readJson({ path: messageFile({ locale, namespace: NAMESPACES.PAGES.BLOG }), schema: e2eZodSchemas.blogMessages })
       const labels = tagsOf({ locale, slug: TAGGED_POST }).map((tag) => tags[tag])
       expect(labels.length).toBeGreaterThan(0)
       const search = new URLSearchParams({ q: titleOf({ locale, slug: TAGGED_POST }) })
@@ -374,7 +371,7 @@ test.describe("a docs page while it hydrates", () => {
         await visit({ page, path })
         await waitForHydration(page.locator(DOCS_ARTICLE))
 
-        expect(await page.evaluate((removed): unknown => Reflect.get(globalThis, removed), REMOVED_CONTENT)).toEqual([])
+        expect(await pageRecord({ key: REMOVED_CONTENT, page, schema: e2eZodSchemas.texts })).toEqual([])
         expect(await page.evaluate((server) => Reflect.get(globalThis, server) === document.querySelector("main"), SERVER_CONTENT)).toBe(
           true,
         )
@@ -388,12 +385,14 @@ test.describe("docs on a wide screen", () => {
     test(`give the docs the site's frame, line the sidebar and the table of contents up with the header, and fill the space between them with a readable article at ${viewport.width} px`, async ({
       page,
     }) => {
-      const { sidebar } = e2eZodSchemas.fumadocsMessages.parse(
-        readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }),
-      )
-      const { getStarted } = e2eZodSchemas.siteNavigationMessages.parse(
-        readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.COMPONENTS.CUSTOM.NAVIGATION }),
-      )
+      const { sidebar } = readJson({
+        path: messageFile({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }),
+        schema: e2eZodSchemas.fumadocsMessages,
+      })
+      const { getStarted } = readJson({
+        path: messageFile({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.COMPONENTS.CUSTOM.NAVIGATION }),
+        schema: e2eZodSchemas.siteNavigationMessages,
+      })
       await page.setViewportSize(viewport)
       await visit({ page, path: DOCS_PAGE })
       const banner = page.getByRole("banner")
@@ -444,10 +443,14 @@ test.describe("docs on a phone", () => {
   })
 
   test("keep the site header and one docs bar on screen, with one button for the docs navigation", async ({ page }) => {
-    const { sidebar } = e2eZodSchemas.fumadocsMessages.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }))
-    const { header } = e2eZodSchemas.contentNavigationMessages.parse(
-      readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.NAVIGATION.CONTENT }),
-    )
+    const { sidebar } = readJson({
+      path: messageFile({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }),
+      schema: e2eZodSchemas.fumadocsMessages,
+    })
+    const { header } = readJson({
+      path: messageFile({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.NAVIGATION.CONTENT }),
+      schema: e2eZodSchemas.contentNavigationMessages,
+    })
     await visit({ page, path: DOCS_PAGE })
     await page.locator(`#${ELEMENT_IDS.DOCS_CONTENT} h2`).nth(1).scrollIntoViewIfNeeded()
     const banner = await boxOf(page.getByRole("banner"))
@@ -461,7 +464,10 @@ test.describe("docs on a phone", () => {
   })
 
   test("build the docs menu only while it is open", async ({ page }) => {
-    const { sidebar } = e2eZodSchemas.fumadocsMessages.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }))
+    const { sidebar } = readJson({
+      path: messageFile({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }),
+      schema: e2eZodSchemas.fumadocsMessages,
+    })
     await visit({ page, path: DOCS_PAGE })
     await expect(page.locator(DOCS_SIDEBAR)).toHaveCount(0)
     await expect(page.locator(`#${DOCS_MENU}`)).toHaveCount(0)

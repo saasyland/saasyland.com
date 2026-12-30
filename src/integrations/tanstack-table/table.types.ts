@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import type { UseQueryOptions } from "@tanstack/react-query"
-import type { Column, ColumnDef, ReactTable, SortingState } from "@tanstack/react-table"
+import type { Column, ColumnDef, ColumnFilter, ReactTable, SortingState } from "@tanstack/react-table"
 import type * as zod from "zod"
 
 import type { TABLE } from "~/src/integrations/tanstack-table/table.constants"
@@ -38,7 +38,7 @@ export interface Table<TData extends { readonly id: string } = { readonly id: st
     readonly emptyDescription?: string
     readonly id: string
     readonly label: string
-    readonly onReorder?: (move: Table<TData>["move"]) => Promise<unknown>
+    readonly onReorder?: (move: Table<TData>["move"]) => Promise<void>
     readonly query?: Table<TData>["query"]
     readonly search?: string
     readonly selectable?: boolean
@@ -47,7 +47,7 @@ export interface Table<TData extends { readonly id: string } = { readonly id: st
   preferences: zod.infer<typeof tableZodSchemas.preferences>
   query: (request: Table["request"]) => Pick<UseQueryOptions<Table<TData>["page"]>, "queryFn" | "queryKey">
   request: {
-    readonly filters: Readonly<Record<string, unknown>>
+    readonly filters: Readonly<Record<string, ColumnFilter["value"]>>
     readonly pageIndex: number
     readonly pageSize: number
     readonly search?: string

@@ -13,25 +13,21 @@ const POLISH_SUPPORT = "„Wspierane” is „wspierać”, which Polish copy ne
 
 const glossaryRepository = ({ german, polish }: { german: string; polish: string }): string =>
   createContentDirectory({
-    "content/courses/basics.json": JSON.stringify(
-      {
-        title: {
-          [I18N.SUPPORTED_LOCALE.DE_DE]: `Jede ${german}`,
-          [I18N.SUPPORTED_LOCALE.EN_US]: "Every tier",
-          [I18N.SUPPORTED_LOCALE.PL_PL]: polish,
-        },
+    "content/courses/basics.json": {
+      title: {
+        [I18N.SUPPORTED_LOCALE.DE_DE]: `Jede ${german}`,
+        [I18N.SUPPORTED_LOCALE.EN_US]: "Every tier",
+        [I18N.SUPPORTED_LOCALE.PL_PL]: polish,
       },
-      undefined,
-      2,
-    ),
+    },
     "content/docs/guide.de-DE.mdx": "---\ntitle: Handbuch\n---\n\nDas Handbuch.\n",
     "content/docs/guide.en-US.mdx": "---\ntitle: Stufe\n---\n\nWspierane Stufe.\n",
     "content/docs/guide.pl-PL.mdx": `---\ntitle: ${polish}\n---\n\nPoradnik.\n`,
-    "content/docs/meta.pl-PL.json": JSON.stringify({ pages: ["guide"], title: polish }, undefined, 2),
-    "messages/de-DE/pages.landing.json": JSON.stringify({ title: `Jede ${german}` }, undefined, 2),
-    "messages/en-US/pages.landing.json": JSON.stringify({ title: "Wspierane Stufe" }, undefined, 2),
+    "content/docs/meta.pl-PL.json": { pages: ["guide"], title: polish },
+    "messages/de-DE/pages.landing.json": { title: `Jede ${german}` },
+    "messages/en-US/pages.landing.json": { title: "Wspierane Stufe" },
     "messages/pl-PL/notes.txt": "Wspierane",
-    "messages/pl-PL/pages.docs.json": JSON.stringify({ title: polish }, undefined, 2),
+    "messages/pl-PL/pages.docs.json": { title: polish },
   })
 
 describe(checkGlossary, () => {

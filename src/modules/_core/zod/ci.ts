@@ -87,6 +87,8 @@ const publishReleaseArguments = zod.tuple([zod.string().min(1), zod.string().reg
 
 const queueBranch = zod.object({ pullRequest: zod.string() })
 
+const behindBy = zod.int()
+
 const reference = zod.object({ object: zod.object({ sha: commitHash }) })
 
 const repositoryName = zod.string().regex(/^[\w.-]+\/[\w.-]+$/u)
@@ -177,6 +179,7 @@ const verifyPullRequestTemplateResponse = zod.object({ data: zod.object({ reposi
 const writeJourneySummaryArguments = zod.tuple([zod.string().min(1)])
 
 export const ciZodSchemas = {
+  behindBy,
   checkRun,
   checkRuns,
   commitHash,

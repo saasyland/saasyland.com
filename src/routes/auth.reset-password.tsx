@@ -37,7 +37,6 @@ export const Route = createFileRoute("/auth/reset-password")({
     token: searchParamsZodSchemas.text(),
   }),
   component: ResetPasswordPage,
-
   head: pageHead,
   pendingComponent: ResetPasswordPending,
   staticData: { namespace: NAMESPACES.PAGES.AUTH.RESET_PASSWORD },

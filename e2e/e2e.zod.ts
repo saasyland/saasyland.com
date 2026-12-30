@@ -149,14 +149,14 @@ const breadcrumb = zod.object({
 
 const checkout = zod.object({
   allow_discount_codes: zod.boolean(),
-  custom_field_data: zod.record(zod.string(), zod.unknown()),
-  customer_email: zod.string(),
+  custom_field_data: zod.record(zod.string(), zod.json()),
+  customer_email: zod.email(),
   discount_id: zod.string().nullable(),
   embed_origin: zod.string().nullable(),
   external_customer_id: zod.string(),
   id: zod.string(),
   locale: zod.string(),
-  metadata: zod.record(zod.string(), zod.unknown()),
+  metadata: zod.record(zod.string(), zod.json()),
   product_id: zod.string(),
   return_url: zod.string(),
   total_amount: zod.int(),
@@ -211,9 +211,9 @@ const courseNode = zod.object({
 
 const createDialog = zod.object({ title: zod.string() })
 
-const currentSession = zod.object({ user: zod.object({ email: zod.string() }) }).nullable()
+const currentSession = zod.object({ user: zod.object({ email: zod.email() }) }).nullable()
 
-const customer = zod.object({ email: zod.string() })
+const customer = zod.object({ email: zod.email() })
 
 const datedCount = zod.object({ dated: zod.number() })
 
@@ -254,8 +254,6 @@ const manifestIcon = zod.object({ sizes: zod.string(), src: zod.string(), type: 
 
 const manifest = zod.object({ icons: zod.array(manifestIcon).nonempty() })
 
-const messageTree = zod.record(zod.string(), zod.unknown())
-
 const orderReference = zod.object({ reference: zod.string() })
 
 const originForm = zod.string().regex(/^\/(?!\/)/u)
@@ -292,7 +290,7 @@ const productOffer = zod.object({
 
 const pullRequest = zod.object({ number: zod.number(), title: zod.string() })
 
-const record = zod.record(zod.string(), zod.unknown())
+const record = zod.record(zod.string(), zod.json())
 
 const refundedPurchase = payment.extend({ orderRefunded: signedWebhook })
 
@@ -345,7 +343,7 @@ const soldProduct = zod.object({ product: zod.string() })
 
 const sonnerMessages = zod.object({ label: zod.string() })
 
-const structuredDataGraph = zod.object({ "@graph": zod.array(zod.unknown()) })
+const structuredDataGraph = zod.object({ "@graph": zod.array(record) })
 
 const subject = zod.object({ subject: zod.string() })
 
@@ -376,6 +374,10 @@ const turnedOn = zod.object({ enabled: zod.literal(1) })
 const usersMessages = zod.object({ actions: zod.object({ addUser: zod.string(), createDialog }) })
 
 const webPage = zod.object({ "@type": zod.literal("WebPage"), url: zod.string() })
+
+const text = zod.string()
+
+const texts = zod.array(text)
 
 export const e2eZodSchemas = {
   address,
@@ -418,7 +420,6 @@ export const e2eZodSchemas = {
   licenseKeyGrant,
   listening,
   manifest,
-  messageTree,
   orderDispute,
   orderReference,
   orderRefund,
@@ -455,6 +456,8 @@ export const e2eZodSchemas = {
   testPolar,
   testPurchase,
   testVariables,
+  text,
+  texts,
   tierPurchase,
   title,
   turnedOn,

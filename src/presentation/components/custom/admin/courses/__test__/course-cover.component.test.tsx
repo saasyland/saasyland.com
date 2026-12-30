@@ -225,7 +225,7 @@ describe("course cover card with a stored cover", () => {
 
 describe("course cover upload", () => {
   it("keeps the upload pending from the press while the image is encoded and sent, until the cover is stored", async () => {
-    const decoding = Promise.withResolvers()
+    const decoding = Promise.withResolvers<void>()
     const sending = Promise.withResolvers<{ cover: string }>()
     stubImageEncoding({ decoding: decoding.promise })
     vi.spyOn(uploadCourseCoverMutation, "mutationFn").mockReturnValue(sending.promise)
@@ -240,7 +240,7 @@ describe("course cover upload", () => {
 
     expect(uploadCourseCoverMutation.mutationFn).not.toHaveBeenCalled()
 
-    decoding.resolve(null)
+    decoding.resolve()
     await waitFor(() => {
       expect(uploadCourseCoverMutation.mutationFn).toHaveBeenCalledOnce()
     })

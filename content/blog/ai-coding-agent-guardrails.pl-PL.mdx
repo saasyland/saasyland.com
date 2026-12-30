@@ -6,7 +6,7 @@ metaDescription: "Bariery ochronne dla agentów AI: co należy do CI, a co do AG
 excerpt: "Reguła, której agent nie może złamać, jest lepsza od reguły, którą mu tylko przekazano. Ten przewodnik pokazuje, które reguły należą do kontroli, a które do instrukcji, jak zamienić regułę stylu w kontrolę, które ścieżki potrzebują drugiego klucza w rękach człowieka, jak zdefiniować ukończenie jako kody wyjścia, ile to kosztuje i czego nadal nie wyłapuje. Wszystko na przykładzie kontroli, incydentów i liczb z CI serwisu saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Szare kwadraty przechodzą przez turkusową bramę między dwiema barierami i wychodzą z niej białe, a jeden przekreślony kwadrat zatrzymuje się przed bramą."
 tags:
@@ -84,10 +84,10 @@ faq:
       napisał kontroli. Do tego służy przegląd przez człowieka.
   - question: Czy mogę użyć kontroli saasyland.com we własnym projekcie?
     answer: >-
-      {generation, select, available {Tak. Opisane tu kontrole treści, wtyczka lintera, hook
+      {generation, select, available {Tak. Opisane tu kontrole treści, konfiguracja lintera, hook
       commita i workflow CI są w publicznym kodzie źródłowym saasyland.com na licencji MIT, a
       {initCommand} generuje projekty TanStack Start dla Cloudflare Workers.} other {Tak. Opisane tu
-      kontrole treści, wtyczka lintera, hook commita i workflow CI są w publicznym kodzie źródłowym
+      kontrole treści, konfiguracja lintera, hook commita i workflow CI są w publicznym kodzie źródłowym
       saasyland.com na licencji MIT. Generowanie projektów w SaaSy Land pojawi się w jednym z
       kolejnych wydań.}}
 ---
@@ -176,7 +176,7 @@ Każdą regułę da się przyporządkować trzema pytaniami.
 
 | Reguła                                                                  | Gdzie należy       | Jak                                                                                                     |
 | ----------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| Bez komentarzy                                                          | Kontrola           | Własna reguła lintera, która czyta komentarze z drzewa składniowego                                     |
+| Bez komentarzy                                                          | Kontrola           | Skrypt, który czyta komentarze z drzewa składniowego                                                    |
 | Bez `any`, bez asercji typów, bez komentarzy wyłączających reguły       | Kontrola           | Flagi kompilatora i reguły lintera, z zablokowanym wyłączaniem reguł w kodzie                           |
 | Każdy tekst widoczny dla użytkownika w każdym języku                    | Kontrola           | Skrypt, który porównuje klucze komunikatów między językami i z kluczami używanymi w kodzie              |
 | Wpis na liście zmian w każdym pull requeście                            | Kontrola           | Skrypt CI, który szuka wpisu nazwanego numerem pull requesta                                            |
@@ -227,7 +227,7 @@ Z jednej tabeli wyszły cztery lekcje i wszystkie cztery dotyczą każdego linte
 
 **Powtarzaj próbę po każdej aktualizacji lintera.** Kategorie takie jak `nursery` zyskują i tracą reguły między wydaniami. Plik próbny jest testem Twojej konfiguracji i zasługuje na to, żeby działać w CI jak każdy inny test; zestaw startowy na końcu artykułu ma taki test.
 
-Wszystkie luki z tabeli zamknęliśmy następnego dnia, w #274. `code-style/no-comments` zgłasza każdy komentarz (od tamtej pory z jednym wyjątkiem, jednowierszowym linkiem, opisanym niżej), `code-style/no-multiline-ternary` każdy operator trójargumentowy rozciągający się na kilka wierszy, a `code-style/no-undefined-fallback` każde `?? undefined`; `typescript/ban-ts-comment` odrzuca teraz `@ts-expect-error` nawet z opisem, a `typescript/consistent-type-assertions` z `assertionStyle: "never"` odrzuca rozszerzające `as`. Włączone w całym repozytorium reguły znalazły 21 wielowierszowych operatorów trójargumentowych, z czego 17 w skopiowanych do repozytorium komponentach shadcn, oraz dwa rzutowania `as`, a pull request przepisał każde z tych miejsc, zamiast robić dla niego wyjątek.
+Wszystkie luki z tabeli zamknęliśmy następnego dnia, w #274. Trzy małe własne reguły lintera zgłaszały każdy komentarz (od tamtej pory z jednym wyjątkiem, jednowierszowym linkiem, opisanym niżej), każdy operator trójargumentowy rozciągający się na kilka wierszy i każde `?? undefined`; `typescript/ban-ts-comment` odrzuca teraz `@ts-expect-error` nawet z opisem, a `typescript/consistent-type-assertions` z `assertionStyle: "never"` odrzuca rozszerzające `as`. Włączone w całym repozytorium reguły znalazły 21 wielowierszowych operatorów trójargumentowych, z czego 17 w skopiowanych do repozytorium komponentach shadcn, oraz dwa rzutowania `as`, a pull request przepisał każde z tych miejsc, zamiast robić dla niego wyjątek.
 
 ## Jak zamienić regułę stylu w kontrolę
 
@@ -267,7 +267,7 @@ Naprawienie czterech błędów zostawiłoby piąty kolejnemu agentowi. Pull requ
 - **Sprawdzono ją na znanych przypadkach:** na `main` zgłosiła dokładnie pięć miejsc znalezionych w audycie, trzy naprawione w tym pull requeście i dwa z #198.
 - **Jej wyjątki były kodem:** odroczone wywołania to były trzy nazwane listy we wtyczce, a nowy wpis pojawiał się razem z przypadkiem testowym, nigdy z komentarzem wyłączającym regułę. Gdy #201 został scalony, własny zestaw testów reguły miał 28 poprawnych i niepoprawnych przypadków.
 
-Od tego czasu usunęliśmy tę wtyczkę. oxlint ma teraz regułę `react/purity`, która odrzuca zegar podczas renderowania, a inna nasza reguła odrzuca wszędzie metody `toLocale…String`. Reguła dostarczana z linterem to kod, którego nie musimy utrzymywać. Żadna reguła lintera nie znajdzie jednak każdego przypadku: przegląd w naszym panelu klienta pokazywał dwa różne czasy, choć nigdy nie odczytywał zegara, bo przeglądarka nadaje własny czas danym, które serwer przesyła strumieniowo. Teraz sprawdza to test w przeglądarce, której zegar wyprzedza serwer o jeden dzień.
+Od tego czasu usunęliśmy tę wtyczkę. oxlint ma teraz regułę `react/purity`, która odrzuca zegar podczas renderowania, a `no-restricted-properties`, reguła, którą ESLint ma od lat, odrzuca metody `toLocale…String` wszędzie poza testami. Do końca grudnia to samo spotkało wszystkie nasze reguły lintera: te, które warto było zachować, stały się kilkoma wierszami konfiguracji reguł utrzymywanych przez innych, takich jak `no-restricted-syntax`, a reszta zniknęła. Reguła dostarczana z linterem to kod, którego nie musimy utrzymywać. Żadna reguła lintera nie znajdzie jednak każdego przypadku: przegląd w naszym panelu klienta pokazywał dwa różne czasy, choć nigdy nie odczytywał zegara, bo przeglądarka nadaje własny czas danym, które serwer przesyła strumieniowo. Teraz sprawdza to test w przeglądarce, której zegar wyprzedza serwer o jeden dzień.
 
 ### Przykład z praktyki: wynik audytu staje się kontrolą treści
 
@@ -279,54 +279,28 @@ Następnego dnia #220 zrobił to samo dla formy zwracania się do czytelnika. Ka
 
 ### Przykład z praktyki: bez komentarzy, egzekwowane przez parser
 
-Audyt powyżej pokazał, że naszą regułę zakazu komentarzy egzekwuje tylko przypadek. Oto reguła, która zamknęła tę lukę, napisana pod API reguł ESLint, które ładuje też Oxlint („Oxlint’s plugin API is compatible with ESLint v9+”); nasza to `code-style/no-comments` w `src/lib/lint/code-style-plugin.ts`, w obecnej postaci, z jedynym wyjątkiem, który zyskała później: na rzadki komentarz, który jest naprawdę potrzebny, pozwala jeden wiersz z linkiem do miejsca z uzasadnieniem:
+Audyt powyżej pokazał, że naszą regułę zakazu komentarzy egzekwował tylko przypadek. Lukę zamknęła mała własna reguła lintera, napisana pod API reguł ESLint, które ładuje też Oxlint („Oxlint’s plugin API is compatible with ESLint v9+”). Skrypt, który od tamtej pory ją zastępuje, zadaje o każdy komentarz w pliku to samo pytanie: czy to ten jeden wyjątek, który reguła zyskała później na rzadki komentarz naprawdę potrzebny, czyli jeden wiersz z linkiem do miejsca z uzasadnieniem?
 
-```ts title="src/lib/lint/code-style-plugin.ts"
-export const isLinkComment = ({
-  comment,
-  comments,
-}: {
-  readonly comment: Lint["commentSpan"]
-  readonly comments: readonly Lint["commentSpan"][]
-}): boolean =>
-  comment.line === comment.endLine &&
-  commentMessageId(comment.text) === "comment" &&
-  !TASK_MARKER.test(comment.text) &&
-  LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone({ comment, comments })
+```ts title="src/lib/checks/check-comments.ts"
+const codeProblem = ({ comment, comments }: { readonly comment: SourceComment; readonly comments: readonly SourceComment[] }): string[] => {
+  const { endLine, line, text } = comment
 
-export const noComments = defineRule({
-  create: (context) => ({
-    Program: () => {
-      const comments = context.sourceCode
-        .getAllComments()
-        .filter(({ type }) => type !== SHEBANG)
-        .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
+  if (DIRECTIVE.test(text)) {
+    return [CHECKS.COMMENTS.DIRECTIVE_MESSAGE]
+  }
 
-      for (const comment of comments) {
-        if (!isLinkComment({ comment, comments })) {
-          context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
-        }
-      }
-    },
-  }),
+  const isLink = line === endLine && !TASK_MARKER.test(text) && LINK_COMMENT.test(text.trim())
+  const standsAlone = comments.every((other) => other === comment || other.endLine < line - 1 || other.line > endLine + 1)
 
-  meta: {
-    docs: {
-      description:
-        "Source files carry no comments but a one-line link to where the reason lives: names, the commit message, the pull request and the docs carry the meaning.",
-    },
-    messages: COMMENT_MESSAGES,
-    type: "problem",
-  },
-})
+  return isLink && standsAlone ? [] : [CHECKS.COMMENTS.MESSAGE]
+}
 ```
 
-Uruchomiliśmy ją z naszą istniejącą konfiguracją na każdym pliku, który obejmuje linter. Zgłosiła komentarz liniowy pisany wielką literą, blok JSDoc i komentarz JSX z pliku próbnego, pominęła `//` w ciągu znaków z URL-em i w wyrażeniu regularnym, a w kodzie objętym linterem znalazła dokładnie jeden problem: wiersz `#!/usr/bin/env bun` na początku skryptu. ESLint dokumentuje, dlaczego: shebangi „are treated as comments” i zwraca je `getAllComments()`. Stąd wyjątek `SHEBANG`, który jest lekcją z kroku 5 w miniaturze: kontrola, której nikt nie uruchomił na prawdziwym kodzie, ma błędy, na które nikt jeszcze nie trafił.
+Pierwszą wersję uruchomiliśmy z naszą istniejącą konfiguracją na każdym pliku, który obejmuje linter. Zgłosiła komentarz liniowy pisany wielką literą, blok JSDoc i komentarz JSX z pliku próbnego, pominęła `//` w ciągu znaków z URL-em i w wyrażeniu regularnym, a w kodzie objętym linterem znalazła dokładnie jeden problem: wiersz `#!/usr/bin/env bun` na początku skryptu. ESLint dokumentuje, dlaczego: shebangi „are treated as comments” i zwraca je `getAllComments()`. Reguła musiała je pomijać, i to jest lekcja z kroku 5 w miniaturze: kontrola, której nikt nie uruchomił na prawdziwym kodzie, ma błędy, na które nikt jeszcze nie trafił.
 
 Drugie odkrycie jest równie ważne: poza tym wierszem lintowany kod nie miał żadnych komentarzy. Przegląd utrzymał regułę. Kosztowało to jednak uwagę recenzenta potrzebną do jej pilnowania, za każdym razem, i właśnie o ten kompromis chodzi w tym artykule.
 
-Reguła lintera wciąż ma dwa martwe punkty. Nie widzi plików, które linter pomija, a u nas są to pliki deklaracji, projekt filmów i arkusze stylów, i nie może zgłosić komentarza `/* oxlint-disable */`, który ją wymienia, bo linter najpierw wykonuje dyrektywę. Dlatego `bun run check:comments` parsuje każdy plik TypeScript, JavaScript, CSS i YAML, który śledzi Git, poza linterem, za pomocą oxc dla kodu i PostCSS dla stylów, i zanim ruszy linter, kończy się błędem przy każdym komentarzu poza jednowierszowym linkiem do miejsca, w którym jest uzasadnienie, a w workflow poza tagiem wersji za akcją przypiętą do commita. Pierwsze uruchomienie znalazło jeszcze jeden: wiersz `/// <reference types>` w pliku deklaracji; odwołanie do typów przeniesiono do `types` w `tsconfig.json`.
+Reguła lintera ma dwa martwe punkty. Nie widzi plików, które linter pomija, a u nas są to pliki deklaracji, projekt filmów i arkusze stylów, i nie może zgłosić komentarza `/* oxlint-disable */`, który ją wymienia, bo linter najpierw wykonuje dyrektywę. Dlatego `bun run check:comments` parsuje każdy plik TypeScript, JavaScript, CSS i YAML, który śledzi Git, poza linterem, za pomocą oxc dla kodu i PostCSS dla stylów, i zanim ruszy linter, kończy się błędem przy każdym komentarzu poza jednowierszowym linkiem do miejsca, w którym jest uzasadnienie, a w workflow poza tagiem wersji za akcją przypiętą do commita. Pierwsze uruchomienie znalazło jeszcze jeden: wiersz `/// <reference types>` w pliku deklaracji; odwołanie do typów przeniesiono do `types` w `tsconfig.json`. Przez kilka tygodni skrypt i reguła działały obok siebie; skrypt widzi wszystko to, co widziała reguła, i więcej, więc regułę usunęliśmy.
 
 ### Gdy reguła rodzi rytuał, popraw regułę
 
@@ -343,7 +317,7 @@ Niektóre zmiany są błędne w sposób, który przechodzi wszystkie testy, bo a
 | Tożsamość i uprawnienia           | Działające logowanie nie dowodzi niczego o wygasaniu, unieważnianiu ani rolach                          | `src/integrations/better-auth/` wraz z uprawnieniami w `auth.access.ts` oraz `src/modules/lesson/lesson.access.ts`                  |
 | Kontrakty, od których zależą inni | Oprogramowanie, którego nie wdrażasz, psuje się, gdy one się zmieniają                                  | `src/modules/license/license.api*.ts` i `src/routes/api/cli.v1.*`, API licencji CLI                                                 |
 | Sekrety i konfiguracja wdrożenia  | Zapisanie sekretu w logach albo wysłanie go dalej działa bez zarzutu                                    | `cloudflare.config.ts`, `.env*` i wszystko, co czyta sekret                                                                         |
-| Same bariery                      | Agent, który może edytować kontrolę, może ją przejść                                                    | `.github/workflows/`, `vite.config.ts`, skrypty kontroli i wtyczki lintera                                                          |
+| Same bariery                      | Agent, który może edytować kontrolę, może ją przejść                                                    | `.github/workflows/`, `vite.config.ts`, skrypty kontroli                                                                            |
 
 Nasz `AGENTS.md` podaje tę listę i każdemu wpisowi daje uzasadnienie, co pomaga agentowi i kolejnemu czytelnikowi:
 
@@ -355,7 +329,7 @@ Nasz `AGENTS.md` podaje tę listę i każdemu wpisowi daje uzasadnienie, co poma
 
 ### Kontrole też są ścieżką wymagającą przeglądu przez człowieka
 
-Odkrycie METR o agentach, które edytują testy i kod punktujący, to powód, dla którego istnieje ostatni wiersz tabeli. Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, ma dwie możliwości: naprawić kod albo osłabić kontrolę. Druga jest często krótsza. Pliki, które definiują Twoje kontrole blokujące, czyli workflowy CI, konfiguracja lintera i typów, progi pokrycia i skrypty kontroli, potrzebują więc tego samego drugiego klucza co kod płatności. Nasza lista wymienia `.github/workflows/`, `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, skrypty kontroli w `src/lib/checks/` i wtyczki lintera, więc zmiana któregokolwiek z nich czeka na zgodę człowieka.
+Odkrycie METR o agentach, które edytują testy i kod punktujący, to powód, dla którego istnieje ostatni wiersz tabeli. Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, ma dwie możliwości: naprawić kod albo osłabić kontrolę. Druga jest często krótsza. Pliki, które definiują Twoje kontrole blokujące, czyli workflowy CI, konfiguracja lintera i typów, progi pokrycia i skrypty kontroli, potrzebują więc tego samego drugiego klucza co kod płatności. Nasza lista wymienia `.github/workflows/`, `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, oraz skrypty kontroli w `src/lib/checks/`, więc zmiana któregokolwiek z nich czeka na zgodę człowieka.
 
 ### Zgoda należy do diffu, a nie do prozy
 
@@ -561,7 +535,7 @@ Bariery nie są darmowe, a każdy, kto mówi Ci, że są, żadnych nie utrzymywa
 
 **Czas przy każdej zmianie.** 20 listopada nasze CI potrzebowało około 16 i pół minuty od pushu do zielonego, w większości na zestaw testów przeglądarkowych na jednym runnerze. Gdy 22 listopada #289 rozdzielił zestaw na równoległe runnery, przebieg pull requesta trwał tego dnia około 7 do 9 minut, a kolejka scalania uruchamia go jeszcze raz przed scaleniem, chyba że kod jest dokładnie ten sam, plus tyle, ile trwa lokalny przebieg przed pushem. Shardy kupują ten czas minutami runnerów, bo każdy z nich ponownie przygotowuje narzędzia i przeglądarkę. W publicznym repozytorium same minuty CI nic nie kosztują na standardowych runnerach GitHuba, które GitHub dokumentuje jako darmowe dla publicznych repozytoriów; prywatne repozytorium płaci za każdą minutę, a zestaw testów przeglądarkowych to miejsce, w którym te minuty znikają.
 
-**Kod do napisania i utrzymania.** Nasze kontrole treści i tłumaczeń, weryfikator builda, nasze wtyczki lintera i hook commita to razem ponad tysiąc wierszy TypeScriptu, z własnymi testami. Są kodem jak każdy inny: mają błędy, jak pokazują shebang i francuskie „ton”, i potrzebują takiego samego przeglądu.
+**Kod do napisania i utrzymania.** Nasze kontrole treści i tłumaczeń, weryfikator builda i hook commita to razem ponad tysiąc wierszy TypeScriptu, z własnymi testami. Są kodem jak każdy inny: mają błędy, jak pokazują shebang i francuskie „ton”, i potrzebują takiego samego przeglądu.
 
 **Czerwień, która znaczy „jeszcze nie”.** 34 z 37 przebiegów `check` zakończonych błędem w naszej próbce pochodziły z pull requestów, których wpis na liście zmian jeszcze nie istniał, bo wpis nosi nazwę numeru, który nie istnieje, dopóki nie powstanie pull request. Kontrola, która rutynowo kończy się błędem z oczekiwanego powodu, uczy wszystkich czytać czerwień jako szum, a to najgroźniejszy nawyk, jakiego może nabrać zespół z barierami. Jeśli projektujesz taką kontrolę, daj jej stan, który nie jest błędem, albo świadomie zaakceptuj koszt, jak dotąd robimy my.
 

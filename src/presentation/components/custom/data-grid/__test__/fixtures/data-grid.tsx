@@ -1,4 +1,4 @@
-import type { ComponentProps, JSX } from "react"
+import type { ComponentProps } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
 import { createColumnHelper } from "@tanstack/react-table"
@@ -14,22 +14,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { Testing } from "~/src/modules/_core/types/testing"
 
-import { writeCookie } from "~/src/lib/browser/write-cookie"
-import { readCookie } from "~/src/lib/http/cookie"
 import { present } from "~/src/lib/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 export { default as gridMessages } from "~/messages/en-US/components.custom.data-grid.json"
-
-export const storedLayout = (id: string): string | undefined => readCookie({ header: document.cookie, name: `${TABLE.COOKIE.PREFIX}${id}` })
-
-export const savedLayout = (id: string): unknown => JSON.parse(present(storedLayout(id)))
-
-export const storeLayout = ({ id, layout }: { readonly id: string; readonly layout: object }): void => {
-  writeCookie({ name: `${TABLE.COOKIE.PREFIX}${id}`, value: JSON.stringify(layout) })
-}
 
 export const ROLES = ["Analyst", "Architect", "Designer", "Engineer", "Lead", "Manager", "Researcher", "Tester", "Writer"] as const
 
@@ -46,8 +36,6 @@ export const PEOPLE: Testing["gridRow"][] = [
 
 const helper = createColumnHelper<Table["features"], Testing["gridRow"]>()
 
-const JoinedCell = ({ getValue }: { readonly getValue: () => Date }): JSX.Element => <span>{getValue().toISOString().slice(0, 10)}</span>
-
 export const PEOPLE_COLUMNS = helper.columns([
   helper.accessor("name", { header: "Name", meta: { filter: { kind: TABLE.FILTER.TEXT }, pinned: TABLE.PIN.START } }),
   helper.accessor("team", {
@@ -59,7 +47,11 @@ export const PEOPLE_COLUMNS = helper.columns([
     meta: { filter: { kind: TABLE.FILTER.MULTI_SELECT, options: ROLES.map((role) => ({ label: role, value: role })) } },
   }),
   helper.accessor("age", { header: "Age", meta: { filter: { kind: TABLE.FILTER.NUMBER_RANGE } } }),
-  helper.accessor("joined", { cell: JoinedCell, header: "Joined", meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, hidden: true } }),
+  helper.accessor("joined", {
+    cell: ({ getValue }) => getValue().toISOString().slice(0, 10),
+    header: "Joined",
+    meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, hidden: true },
+  }),
   helper.display({ cell: () => "Open", header: "Profile", id: "profile", meta: { pinned: TABLE.PIN.END } }),
 ])
 

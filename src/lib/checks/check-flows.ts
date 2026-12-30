@@ -44,9 +44,7 @@ const journeyProblems = ({
   readonly flow: E2e["flow"]
   readonly journey: string
 }): string[] =>
-  journeySteps
-    .filter((step) => !journey.includes(`test.step(${JSON.stringify(step)}`))
-    .map((step) => `${id}: ${JOURNEY_SPEC} has no step "${step}"`)
+  journeySteps.filter((step) => !journey.includes(`test.step("${step}"`)).map((step) => `${id}: ${JOURNEY_SPEC} has no step "${step}"`)
 
 export const flowProblems = ({
   flows,

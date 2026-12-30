@@ -11,6 +11,7 @@ import {
   settleLocaleSuggestion,
   suggestLocale,
 } from "~/src/lib/browser/locale-suggestion"
+import { scriptCall } from "~/src/lib/encoding/script-json"
 
 const OPTIONS = { attribute: I18N.SUGGESTION.ATTRIBUTE, key: I18N.SUGGESTION.STORAGE.KEY, locales: I18N.SUPPORTED_LOCALES }
 
@@ -102,7 +103,7 @@ describe("the language suggestion decided before the first paint", () => {
   it("inlines the same function into the document head with every supported locale and nothing that ends the script", () => {
     const script = localeSuggestionScript()
 
-    expect(script).toBe(`(${suggestLocale.toString()})(${JSON.stringify(OPTIONS)})`)
+    expect(script).toBe(scriptCall({ options: OPTIONS, run: suggestLocale }))
     expect(script).not.toMatch(/<\/script|__vite|import\(/u)
   })
 })

@@ -4,7 +4,7 @@ import { flushSync } from "react-dom"
 import { FORM } from "~/src/integrations/tanstack-form/form.constants"
 import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
-const isFieldName = <TName extends string>(fieldMeta: Partial<Record<TName, unknown>>, name: string): name is TName =>
+const isFieldName = <TName extends string>(fieldMeta: Form<TName>["submitTarget"]["state"]["fieldMeta"], name: string): name is TName =>
   Object.hasOwn(fieldMeta, name)
 
 export const submitForm = async <TName extends string>({

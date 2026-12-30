@@ -17,7 +17,7 @@ const usageOf = ({
   contract = [],
   sources,
 }: {
-  readonly contract?: readonly unknown[]
+  readonly contract?: readonly (number | object)[]
   readonly sources: Readonly<Record<string, string>>
 }) => {
   const usage = analyzeTranslations({ files: Object.keys(sources), read: (file) => sources[file] ?? "" })
@@ -363,7 +363,7 @@ const i18nRepository = ({
   createContentDirectory({
     ...Object.fromEntries(
       I18N.SUPPORTED_LOCALES.flatMap((locale) =>
-        Object.entries(messages(locale)).map(([namespace, tree]) => [`messages/${locale}/${namespace}.json`, JSON.stringify(tree)]),
+        Object.entries(messages(locale)).map(([namespace, tree]) => [`messages/${locale}/${namespace}.json`, tree]),
       ),
     ),
     [PAGE_SOURCE]: pageComponent(keys),

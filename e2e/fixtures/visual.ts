@@ -1,7 +1,12 @@
 import type { Locator, Page } from "@playwright/test"
-import { globSync, readFileSync } from "node:fs"
+import { globSync } from "node:fs"
 
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
+import { translationsZodSchemas } from "~/src/modules/_core/zod/translations"
+
+import { readJson } from "~/src/lib/programs/read-json"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 
 import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER } from "~/e2e/data/visual"
 import type { E2e } from "~/e2e/e2e.types"
@@ -95,24 +100,11 @@ const messagePattern = (message: string): string => {
 
 const BARE_NUMBER = messagePattern("{count, number}")
 
-const messagesOf = (value: unknown): string[] => {
-  if (typeof value === "string") {
-    return [value]
-  }
-
-  if (value instanceof Object) {
-    return Object.values(value).flatMap((child) => messagesOf(child))
-  }
-
-  return []
-}
-
 const countedPatterns = (locale: E2e["visualLocale"]): string[] =>
   globSync(`messages/${locale}/pages.landing*.json`)
-    .map((file): unknown => JSON.parse(readFileSync(file, "utf8")))
-    .flatMap((messages) => messagesOf(messages))
-    .filter((message) => COUNTED_ARGUMENT.test(message))
-    .map((message) => messagePattern(message))
+    .flatMap((file) => messageEntries(readJson({ path: file, schema: translationsZodSchemas.messages })))
+    .filter(([, message]) => COUNTED_ARGUMENT.test(message))
+    .map(([, message]) => messagePattern(message))
     .filter((pattern) => pattern !== BARE_NUMBER)
 
 export const sectionWith = ({ content, page }: { readonly content: Locator; readonly page: Page }): Locator =>

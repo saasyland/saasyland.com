@@ -7,7 +7,7 @@ metaDescription: "失敗の扱い方は 1 つです。型に内容が現れる R
 
 失敗しうるコードは、そのことを型で示します。`src/lib/errors/result.ts` の `attempt`、`attemptAsync`、`attemptExpected` はコードを実行し、`Result` を返します。`{ ok: true, value }` か、`{ ok: false, error, reason }` です。コンパイラーは、コードが `ok` を確認した後でなければ `value` を使わせないため、どの呼び出し元も失敗を見落とせません。近くで誰も対処できない失敗は、そもそも捕捉しません。そのエントリーポイントの 1 つのバウンダリーまで上がります。
 
-JavaScript では、スローされたエラーを受け取る方法が `try` しかありません。そのため、`src/lib/errors/result.ts` には `try` 文が 2 つあり、ほかのコードには必要ありません。`code-style/errors-as-results` は `try`、promise の `.catch()`、`.then()` の第 2 引数、誰も読まない結果をエラーにし、`code-style/no-switch` は `switch` をエラーにします。どちらのルールも、テストとスクリプトを含むリポジトリ全体で有効です。Zod の `.catch()` はスキーマにデフォルト値を与えるものなので、エラーになりません。
+JavaScript では、スローされたエラーを受け取る方法が `try` しかありません。そのため、`src/lib/errors/result.ts` には `try` 文が 2 つあり、ほかのコードには必要ありません。`eslint-js/no-restricted-syntax` は、テストとスクリプトを含むリポジトリ全体で、`try`、promise の `.catch()`、誰も読まない結果、`switch` をエラーにし、`promise/prefer-catch` は `.then()` の第 2 引数をエラーにします。`.zod.ts` ファイルの Zod の `.catch()` はスキーマにデフォルト値を与えるものなので、エラーになりません。
 
 ## どれを使うか [#which-one]
 

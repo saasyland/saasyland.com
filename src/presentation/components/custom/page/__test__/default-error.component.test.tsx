@@ -109,7 +109,6 @@ const renderStaleBuild = ({
     component: lazyRouteComponent(() =>
       failing === "component" ? Promise.reject(loadFailure) : Promise.resolve({ default: () => <p>Blog content</p> }),
     ),
-
     getParentRoute: () => root,
     loader: () => (failing === "loader" ? Promise.reject(loadFailure) : Promise.resolve()),
     path: DESTINATION,

@@ -14,6 +14,7 @@ const TEXT = {
 export const NEWSLETTER_ISSUE = {
   BATCHES_PER_STEP: 5,
   CONFLICT_TOAST_SECONDS: 20,
+  CREATE_SCOPE_ID: "newsletter-issue",
   EMAIL_PURPOSE: {
     NEWSLETTER_ISSUE: "newsletter-issue",
   },

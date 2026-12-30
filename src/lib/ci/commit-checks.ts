@@ -11,7 +11,7 @@ interface CommitChecks {
   readonly required: readonly string[]
 }
 
-const contextsOf = (rule: unknown): string[] => {
+const contextsOf = (rule: zod.infer<typeof ciZodSchemas.rules>[number]): string[] => {
   const statusChecks = ciZodSchemas.statusChecksRule.safeParse(rule)
 
   if (statusChecks.success) {
@@ -21,7 +21,7 @@ const contextsOf = (rule: unknown): string[] => {
   return []
 }
 
-export const requiredChecksOf = (rules: unknown): string[] => ciZodSchemas.rules.parse(rules).flatMap((rule) => contextsOf(rule))
+export const requiredChecksOf = (rules: zod.infer<typeof ciZodSchemas.rules>): string[] => rules.flatMap((rule) => contextsOf(rule))
 
 export const untestedChecks = ({ checkRuns, required }: CommitChecks): string[] => {
   const passed = new Set(checkRuns.filter((run) => run.conclusion === GITHUB.CHECK.CONCLUSION.SUCCESS).map(({ name }) => name))
@@ -54,10 +54,10 @@ export const readCommitChecks = async ({
   readonly commit: string
   readonly repository: string
 }): Promise<CommitChecks> => {
-  const [rules, runs] = await Promise.all([
-    githubApi([`repos/${repository}/rules/branches/${GITHUB.MAIN_BRANCH}`]),
-    githubApi([`repos/${repository}/commits/${commit}/check-runs?per_page=100`]),
+  const [rules, { check_runs: checkRuns }] = await Promise.all([
+    githubApi({ args: [`repos/${repository}/rules/branches/${GITHUB.MAIN_BRANCH}`], schema: ciZodSchemas.rules }),
+    githubApi({ args: [`repos/${repository}/commits/${commit}/check-runs?per_page=100`], schema: ciZodSchemas.checkRuns }),
   ])
 
-  return { checkRuns: ciZodSchemas.checkRuns.parse(runs).check_runs, required: requiredChecksOf(rules) }
+  return { checkRuns, required: requiredChecksOf(rules) }
 }

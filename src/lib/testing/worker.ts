@@ -3,9 +3,10 @@ import { runScheduledTasks } from "~/src/integrations/cloudflare-workers/workers
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { SCHEDULE } from "~/src/modules/_core/constants/schedule"
 
-import { failTables, withFailingTable } from "~/src/lib/testing/failing-tables"
+import { wrapD1 } from "~/src/lib/testing/d1-calls"
+import { failTable, withFailingTable } from "~/src/lib/testing/failing-tables"
 import { fetchFromProviders, resetProviderDoubles, servesProvider, takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
-import { timeD1, timeRequest, timeWait } from "~/src/lib/testing/request-timing"
+import { timeD1Call, timeRequest, timeWait } from "~/src/lib/testing/request-timing"
 
 import { AUTH_TEST_WORKER } from "~/e2e/data/auth.worker"
 import { BILLING_ORDERS_TEST_WORKER } from "~/e2e/data/billing.orders.worker"
@@ -67,8 +68,8 @@ const timedFetch = (nativeFetch: typeof fetch): typeof fetch =>
   )
 
 const startApplication = async (env: Cloudflare.Env): Promise<void> => {
-  timeD1(env.DB)
-  failTables(env.DB)
+  wrapD1({ database: env.DB, wrap: timeD1Call })
+  wrapD1({ database: env.DB, wrap: failTable })
   resetProviderDoubles()
   for (const entry of SETUPS) {
     entry.setup()

@@ -160,7 +160,7 @@ Wir machen dasselbe einen Schritt früher: `src/lib/build/generate-repository-fa
 Der Generator selbst ist etwa hundert Zeilen lang. Er schreibt jede Gruppe, die Fakten und die Tabellen, die nur die Dokumentation ausgibt, als Modul, dessen Typ genau der Wert ist, den es enthält. Eine Seite, die einen Fakt liest, den der Generator nicht mehr schreibt, scheitert deshalb an der Typprüfung, und ein fehlendes Modul lässt den Build fehlschlagen, statt einen Standardwert auszugeben:
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
-export const literalType = (value: unknown): string => {
+export const literalType = (value: zod.infer<typeof buildZodSchemas.exportedValue>): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }

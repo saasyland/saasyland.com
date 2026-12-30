@@ -19,7 +19,6 @@ import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixture
 import { SESSION } from "~/src/modules/session/session.constants"
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
-import { becomeIdle, cancelIdle, stubIdleCallback } from "~/src/lib/testing/lib/idle-callback"
 import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
 import { present } from "~/src/lib/testing/lib/present"
 import { reportSizes, resizeObserver } from "~/src/lib/testing/lib/resize-observer"
@@ -404,87 +403,6 @@ describe("navigation scroll progress", () => {
     unmount()
 
     expect(resizeObserver.disconnect).toHaveBeenCalledTimes(2)
-  })
-})
-
-const preloadedPaths = (preloadRoute: { mock: { calls: unknown[][] } }) => preloadRoute.mock.calls.map(([options]) => options)
-
-const PAGE_ENTRIES = SITE_NAVIGATION.HEADER.filter(({ signedIn }) => !signedIn)
-
-const interact = () => {
-  fireEvent.pointerMove(document.body)
-}
-
-describe("header preloading", () => {
-  beforeEach(stubIdleCallback)
-
-  it("loads the page of every header entry through the router once a visitor has interacted and the browser is idle, and not before", () => {
-    const router = createTestRouter({ path: ROUTES.LICENCE })
-    const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    renderNavigation({ router })
-
-    becomeIdle()
-
-    expect(preloadRoute).not.toHaveBeenCalled()
-
-    interact()
-
-    expect(preloadRoute).not.toHaveBeenCalled()
-
-    becomeIdle()
-
-    expect(preloadedPaths(preloadRoute)).toStrictEqual(SITE_NAVIGATION.HEADER.map(({ to }) => ({ to })))
-  })
-
-  it("loads only the code of the workspace the account link leads to, so a marketing page never runs the console's guard or loaders", async () => {
-    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
-    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
-    const router = createTestRouter({ path: ROUTES.LICENCE })
-    const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    const loadRouteChunk = vi.spyOn(router, "loadRouteChunk").mockResolvedValue(undefined)
-    renderNavigation({ router })
-    await waitFor(() => {
-      expect(
-        accountLink({ href: ROUTES.ADMIN.INDEX, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) }),
-      ).toBeInTheDocument()
-    })
-
-    interact()
-    becomeIdle()
-    document.documentElement.removeAttribute(SESSION.ATTRIBUTE)
-
-    const [workspaceRoutes] = router.getMatchedRoutes(ROUTES.ADMIN.INDEX)
-
-    expect(preloadedPaths(preloadRoute)).toStrictEqual(PAGE_ENTRIES.map(({ to }) => ({ to })))
-    expect(loadRouteChunk.mock.calls.map(([route]) => route)).toStrictEqual(workspaceRoutes)
-  })
-
-  it("loads them again, all but the page on screen, once a visitor interacts with the next page", async () => {
-    const router = createTestRouter({ path: ROUTES.LICENCE })
-    const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    renderNavigation({ router })
-    interact()
-    becomeIdle()
-
-    await act(() => router.navigate({ to: ROUTES.BLOG.INDEX }))
-    interact()
-    becomeIdle()
-
-    expect(preloadedPaths(preloadRoute)).toStrictEqual(
-      [...SITE_NAVIGATION.HEADER, ...SITE_NAVIGATION.HEADER.filter(({ to }) => to !== ROUTES.BLOG.INDEX)].map(({ to }) => ({ to })),
-    )
-  })
-
-  it("loads nothing when the header goes away before the browser is idle", () => {
-    const router = createTestRouter({ path: ROUTES.LICENCE })
-    const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    const { unmount } = renderNavigation({ router })
-    interact()
-
-    unmount()
-
-    expect(cancelIdle).toHaveBeenCalledOnce()
-    expect(preloadRoute).not.toHaveBeenCalled()
   })
 })
 

@@ -41,7 +41,7 @@ const afterInteraction = ({ signal, task }: { readonly signal: AbortSignal; read
   }
 }
 
-const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
+export const preloadAfterInteraction = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (browserZodSchemas.dataSaver.safeParse(navigator).success) {
     return
   }
@@ -59,13 +59,4 @@ const schedule = ({ preload, signal }: { readonly preload: () => void; readonly 
       })
     },
   })
-}
-
-export const preloadAfterInteraction = (preload: () => void): (() => void) => {
-  const controller = new AbortController()
-  schedule({ preload, signal: controller.signal })
-
-  return () => {
-    controller.abort()
-  }
 }

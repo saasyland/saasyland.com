@@ -1,7 +1,5 @@
 import { getRouteApi } from "@tanstack/react-router"
 
-import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
-
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 import { verifyEmailStatus } from "~/src/modules/verification/verification.utils"
 
@@ -21,7 +19,7 @@ export const useVerifyEmailState = () => {
   const status = verifyEmailStatus({ failed: Boolean(error), signedIn, verified })
 
   return {
-    address: unconfirmedEmail ?? authZodSchemas.email.safeParse(email?.trim()).data,
+    address: unconfirmedEmail ?? email,
     resentOnSignIn: status === VERIFICATION.VERIFY_EMAIL_STATUS.PENDING && unverified,
     signedIn,
     status,

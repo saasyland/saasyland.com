@@ -12,7 +12,7 @@ import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 import { runProgram } from "~/src/lib/programs/executables"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 
-const databaseColumns = (database: DatabaseSync): Set<unknown> => {
+const databaseColumns = (database: DatabaseSync) => {
   const rows = database.prepare("SELECT t.name || '.' || c.name AS name FROM sqlite_schema t, pragma_table_info(t.name) c").all()
 
   return new Set(rows.map((row) => row["name"]))

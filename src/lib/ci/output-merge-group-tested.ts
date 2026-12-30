@@ -14,11 +14,18 @@ export const outputMergeGroupTested = async (): Promise<void> => {
   const [group, branch] = ciZodSchemas.outputMergeGroupTestedArguments.parse(scriptArguments())
   const { GITHUB_REPOSITORY } = ciZodSchemas.repositoryEnvironment.parse(process.env)
   const pullRequest = pullRequestOf(branch)
-  const { object } = ciZodSchemas.reference.parse(await githubApi([`repos/${GITHUB_REPOSITORY}/git/ref/pull/${pullRequest}/head`]))
-  const { parents, tree } = ciZodSchemas.groupCommit.parse(await githubApi([`repos/${GITHUB_REPOSITORY}/git/commits/${group}`]))
+  const [{ object }, { parents, tree }] = await Promise.all([
+    githubApi({ args: [`repos/${GITHUB_REPOSITORY}/git/ref/pull/${pullRequest}/head`], schema: ciZodSchemas.reference }),
+    githubApi({ args: [`repos/${GITHUB_REPOSITORY}/git/commits/${group}`], schema: ciZodSchemas.groupCommit }),
+  ])
   const [base] = parents
-  const head = ciZodSchemas.outputMergeGroupTestedCommit.parse(await githubApi([`repos/${GITHUB_REPOSITORY}/git/commits/${object.sha}`]))
-  const missing = await githubApi([`repos/${GITHUB_REPOSITORY}/compare/${base.sha}...${object.sha}`, "--jq", ".behind_by"])
+  const [head, missing] = await Promise.all([
+    githubApi({ args: [`repos/${GITHUB_REPOSITORY}/git/commits/${object.sha}`], schema: ciZodSchemas.outputMergeGroupTestedCommit }),
+    githubApi({
+      args: [`repos/${GITHUB_REPOSITORY}/compare/${base.sha}...${object.sha}`, "--jq", ".behind_by"],
+      schema: ciZodSchemas.behindBy,
+    }),
+  ])
 
   if (missing !== 0 || tree.sha !== head.tree.sha) {
     process.stderr.write(`The queue changed the code that pull request #${pullRequest} tested, so every check runs again.\n`)

@@ -13,17 +13,17 @@ import { ROUTES } from "~/src/routes"
 const EMAIL = "buyer@example.test"
 
 const THROWN = [
-  { is: isRedirect, kind: "a redirect", thrown: (): unknown => redirect({ to: ROUTES.HOME }) },
-  { is: isNotFound, kind: "a not found", thrown: (): unknown => notFound() },
+  { is: isRedirect, kind: "a redirect", refuse: () => redirect({ throw: true, to: ROUTES.HOME }) },
+  { is: isNotFound, kind: "a not found", refuse: () => notFound({ throw: true }) },
 ]
 
 describe("the request middleware", () => {
-  it.each(THROWN)("passes $kind that a handler throws to the caller unchanged and logs nothing", async ({ is, thrown }) => {
+  it.each(THROWN)("passes $kind that a handler throws to the caller unchanged and logs nothing", async ({ is, refuse }) => {
     const logged = vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
       .middleware([withRequest])
       .handler(() => {
-        throw thrown()
+        refuse()
       })
 
     await expect(action()).rejects.toSatisfy(is)

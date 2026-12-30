@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join, posix } from "node:path"
 
 import { AGENT_FILES } from "~/src/modules/_core/constants/agent-files"
@@ -7,16 +7,15 @@ import { SKILLS } from "~/src/modules/_core/constants/skills"
 import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 import { dependenciesZodSchemas } from "~/src/modules/_core/zod/dependencies"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 
-const JSON_INDENT = 2
 const WILDCARD = "*"
 const SCOPE_WILDCARD = `/${WILDCARD}`
 
-const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
-
 export const readSkillsLock = (root: string): Dependencies["skillsLock"] =>
-  dependenciesZodSchemas.skillsLock.parse(readJson(join(root, SKILLS.LOCK_FILE))).skills
+  readJson({ path: join(root, SKILLS.LOCK_FILE), schema: dependenciesZodSchemas.skillsLock }).skills
 
 export const ownSkills = (root: string): string[] => {
   const locked = readSkillsLock(root)
@@ -61,7 +60,7 @@ export const skillPackageVersions = (dependencies: readonly Dependencies["depend
 export const readRecordedVersions = (root: string): Dependencies["packageVersions"] => {
   const path = join(root, SKILLS.PACKAGES_FILE)
 
-  return existsSync(path) ? dependenciesZodSchemas.recordedVersions.parse(readJson(path)) : {}
+  return existsSync(path) ? readJson({ path, schema: dependenciesZodSchemas.recordedVersions }) : {}
 }
 
 export const writeRecordedVersions = ({
@@ -74,5 +73,5 @@ export const writeRecordedVersions = ({
   const path = join(root, SKILLS.PACKAGES_FILE)
 
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, `${JSON.stringify(versions, undefined, JSON_INDENT)}\n`)
+  writeFileSync(path, jsonFileText(versions))
 }

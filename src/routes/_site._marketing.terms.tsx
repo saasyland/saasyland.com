@@ -37,7 +37,6 @@ const TermsPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },

@@ -74,7 +74,6 @@ describe("documentation loader", () => {
       breadcrumbs: [],
       description: "Start your project",
       locale: I18N.SUPPORTED_LOCALE.EN_US,
-
       metadata: {
         description: "Start your project",
         markdown: "/docs/getting-started.md",
@@ -82,7 +81,6 @@ describe("documentation loader", () => {
         title: "Getting started",
         type: SEO.OPEN_GRAPH_TYPE.ARTICLE,
       },
-
       path: "getting-started.en-US.mdx",
       pathname: ROUTES.DOCS.GETTING_STARTED,
       title: "Getting started",
@@ -141,7 +139,6 @@ describe("changelog page loader", () => {
       ],
       description,
       locale: I18N.SUPPORTED_LOCALE.EN_US,
-
       metadata: {
         description,
         markdown: `${changelogPagePath(SECOND_PAGE)}.md`,
@@ -149,7 +146,6 @@ describe("changelog page loader", () => {
         title,
         type: SEO.OPEN_GRAPH_TYPE.ARTICLE,
       },
-
       modified: "2026-12-01T10:00:00.000Z",
       path: `en-US/${SECOND_PAGE}.mdx`,
       pathname: changelogPagePath(SECOND_PAGE),
@@ -229,7 +225,7 @@ describe("changelog page loader", () => {
   })
 })
 
-const graphOf = (data: unknown): Record<string, unknown>[] => testingZodSchemas.structuredDataRecords.parse(data)["@graph"]
+const graphOf = (data: object) => testingZodSchemas.structuredDataGraph.parse(data)["@graph"]
 
 describe("documentation structured data", () => {
   const page: Pick<Fumadocs["docsPage"], "breadcrumbs" | "description" | "locale" | "pathname" | "title"> = {

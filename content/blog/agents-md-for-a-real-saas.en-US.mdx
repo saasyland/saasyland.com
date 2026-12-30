@@ -6,7 +6,7 @@ metaDescription: "Which files Claude Code, Codex, Copilot and Cursor read, what 
 excerpt: "An instruction file is the one text every agent session reads. This guide starts with which file each coding agent reads, then covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Five rows of grey squares of different lengths, like the lines of a short file, cross a cyan line into two white squares each; one row is crossed out before the line, and the last white square is framed in cyan."
 tags:
@@ -149,10 +149,10 @@ Our `AGENTS.md` has a section called "Rules without exceptions". This is what he
 
 | Rule                                                                  | Held by                                                                                                                                    | Kind           |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| 1. No comment but a one-line link                                     | `code-style/no-comments` and `bun run check:comments`                                                                                      | Check          |
+| 1. No comment but a one-line link                                     | `bun run check:comments`                                                                                                                   | Check          |
 | 2. No disable comments, `as` casts or `any`                           | `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` and `typescript/no-explicit-any`; a disable directive is a comment    | Check          |
-| 3. No multi-line ternaries; conditional classes through `cn`          | `code-style/no-multiline-ternary`; the `cn` object syntax in review                                                                        | Mostly a check |
-| 4. No `?? undefined`, and `null` only where an API defines it         | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` and `unicorn/no-null`                                                 | Check          |
+| 3. No multi-line ternaries; conditional classes through `cn`          | `eslint-js/multiline-ternary`; the `cn` object syntax in review                                                                            | Mostly a check |
+| 4. No `?? undefined`, and `null` only where an API defines it         | `eslint-js/no-restricted-syntax` and `unicorn/no-null`                                                                                     | Check          |
 | 5. Domain values and lengths as named constants                       | `no-magic-numbers` for numbers; repeated string values in review                                                                           | Partly         |
 | 6. Server functions validate, type and authorize their input          | `src/__test__/module-tables.test.ts` reads the `authorized(...)` call of every use case for the docs; whether one may be public, in review | Partly         |
 | 7. The shadcn form pattern and the one `DataGrid`                     | The older table component is deleted, so only one exists; the form pattern in review                                                       | Partly         |

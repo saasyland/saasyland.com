@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
 import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
@@ -40,12 +41,11 @@ const SignInPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/auth/sign-in")({
   validateSearch: zod.object({
-    email: searchParamsZodSchemas.text(),
+    email: authZodSchemas.emailParam,
     error: searchParamsZodSchemas.text(),
   }),
   beforeLoad: redirectIfSignedIn,
   component: SignInPage,
-
   head: pageHead,
   pendingComponent: SignInPending,
   staticData: { namespace: NAMESPACES.PAGES.AUTH.SIGN_IN },

@@ -8,11 +8,17 @@ import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
 const SCHEDULED_TASKS: readonly {
-  readonly run: () => Promise<unknown>
+  readonly run: () => Promise<void>
   readonly schedule: string
 }[] = [
   { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
-  { run: refreshPriceSnapshot, schedule: SCHEDULE.REFRESH.CRON },
+  {
+    run: async () => {
+      await refreshPriceSnapshot()
+    },
+
+    schedule: SCHEDULE.REFRESH.CRON,
+  },
 ]
 
 export const runScheduledTasks = async (cron: string): Promise<void> => {

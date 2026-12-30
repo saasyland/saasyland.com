@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query"
-import type { AnyRouter } from "@tanstack/react-router"
+import type { RegisteredRouter } from "@tanstack/react-router"
 
 import { SESSION } from "~/src/modules/session/session.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
@@ -20,7 +20,7 @@ export const markSessionOnDocument = ({
   router,
 }: {
   readonly queryClient: QueryClient
-  readonly router: Pick<AnyRouter, "isServer">
+  readonly router: Pick<RegisteredRouter, "isServer">
 }): void => {
   const session = queryClient.getQueryState(getCurrentSessionQuery.queryKey)
 

@@ -18,7 +18,7 @@ const SOURCES = "src/**/*.{ts,tsx}"
 const UNSCANNED_SOURCES = /\/__test__\/|^src\/lib\/testing\//u
 const PUBLIC_QUERY = "meta: { public: true"
 
-const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
+const PUBLIC_QUERIES = {
   "src/integrations/github/github.star-query.ts": readRefreshedStarCount,
 
   "src/integrations/use-intl/i18n.messages.ts": () =>

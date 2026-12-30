@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -16,6 +15,7 @@ import {
   headingIdsOf,
   isAnchorSource,
 } from "~/src/lib/checks/check-docs-anchors"
+import { readJson } from "~/src/lib/programs/read-json"
 import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -30,8 +30,8 @@ const POST = "content/blog/probe.en-US.mdx"
 const ENTRY = "content/changelog/1.en-US.mdx"
 const FENCE = "```"
 
-const PAGES: ReadonlyMap<string, unknown> = new Map(
-  [ROUTES_PAGE, GERMAN_ROUTES_PAGE, DOCS_INDEX, CONVENTIONS_INDEX, POST].map((page) => [page, page]),
+const PAGES: ReadonlyMap<string, ReadonlySet<string>> = new Map(
+  [ROUTES_PAGE, GERMAN_ROUTES_PAGE, DOCS_INDEX, CONVENTIONS_INDEX, POST].map((page) => [page, new Set()]),
 )
 
 const HEADINGS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
@@ -40,7 +40,7 @@ const HEADINGS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   [POST, new Set(["sources"])],
 ])
 
-const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = readJson({ path: "package.json", schema: checksZodSchemas.packageManifest })
 
 const linksOf = ({ file, source }: { readonly file: string; readonly source: string }): string[] =>
   anchorLinksOf({ file, pages: PAGES, source }).map(({ anchor, line, page }) => `${line} ${page}#${anchor}`)

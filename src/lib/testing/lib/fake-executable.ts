@@ -12,11 +12,15 @@ import { readJsonLines } from "~/src/lib/testing/lib/json-lines"
 const EXECUTABLE_MODE = 0o755
 const CALLS_FILE = "calls.jsonl"
 const PROGRAM_FILE = "program.cjs"
+const VALUES_FILE = "values.json"
 const LAUNCHERS = resolve("node_modules", ".cache", "fake-executables")
 const LAUNCHER = `#!${process.execPath}
 const { dirname, join } = require("node:path")
-require(join(dirname(process.argv[1]), ${JSON.stringify(PROGRAM_FILE)}))
+require(join(dirname(process.argv[1]), "${PROGRAM_FILE}"))
 `
+const RECORDS_CALL = String.raw`const args = process.argv.slice(2)
+const values = require("./${VALUES_FILE}")
+require("node:fs").appendFileSync(__dirname + "/${CALLS_FILE}", JSON.stringify(args) + "\n")`
 
 const launcherPath = (): string => {
   const path = join(LAUNCHERS, encodeURIComponent(process.execPath))
@@ -31,19 +35,26 @@ const launcherPath = (): string => {
   return path
 }
 
-export const createFakeExecutable = ({ name, source }: { readonly name: string; readonly source: string }): Testing["fakeExecutable"] => {
-  const directory = createContentDirectory({ [CALLS_FILE]: "" })
+export const createFakeExecutable = ({
+  name,
+  source,
+  values = {},
+}: {
+  readonly name: string
+  readonly source: string
+  readonly values?: object
+}): Testing["fakeExecutable"] => {
+  const directory = createContentDirectory({
+    [CALLS_FILE]: "",
+    [PROGRAM_FILE]: `${RECORDS_CALL}\n${source}\n`,
+    [VALUES_FILE]: values,
+  })
   const calls = join(directory, CALLS_FILE)
   const path = join(directory, name)
-  writeFileSync(
-    join(directory, PROGRAM_FILE),
-    `const args = process.argv.slice(2)\nrequire("node:fs").appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + "\\n")\n${source}\n`,
-  )
   symlinkSync(launcherPath(), path)
 
   return {
-    calls: () => testingZodSchemas.calls.parse(readJsonLines(calls)),
-
+    calls: () => readJsonLines({ path: calls, schema: testingZodSchemas.calls }),
     path,
   }
 }

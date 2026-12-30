@@ -24,9 +24,9 @@ describe(readUnverifiedJwtPayload, () => {
   })
 
   it("reads text that is not ASCII as it was written", () => {
-    const bytes = String.fromCodePoint(...new TextEncoder().encode(JSON.stringify({ name: "Zoë Łukasz 太郎" })))
+    const payload = utf8Segment({ name: "Zoë Łukasz 太郎" })
 
-    expect(readUnverifiedJwtPayload({ schema: testingZodSchemas.nameClaims, token: `header.${segment(bytes)}.signature` })).toStrictEqual({
+    expect(readUnverifiedJwtPayload({ schema: testingZodSchemas.nameClaims, token: `header.${payload}.signature` })).toStrictEqual({
       name: "Zoë Łukasz 太郎",
     })
   })

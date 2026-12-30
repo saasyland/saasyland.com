@@ -13,7 +13,7 @@ export const pressShortcut = async ({ keys, page }: { readonly keys: string; rea
     .poll(async () => {
       await page.keyboard.press(keys)
 
-      return page.evaluate((handled): unknown => Reflect.get(globalThis, handled), SHORTCUT_HANDLED_KEY)
+      return page.evaluate((handled) => Reflect.get(globalThis, handled) === true, SHORTCUT_HANDLED_KEY)
     }, `the page answers ${keys}`)
     .toBe(true)
 }

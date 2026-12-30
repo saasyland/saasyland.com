@@ -12,6 +12,7 @@ import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle } from "~/src/modules/l
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { changedSignature } from "~/src/lib/testing/lib/changed-signature"
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -19,7 +20,7 @@ const HOST = "saasyland.test"
 const VERSION = "0.1.0"
 const OTHER_VERSION = "0.2.0"
 const NOW = new Date("2026-11-15T10:00:00.000Z")
-const ARCHIVE = gzipSync(JSON.stringify({ schemaVersion: 1, version: VERSION }))
+const ARCHIVE = gzipSync(jsonFileText({ schemaVersion: 1, version: VERSION }))
 
 const signedUrl = async (version = VERSION): Promise<string> => {
   const { url } = await signBundle({ host: HOST, now: Date.now(), secret: env.AUTH_SECRET, version })

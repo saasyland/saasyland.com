@@ -12,6 +12,7 @@ import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { fill } from "~/src/lib/testing/lib/fill"
+import { storeLayout, storedLayout } from "~/src/lib/testing/lib/grid-layout"
 
 import {
   PEOPLE,
@@ -19,8 +20,6 @@ import {
   columnTexts,
   gridMessages,
   renderGrid,
-  storeLayout,
-  storedLayout,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 const id = "people"

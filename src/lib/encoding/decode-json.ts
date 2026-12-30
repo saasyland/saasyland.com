@@ -1,7 +1,9 @@
+import type * as zod from "zod"
+
 import { attempt } from "~/src/lib/errors/result"
 
-export const decodeJson = (text: string): unknown[] => {
-  const parsed = attempt((): unknown => JSON.parse(text))
+export const decodeJson = <TValue>({ schema, text }: { readonly schema: zod.ZodType<TValue>; readonly text: string }): TValue[] => {
+  const decoded = attempt(() => schema.parse(JSON.parse(text)))
 
-  return parsed.ok ? [parsed.value] : []
+  return decoded.ok ? [decoded.value] : []
 }

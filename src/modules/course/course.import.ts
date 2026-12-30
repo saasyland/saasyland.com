@@ -26,7 +26,6 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { compareRows } from "~/src/lib/collections/compare-rows"
 import { omit } from "~/src/lib/collections/omit"
-import { attempt } from "~/src/lib/errors/result"
 
 const pathOf = (path: readonly PropertyKey[]): string => path.map(String).join(".")
 
@@ -38,8 +37,8 @@ const problemsOf = (issue: zod.core.$ZodIssue) => {
   return [{ message: issue.message, path: pathOf(issue.path) }]
 }
 
-const checkCourseDocument = (json: unknown) => {
-  const result = courseZodSchemas.courseDocument.safeParse(json)
+export const readCourseDocument = (text: Course["courseDocumentText"]) => {
+  const result = courseZodSchemas.courseDocumentText.safeParse(text)
   if (result.success) {
     return { document: result.data, outcome: COURSE.IMPORT.VALID } as const
   }
@@ -47,16 +46,6 @@ const checkCourseDocument = (json: unknown) => {
   const problems = result.error.issues.flatMap((issue) => problemsOf(issue))
 
   return { outcome: COURSE.IMPORT.INVALID, problemCount: problems.length, problems: problems.slice(0, COURSE.IMPORT_PROBLEMS_MAX) } as const
-}
-
-export const readCourseDocument = (text: string) => {
-  const json = attempt((): unknown => JSON.parse(text))
-
-  if (json.ok) {
-    return checkCourseDocument(json.value)
-  }
-
-  return { outcome: COURSE.IMPORT.INVALID, problemCount: 1, problems: [COURSE.DOCUMENT_INVALID] } as const
 }
 
 interface TableComparison<TRow, TWanted> {

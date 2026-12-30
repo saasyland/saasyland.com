@@ -81,7 +81,6 @@ export const usePolarProductColumns = (): Table<Polar["productRow"]>["columnDef"
           header: t("headers.status"),
           meta: {
             export: ({ status }) => t(`statusLabels.${status}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: POLAR.PRODUCT.STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),

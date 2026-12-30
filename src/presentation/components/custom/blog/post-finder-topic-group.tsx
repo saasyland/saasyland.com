@@ -31,7 +31,7 @@ export const PostFinderTopicGroup = ({ onPick, topics, ...props }: PostFinderTop
       className="mt-3 w-full gap-0"
       disallowEmptySelection
       onSelectionChange={(keys) => {
-        show({ ...filters, tag: BLOG.TAGS.find((tag) => keys.has(tag)) })
+        void show({ ...filters, tag: BLOG.TAGS.find((tag) => keys.has(tag)) })
         onPick?.()
       }}
       orientation="vertical"

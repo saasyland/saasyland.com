@@ -8,10 +8,11 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { ARCHIVE, indexedPost } from "~/src/routes/__test__/data/blog-notes"
-import { renderBlog, rowsOf, sectionTitled, structuredData } from "~/src/routes/__test__/fixtures/blog"
+import { renderBlog, rowsOf, sectionTitled } from "~/src/routes/__test__/fixtures/blog"
 
 import { blogArchivePath } from "~/src/lib/blog/blog-archive"
 import { fill } from "~/src/lib/testing/lib/fill"
+import { structuredData } from "~/src/lib/testing/lib/structured-data"
 
 import messages from "~/messages/en-US/pages.blog.json"
 import plMessages from "~/messages/pl-PL/pages.blog.json"

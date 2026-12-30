@@ -34,7 +34,7 @@ const gateDescription = () => screen.getByText(messages.gate.description)
 
 const renderPreview = () => renderPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.PREVIEW.LANDING, seed: seedLanding })
 
-const post = ({ data, origin = globalThis.location.origin }: { readonly data: unknown; readonly origin?: string }): void => {
+const post = ({ data, origin = globalThis.location.origin }: { readonly data: object | string | null; readonly origin?: string }): void => {
   act(() => {
     globalThis.dispatchEvent(new MessageEvent("message", { data, origin }))
   })

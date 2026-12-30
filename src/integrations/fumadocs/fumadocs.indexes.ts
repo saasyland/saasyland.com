@@ -194,7 +194,7 @@ const buildBlogIndex = ({
       })),
   )
 
-const withName = ({ name, path }: { readonly name: unknown; readonly path: readonly string[] }): readonly string[] =>
+const withName = ({ name, path }: { readonly name: Folder["name"]; readonly path: readonly string[] }): readonly string[] =>
   typeof name === "string" ? [...path, name].filter(Boolean) : path
 
 export const collectBreadcrumbs = ({
@@ -246,7 +246,7 @@ const buildSearchIndex = async ({
     })),
   )
 
-  return createSearchAPI("advanced", { indexes }).export()
+  return fumadocsZodSchemas.exportedIndex.parse(await createSearchAPI("advanced", { indexes }).export())
 }
 
 export const createContentIndexes = async ({ dated = false, root }: { readonly dated?: boolean; readonly root: string }) => {

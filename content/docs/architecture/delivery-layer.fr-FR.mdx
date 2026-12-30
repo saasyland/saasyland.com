@@ -31,6 +31,7 @@ Les identifiants passés à `createFileRoute("…")` sont des littéraux de cha�
 - le préchargement à l’intention et un `defaultPreloadStaleTime` de <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, si bien que c’est TanStack Query, et non le routeur, qui décide si une page préchargée ou revisitée récupère encore quelque chose (voir [Cache et SSR](/docs/architecture/caching-and-ssr) et [Performances](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - un `rewrite` qui retire le préfixe de locale des URL entrantes et le rajoute aux liens générés
 - l’intégration SSR des queries via `setupRouterSsrQueryIntegration`
+- les préchargements de `PAGE_PRELOADS`, qui chargent les prochaines pages dès qu’un visiteur a interagi avec la page affichée (voir [Performances](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 
 ## Après un déploiement [#after-a-deploy]
 

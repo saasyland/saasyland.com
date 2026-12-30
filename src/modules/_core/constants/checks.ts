@@ -5,8 +5,14 @@ import { AGENT_FILES } from "~/src/modules/_core/constants/agent-files"
 
 import { ROUTES } from "~/src/routes"
 
+const LINK_WORDS = 6
+
 export const CHECKS = {
   COMMENTS: {
+    DIRECTIVE_MESSAGE:
+      "Remove this directive comment, which switches a check off, and fix the cause the rule, the compiler or the coverage report shows instead.",
+    LINK_WORDS,
+    MESSAGE: `Remove this comment, or make it one line that links to where the reason lives, an https:// URL or a /docs/ path after at most ${LINK_WORDS} words. Say the rest in a name, a named constant or a smaller function, and put the reasoning in the commit message, the pull request or the docs.`,
     SOURCE_PATTERNS: ["*.cjs", "*.css", "*.cts", "*.js", "*.jsx", "*.mjs", "*.mts", "*.ts", "*.tsx", "*.yaml", "*.yml"],
     YAML_MESSAGE:
       "Remove this comment. A workflow takes one comment only, the version tag of an action pinned to a commit, as in uses: owner/repo@<40-character SHA> # v4.",

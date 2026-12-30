@@ -23,7 +23,7 @@ describe("the redirect in the address of a page", () => {
     { path: `${ROUTES.COURSES.INDEX}/masterclass/welcome` },
   ])("is kept at $path for a page of the site and left out for another site", ({ path }) => {
     const router = createPage({ path })
-    const searchFor = (redirect: string): unknown => router.matchRoutes(path, { redirect }).findLast(Boolean)?.search
+    const searchFor = (redirect: string) => router.matchRoutes(path, { redirect }).findLast(Boolean)?.search
 
     expect(searchFor(ROUTES.APP.INDEX)).toHaveProperty("redirect", ROUTES.APP.INDEX)
     expect(searchFor(OTHER_SITE)).not.toHaveProperty("redirect", OTHER_SITE)

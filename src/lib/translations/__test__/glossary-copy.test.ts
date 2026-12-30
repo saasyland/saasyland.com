@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { present } from "~/src/lib/testing/lib/present"
 import {
   courseFileProblems,
@@ -67,11 +68,9 @@ describe(readableProse, () => {
 
 describe(messageFileProblems, () => {
   it("reads every message as rendered text, on its own line", () => {
-    const source = JSON.stringify(
-      { page: { cta: 'Otwórz "pulpit"', nested: { body: "Twój {dashboard} i <b>dashboard</b>" }, title: "Wspierane wersje" } },
-      undefined,
-      2,
-    )
+    const source = jsonFileText({
+      page: { cta: 'Otwórz "pulpit"', nested: { body: "Twój {dashboard} i <b>dashboard</b>" }, title: "Wspierane wersje" },
+    })
 
     expect(words(messageFileProblems({ glossary: polishGlossary, source }))).toStrictEqual(["5:dashboard", "7:Wspierane"])
   })
@@ -79,18 +78,14 @@ describe(messageFileProblems, () => {
 
 describe(courseFileProblems, () => {
   it("reads only the Polish text of a course file", () => {
-    const source = JSON.stringify(
-      {
-        courses: [
-          {
-            summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Checkout", [I18N.SUPPORTED_LOCALE.PL_PL]: "Checkout i webhooki" },
-            title: { [I18N.SUPPORTED_LOCALE.PL_PL]: "Bez `checkout`" },
-          },
-        ],
-      },
-      undefined,
-      2,
-    )
+    const source = jsonFileText({
+      courses: [
+        {
+          summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Checkout", [I18N.SUPPORTED_LOCALE.PL_PL]: "Checkout i webhooki" },
+          title: { [I18N.SUPPORTED_LOCALE.PL_PL]: "Bez `checkout`" },
+        },
+      ],
+    })
 
     expect(words(courseFileProblems({ glossary: polishGlossary, source }))).toStrictEqual(["6:Checkout"])
   })
@@ -98,7 +93,7 @@ describe(courseFileProblems, () => {
 
 describe(metaFileProblems, () => {
   it("reads the title of a navigation file and not its page slugs", () => {
-    const source = JSON.stringify({ pages: ["dashboard", "patch"], title: "Dashboard" }, undefined, 2)
+    const source = jsonFileText({ pages: ["dashboard", "patch"], title: "Dashboard" })
 
     expect(words(metaFileProblems({ glossary: polishGlossary, source }))).toStrictEqual(["6:Dashboard"])
   })
@@ -156,11 +151,7 @@ describe("German copy", () => {
   })
 
   it("reads only the German text of a course file", () => {
-    const source = JSON.stringify(
-      { title: { [I18N.SUPPORTED_LOCALE.DE_DE]: "Jede Stufe", [I18N.SUPPORTED_LOCALE.PL_PL]: "Każda Stufe" } },
-      undefined,
-      2,
-    )
+    const source = jsonFileText({ title: { [I18N.SUPPORTED_LOCALE.DE_DE]: "Jede Stufe", [I18N.SUPPORTED_LOCALE.PL_PL]: "Każda Stufe" } })
 
     expect(words(courseFileProblems({ glossary: germanGlossary, source }))).toStrictEqual(["3:Stufe"])
   })

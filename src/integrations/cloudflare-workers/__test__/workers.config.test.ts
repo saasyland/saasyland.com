@@ -85,7 +85,7 @@ const resourceBindings = (mode: string): string[] =>
 
 const resourcesOf = (mode: string): string[] => resourceIds(mode).map(({ resource }) => resource)
 
-const devOptionsOf = (mode: string): unknown[] => Object.values(readWorker(mode).env).filter((binding) => "dev" in binding)
+const devOptionsOf = (mode: string) => Object.values(readWorker(mode).env).filter((binding) => "dev" in binding)
 
 const { assets } = readWorker(ENVIRONMENT.NAME.PRODUCTION)
 

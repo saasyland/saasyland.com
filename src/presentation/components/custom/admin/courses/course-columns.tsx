@@ -68,7 +68,6 @@ export const useCourseColumns = (): Table<Course["listRow"]>["columnDef"][] => {
           header: t("table.headers.kind"),
           meta: {
             export: ({ kind }) => t(`form.kinds.${kind}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: COURSE.KINDS.map((value) => ({ label: t(`form.kinds.${value}`), value })),
@@ -81,7 +80,6 @@ export const useCourseColumns = (): Table<Course["listRow"]>["columnDef"][] => {
           header: t("table.headers.status"),
           meta: {
             export: ({ status }) => t(`form.statuses.${status}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: COURSE.STATUSES.map((value) => ({ label: t(`form.statuses.${value}`), value })),

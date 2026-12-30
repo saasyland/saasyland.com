@@ -8,8 +8,10 @@ import { placeCourses } from "~/src/modules/course/course.placement"
 import { readCourseRows } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
+
 const readWalkthrough = async () => {
-  const read = readCourseDocument(JSON.stringify(await exportCourseDocument({ courseId: IDS.COURSE })))
+  const read = readCourseDocument(jsonFileText(await exportCourseDocument({ courseId: IDS.COURSE })))
   assert(read.outcome === COURSE.IMPORT.VALID, "The exported file does not read back")
   const saved = await readCourseRows()
 

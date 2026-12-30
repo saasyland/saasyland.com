@@ -294,8 +294,8 @@ La mayoría de las páginas públicas de saasyland.com, es decir, la página de 
 
 ```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.rewrite.ts"
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
-  const nonceElement = {
-    element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
+  const nonceElement: HTMLRewriterElementContentHandlers = {
+    element: (element) => {
       element.setAttribute(WORKERS.NONCE_ATTRIBUTE, nonce)
     },
   }

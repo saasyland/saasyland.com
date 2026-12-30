@@ -6,6 +6,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { type ESTree, parseSync } from "vite/rolldown/utils"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { childNodes } from "~/src/lib/features/module-bindings"
 
 const STANDARD_FILES = ["constants", "form", "schema", "server", "types", "utils", "zod"]
 
@@ -43,7 +44,7 @@ const TYPED_BY_A_PERSON = /(?:Filters|Form|Search)$/u
 
 const REWRITTEN_ON_THE_WAY: ReadonlySet<string> = new Set(["keyMomentDraft", "videoFile"])
 
-const SCHEMAS = import.meta.glob<Readonly<Record<string, unknown>>>("../modules/*/*.schema.ts", { eager: true })
+const SCHEMAS = import.meta.glob<Readonly<Record<string, object>>>("../modules/*/*.schema.ts", { eager: true })
 
 const camelCase = (name: string): string => name.replaceAll(/-(?<letter>\w)/gu, (_, letter: string) => letter.toUpperCase())
 
@@ -67,15 +68,7 @@ const MODULES = Object.entries(SCHEMAS).map(([path, exported]) => {
 
 const MODULES_WITH_SCHEMAS = MODULES.filter(({ zodFile }) => existsSync(zodFile))
 
-const isNode = (value: unknown): value is ESTree.Node => value instanceof Object && "type" in value
-
-const nodesOf = (node: ESTree.Node): ESTree.Node[] => [
-  node,
-  ...Object.values(node)
-    .flatMap((value: unknown) => [value].flat())
-    .filter((value) => isNode(value))
-    .flatMap((child) => nodesOf(child)),
-]
+const nodesOf = (node: ESTree.Node): ESTree.Node[] => [node, ...childNodes(node).flatMap(([, child]) => nodesOf(child))]
 
 const nameOf = (node: ESTree.Node | null): string => (node?.type === "Identifier" ? node.name : "")
 

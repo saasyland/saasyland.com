@@ -6,7 +6,7 @@ const textLiteral = zod.string().transform(quoted)
 
 const literals = zod.array(zod.union([textLiteral, zod.number(), zod.null()]))
 
-const row = zod.array(zod.unknown())
+const row = zod.array(zod.json())
 
 const results = zod.object({ rows: zod.array(row) })
 

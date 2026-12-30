@@ -37,7 +37,7 @@ describe("role permission config", () => {
 
     expect(editor.authorize({ admin: ["access"] }).success).toBe(true)
 
-    for (const permission of [
+    const refused = [
       { auditLog: ["read"] },
       { session: ["list"] },
       { session: ["revoke"] },
@@ -51,9 +51,9 @@ describe("role permission config", () => {
       { user: ["impersonate"] },
       { user: ["set-password"] },
       { user: ["delete"] },
-    ] as const) {
-      expect(editor.authorize(permission).success, JSON.stringify(permission)).toBe(false)
-    }
+    ] as const
+
+    expect(refused.filter((permission) => editor.authorize(permission).success)).toStrictEqual([])
   })
 
   it("grants customers nothing", () => {

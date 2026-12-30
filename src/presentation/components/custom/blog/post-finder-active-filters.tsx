@@ -34,7 +34,7 @@ export const PostFinderActiveFilters = (): JSX.Element | undefined => {
           <PostFinderChip
             name={t(`tags.${tag}`)}
             onPress={() => {
-              show(omit({ keys: ["tag"], object: filters }))
+              void show(omit({ keys: ["tag"], object: filters }))
             }}
           />
         )}
@@ -42,7 +42,7 @@ export const PostFinderActiveFilters = (): JSX.Element | undefined => {
           <PostFinderChip
             name={t(`archive.sorts.${filters.sort}`)}
             onPress={() => {
-              show({ ...filters, sort: BLOG.SORT.NEWEST })
+              void show({ ...filters, sort: BLOG.SORT.NEWEST })
             }}
           />
         )}

@@ -17,6 +17,7 @@ import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { present } from "~/src/lib/testing/lib/present"
+import { storeRecentCommands } from "~/src/lib/testing/lib/recent-commands"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/admin-command-palette"
@@ -213,14 +214,11 @@ describe("admin command palette", () => {
 
 describe("admin command palette history", () => {
   it("lists recent pages and records, leaves out a page that no longer exists, and ignores a damaged or foreign history", async () => {
-    globalThis.localStorage.setItem(
-      SEARCH.RECENT_COMMANDS.STORAGE_KEY,
-      JSON.stringify([
-        { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
-        { detail: ADA.detail, group: "navigation.auth.search.users", title: ADA.title, to: ADA.to },
-        { detail: "", group: "retired", title: "Old page", to: "/admin/retired" },
-      ]),
-    )
+    storeRecentCommands([
+      { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
+      { detail: ADA.detail, group: "navigation.auth.search.users", title: ADA.title, to: ADA.to },
+      { detail: "", group: "retired", title: "Old page", to: "/admin/retired" },
+    ])
     const { navigate, user } = renderPalette()
 
     const dialog = await openPalette(user)
@@ -248,7 +246,7 @@ describe("admin command palette history", () => {
 
     await user.keyboard("{Escape}")
 
-    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([{ title: "No path" }]))
+    storeRecentCommands([{ title: "No path" }])
     const again = await openPalette(user)
 
     expect(within(again).queryByText(copy.groups.recent)).toBeNull()

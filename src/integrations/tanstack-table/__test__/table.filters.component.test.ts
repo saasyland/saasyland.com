@@ -36,6 +36,11 @@ const STATUS_OPTIONS = [
 
 const NO_ORDERS: Order[] = []
 
+interface Measured {
+  readonly id: string
+  readonly value: Date | number | string | undefined
+}
+
 const helper = createColumnHelper<Table["features"], Order>()
 
 const COLUMNS = helper.columns([
@@ -45,6 +50,8 @@ const COLUMNS = helper.columns([
   helper.accessor("placed", { header: "Placed", meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } } }),
   helper.display({ header: "Notes", id: "notes" }),
 ])
+
+const measured = createColumnHelper<Table["features"], Measured>()
 
 const FIRST_DAY = new CalendarDate(1970, 1, 1)
 
@@ -58,6 +65,43 @@ const columnWith = ({ columnFilters, id }: { readonly columnFilters: ColumnFilte
 
   return present(table.getAllLeafColumns().find((column) => column.id === id))
 }
+
+const keptValues = ({
+  filterFn,
+  range,
+  values,
+}: {
+  readonly filterFn: "dateInRange" | "numberInRange"
+  readonly range: Table["dateRange"] | Table["numberRange"]
+  readonly values: readonly Measured["value"][]
+}) => {
+  const columns = measured.columns([measured.accessor("value", { filterFn })])
+  const data = values.map((value, index) => ({ id: String(index), value }))
+  const state = { columnFilters: [{ id: "value", value: range }] }
+  const table = renderHook(() => useTable({ columns, data, features: dataGridFeatures, state })).result.current
+
+  return table.getRowModel().rows.map(({ original }) => original.value)
+}
+
+describe("data grid range filters", () => {
+  it.each([
+    { kept: [10], range: { max: 10, min: 10 } },
+    { kept: [10, 11], range: { min: 10 } },
+    { kept: [9, 10], range: { max: 10 } },
+  ])("keeps the numbers inside $range, the bounds included, and nothing that is not a number", ({ kept, range }) => {
+    expect(keptValues({ filterFn: "numberInRange", range, values: [9, 10, 11, "10"] })).toStrictEqual(kept)
+  })
+
+  it.each([
+    { kept: [1], range: { from: 1, to: 1 } },
+    { kept: [1, 2], range: { from: 1 } },
+    { kept: [0, 1], range: { to: 1 } },
+  ])("keeps the dates inside $range, the bounds included, and nothing that is not a date", ({ kept, range }) => {
+    const values = [new Date(0), new Date(1), new Date(2), 1]
+
+    expect(keptValues({ filterFn: "dateInRange", range, values })).toStrictEqual(kept.map((moment) => new Date(moment)))
+  })
+})
 
 describe("data grid filter values", () => {
   it("reads a text filter, and an empty text when the column has none", () => {

@@ -4,6 +4,7 @@ import * as zod from "zod"
 
 import { AGENT_HOOKS } from "~/src/modules/_core/constants/agent-hooks"
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { agentHooksZodSchemas } from "~/src/modules/_core/zod/agent-hooks"
 
 import { editedProjectFiles, formatCommands, formatEditedFile } from "~/src/lib/agent-hooks/format-edited-file"
 import { packageExecutable } from "~/src/lib/programs/executables"
@@ -25,7 +26,7 @@ const LINT_FAILURE = 1
 const HOOK_INPUT = "hook-input.json"
 const LINT_ERRORS = "src/lib/forms/email-suggestion.ts: 'clsx' is declared but never used."
 
-const input = ({ cwd, path }: { readonly cwd: string; readonly path: string }): unknown => ({
+const input = ({ cwd, path }: { readonly cwd: string; readonly path: string }) => ({
   cwd,
   tool_input: { file_path: path },
   tool_name: "Edit",
@@ -33,7 +34,7 @@ const input = ({ cwd, path }: { readonly cwd: string; readonly path: string }): 
 
 const runHook = ({ lintStatus, path }: { readonly lintStatus: number; readonly path: string }) => {
   const root = createContentDirectory({})
-  const hookInput = createContentDirectory({ [HOOK_INPUT]: JSON.stringify(input({ cwd: root, path })) })
+  const hookInput = createContentDirectory({ [HOOK_INPUT]: input({ cwd: root, path }) })
   const vp = createScriptedExecutable({
     answers: [{ args: ["fmt"] }, { args: ["lint"], status: lintStatus, stdout: LINT_ERRORS }],
     name: PROGRAMS.PACKAGE.VP,
@@ -61,7 +62,7 @@ describe(editedProjectFiles, () => {
   })
 
   it("refuses input that names no edited file", () => {
-    expect(() => editedProjectFiles({ input: { cwd: ROOT, tool_input: {} }, root: ROOT })).toThrow(zod.ZodError)
+    expect(agentHooksZodSchemas.editHookInput.safeParse({ cwd: ROOT, tool_input: {} }).success).toBe(false)
   })
 })
 

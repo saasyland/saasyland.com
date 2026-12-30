@@ -6,7 +6,7 @@ metaDescription: "Un solo modo di gestire ogni errore: un Result che lo nomina, 
 
 Il codice che può fallire lo dichiara nel suo tipo. `attempt`, `attemptAsync` e `attemptExpected` di `src/lib/errors/result.ts` lo eseguono e restituiscono un `Result`: `{ ok: true, value }`, oppure `{ ok: false, error, reason }`. Il compilatore consegna `value` solo dopo che il codice ha controllato `ok`, quindi nessun chiamante può dimenticarsi dell’errore. Un errore su cui nessuno lì vicino può intervenire non viene catturato affatto: risale fino all’unico boundary del suo punto di ingresso.
 
-JavaScript non ha altro modo di ricevere un errore lanciato se non `try`, quindi `src/lib/errors/result.ts` contiene due istruzioni `try` e nessun altro codice ne ha bisogno. `code-style/errors-as-results` fa fallire un `try`, il `.catch()` di una promise, un secondo argomento di `.then()` e un risultato che nessuno legge, e `code-style/no-switch` fa fallire uno `switch`. Entrambe le regole valgono in tutto il repository, test e script compresi. Il `.catch()` di Zod è ammesso, perché dà a uno schema un valore predefinito.
+JavaScript non ha altro modo di ricevere un errore lanciato se non `try`, quindi `src/lib/errors/result.ts` contiene due istruzioni `try` e nessun altro codice ne ha bisogno. `eslint-js/no-restricted-syntax` fa fallire un `try`, il `.catch()` di una promise, un risultato che nessuno legge e uno `switch`, in tutto il repository, test e script compresi, e `promise/prefer-catch` un secondo argomento di `.then()`. Il `.catch()` di Zod è ammesso nei file `.zod.ts`, perché dà a uno schema un valore predefinito.
 
 ## Quale usare [#which-one]
 

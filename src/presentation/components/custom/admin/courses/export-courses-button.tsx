@@ -11,12 +11,12 @@ import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-cou
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { downloadFile } from "~/src/lib/files/download"
 import { isoDate } from "~/src/lib/time/iso-date"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-const JSON_INDENT = 2
 interface ExportCoursesButtonProps {
   readonly course?: Pick<Course["select"], "id" | "slug">
 }
@@ -34,7 +34,7 @@ export const ExportCoursesButton = ({ course }: ExportCoursesButtonProps): JSX.E
 
     onSuccess: (document) => {
       const fileName = `${course?.slug ?? "courses"}-${isoDate(new Date())}.json`
-      downloadFile({ content: `${JSON.stringify(document, undefined, JSON_INDENT)}\n`, fileName, type: COURSE.DOCUMENT_MEDIA_TYPE })
+      downloadFile({ content: jsonFileText(document), fileName, type: COURSE.DOCUMENT_MEDIA_TYPE })
       toast.success(t("exported", { fileName }))
     },
   })

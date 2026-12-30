@@ -2,6 +2,7 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -39,7 +40,7 @@ const run = async ({
   const next = vi.fn<() => Response>(() => PASSED)
   const request = new Request(`${APP_ORIGIN}${SERVER_FUNCTION_PATH}`, { headers, method: HTTP.METHOD.POST })
   const context = { context: { nonce: "nonce" }, handlerType, next, pathname: SERVER_FUNCTION_PATH, request }
-  const response: unknown = await Reflect.apply(server, undefined, [context])
+  const response = testingZodSchemas.response.parse(await Reflect.apply(server, undefined, [context]))
 
   return { next, response }
 }

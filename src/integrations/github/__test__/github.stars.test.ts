@@ -14,13 +14,16 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
 
+import { cacheValue } from "~/src/lib/testing/lib/cached-value"
 import { present } from "~/src/lib/testing/lib/present"
 
 const CACHE_KEY = "github:saasyland/saasyland.com:stars"
 
+const storeCount = (stored: number | object | string): Promise<void> => cacheValue({ key: CACHE_KEY, value: stored })
+
 describe(refreshStarCount, () => {
   it("reuses the count in KV without fetching GitHub, however long ago the scheduled refresh wrote it", async () => {
-    await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 123 }))
+    await storeCount({ count: 123 })
     const fetch = vi.spyOn(globalThis, "fetch")
 
     await expect(new QueryClient().query(starCountQuery)).resolves.toBe(123)
@@ -39,7 +42,7 @@ describe(refreshStarCount, () => {
   })
 
   it("reuses the TanStack Query cache, so a second read does not reach KV", async () => {
-    await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 456 }))
+    await storeCount({ count: 456 })
     const get = vi.spyOn(env.CACHE, "get")
     const client = new QueryClient()
 
@@ -54,7 +57,7 @@ describe(refreshStarCount, () => {
 
     await refreshStarCount()
 
-    expect(put).toHaveBeenCalledExactlyOnceWith(CACHE_KEY, JSON.stringify({ count: 456 }))
+    expect(put).toHaveBeenCalledExactlyOnceWith(CACHE_KEY, '{"count":456}')
 
     const [url, init] = present(fetch.mock.lastCall)
     const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
@@ -65,7 +68,7 @@ describe(refreshStarCount, () => {
   })
 
   it("writes the count the scheduled refresh fetches, and the next request reads it without calling GitHub", async () => {
-    await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: 455 }))
+    await storeCount({ count: 455 })
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ stargazers_count: 456 }))
 
     await refreshStarCount()
@@ -81,7 +84,7 @@ describe(refreshStarCount, () => {
     { name: "invalid data", response: () => Promise.resolve(Response.json({ stargazers_count: -1 })) },
   ])("keeps the last verified count when GitHub is $name at the scheduled refresh", async ({ response }) => {
     const cached = { count: 456 }
-    await env.CACHE.put(CACHE_KEY, JSON.stringify(cached))
+    await storeCount(cached)
     vi.spyOn(globalThis, "fetch").mockImplementation(response)
     const put = vi.spyOn(env.CACHE, "put")
 
@@ -112,7 +115,7 @@ describe(refreshStarCount, () => {
     { cached: { count: "456" } },
     { cached: { count: -1 } },
   ])("answers an invalid cached count as no count, without asking GitHub: $cached", async ({ cached }) => {
-    await env.CACHE.put(CACHE_KEY, JSON.stringify(cached))
+    await storeCount(cached)
     const fetch = vi.spyOn(globalThis, "fetch")
 
     await expect(getStarCount()).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })

@@ -3,6 +3,8 @@ import { posix } from "node:path"
 import type { OptionalFeature } from "~/src/modules/_core/types/optional-feature"
 import { optionalFeatureZodSchemas } from "~/src/modules/_core/zod/optional-feature"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
+
 const STEP_SEPARATOR = " && "
 const STEPS = /(?<!\s)\s*&&\s*/u
 const WORDS = /\s+/u
@@ -11,7 +13,6 @@ const ASSIGNMENT = /^[^=]*=/u
 const PACKAGE_MANAGER = "bun"
 const RUN = "run"
 const FLAG = "-"
-const JSON_INDENT = 2
 
 interface ScriptsPrune {
   readonly deleted: ReadonlySet<string>
@@ -87,6 +88,6 @@ export const pruneScripts = ({ deleted, directory, source }: ScriptsPrune) => {
 
   return {
     problems: results.flatMap(({ name, stuck }) => stuck.map((step) => ({ name, reason: stuckReason(step) }))),
-    source: changed ? `${JSON.stringify({ ...manifest, scripts }, undefined, JSON_INDENT)}\n` : source,
+    source: changed ? jsonFileText({ ...manifest, scripts }) : source,
   }
 }

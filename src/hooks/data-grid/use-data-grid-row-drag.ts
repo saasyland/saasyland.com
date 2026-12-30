@@ -37,15 +37,13 @@ export const useDataGridRowDrag = <TData extends Table["row"]>({
   readonly isEnabled: boolean
   readonly isServer: boolean
   readonly onPaginationChange: (updater: Updater<PaginationState>) => void
-  readonly onReorder: ((move: Table<TData>["move"]) => Promise<unknown>) | undefined
+  readonly onReorder: Table<TData>["options"]["onReorder"]
   readonly pagination: PaginationState
   readonly rows: readonly TData[]
   readonly total: number
 }): { readonly drag: Table<TData>["rowDrag"]; readonly rows: readonly TData[] } => {
   const t = useTranslations("components.custom.data-grid.rows")
-  const draggedFrom = useRef(0)
-  const draggedRow = useRef<TData>(undefined)
-  const draggedRows = useRef<readonly TData[]>([])
+  const drag = useRef<{ readonly from: number; readonly picked?: TData; readonly placed: readonly TData[] }>({ from: 0, placed: [] })
   const [order, setOrder] = useState<{
     readonly pageIndex: number
     readonly rows: readonly TData[]
@@ -91,13 +89,12 @@ export const useDataGridRowDrag = <TData extends Table["row"]>({
     drag: {
       dragged,
       followed,
-      isDragging: () => Boolean(draggedRow.current),
+      isDragging: () => Boolean(drag.current.picked),
       isEnabled,
 
       onDragEnd: ({ isDropped, row }) => {
-        const from = draggedFrom.current
-        const placed = draggedRows.current
-        draggedRow.current = undefined
+        const { from, placed } = drag.current
+        drag.current = { from, placed }
         setDragged(undefined)
         if (isDropped) {
           const index = placed.indexOf(row)
@@ -112,19 +109,16 @@ export const useDataGridRowDrag = <TData extends Table["row"]>({
       },
 
       onDragOver: (row) => {
-        const picked = draggedRow.current
-        if (!picked || picked === row) {
-          return
+        const { from, picked, placed } = drag.current
+        if (picked && picked !== row) {
+          const moved = moveRow({ index: shownRows.indexOf(row), row: picked, rows: placed })
+          drag.current = { from, picked, placed: moved }
+          place(moved)
         }
-
-        draggedRows.current = moveRow({ index: shownRows.indexOf(row), row: picked, rows: draggedRows.current })
-        place(draggedRows.current)
       },
 
       onDragStart: (row) => {
-        draggedFrom.current = shownRows.indexOf(row)
-        draggedRow.current = row
-        draggedRows.current = shownRows
+        drag.current = { from: shownRows.indexOf(row), picked: row, placed: shownRows }
         setDragged(row)
       },
 
@@ -150,7 +144,6 @@ export const useDataGridRowDrag = <TData extends Table["row"]>({
         setFollowed(undefined)
       },
     },
-
     rows: shownRows,
   }
 }

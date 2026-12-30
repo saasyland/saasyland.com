@@ -1,12 +1,15 @@
 import type { Locator, Page } from "@playwright/test"
 import assert from "node:assert/strict"
-import { readFile, writeFile } from "node:fs/promises"
+import { writeFile } from "node:fs/promises"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { COURSE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
+
+import { jsonFileText } from "~/src/lib/encoding/json-file"
+import { readJson } from "~/src/lib/programs/read-json"
 
 import { BUILT_COURSE_SLUG_PREFIX } from "~/e2e/data/courses"
 import { chooseRowAction, gridMessages, gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
@@ -144,8 +147,8 @@ interface ImportedCourse {
   readonly title: string
 }
 
-const courseDocument = async ({ chapters, slug, title }: ImportedCourse) => {
-  const [template] = courseZodSchemas.courseDocument.parse(JSON.parse(await readFile(COURSE_TEMPLATE_PATH, "utf8"))).courses
+const courseDocument = ({ chapters, slug, title }: ImportedCourse) => {
+  const [template] = readJson({ path: COURSE_TEMPLATE_PATH, schema: courseZodSchemas.courseDocument }).courses
   assert.ok(template)
   const [chapterTemplate] = template.chapters
   assert.ok(chapterTemplate)
@@ -191,7 +194,7 @@ export const importCourse = async ({
   readonly file: string
   readonly page: Page
 }): Promise<void> => {
-  await writeFile(file, JSON.stringify(await courseDocument(course)))
+  await writeFile(file, jsonFileText(courseDocument(course)))
   await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
   await page.getByRole("button", { exact: true, name: coursesMessages.transfer.import }).click()
   const dialog = page.getByRole("dialog", { name: coursesMessages.transfer.dialog.title })

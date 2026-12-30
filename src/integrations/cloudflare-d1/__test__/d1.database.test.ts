@@ -4,8 +4,8 @@ import * as zod from "zod"
 
 import { D1 } from "~/src/integrations/cloudflare-d1/d1.constants"
 import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
+import { runCf } from "~/src/integrations/cloudflare-workers/workers.cli"
 import { databaseId } from "~/src/integrations/cloudflare-workers/workers.config"
-import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
@@ -13,20 +13,21 @@ import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { course } from "~/src/modules/course/course.schema"
 import { user } from "~/src/modules/user/user.schema"
 
-import { createFakeExecutable } from "~/src/lib/testing/lib/fake-executable"
-
 const CREATED_AT = new Date("2026-12-01T10:00:00.000Z")
 const HALF_BATCH = "x".repeat(D1.BATCH_MAX_BYTES / 2)
 
-const useCf = (rows: readonly unknown[][]) => {
-  const cf = createFakeExecutable({
-    name: "vp",
-    source: `const batch = JSON.parse(args[args.indexOf("--batch") + 1])
-process.stdout.write(JSON.stringify(batch.map(() => ({ results: { columns: [], rows: ${JSON.stringify(rows)} } }))))`,
-  })
-  vi.stubEnv(PROGRAMS.VARIABLE.VP, cf.path)
+vi.mock(import("~/src/integrations/cloudflare-workers/workers.cli"), () => ({ runCf: vi.fn<typeof runCf>() }))
 
-  return { ...cf, batches: () => cf.calls().map((args) => testingZodSchemas.d1Batch.parse(args[args.indexOf("--batch") + 1])) }
+const statementsIn = ([, batch]: readonly string[]) => testingZodSchemas.d1Batch.parse(batch)
+
+const useCf = (rows: readonly (number | string | null)[][]) => {
+  const cf = vi.mocked(runCf).mockImplementation(({ options }) => {
+    const answers = statementsIn(options).map(() => ({ results: { columns: [], rows } }))
+
+    return Promise.resolve(JSON.stringify(answers))
+  })
+
+  return { batches: () => cf.mock.calls.map(([{ options }]) => statementsIn(options)) }
 }
 
 describe(d1Database, () => {
@@ -39,18 +40,13 @@ describe(d1Database, () => {
         .from(user)
         .where(inArray(user.email, ["a'b", "c"])),
     ).resolves.toStrictEqual([{ id: "user-1", isVerified: true, joined: CREATED_AT }])
-    expect(cf.calls()).toStrictEqual([
-      [
-        "exec",
-        "cf",
-        "d1",
-        "raw",
-        databaseId(ENVIRONMENT.NAME.TEST),
-        "--batch",
-        JSON.stringify([{ sql: `select "id", "email_verified", "created_at" from "user" where "user"."email" in ('a''b', 'c')` }]),
-        ...WORKERS.LOCAL_STATE_ARGUMENTS[ENVIRONMENT.NAME.TEST],
-      ],
-    ])
+    expect(runCf).toHaveBeenCalledExactlyOnceWith({
+      command: ["d1", "raw", databaseId(ENVIRONMENT.NAME.TEST)],
+      environment: ENVIRONMENT.NAME.TEST,
+      options: ["--batch", expect.any(String)],
+      stdout: PROGRAMS.OUTPUT.CAPTURE,
+    })
+    expect(cf.batches()).toStrictEqual([[`select "id", "email_verified", "created_at" from "user" where "user"."email" in ('a''b', 'c')`]])
   })
 
   it("writes numbers and nulls as SQL literals", async () => {
@@ -83,12 +79,12 @@ describe(d1Database, () => {
   })
 
   it("refuses a value that D1 cannot take as a literal", async () => {
-    const cf = useCf([])
+    useCf([])
 
     await expect(d1Database(ENVIRONMENT.NAME.TEST).run(sql`select ${new Uint8Array([1])}`)).rejects.toHaveProperty(
       "cause",
       expect.any(zod.ZodError),
     )
-    expect(cf.calls()).toStrictEqual([])
+    expect(runCf).not.toHaveBeenCalled()
   })
 })

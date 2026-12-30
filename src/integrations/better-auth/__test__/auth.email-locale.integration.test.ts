@@ -2,6 +2,7 @@ import type { MutationOptions } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { postJson } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -83,11 +84,7 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     const email = await createUser({ emailVerified: true })
     const newEmail = `locale-${crypto.randomUUID()}@example.test`
     const signIn = await auth.handler(
-      request({
-        body: JSON.stringify({ email, password: PASSWORD }),
-        method: "POST",
-        url: `${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`,
-      }),
+      postJson({ body: { email, password: PASSWORD }, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}` }),
     )
     const session = signIn.headers
       .getSetCookie()

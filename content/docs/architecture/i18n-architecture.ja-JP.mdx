@@ -42,7 +42,7 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 
 ## 日付、金額、数値
 
-コンポーネントは、すべての日付、金額、数値、一覧を `src/hooks/intl/use-format.ts` の `const format = useFormat()` でフォーマットします。`format.date({ value: placedAt })`、`format.currency({ amount, currency })`、`format.number(share, I18N.FORMATS.number.percent)` のように使います。これは、ブラウザーと Worker の `Intl` を使う use-intl のフォーマッターを土台にしています。通常と異なる見た目は `I18N.FORMATS` の名前付きフォーマットにし、呼び出し箇所にテキストやオプションとして書くことはありません。そのため、同じ種類の値はどこでも同じ見た目になります。日付は、データベースからページまで ISO 文字列で受け渡します。フィードのような React の外のコードは `formatterFor(locale)` を呼びます。lint ルール `code-style/one-formatter` は、それ以外の方法を拒否します。
+コンポーネントは、すべての日付、金額、数値、一覧を `src/hooks/intl/use-format.ts` の `const format = useFormat()` でフォーマットします。`format.date({ value: placedAt })`、`format.currency({ amount, currency })`、`format.number(share, I18N.FORMATS.number.percent)` のように使います。これは、ブラウザーと Worker の `Intl` を使う use-intl のフォーマッターを土台にしています。通常と異なる見た目は `I18N.FORMATS` の名前付きフォーマットにし、呼び出し箇所にテキストやオプションとして書くことはありません。そのため、同じ種類の値はどこでも同じ見た目になります。日付は、データベースからページまで ISO 文字列で受け渡します。フィードのような React の外のコードは `formatterFor(locale)` を呼びます。リンターは、それ以外の方法を拒否します。
 
 ## リンク
 

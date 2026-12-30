@@ -46,10 +46,9 @@ const GUARDED_ROUTES = [
 
 describe("the admin pages an editor loads", () => {
   it("guards every admin page but the dashboard and the settings, which need only the console's own permission", () => {
-    const routes: unknown[] = Object.values(getRouter().routesById)
-    const guarded = routes
+    const guarded = Object.values(getRouter().routesById)
       .map((route) => testingZodSchemas.routeOptions.parse(route))
-      .filter(({ options }) => typeof options?.beforeLoad === "function")
+      .filter(({ options }) => options?.beforeLoad)
       .map(({ id }) => id)
       .filter((id) => id.startsWith(ROUTES.ADMIN.INDEX))
 

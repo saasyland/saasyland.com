@@ -53,7 +53,7 @@ const emailsOf = ({ purpose, recipient }: { readonly purpose: string; readonly r
 describe("a reset or verification request answers an existing address as it answers an unknown one", () => {
   it("gives every password reset request the same answer, before and after the address has had its emails for the hour", async () => {
     const { account } = await signUpAndVerify()
-    const unknown = createTestAccount().email
+    const unregistered = createTestAccount().email
     const request = {
       mutation: requestPasswordResetMutation,
       variables: (email: string) => ({ email, redirectTo: ROUTES.AUTH.RESET_PASSWORD }),
@@ -61,17 +61,17 @@ describe("a reset or verification request answers an existing address as it answ
 
     const existing = await answersFor({ ...request, email: account.email })
 
-    expect(existing).toStrictEqual(await answersFor({ ...request, email: unknown }))
+    expect(existing).toStrictEqual(await answersFor({ ...request, email: unregistered }))
     expect(existing).toStrictEqual(Array.from({ length: REQUESTS_PAST_THE_CAP }, () => ({ sent: true })))
     expect(emailsOf({ purpose: VERIFICATION.EMAIL_PURPOSE.RESET_PASSWORD, recipient: account.email })).toBe(
       RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max,
     )
-    expect(getSentEmails(unknown)).toStrictEqual([])
+    expect(getSentEmails(unregistered)).toStrictEqual([])
   })
 
   it("gives every verification request the same answer, before and after an unconfirmed address has had its emails for the hour", async () => {
     const account = await signUp()
-    const unknown = createTestAccount().email
+    const unregistered = createTestAccount().email
     const request = {
       mutation: sendVerificationEmailMutation,
       variables: (email: string) => ({ callbackURL: ROUTES.AUTH.CALLBACK, email }),
@@ -83,11 +83,11 @@ describe("a reset or verification request answers an existing address as it answ
 
     const existing = await answersFor({ ...request, email: account.email })
 
-    expect(existing).toStrictEqual(await answersFor({ ...request, email: unknown }))
+    expect(existing).toStrictEqual(await answersFor({ ...request, email: unregistered }))
     expect(existing).toStrictEqual(Array.from({ length: REQUESTS_PAST_THE_CAP }, () => ({ sent: true })))
     expect(emailsOf({ purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, recipient: account.email })).toBe(
       RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max,
     )
-    expect(getSentEmails(unknown)).toStrictEqual([])
+    expect(getSentEmails(unregistered)).toStrictEqual([])
   })
 })

@@ -26,7 +26,7 @@ class TestHTMLRewriter implements HTMLRewriter {
   }
 }
 
-const attributesSetOn = async (selector: string): Promise<unknown[][]> => {
+const attributesSetOn = async (selector: string): Promise<[name: string, value: string][]> => {
   const setAttribute = vi.fn<(name: string, value: string) => void>()
   await runElementHandler({ element: { setAttribute }, registered: rewriteHandlers.mock.calls, selector })
 

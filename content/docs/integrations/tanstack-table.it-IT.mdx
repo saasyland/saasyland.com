@@ -11,7 +11,7 @@ metaTitle: "TanStack Table alla base della DataGrid"
 | `table.constants.ts`   | `TABLE`: i tipi di filtro e la funzione di filtro di ciascuno, le densità, i valori di fissaggio, le colonne proprie della griglia, le dimensioni delle colonne e il cookie del layout |
 | `table.types.ts`       | `Table`: le opzioni della griglia, la sua richiesta e la sua pagina di righe, il layout salvato e i tipi di TanStack Table legati a `dataGridFeatures`                                 |
 | `table.zod.ts`         | `tableZodSchemas`: il layout salvato, la vista di una griglia nell’indirizzo e i valori dei filtri di testo e di opzioni                                                               |
-| `table.features.ts`    | `dataGridFeatures`, il registro `tableFeatures`, con `isNumberInRange` e `isDateInRange`, su cui si basano i suoi due filtri a intervallo                                              |
+| `table.features.ts`    | `dataGridFeatures`, il registro `tableFeatures`, con i suoi due filtri a intervallo, `filterFn_numberInRange` e `filterFn_dateInRange`                                                 |
 | `table.columns.ts`     | Helper per le colonne: la visibilità e il fissaggio predefiniti da `meta`, l’etichetta della colonna, gli offset sticky delle colonne fissate, il riordino e il valore CSV             |
 | `table.filters.ts`     | Ciò che l’editor di un filtro legge dalla sua colonna e vi riscrive, come `valuesOf`, `dateRangeOf` e `dayRange`                                                                       |
 | `table.hook.ts`        | `useAppTable` e `useTableContext` di `createTableHook`, legati a `dataGridFeatures` e ai valori predefiniti che ogni griglia condivide                                                 |

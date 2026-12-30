@@ -25,8 +25,8 @@ const CHECK_RUNS_PATH = `repos/${REPOSITORY}/commits/${COMMIT}/check-runs?per_pa
 const runWithCheckRuns = async (checkRuns: readonly { conclusion: string | null; name: string }[]): Promise<string[][]> => {
   const gh = createScriptedExecutable({
     answers: [
-      { args: ["api", RULES_PATH], stdout: JSON.stringify(BRANCH_RULES) },
-      { args: ["api", CHECK_RUNS_PATH], stdout: JSON.stringify({ check_runs: checkRuns, total_count: checkRuns.length }) },
+      { args: ["api", RULES_PATH], stdout: BRANCH_RULES },
+      { args: ["api", CHECK_RUNS_PATH], stdout: { check_runs: checkRuns, total_count: checkRuns.length } },
     ],
     name: PROGRAMS.SYSTEM.GH,
   })

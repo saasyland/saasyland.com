@@ -12,7 +12,7 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 
 import { renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-notices"
 import { LicenseDeletionNotice } from "~/src/presentation/components/custom/settings/license-deletion-notice"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"

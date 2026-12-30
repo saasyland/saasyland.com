@@ -18,7 +18,7 @@ export const sendChangeEmailConfirmationEmail = async ({
   url,
   user,
 }: {
-  readonly newEmail: string
+  readonly newEmail: User["select"]["email"]
   readonly token: string
   readonly url: string
   readonly user: Pick<User["select"], "email" | "name">

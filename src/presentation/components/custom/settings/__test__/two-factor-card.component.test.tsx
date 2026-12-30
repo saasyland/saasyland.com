@@ -8,6 +8,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { GITHUB_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 import type { disableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/disable-two-factor"
@@ -17,7 +18,7 @@ import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/veri
 
 import { fill } from "~/src/lib/testing/lib/fill"
 
-import { GITHUB_ACCOUNT, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
 import { TwoFactorQrCode } from "~/src/presentation/components/custom/settings/two-factor-qr-code"
 

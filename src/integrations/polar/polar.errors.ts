@@ -6,7 +6,7 @@ import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { attemptExpected } from "~/src/lib/errors/result"
 
-export const isPolarStatus = (error: unknown, ...statuses: readonly number[]): error is PolarClientError =>
+export const isPolarStatus = (error: Error, ...statuses: readonly number[]): error is PolarClientError =>
   error instanceof PolarClientError && statuses.includes(error.statusCode)
 
 export const askPolar = async <TResponse>(ask: () => Promise<TResponse>): Promise<TResponse> => {

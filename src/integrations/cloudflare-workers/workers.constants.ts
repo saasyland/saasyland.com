@@ -63,7 +63,6 @@ export const WORKERS = {
     },
   },
   SELF_FRAMED_ROUTES: [ROUTES.PREVIEW.BASE],
-  SERVER_ENTRY_FILE: /[\\/]src[\\/]server\.ts$/u,
   SERVER_FUNCTION_HANDLER: "serverFn",
   STALE_DOCUMENT_HEADERS: ["Content-Length", "ETag", "Last-Modified"],
   TRACES_SAMPLING_RATE: 0.1,

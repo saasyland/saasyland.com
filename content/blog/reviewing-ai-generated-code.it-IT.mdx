@@ -6,7 +6,7 @@ metaDescription: "Revisionare il codice dell’AI: le prove prima del codice, wo
 excerpt: "Quando ogni controllo è verde, è la revisione il punto in cui una modifica sbagliata può ancora essere fermata. Questa guida tratta ciò che cerca chi revisiona codice scritto dall’AI e che nessun test può vedere, nell’ordine che fa emergere prima i problemi, con la ricerca su come gli agenti aggirano i test e le pull request in cui la nostra revisione ha intercettato ciò che la CI aveva lasciato passare."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-28
+updated: 2026-12-30
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Tre file di quadrati attraversano una linea ciano passando dal grigio al bianco; nella fila centrale manca un quadrato, di cui resta solo il contorno ciano."
 tags:
@@ -186,7 +186,7 @@ Il 22 novembre abbiamo passato un file di prova alla nostra configurazione del l
 | `licence?.key ?? ""`                                                    | No        |                                                                             |
 | Un `catch {}` vuoto, o un `catch` che restituisce un valore predefinito | No        |                                                                             |
 
-Ogni riga che è passata trasforma un valore mancante o malformato in un comportamento sbagliato senza alcun errore. L’asserzione di non nullità dice che il valore esiste. Il type guard dice che un oggetto è una `Licence` dopo aver controllato solo che sia un oggetto. Lo schema personalizzato accetta qualsiasi cosa e la tipizza come `Licence`. Il ripiego sulla stringa vuota trasforma «nessuna licenza» in una chiave di licenza che è una stringa vuota, e la funzione successiva potrebbe tranquillamente inviarla a un’API. L’errore ignorato nasconde il fallimento alla persona che l’avrebbe corretto. Due di queste righe non passano più: da dicembre 2026 `typescript/no-non-null-assertion` rifiuta la prima e `code-style/errors-as-results` rifiuta ogni `try`, compreso quello vuoto. Le altre tre dipendono ancora dalla revisione; oggi il codice della nostra applicazione non ha schemi personalizzati senza controllo.
+Ogni riga che è passata trasforma un valore mancante o malformato in un comportamento sbagliato senza alcun errore. L’asserzione di non nullità dice che il valore esiste. Il type guard dice che un oggetto è una `Licence` dopo aver controllato solo che sia un oggetto. Lo schema personalizzato accetta qualsiasi cosa e la tipizza come `Licence`. Il ripiego sulla stringa vuota trasforma «nessuna licenza» in una chiave di licenza che è una stringa vuota, e la funzione successiva potrebbe tranquillamente inviarla a un’API. L’errore ignorato nasconde il fallimento alla persona che l’avrebbe corretto. Due di queste righe non passano più: da dicembre 2026 `typescript/no-non-null-assertion` rifiuta la prima e `eslint-js/no-restricted-syntax` rifiuta ogni `try`, compreso quello vuoto. Le altre tre dipendono ancora dalla revisione; oggi il codice della nostra applicazione non ha schemi personalizzati senza controllo.
 
 ### Una scappatoia con una buona ragione resta una scappatoia
 

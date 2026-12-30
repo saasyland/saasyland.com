@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { useSelector } from "@tanstack/react-form"
+import { type AnyFormApi, useSelector } from "@tanstack/react-form"
 import { deepEqual } from "@tanstack/react-router"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -20,12 +20,11 @@ export const useFormLanguages = <TText extends string, TValues extends Readonly<
   lists = () => [],
   texts,
 }: {
-  readonly form: {
+  readonly form: Pick<AnyFormApi, "validate"> & {
     readonly store: {
       readonly get: () => LocalizedFormState<TValues>
       readonly subscribe: (listener: (state: LocalizedFormState<TValues>) => void) => { readonly unsubscribe: () => void }
     }
-    readonly validate: (cause: "change") => unknown
   }
   readonly lists?: (values: TValues) => readonly LocalizedText["formValue"][]
   readonly texts: readonly TText[]

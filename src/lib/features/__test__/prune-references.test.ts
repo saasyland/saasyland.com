@@ -367,7 +367,7 @@ describe("pruneProject: what the pruning leaves unused", () => {
   })
 
   it("keeps an exported declaration and what it uses, and every overload of a function it keeps", () => {
-    const source = `${GONE_IMPORT}const SHARED = 1\n\nexport const KEPT = SHARED\nexport const LIST = [gone, SHARED]\nfunction format(value: string): string\nfunction format(value: number): string\nfunction format(value: unknown): string {\n  return String(value)\n}\nexport const OTHER = [{ format, gone }]\n`
+    const source = `${GONE_IMPORT}const SHARED = 1\n\nexport const KEPT = SHARED\nexport const LIST = [gone, SHARED]\nfunction format(value: string): string\nfunction format(value: number): string\nfunction format(value: number | string): string {\n  return String(value)\n}\nexport const OTHER = [{ format, gone }]\n`
 
     expect(pruned({ project: { kept: { [PAGE]: source } } })).toBe(
       "const SHARED = 1\n\nexport const KEPT = SHARED\nexport const LIST = [SHARED]\nexport const OTHER = []\n",
@@ -496,7 +496,7 @@ describe("pruneProject: declarations and statements", () => {
   })
 
   it("does not take a function, a class, a return, a condition or an export whole", () => {
-    const source = `${GONE_IMPORT}\nconst helper = () => gone()\nconst later = function () {\n  return gone\n}\nclass Box {\n  value = gone\n}\nfunction read(): unknown {\n  return gone\n}\nif (gone) {\n  read()\n}\nfor (let index = Gone; index < 1; index += 1) {\n  read()\n}\nexport const exported = gone\nconst handler = (() => gone()) satisfies Handler\nexport { handler, helper, later, Box }\n`
+    const source = `${GONE_IMPORT}\nconst helper = () => gone()\nconst later = function () {\n  return gone\n}\nclass Box {\n  value = gone\n}\nfunction read(): object {\n  return gone\n}\nif (gone) {\n  read()\n}\nfor (let index = Gone; index < 1; index += 1) {\n  read()\n}\nexport const exported = gone\nconst handler = (() => gone()) satisfies Handler\nexport { handler, helper, later, Box }\n`
 
     expect(problemsOf({ kept: { [PAGE]: source } })).toStrictEqual([
       `${PAGE}:3:22 gone`,

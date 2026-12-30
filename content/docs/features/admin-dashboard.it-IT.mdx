@@ -1,6 +1,6 @@
 ---
 title: "Dashboard di amministrazione"
-description: "La struttura di /admin e la dashboard: indicatori di un periodo scelto a confronto con il periodo precedente, grafici dei ricavi e dei nuovi utenti, attività recente, gli utenti più recenti, avanzamento dei corsi, licenze per pacchetto e ordini di licenza pagati senza licenza, tutti letti da D1, e la regola di lint che tiene i dati dimostrativi fuori dalla console di amministrazione."
+description: "La struttura di /admin e la dashboard: indicatori di un periodo scelto a confronto con il periodo precedente, grafici dei ricavi e dei nuovi utenti, attività recente, gli utenti più recenti, avanzamento dei corsi, licenze per pacchetto e ordini di licenza pagati senza licenza, tutti letti da D1."
 metaTitle: "Dashboard admin: ricavi, utenti e licenze"
 metaDescription: "Struttura di /admin e dashboard: indicatori rispetto al periodo precedente, grafici di ricavi e iscrizioni, attività recente e licenze, letti da D1."
 ---
@@ -138,15 +138,7 @@ La card elenca gli ultimi <RepositoryFact name="adminPreviewPageSize" /> account
 
 ## Solo dati reali [#real-data-only]
 
-Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da una funzione server protetta da `authorized(...)`: da D1 tramite il caso d’uso di un modulo, da Polar per i prodotti e dagli indici del blog della build per l’elenco del blog. La regola di lint `admin-data/no-literal-data` in `src/lib/lint/admin-data-plugin.ts` fa sì che resti così: `bun run check` fallisce quando un file in `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/modules/_core/constants/{analytics,dashboard}.ts` dichiara
-
-- una lista di due o più numeri, cioè una serie scritta a mano;
-- una lista di due o più record che contengono un numero, oltre alla loro posizione di ordinamento (`order`);
-- un indirizzo email, una data ISO o un tracciato SVG disegnato a partire da numeri;
-- una costante il cui nome richiama dati dimostrativi, di riempimento, falsi, lorem, simulati o di esempio (demo, dummy, fake, lorem, mock o sample), oppure una costante in maiuscolo che nomina un segnaposto;
-- un componente che renderizza `StatFigures`, la cifra di una statistica della dashboard, senza leggere una query con `useSuspenseQuery` o `useQuery`, oppure una proprietà `Value` scritta inline invece di indicare un componente.
-
-I test costruiscono le proprie righe, quindi per loro la regola è disattivata. `src/lib/lint/__test__/admin-data-plugin.test.ts` elenca ciò che accetta e ciò che rifiuta. Una schermata i cui dati non hanno ancora una fonte non viene costruita finché la fonte non esiste.
+Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da una funzione server protetta da `authorized(...)`: da D1 tramite il caso d’uso di un modulo, da Polar per i prodotti e dagli indici del blog della build per l’elenco del blog. Una schermata i cui dati non hanno ancora una fonte non viene costruita finché la fonte non esiste.
 
 ## Guide correlate [#related-guides]
 

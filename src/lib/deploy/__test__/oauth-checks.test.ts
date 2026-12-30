@@ -7,6 +7,7 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 import { LIVE_SITE } from "~/src/modules/_core/constants/live-site"
 import { LIVE_SITE_CHECKS } from "~/src/modules/_core/constants/live-site-checks"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { totalOf } from "~/src/lib/collections/total"
@@ -75,7 +76,7 @@ const CALLBACK = {
 } as const satisfies Record<Provider, string>
 
 const answer =
-  ({ body, status = HTTP.STATUS.OK }: { readonly body: unknown; readonly status?: number }): SignIn =>
+  ({ body, status = HTTP.STATUS.OK }: { readonly body: object; readonly status?: number }): SignIn =>
   () =>
     Response.json(body, { status })
 
@@ -147,7 +148,7 @@ describe("the live sign-in check on a site whose providers are configured", () =
     }
 
     const requests = signInRequests()
-    const bodies: unknown[] = await Promise.all(requests.map((request) => request.json()))
+    const bodies = await Promise.all(requests.map((request) => request.json<Testing["jsonObject"]>()))
 
     expect(bodies).toStrictEqual(
       AUTH.OAUTH.PROVIDERS.map(({ id }) => ({ callbackURL: ROUTES.AUTH.CALLBACK, errorCallbackURL: ROUTES.AUTH.SIGN_IN, provider: id })),

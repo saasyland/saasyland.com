@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs"
 import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
 
@@ -8,6 +7,7 @@ import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { playwrightImage } from "~/src/lib/dependencies/playwright-image"
 import { attemptAsync } from "~/src/lib/errors/result"
 import { packageExecutable, runCommand, runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
 import { PLAYWRIGHT_CONFIG_DIRECTORY, SERVER_URL } from "~/e2e/playwright.config"
@@ -93,7 +93,7 @@ const refuseRunningServer = async (): Promise<void> => {
 
 const runVisualTests = async (): Promise<number> => {
   await refuseRunningServer()
-  const { version } = scriptsZodSchemas.installedPackage.parse(JSON.parse(readFileSync(PLAYWRIGHT_PACKAGE, "utf8")))
+  const { version } = readJson({ path: PLAYWRIGHT_PACKAGE, schema: scriptsZodSchemas.installedPackage })
   const container = startBrowser(version)
 
   using cleanUp = new DisposableStack()

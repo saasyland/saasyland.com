@@ -6,7 +6,7 @@ metaDescription: "Relire du code d’IA : les preuves avant le code, contournem
 excerpt: "Quand chaque vérification est au vert, c’est la revue qui arrête encore une mauvaise modification. Ce guide présente ce que cherche la personne qui relit du code écrit par l’IA et qu’aucun test ne peut voir, dans l’ordre qui fait apparaître les problèmes le plus vite, avec les travaux de recherche sur la façon dont les agents trichent avec les tests et les pull requests où notre propre revue a détecté ce que la CI avait laissé passer."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-28
+updated: 2026-12-30
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trois rangées de carrés franchissent une ligne cyan en passant du gris au blanc ; dans la rangée du milieu, il manque un carré, dont seul le contour cyan reste visible."
 tags:
@@ -193,7 +193,7 @@ Le 22 novembre, nous avons soumis un fichier sonde à notre configuration de lin
 | `licence?.key ?? ""`                                                | Non     |                                                                              |
 | Un `catch {}` vide, ou un `catch` qui renvoie une valeur par défaut | Non     |                                                                              |
 
-Chaque ligne qui est passée transforme une valeur manquante ou mal formée en comportement faux sans erreur. L’assertion non nulle affirme que la valeur existe. La garde de type affirme qu’un objet est une `Licence` après avoir seulement vérifié que c’est un objet. Le schéma personnalisé accepte n’importe quoi et le type comme une `Licence`. La valeur de repli en chaîne vide transforme « pas de licence » en une clé de licence qui est une chaîne vide, que la fonction suivante enverra peut-être sans sourciller à une API. L’erreur avalée cache l’échec à la personne qui l’aurait corrigé. Deux de ces lignes ne passent plus : depuis décembre 2026, `typescript/no-non-null-assertion` rejette la première, et `code-style/errors-as-results` rejette tout `try`, même vide. Les trois autres dépendent toujours de la revue ; notre code applicatif ne contient aujourd’hui aucun schéma personnalisé sans vérification.
+Chaque ligne qui est passée transforme une valeur manquante ou mal formée en comportement faux sans erreur. L’assertion non nulle affirme que la valeur existe. La garde de type affirme qu’un objet est une `Licence` après avoir seulement vérifié que c’est un objet. Le schéma personnalisé accepte n’importe quoi et le type comme une `Licence`. La valeur de repli en chaîne vide transforme « pas de licence » en une clé de licence qui est une chaîne vide, que la fonction suivante enverra peut-être sans sourciller à une API. L’erreur avalée cache l’échec à la personne qui l’aurait corrigé. Deux de ces lignes ne passent plus : depuis décembre 2026, `typescript/no-non-null-assertion` rejette la première, et `eslint-js/no-restricted-syntax` rejette tout `try`, même vide. Les trois autres dépendent toujours de la revue ; notre code applicatif ne contient aujourd’hui aucun schéma personnalisé sans vérification.
 
 ### Une échappatoire bien justifiée reste une échappatoire
 

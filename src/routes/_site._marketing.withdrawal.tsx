@@ -67,7 +67,6 @@ const WithdrawalPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site/_marketing/withdrawal")({
   component: WithdrawalPage,
-
   head: pageHead,
   pendingComponent: WithdrawalPending,
   staticData: { namespace: NAMESPACES.PAGES.WITHDRAWAL },

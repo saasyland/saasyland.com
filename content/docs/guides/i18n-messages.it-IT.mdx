@@ -27,7 +27,6 @@ Aggiungi la chiave allo stesso file in tutte le lingue, con la stessa struttura.
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },

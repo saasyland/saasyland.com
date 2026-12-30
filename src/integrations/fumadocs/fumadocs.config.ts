@@ -103,7 +103,6 @@ export default defineConfig({
       },
       transformers: [joinTokens],
     },
-
     remarkPlugins: (plugins) => [remarkDocsHeadings, ...plugins, remarkDocsSteps],
   },
 })

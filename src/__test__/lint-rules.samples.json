@@ -1,0 +1,267 @@
+[
+  {
+    "fault": "a function that takes its values by position",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Take one object from two parameters up",
+    "refuses": [
+      "export const area = (height: number, width: number) => height * width",
+      "export function area(height: number, width: number) { return height * width }",
+      "const shapes = { area: (height: number, width: number) => height * width }\nexport const area = shapes.area",
+      "const shapes = { area: (height: number, width: number) => height * width } as const\nexport const area = shapes.area",
+      "export class Shape { public area(height: number, width: number) { return this.scale * height * width } }"
+    ],
+    "accepts": [
+      "export const area = ({ height, width }: { height: number; width: number }) => height * width",
+      "export const order: Intl.Collator['compare'] = (left, right) => left.length - right.length",
+      "export const sorted = [2, 1].toSorted((left, right) => left - right)",
+      "export const isText = (value: number | string, limit: number): value is string => String(value).length < limit",
+      "export class Reader extends Transform { public write(text: string, encoding: string) { return this.push(text, encoding) } }",
+      "export const worker: ExportedHandler = { fetch: (request, env) => env.ASSETS.fetch(request) }"
+    ]
+  },
+  {
+    "fault": "a caught exception",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Call it through attempt or attemptAsync",
+    "refuses": ["export const read = () => { try { load() } finally { stop() } }", "export const read = () => fetch('/').catch(stop)"],
+    "accepts": [
+      "export const read = async () => attemptAsync(() => fetch('/'))",
+      "export const read = async () => fetch('/').finally(stop)"
+    ]
+  },
+  {
+    "fault": "a Result that nothing reads",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Read the Result",
+    "refuses": ["attempt(load)", "await attemptAsync(load)"],
+    "accepts": ["void attemptAsync(load)", "export const saved = await attemptAsync(load)"]
+  },
+  {
+    "fault": "a switch",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Look the value up in an object",
+    "refuses": ["export const label = (key: string) => { switch (key) { default: return key } }"],
+    "accepts": ["export const LABELS: Record<'a' | 'b', string> = { a: 'first', b: 'second' }"]
+  },
+  {
+    "fault": "a condition that asks for what is missing where its two parts can change places",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Ask for what the function needs",
+    "refuses": [
+      "const read = () => { if (!row) { throw missing } return row }",
+      "const read = () => { if (!row) { return fallback } const name = row.name; return name }",
+      "const read = () => { if (state !== STATE.READY) { return fallback } return value }",
+      "const read = () => { if (!first && !second) { return fallback } return value }",
+      "const read = () => { if (!row || rows.length === 0 || row.state !== STATE.READY) { return fallback } return row }",
+      "const save = () => { if (!ready) { return } store() }",
+      "const save = () => { if (!ready) { warn(); return } store() }",
+      "const save = () => { if (!ready) { warn() } }",
+      "const save = () => { if (!row) { throw missing } if (!allowed) { throw refused } store() }",
+      "const read = () => { if (row) { return row } if (!key) { return } const name = key.name; return name }"
+    ],
+    "accepts": [
+      "const read = () => { if (row) { return row } throw missing }",
+      "const read = () => { if (!row) { throw missing } else { return row } }",
+      "const read = () => { if (count !== 0) { return count } return fallback }",
+      "const read = () => { if (rows.length === 0) { return fallback } return rows }",
+      "const read = () => { if (!row) { throw missing } if (allowed) { return row } throw refused }",
+      "const read = () => { if (!row) { throw missing } const name = row.name; if (name === known) { return name } return fallback }",
+      "const read = () => { if (!row) { row = create() } return row }",
+      "const read = () => { if (!row || count > limit) { return fallback } return row }",
+      "const read = () => { for (const row of rows) { if (!row) { return fallback } store(row) } return rows }"
+    ]
+  },
+  {
+    "fault": "an absent value or an empty text written out in a comparison, a branch, a fallback or a return",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Ask for what is there",
+    "refuses": [
+      "export const isSet = (value?: string) => value !== undefined",
+      "export const name = (value?: string) => (value ? value : undefined)",
+      "export const name = (value?: string) => value ?? undefined",
+      "export const name = () => { return undefined }",
+      "export const isSet = (value?: string) => typeof value !== 'undefined'",
+      "export const isEmpty = (text: string) => text === ''"
+    ],
+    "accepts": [
+      "export const reset = () => { setDialog(undefined) }",
+      "export const link = { href: undefined }",
+      "export const isEmpty = (text: string) => text.length === 0",
+      "export const isKnown = (names: object) => '' in names"
+    ]
+  },
+  {
+    "fault": "null, also in a comparison",
+    "rule": "unicorn(no-null)",
+    "message": "Do not use `null`",
+    "refuses": ["export const isSet = (value: string | null) => value !== null", "export const nothing = null"],
+    "accepts": ["export const isSet = (value?: string) => Boolean(value)"]
+  },
+  {
+    "fault": "a message key chosen inside the call",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Write each key out",
+    "refuses": [
+      "export const label = t(isNew ? 'create' : 'save')",
+      "export const label = t.rich(`actions.${isNew ? \"create\" : \"save\"}`, TAGS)",
+      "export const label = tNavigation(isNew ? 'create' : 'save')"
+    ],
+    "accepts": [
+      "export const label = isNew ? t('create') : t('save')",
+      "export const label = t('count', { count: isNew ? 1 : 2 })",
+      "export const label = t('greeting', isNew ? NEW_VALUES : OLD_VALUES)"
+    ]
+  },
+  {
+    "fault": "a Zod schema outside a schema file",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Keep the schema in the module's .zod.ts file",
+    "refuses": [
+      "export const input = zod.object({})",
+      "export const count = zod.coerce.number()",
+      "export const title = courseZodSchemas.createCourse.pick({ title: true })",
+      "import { object } from 'zod'\nexport const input = object({})",
+      "import * as z from 'zod'\nexport const input = z.object({})"
+    ],
+    "accepts": [
+      "export const reading = zod.config()",
+      "export const isInvalid = (error: Error) => error instanceof zod.ZodError",
+      "export const Route = createFileRoute('/')({ validateSearch: zod.object({ page: zod.number() }) })",
+      "export const test = base.extend({ page: fixture })"
+    ]
+  },
+  {
+    "fault": "a text size or a corner off the scale",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Use a step of the type scale or the radius scale",
+    "refuses": [
+      "export const Card = () => <p className='px-2 text-[10px]' />",
+      "export const Card = () => <p className='md:rounded-tl-[3px]' />",
+      "export const Card = () => <p className={`text-[clamp(1rem,2vw,2rem)] ${tone}`} />",
+      "export const Card = () => <p className='rounded-xl' />",
+      "export const Card = () => <p className='rounded' />",
+      "export const Card = () => <p className='rounded-t p-2' />",
+      "export const Card = () => <p className='text-xs' />",
+      "export const Card = () => <p className='[font-size:10px]' />",
+      "export const Card = () => <p className='rounded-xl!' />",
+      "export const Card = () => <p className='hover:!text-xs' />",
+      "export const Card = () => <p className='rounded-(--card-radius)' />",
+      "export const Card = () => <p className='text-(length:--size)' />",
+      "export const Card = () => <p className='[border-top-left-radius:3px]' />",
+      "export const Card = () => <p className='[--card-radius:3px]' />",
+      "export const CARD_CLASS = 'rounded border'",
+      "export const cardClass = cn('rounded border')",
+      "export const card = clsx('rounded-xl')"
+    ],
+    "accepts": [
+      "export const Card = () => <p className='rounded-lg rounded-t-md rounded-full rounded-[inherit] text-body-sm text-[var(--accent)]' />",
+      "export const label = 'a well-rounded choice'",
+      "export const Card = () => <p className='[--card-radius:var(--radius-lg)] rounded-tl-none sm:rounded-e-lg!' />",
+      "it('formats a rounded amount', check)",
+      "export const note = 'Totals are rounded to whole cents'",
+      "export const Card = () => <img alt='A rounded card' className='rounded-s-md md:rounded-none rounded-es-lg' />"
+    ]
+  },
+  {
+    "fault": "a transition of transform, which moves no Tailwind utility",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Name the property the utility sets",
+    "refuses": [
+      "export const Press = () => <a className='transition-[color,transform] active:translate-y-px' />",
+      "export const Press = () => <a className={`transition-[transform] ${tone}`} />"
+    ],
+    "accepts": [
+      "export const Press = () => <a className='transition-[color,translate] active:translate-y-px' />",
+      "export const Drawer = () => <div className='transform-[translate3d(0,0,0)] transition-[transform,height]' />"
+    ]
+  },
+  {
+    "fault": "a starting movement without the value it ends on",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Give the same element the value the movement ends on",
+    "refuses": [
+      "export const Menu = () => <div className='starting:-translate-y-2' />",
+      "export const Menu = () => <div className='starting:rotate-12 starting:scale-95 scale-100' />",
+      "export const Menu = () => <div className='md:translate-y-0 starting:-translate-y-2' />"
+    ],
+    "accepts": [
+      "export const Menu = () => <div className='translate-y-0 starting:-translate-y-2 starting:opacity-0' />",
+      "export const Menu = () => <div className='starting:scale-95 scale-100' />"
+    ]
+  },
+  {
+    "fault": "an inert part of the page",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Use aria-hidden",
+    "refuses": [
+      "export const Page = () => <main inert />",
+      "export const Page = () => <Box inert />",
+      "export const hide = (page: HTMLElement) => { page.inert = true }",
+      "export const hide = (page: HTMLElement) => { page.setAttribute('inert', '') }"
+    ],
+    "accepts": ["export const Page = () => <main aria-hidden />", "export const hide = (page: HTMLElement) => { page.hidden = true }"]
+  },
+  {
+    "fault": "a value formatted without a named format",
+    "rule": "eslint(no-restricted-properties)",
+    "message": "Format it with useFormat()",
+    "refuses": [
+      "export const label = (1).toLocaleString()",
+      "export const label = new Date().toLocaleDateString()",
+      "export const label = new Intl.NumberFormat('en').format(1)"
+    ],
+    "accepts": ["export const label = format.number(1)"]
+  },
+  {
+    "fault": "a format written by hand",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "Format it with useFormat()",
+    "refuses": [
+      "export const label = format.number(1, { maximumFractionDigits: 2 })",
+      "export const label = format.dateTime(new Date(0), 'long')",
+      "export const label = format.currency({ amount: 1, currency, format: { minimumFractionDigits: 0 } })",
+      "export const label = formatterFor(locale).number(1, 'percent')"
+    ],
+    "accepts": [
+      "export const label = format.number(1, I18N.FORMATS.number.percent)",
+      "export const label = format.number(1, { ...I18N.FORMATS.number.price, currency })",
+      "export const label = format.currency({ amount: 1, currency, format: I18N.FORMATS.number.price })",
+      "export const users = api.list('users', 'active')",
+      "export const day = field.date({ format: 'iso' })"
+    ]
+  },
+  {
+    "fault": "the library's own formatter",
+    "rule": "eslint(no-restricted-imports)",
+    "message": "Format it with useFormat()",
+    "refuses": [
+      "import { useFormatter } from 'use-intl/react'\nexport const useOwn = useFormatter",
+      "import { createFormatter } from 'use-intl'\nexport const own = createFormatter"
+    ],
+    "accepts": ["import { IntlProvider } from 'use-intl/react'\nexport const Provider = IntlProvider"]
+  },
+  {
+    "fault": "an effect outside a hook",
+    "rule": "eslint(no-restricted-imports)",
+    "message": "Keep an effect in a src/hooks/use-*.ts hook",
+    "refuses": ["import { useEffect } from 'react'\nexport const useOwn = useEffect"],
+    "accepts": ["import { useState } from 'react'\nexport const useOwn = useState"]
+  },
+  {
+    "fault": "a ternary over several lines",
+    "rule": "eslint-js(multiline-ternary)",
+    "message": "newline",
+    "refuses": ["export const label = isNew\n  ? 'create'\n  : 'save'"],
+    "accepts": ["export const label = isNew ? 'create' : 'save'"]
+  },
+  {
+    "fault": "steps of a function that stand together",
+    "rule": "eslint-js(padding-line-between-statements)",
+    "message": "blank line",
+    "refuses": [
+      "export const label = () => {\n  const text = read()\n  return text\n}",
+      "export const label = () => {\n  if (isNew) {\n    create()\n  }\n  save()\n}"
+    ],
+    "accepts": ["export const label = () => {\n  const text = read()\n\n  return text\n}"]
+  }
+]

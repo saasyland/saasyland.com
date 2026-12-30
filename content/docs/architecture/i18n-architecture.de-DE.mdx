@@ -42,7 +42,7 @@ SaaSy Land liefert <RepositoryFact name="languages" /> Locales aus: <RepositoryF
 
 ## Datumsangaben, Beträge und Zahlen
 
-Eine Komponente formatiert jedes Datum, jeden Betrag, jede Zahl und jede Liste mit `const format = useFormat()` aus `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Das baut auf dem Formatter von use-intl auf, der das `Intl` des Browsers und des Workers nutzt. Ein anderes Aussehen als das übliche ist ein benanntes Format aus `I18N.FORMATS` und wird nie als Text oder als Optionen an der Aufrufstelle geschrieben, sodass dieselbe Art von Wert überall gleich aussieht. Datumsangaben reisen als ISO-Strings, von der Datenbank bis zur Seite. Code außerhalb von React, etwa ein Feed, ruft `formatterFor(locale)` auf. Die Lint-Regel `code-style/one-formatter` lehnt jeden anderen Weg ab.
+Eine Komponente formatiert jedes Datum, jeden Betrag, jede Zahl und jede Liste mit `const format = useFormat()` aus `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Das baut auf dem Formatter von use-intl auf, der das `Intl` des Browsers und des Workers nutzt. Ein anderes Aussehen als das übliche ist ein benanntes Format aus `I18N.FORMATS` und wird nie als Text oder als Optionen an der Aufrufstelle geschrieben, sodass dieselbe Art von Wert überall gleich aussieht. Datumsangaben reisen als ISO-Strings, von der Datenbank bis zur Seite. Code außerhalb von React, etwa ein Feed, ruft `formatterFor(locale)` auf. Der Linter lehnt jeden anderen Weg ab.
 
 ## Links
 

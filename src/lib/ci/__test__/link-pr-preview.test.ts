@@ -88,7 +88,7 @@ const PULL_REQUEST = "577"
 const useGh = ({ body, configured = "true" }: { readonly body: string; readonly configured?: string }): Testing["scriptedExecutable"] => {
   const gh = createScriptedExecutable({
     answers: [
-      { args: ["pr", "view"], stdout: `${JSON.stringify({ body })}\n` },
+      { args: ["pr", "view"], stdout: { body } },
       { args: ["api"], readsInput: true },
     ],
     name: PROGRAMS.SYSTEM.GH,
@@ -117,9 +117,9 @@ describe(linkPrPreview, () => {
     expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: PROGRAMS.SYSTEM.GH })
     expect(gh.calls()).toStrictEqual([
       VIEW,
-      ["api", "--method", HTTP.METHOD.PATCH, `repos/${REPOSITORY}/pulls/${PULL_REQUEST}`, "--input", "-", "--silent"],
+      ["api", "--method", HTTP.METHOD.PATCH, `repos/${REPOSITORY}/pulls/${PULL_REQUEST}`, "--field", "body=@-", "--silent"],
     ])
-    expect(gh.inputs()).toStrictEqual([JSON.stringify({ body: withPreview({ body: BODY, preview }) })])
+    expect(gh.inputs()).toStrictEqual([withPreview({ body: BODY, preview })])
     expect(output.stdout()).toBe(`The section "Preview" of #${PULL_REQUEST} says: ${preview}\n`)
   })
 

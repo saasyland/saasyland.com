@@ -337,7 +337,7 @@ export const embedRefused = (host: string): string =>
 
 export const fetchMock = vi.fn<(input: string, init: RequestInit) => Promise<Response>>()
 
-export const paginate = ({ items, url }: { readonly items: readonly unknown[]; readonly url: URL }): Response => {
+export const paginate = ({ items, url }: { readonly items: readonly object[]; readonly url: URL }): Response => {
   const end = Number(url.searchParams.get("page")) * FAKE_PAGE_SIZE
 
   return Response.json({
@@ -356,7 +356,7 @@ export const serve = ({
   readonly refusals?: Readonly<Record<string, Response>>
 } = {}): void => {
   const { discounts, endpoints, organization: settings, products } = { ...MATCHING_ORGANISATION, ...organisation }
-  const lists: Readonly<Record<string, readonly unknown[]>> = {
+  const lists: Readonly<Record<string, readonly object[]>> = {
     "/v1/discounts/": discounts,
     "/v1/products/": products,
     "/v1/webhooks/endpoints": endpoints,

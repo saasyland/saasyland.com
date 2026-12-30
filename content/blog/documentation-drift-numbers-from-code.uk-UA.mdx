@@ -154,7 +154,7 @@ Dave Thomas і Andy Hunt сформулювали цей принцип у _The 
 Сам генератор має приблизно сто рядків. Він записує кожну групу, факти й таблиці, які виводить лише документація, як модуль, тип якого — це точне значення, яке він містить, тож сторінка, що читає факт, який генератор більше не записує, не проходить перевірку типів, а відсутній модуль зупиняє збірку замість того, щоб вивести значення за замовчуванням:
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
-export const literalType = (value: unknown): string => {
+export const literalType = (value: zod.infer<typeof buildZodSchemas.exportedValue>): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }

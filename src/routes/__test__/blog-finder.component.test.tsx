@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import type { loadBlogIndex } from "virtual:content-indexes"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -48,6 +48,8 @@ const MANY_TOPICS = Array.from({ length: TOPIC_COUNT }, (_, index) =>
 const TWO_PAGES = [...POSTS, ...Array.from({ length: BLOG.ARCHIVE.PAGE_SIZE }, (_, index) => indexedPost({ slug: `older-${index}` }))]
 
 const finder = () => within(screen.getByRole("complementary", { name: archive.finder }))
+
+const searchField = () => finder().getByRole("searchbox", { name: archive.search })
 
 const postIndex = () => within(screen.getByRole("navigation", { name: messages.post.rail }))
 
@@ -260,6 +262,56 @@ describe("the filters sheet on small screens", () => {
     const showAll = nameMatching(`Show ${POSTS.length} posts`)
 
     expect(sheet.getByRole("button", { name: showAll })).toBeVisible()
+  })
+})
+
+describe("the search field of the blog", () => {
+  it("keeps every letter typed while the address catches up", async () => {
+    const { router, user } = await renderBlog({ path: ROUTES.BLOG.INDEX, posts: POSTS })
+
+    await user.type(searchField(), "polar payments")
+
+    expect(searchField()).toHaveValue("polar payments")
+
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({ q: "polar payments" })
+    })
+
+    expect(searchField()).toHaveValue("polar payments")
+  })
+
+  it("follows the address when a link clears the search and when the reader goes back to it", async () => {
+    const { router, user } = await renderBlog({ path: ROUTES.BLOG.INDEX, posts: POSTS })
+    await user.type(searchField(), "polar")
+
+    await act(() => router.navigate({ to: ROUTES.BLOG.INDEX }))
+
+    expect(searchField()).toHaveValue("")
+
+    act(() => {
+      router.history.back()
+    })
+
+    await waitFor(() => {
+      expect(searchField()).toHaveValue("polar")
+    })
+  })
+
+  it("shows the search of the address while the sheet applies it again", async () => {
+    const { user } = await renderBlog({ path: `${ROUTES.BLOG.INDEX}?q=polar`, posts: POSTS })
+    const shown: (string | null)[] = []
+    const field = searchField()
+    const observer = new MutationObserver(() => {
+      shown.push(field.getAttribute("value"))
+    })
+    observer.observe(field, { attributeFilter: ["value"] })
+
+    await user.click(finder().getByRole("button", { name: archive.filters }))
+    await user.click(
+      within(await screen.findByRole("dialog", { name: archive.filters })).getByRole("button", { name: nameMatching("Show 1 post") }),
+    )
+
+    expect(shown).not.toContain("")
   })
 })
 

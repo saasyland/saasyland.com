@@ -10,28 +10,24 @@ description: "Мінімум абстракцій, властивості з т�
 Файл маршруту визначає компонент `<Name>Page` або `<Name>Layout`, loader, `head` і, у `staticData`, простори імен своїх текстів. Сторінка лише розміщує віджети; віджети розташовані в `src/presentation/components/custom/<feature>/`. Так виглядає макет (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => {
-  useWorkspacePreload(ROUTES.APP.INDEX)
-
-  return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
-          </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+const AppLayout = (): JSX.Element => (
+  <SidebarProvider className="h-svh overflow-hidden">
+    <AppSidebar />
+    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+      <Background className="z-[-1]" />
+      <ImpersonationBanner />
+      <AppHeader />
+      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
+        <div className={WORKSPACE_CONTENT_CLASS}>
+          <EmailVerificationBanner />
+          <Outlet />
         </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
-  )
-}
+        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+      </div>
+      <AppBottomNavigation />
+    </SidebarInset>
+  </SidebarProvider>
+)
 ```
 
 Замість вікна прокручується область вмісту, тому вона має `data-page-scroller`; див. Вона також має `data-scroll-restoration-id`, `ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION` з `src/modules/_core/constants/element-ids.ts`, який маршрутизатор указує в `scrollToTopSelectors`: посилання відкриває наступну сторінку з верху області вмісту, як це було б із вікном, а «Назад» відновлює за цим ідентифікатором позицію, на якій читач зупинився. [Смуги прокручування](/docs/ui/theme#scrollbars). Її класи походять із `src/presentation/styles/classes/page.ts`, який читають також макет адмінпанелі й скелетони обох макетів, тож адмінпанель і кабінет клієнта мають одну рамку.
@@ -68,7 +64,7 @@ const AppLayout = (): JSX.Element => {
 - Тип значення він бере звідти, звідки походить саме значення, і ніколи не пише вручну: `Course["editorChapter"]` або `Pick<User["select"], "email" | "name">` з інтерфейсу модуля, `ComponentProps<typeof Other>["side"]` для значення, яке він передає іншому компоненту ([Модулі](/docs/conventions/modules#one-source-from-the-table-to-the-screen)). Лише текст або прапорець, що існує тільки на екрані, — це `string` або `boolean`.
 - Дані елемента лишаються властивістю, як-от запис, який редагує форма, або стають ідентифікатором, коли решта вже є в кеші запитів.
 - `id`, який лише зв’язує мітку з її полем, береться з `useId` всередині компонента, а не від того, хто його викликає.
-- Функція з двома чи більше параметрами приймає один об’єкт, як вимагає `code-style/named-arguments` ([Стиль коду](/docs/conventions/code-style)).
+- Функція з двома чи більше параметрами приймає один об’єкт, як вимагає `eslint-js/no-restricted-syntax` ([Стиль коду](/docs/conventions/code-style)).
 
 Тож макет, який отримує `locale` лише для того, щоб передати його полю пошуку, втрачає цю властивість, а поле пошуку саме викликає `getCurrentLocale()` з `src/integrations/use-intl/i18n.locale.ts`.
 
@@ -87,7 +83,7 @@ export const EditChapterForm = ({ chapter }: { readonly chapter: Course["editorC
 - Файл містить один компонент, названий так само, як файл, і оголошений як `export const Name = (...): JSX.Element =>`. Компонент, який може нічого не рендерити, повертає `JSX.Element | undefined`. Допоміжний компонент — це окремий файл поруч із компонентом, який його рендерить, навіть коли більше ніщо його не рендерить, а пов’язані компоненти мають спільну папку, як описує сторінка [Файли та іменування](/docs/conventions/files-and-naming). Файл маршруту містить свій єдиний компонент сторінки чи макета, а примітиви shadcn зберігають форму, яку записує CLI shadcn. У `src/presentation/components/custom` поруч із компонентом нічого іншого не оголошують: будь-яка інша функція живе в `src/lib`, у файлі utils або в `src/hooks`.
 - Властивості мають модифікатор `readonly` і оголошуються в інтерфейсі `<Name>Props` над компонентом або вбудовано, коли властивість одна, а їхні типи походять від типів React, як описує наступний розділ.
 - Спершу йдуть хуки в порядку й з відступами, описаними на сторінці [Стиль коду](/docs/conventions/code-style), потім локальні колбеки, потім JSX.
-- Компонент сам не викликає жодного ефекту. Ефект живе в хуку з `src/hooks/<part>/`, названому за зовнішньою системою, з якою він синхронізує, як радить react.dev у [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), а компонент викликає цей хук. `ref` — це проп, ніколи не `forwardRef`. `no-restricted-imports` відхиляє `useEffect`, `useLayoutEffect` і `useInsertionEffect` поза `src/hooks/`, а `forwardRef` — всюди. Далі `code-style/effect-external-system` дозволяє ефект лише у файлі, який `EFFECT_SYSTEMS` у `src/lib/lint/effect-systems.ts` перелічує з цією системою, і вимагає, щоб він повертав функцію очищення, якщо запис не каже, що нічого скасовувати. `react/set-state-in-effect` і `react/no-deriving-state-in-effects`, які вмикають категорії `correctness` і `perf`, відхиляють сетер стану, викликаний синхронно в тілі ефекту. `code-style/dom-only-refs` відхиляє `useRef` у `src/presentation/`, тип якого не є елементом DOM, тож значення, яке читають лише обробники подій, живе в хуку в `src/hooks/`.
+- Компонент сам не викликає жодного ефекту. Ефект живе в хуку з `src/hooks/<part>/`, названому за зовнішньою системою, з якою він синхронізує, як радить react.dev у [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), а компонент викликає цей хук. `ref` — це проп, ніколи не `forwardRef`. `no-restricted-imports` відхиляє `useEffect`, `useLayoutEffect` і `useInsertionEffect` поза `src/hooks/`, а `forwardRef` — всюди. Ефект скасовує те, що налаштовує: `bun run check:react` відхиляє таймер, слухач чи підписку без очищення. `react/set-state-in-effect` і `react/no-deriving-state-in-effects`, які вмикають категорії `correctness` і `perf`, відхиляють сетер стану, викликаний синхронно в тілі ефекту. Ref компонента тримає елемент DOM, а `react/refs` відхиляє ref, який читають під час рендерингу компонента, тож значення, яке читають лише обробники подій, живе в хуку в `src/hooks/`.
 - Вибір між двома фрагментами JSX — це тернарний оператор в один рядок, а JSX, який або є, або його немає, використовує `&&`; усе довше — це раннє повернення або невеликий компонент ([Тернарні оператори](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## Властивості походять від типів React [#props-come-from-reacts-types]
@@ -104,16 +100,17 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - Компонент, що обгортає інший компонент, приймає `ComponentProps<typeof Other>` і передає їх далі, як `PasswordInput` у `custom/auth/password-input.tsx` приймає властивості `InputGroupInput` із shadcn.
 - Будь-який інший компонент оголошує лише власні властивості, а вміст, який обгортає, приймає через `PropsWithChildren<Own>`.
 
-Жоден компонент не типізує вручну `children`, `className` чи атрибут DOM, як-от `id`, `onClick` або `aria-label`, і жоден не приймає другу властивість із класами, як-от `menuClassName`, щоб передати її елементу всередині себе. Натомість той, хто викликає, сам складає частини: рендерить внутрішній елемент із власним `className` і передає його. За цим стежать два правила лінтера: `code-style/no-hand-typed-dom-props` відхиляє проп, типізований вручну, зокрема й у примітивах shadcn, а `react/no-multi-comp` — другий компонент у файлі. Кілька компонентів має лише файл примітива, бо shadcn публікує частини примітива, як-от `Card` і `CardHeader`, в одному файлі.
+Жоден компонент не типізує вручну `children`, `className` чи атрибут DOM, як-от `id`, `onClick` або `aria-label`, і жоден не приймає другу властивість із класами, як-от `menuClassName`, щоб передати її елементу всередині себе. Натомість той, хто викликає, сам складає частини: рендерить внутрішній елемент із власним `className` і передає його. `react/no-multi-comp` відхиляє другий компонент у файлі. Кілька компонентів має лише файл примітива, бо shadcn публікує частини примітива, як-от `Card` і `CardHeader`, в одному файлі.
 
 ## Ефекти, стан і рефи [#effects-state-and-refs]
 
 Посібники React проводять межі, яких дотримується цей розділ: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [Separating Events from Effects](https://react.dev/learn/separating-events-from-effects), [Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs), [Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) і [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks).
 
 - **Ефект синхронізує React із системою поза React і розміщується в хуку.** Таймер, API браузера, яким React не керує, стороння бібліотека або підписка на події — єдина причина використати `useEffect`. Ефект розміщено в хуку в `src/hooks/<part>/`, назва якого каже, що він синхронізує, і він повертає очищення, яке його скасовує: `useDebouncedCallback` у `src/hooks/browser/use-debounced-callback.ts` скасовує свій таймер, коли його компонент демонтується.
-- **Для всього іншого є краще місце, ніж ефект.** Значення, що випливає з властивостей або стану, обчислюється під час рендеру. Те, що спричиняє подія, відбувається в її обробнику, який також повідомляє батьківський компонент через його колбек. Стан, що має починатися наново, коли змінюється властивість, натомість отримує `key`. Жодне оновлення не запускає інше через ефект, дані надходять із запиту, як описує сторінка [Отримання даних і кешування](/docs/conventions/data-fetching), а робота, що виконується один раз під час запуску застосунку, виконується там, де створюється роутер.
+- **Для всього іншого є краще місце, ніж ефект.** Значення, що випливає з властивостей або стану, обчислюється під час рендеру. Те, що спричиняє подія, відбувається в її обробнику, який також повідомляє батьківський компонент через його колбек. Стан, що має починатися наново, коли змінюється властивість, натомість отримує `key`. Те, що починається, коли елемент з’являється, і завершується, коли він зникає, робить ref-колбек цього елемента, який повертає своє очищення, як-от `triggerConfetti` на панелі нової ліцензії. Жодне оновлення не запускає інше через ефект, дані надходять із запиту, як описує сторінка [Отримання даних і кешування](/docs/conventions/data-fetching), а робота, що виконується один раз під час запуску застосунку, виконується там, де створюється роутер. Те, що має відбуватися після кожної навігації, слухає там подію `onRendered` роутера, як це робить `preloadAfterNavigation` (`src/lib/navigation/page-preload.ts`).
 - **Значення браузера, яким React не керує, читає `useSyncExternalStore`**, чий серверний знімок робить перший рендер у браузері таким самим, як на сервері. `useIsOffline` в `use-is-offline.ts` підписується на події `online` і `offline` та читає `navigator.onLine`, а на сервері з’єднання завжди активне.
 - **Стан зберігає лише те, що користувач змінює на екрані**, як-от відкритий діалог, текст поля пошуку чи варіант, вибраний в елементі керування. `useState` ніколи не зберігає копію властивості, параметра пошуку, значення форми, статусу, помилки чи змінних мутації або даних із кешу запитів: компонент рендерить із джерела, яке й так змінюється тоді, коли має.
+- **Поле пошуку, текст якого є в адресі, показує введене, поки сторінка змінюється.** `PostFinder` (`src/presentation/components/custom/blog/post-finder.tsx`) починає навігацію в `useTransition` і показує введений текст, доки триває перехід, а потім текст з адреси, тож ніщо не копіює одне в інше.
 - **Чи відкрито діалог, зберігає React Aria.** Кнопка й діалог, який вона відкриває, лежать в одному `DialogTrigger` або `AlertDialogTrigger`, без `useState`, а форма закриває діалог після збереження через `use(OverlayTriggerStateContext)?.close()`. Лише діалог, який відкриває пункт меню, має стан — у компоненті, що рендерить меню, — бо меню закривається раніше, ніж відкривається діалог.
 - **Форма діалогу редагування — це компонент усередині `<Dialog>`,** як `EditChapterForm`. Вона монтується щоразу, коли відкривається діалог, тож починає зі збережених значень без ефекту чи `key`. Додавання й редагування — це два компоненти, а не один із необов’язковим записом. У редакторі курсу діалоги додавання, як-от `chapter-dialog.tsx`, натомість тримають форму навколо `<Dialog>`: випадково закрита чернетка лишається на місці, а збереження її скидає.
 - **Діалог із формою використовує `DialogForm`** (`custom/feedback/dialog-form.tsx`), який малює заголовок, поля й кнопки та надсилає переданий йому `form`, а кожне запитання перед видаленням використовує `ConfirmDialog` поруч із ним. Імпорт курсів, який показує свій план між полями та кнопками (`import-courses-form.tsx`), і діалог двофакторної автентифікації, кожен крок якого має власну форму, малюють їх самі.
@@ -139,9 +136,9 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 
 `~/src/integrations/tailwindcss/tailwindcss.utils` обов’язковий, це не питання вподобань. Це `createCn`, побудований з `src/integrations/tailwindcss/tailwindcss.cn.config.ts` і таблиць, які `bun run generate:cn` записує в `.source/cn-tables.ts`. Конфігурація реєструє типографічні токени проєкту (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` і розміри `text-headline-*` та `text-display-*`) як розміри шрифту. Звичайний `cn` сприйняв би їх як кольори й відкинув би один із двох класів, які він вважає конфліктними: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` втратив би розмір шрифту. Використовуйте ці токени для типографіки замість сирих розмірів і кольори теми (`text-foreground`, `text-muted-foreground`, `bg-card`) замість фіксованих.
 
-Кути беруть радіус зі шкали за видом елемента: `rounded-lg` для поверхонь, як-от картки, діалоги й поповери, `rounded-md` для елементів керування, як-от кнопки, поля й бейджі, `rounded-sm` для елементів усередині поверхні чи елемента керування з внутрішнім відступом, як-от пункти меню й перемикачі вкладок, і `rounded-full` для кіл і пігулок. Внутрішній елемент ніколи не має більшого радіуса, ніж його контейнер. Правило лінтера `radius/no-off-scale` провалює `bun run check` на будь-якому іншому ступені чи довільному радіусі; див. [Тема](/docs/ui/theme#corner-radius).
+Кути беруть радіус зі шкали за видом елемента: `rounded-lg` для поверхонь, як-от картки, діалоги й поповери, `rounded-md` для елементів керування, як-от кнопки, поля й бейджі, `rounded-sm` для елементів усередині поверхні чи елемента керування з внутрішнім відступом, як-от пункти меню й перемикачі вкладок, і `rounded-full` для кіл і пігулок. Внутрішній елемент ніколи не має більшого радіуса, ніж його контейнер. Лінтер відхиляє будь-який інший ступінь і довільний радіус; див. [Тема](/docs/ui/theme#corner-radius).
 
-Текст бере розмір із такої самої шкали: `text-spec` для метаданих, `text-label` для коротких міток і бейджів, ніколи `text-xs` чи довільний розмір, а `font-mono` лише для коду, команд, клавіш та ідентифікаторів. Інакше правила lint `type/no-off-scale` і `type/mono-for-code` зупиняють `bun run check`; див. [Тема](/docs/ui/theme#type-scale).
+Текст бере розмір із такої самої шкали: `text-spec` для метаданих, `text-label` для коротких міток і бейджів, ніколи `text-xs` чи довільний розмір, а `font-mono` лише для коду, команд, клавіш та ідентифікаторів. Лінтер відхиляє розмір поза шкалою; див. [Тема](/docs/ui/theme#type-scale).
 
 Статус, рівень доступу або тип курсу — це `Badge` із shadcn з `variant`: `neutral`, `accent`, `warning` або `destructive`. Екран ніколи не малює бейдж зі стилізованого `span` і ніколи не змінює розмір, відступ, радіус або колір бейджа; див. [Тема](/docs/ui/theme#badges).
 

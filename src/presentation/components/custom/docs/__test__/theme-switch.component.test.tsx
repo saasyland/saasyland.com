@@ -1,3 +1,4 @@
+import type { HydrationOptions } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 
 import { fireEvent, render, screen, within } from "@testing-library/react"
@@ -46,7 +47,7 @@ describe("theme switch", () => {
     expect(within(container).queryByRole("button")).toBeNull()
 
     themeState.value = THEME.NAME.DARK
-    const onRecoverableError = vi.fn<(error: unknown) => void>()
+    const onRecoverableError = vi.fn<NonNullable<HydrationOptions["onRecoverableError"]>>()
     render(element, { container, hydrate: true, onRecoverableError })
 
     await expect(within(container).findByRole("button", { name: selectTriggerNamed(labels.dark) })).resolves.toBeInTheDocument()

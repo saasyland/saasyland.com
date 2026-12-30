@@ -13,4 +13,4 @@ export const postShareLinks = ({ title, url }: { readonly title: string; readonl
   }
 }
 
-export const isShareCancelled = (error: unknown): boolean => error instanceof DOMException && error.name === "AbortError"
+export const isShareCancelled = (error: Error): boolean => error instanceof DOMException && error.name === "AbortError"

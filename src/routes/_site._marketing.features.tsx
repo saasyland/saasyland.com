@@ -68,9 +68,7 @@ const FeaturesPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site/_marketing/features")({
   component: FeaturesPage,
-
   loader: () => ({ metadata: { values: { languages: REPOSITORY_FACTS.languages } } }),
-
   head: pageHead,
   pendingComponent: FeaturesPending,
   staticData: { namespace: NAMESPACES.PAGES.FEATURES, sharedNamespaces: [NAMESPACES.FEATURE_CATALOGUE] },

@@ -36,11 +36,9 @@ export const Route = createFileRoute("/_site/_marketing/newsletter/unsubscribe")
     status: searchParamsZodSchemas.choice({ choices: SEARCH_STATUSES, fallback: SEARCH_DEFAULTS.status }),
     token: searchParamsZodSchemas.param(newsletterSubscriberZodSchemas.tokenInput.shape.token),
   }),
-
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   component: NewsletterUnsubscribePage,
   errorComponent: NewsletterUnsubscribeError,
-
   head: pageHead,
   pendingComponent: NewsletterPending,
   server: { handlers: { POST: unsubscribeInOneClick } },

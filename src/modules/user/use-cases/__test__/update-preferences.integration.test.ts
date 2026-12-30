@@ -1,19 +1,18 @@
 import { eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { postJson } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 
@@ -39,11 +38,7 @@ const signIn = async (): Promise<string> => {
     userId: created.id,
   })
   const response = await auth.handler(
-    new Request(createTestRequestUrl(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`), {
-      body: JSON.stringify({ email, password: PASSWORD }),
-      headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.20", "content-type": "application/json", origin: TESTING.APP_URL },
-      method: "POST",
-    }),
+    postJson({ body: { email, password: PASSWORD }, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}` }),
   )
   request.headers = new Headers({
     cookie: response.headers

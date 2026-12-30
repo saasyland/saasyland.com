@@ -9,7 +9,7 @@ export const stubImageEncoding = ({
   encodes = [HTTP.CONTENT_TYPE.WEBP, HTTP.CONTENT_TYPE.JPEG],
 }: {
   readonly decodes?: boolean
-  readonly decoding?: Promise<unknown>
+  readonly decoding?: Promise<void>
   readonly draws?: boolean
   readonly encodes?: readonly string[]
 } = {}) => {
@@ -33,7 +33,7 @@ export const stubImageEncoding = ({
     public getContext() {
       if (draws) {
         const context: Pick<OffscreenCanvasRenderingContext2D, "drawImage" | "imageSmoothingQuality"> = {
-          drawImage: (_: unknown, ...args: number[]) => {
+          drawImage: (_: CanvasImageSource, ...args: number[]) => {
             drawings.push({ args, height: this.height, smoothing: context.imageSmoothingQuality, width: this.width })
           },
 

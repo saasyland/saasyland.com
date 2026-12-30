@@ -1,3 +1,4 @@
+import type { Nodes } from "mdast"
 import remarkMdx from "remark-mdx"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
@@ -7,45 +8,47 @@ import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 
 import { attempt } from "~/src/lib/errors/result"
 
+type MdxElement = Extract<Nodes, { type: "mdxJsxFlowElement" | "mdxJsxTextElement" }>
+
 const postComponents: ReadonlySet<string> = new Set(FUMADOCS.POST_COMPONENTS)
 
-const isData = (attribute: unknown): boolean =>
+const isData = (attribute: MdxElement["attributes"][number]): boolean =>
   fumadocsZodSchemas.textAttribute.safeParse(attribute).success || fumadocsZodSchemas.dataAttribute.safeParse(attribute).success
 
-const elementProblems = (node: unknown): readonly string[] => {
-  const { attributes, name } = fumadocsZodSchemas.blogMdxElement.parse(node)
-  const tag = `<${name}>`
+const elementProblems = ({ attributes, name }: MdxElement): readonly string[] => {
+  const tag = `<${name ?? ""}>`
 
-  const isPlain = attributes.every((attribute) => isData(attribute))
+  if (name && postComponents.has(name)) {
+    const isPlain = attributes.every((attribute) => isData(attribute))
 
-  if (postComponents.has(name)) {
     return isPlain ? [] : [`${tag} has an attribute that is code rather than text, a literal or a frontmatter field`]
   }
 
   return [`${tag} is not one of the components a post may use`]
 }
 
-const imageProblems = (node: unknown): readonly string[] =>
-  fumadocsZodSchemas.image.safeParse(node).success ? [] : ["an image is not a file under /images/"]
+const ownProblems = (node: Nodes): readonly string[] => {
+  if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
+    return elementProblems(node)
+  }
 
-const expressionProblems = (): readonly string[] => ["an expression in braces runs code"]
+  if (node.type === "mdxFlowExpression" || node.type === "mdxTextExpression") {
+    return ["an expression in braces runs code"]
+  }
 
-const PROBLEMS_BY_NODE: Readonly<Record<string, (node: unknown) => readonly string[]>> = {
-  image: imageProblems,
-  imageReference: imageProblems,
-  mdxFlowExpression: expressionProblems,
-  mdxJsxFlowElement: elementProblems,
-  mdxJsxTextElement: elementProblems,
-  mdxTextExpression: expressionProblems,
-  mdxjsEsm: () => ["an import or export statement runs code"],
+  if (node.type === "mdxjsEsm") {
+    return ["an import or export statement runs code"]
+  }
+
+  const isRefusedImage = node.type === "imageReference" || (node.type === "image" && !FUMADOCS.POST_IMAGE.test(node.url))
+
+  return isRefusedImage ? ["an image is not a file under /images/"] : []
 }
 
-const nodeProblems = (node: unknown): readonly string[] => {
-  const { children, position, type } = fumadocsZodSchemas.treeNode.parse(node)
-  const problems = PROBLEMS_BY_NODE[type]?.(node) ?? []
-  const own = problems.map((problem) => `line ${position.start.line}: ${problem}`)
+const nodeProblems = (node: Nodes): readonly string[] => {
+  const own = ownProblems(node).map((problem) => `line ${String(node.position?.start.line)}: ${problem}`)
 
-  return [...own, ...children.flatMap((child) => nodeProblems(child))]
+  return "children" in node ? [...own, ...node.children.flatMap((child) => nodeProblems(child))] : own
 }
 
 export const postMdxProblems = (markdown: string): readonly string[] => {

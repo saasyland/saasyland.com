@@ -59,10 +59,10 @@ const reportRun = ({
   const answers: readonly Testing["scriptedAnswer"][] = [
     {
       args: ["run", "view", RUN_ID, "--json"],
-      stdout: JSON.stringify({ conclusion, event, jobs, url: RUN_URL, workflowName: "Journey" }),
+      stdout: { conclusion, event, jobs, url: RUN_URL, workflowName: "Journey" },
     },
     { args: ["run", "view", RUN_ID], stdout: annotations },
-    { args: ["issue", "list"], stdout: JSON.stringify(bugs) },
+    { args: ["issue", "list"], stdout: bugs },
     {
       args: ["issue", "create"],
       stdout: `https://github.com/${REPOSITORY}/issues/${NEW_BUG}\n`,

@@ -7,7 +7,7 @@ import { polarDoubleZodSchemas } from "~/src/modules/_core/zod/polar-double"
 
 import { refuse } from "~/src/lib/testing/mocks/provider-response"
 
-export const respond = ({ body, status }: { readonly body: unknown; readonly status: number }): Response => Response.json(body, { status })
+export const respond = ({ body, status }: { readonly body: object; readonly status: number }): Response => Response.json(body, { status })
 
 export const missing = ({ id, kind }: { readonly id: string; readonly kind: string }): never => {
   throw new Error(`The Polar test double has no ${kind} ${id}`)
@@ -38,11 +38,13 @@ interface ReadEndpoint<Schema extends zod.ZodType> {
 const respondToRead = <Schema extends zod.ZodType>({
   answer,
   call,
-  input,
   location,
-  schema,
-}: ReadEndpoint<Schema> & { readonly call: Testing["endpointCall"]; readonly input: unknown; readonly location: string }): Response => {
-  const read = schema.safeParse(input)
+  read,
+}: Pick<ReadEndpoint<Schema>, "answer"> & {
+  readonly call: Testing["endpointCall"]
+  readonly location: string
+  readonly read: zod.ZodSafeParseResult<zod.output<Schema>>
+}): Response => {
   if (read.success) {
     return answer({ ...call, data: read.data })
   }
@@ -51,16 +53,17 @@ const respondToRead = <Schema extends zod.ZodType>({
 }
 
 export const readsBody =
-  <Schema extends zod.ZodType>(endpoint: ReadEndpoint<Schema>) =>
+  <Schema extends zod.ZodType>({ answer, schema }: ReadEndpoint<Schema>) =>
   async (call: Testing["endpointCall"]): Promise<Response> =>
-    respondToRead({ ...endpoint, call, input: await call.request.json(), location: "body" })
+    respondToRead({ answer, call, location: "body", read: schema.safeParse(await call.request.json()) })
 
 export const readsQuery =
-  <Schema extends zod.ZodType>(endpoint: ReadEndpoint<Schema>) =>
+  <Schema extends zod.ZodType>({ answer, schema }: ReadEndpoint<Schema>) =>
   (call: Testing["endpointCall"]): Promise<Response> => {
     const { searchParams } = new URL(call.request.url)
+    const read = schema.safeParse(Object.fromEntries(searchParams))
 
-    return Promise.resolve(respondToRead({ ...endpoint, call, input: Object.fromEntries(searchParams), location: "query" }))
+    return Promise.resolve(respondToRead({ answer, call, location: "query", read }))
   }
 
 export const respondPage = ({
@@ -68,7 +71,7 @@ export const respondPage = ({
   limit,
   page,
 }: {
-  readonly items: readonly unknown[]
+  readonly items: readonly object[]
   readonly limit: number
   readonly page: number
 }): Response =>

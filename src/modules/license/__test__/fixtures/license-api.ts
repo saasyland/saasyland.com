@@ -108,8 +108,8 @@ export const exchange = async <Schema extends zod.ZodType>({
   readonly handler: (typeof licenseApiHandlers)["license"]
   readonly request: Request
 }) => {
-  const params = new URLPattern({ pathname: `${API_BASE_PATH}${endpoint.route}` }).exec(request.url)?.pathname.groups
-  const response = await handler({ params, request })
+  const { pathname } = present(new URLPattern({ pathname: `${API_BASE_PATH}${endpoint.route}` }).exec(request.url))
+  const response = await handler({ params: pathname.groups, request })
 
   return { headers: response.headers, result: await readApiResponse(endpoint, response) }
 }
@@ -228,7 +228,7 @@ export const SERVICE_UNAVAILABLE = {
   success: false,
 }
 
-export const expectServiceUnavailable = ({ headers, result }: { readonly headers: Headers; readonly result: unknown }): void => {
+export const expectServiceUnavailable = ({ headers, result }: { readonly headers: Headers; readonly result: object }): void => {
   expect(result).toStrictEqual(SERVICE_UNAVAILABLE)
   expect(headers.get(API_HEADER.RETRY_AFTER)).toBe(String(LICENSE.API.RETRY_AFTER_SECONDS))
 }
@@ -260,12 +260,22 @@ export const expectKeyNotLogged = ({
   expect(errors).not.toHaveBeenCalledWith(expect.anything(), expect.stringContaining(key))
 }
 
-export const expectInvalid = ({ paths = [], result }: { readonly paths?: string[]; readonly result: unknown }): void => {
+export const expectInvalid = ({ paths = [], result }: { readonly paths?: string[]; readonly result: object }): void => {
   expect(result).toMatchObject({ failure: { code: API_ERROR.INVALID_REQUEST, issues: paths.map((path) => ({ path })) }, success: false })
 }
 
 export const rawRequest = ({ init, route }: { readonly init: RequestInit; readonly route: string }): Request =>
   new Request(new URL(`${API_BASE_PATH}${route}`, TESTING.APP_URL), init)
+
+export const rawPost = ({
+  body,
+  headers,
+  route,
+}: {
+  readonly body: object
+  readonly headers: Record<string, string>
+  readonly route: string
+}): Request => rawRequest({ init: { body: JSON.stringify(body), headers, method: HTTP.METHOD.POST }, route })
 
 export const signedHeaders = ({ key, machine }: { readonly key: string; readonly machine: string }): Record<string, string> => ({
   [API_HEADER.AUTHORIZATION]: `${AUTHORIZATION_SCHEME} ${key}`,

@@ -27,7 +27,6 @@ const TwoFactorPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/auth/two-factor")({
   component: TwoFactorPage,
-
   head: pageHead,
   pendingComponent: TwoFactorPending,
   staticData: { namespace: NAMESPACES.PAGES.AUTH.TWO_FACTOR },

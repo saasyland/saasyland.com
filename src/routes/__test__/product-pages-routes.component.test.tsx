@@ -9,11 +9,11 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { CLI } from "~/src/modules/_core/constants/cli"
 import { COMPARED_KITS } from "~/src/modules/_core/constants/compared-kits"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
-import { HTTP } from "~/src/modules/_core/constants/http"
 import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { present } from "~/src/lib/testing/lib/present"
+import { structuredData } from "~/src/lib/testing/lib/structured-data"
 import { renderPage } from "~/src/lib/testing/render/page"
 
 import { expectMarketingSkeleton } from "~/src/presentation/components/custom/page/__test__/fixtures/marketing-pending"
@@ -23,9 +23,6 @@ import openSourceMessages from "~/messages/en-US/pages.open-source.json"
 import tanstackStartMessages from "~/messages/en-US/pages.tanstack-start.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-const structuredData = (): unknown =>
-  JSON.parse(present(document.querySelector(`script[type="${HTTP.CONTENT_TYPE.LD_JSON}"]`)?.textContent))
 
 const renderOpenSource = () => renderPage({ path: ROUTES.OPEN_SOURCE, seed: seedStarCount })
 

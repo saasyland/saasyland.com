@@ -17,6 +17,7 @@ import {
   pullRequestEntryProblems,
   sourcePages,
 } from "~/src/lib/checks/check-content"
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -210,7 +211,7 @@ describe("a bare URL", () => {
   })
 })
 
-const navigation = (pages: readonly string[]): string => JSON.stringify({ pages })
+const navigation = (pages: readonly string[]): string => jsonFileText({ pages })
 
 const ENGLISH_NAVIGATION = navigation(["---Payments---", "payments", "orders", "---Accounts---", "authentication"])
 
@@ -630,9 +631,9 @@ const contentPage = ({ locale, kind }: { kind: string; locale: string }): string
 const contentRepository = ({ missing = "" }: { missing?: string }): string =>
   createContentDirectory(
     Object.fromEntries(
-      I18N.SUPPORTED_LOCALES.flatMap((locale): [string, string][] => [
+      I18N.SUPPORTED_LOCALES.flatMap((locale): [string, object | string][] => [
         [`content/docs/guides/index.${locale}.mdx`, contentPage({ kind: "docs", locale })],
-        [`content/docs/meta.${locale}.json`, JSON.stringify({ pages: ["guides"] })],
+        [`content/docs/meta.${locale}.json`, { pages: ["guides"] }],
         [`content/blog/post.${locale}.mdx`, contentPage({ kind: "post", locale })],
       ]).filter(([path]) => path !== missing),
     ),

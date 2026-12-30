@@ -1,7 +1,10 @@
 const SCROLL_DIRECTION_THRESHOLD_PX = 24
 
-export const watchScrollDirection = (onFlip: (isScrollingUp: boolean) => void): (() => void) => {
-  let isScrollingUp = false
+let isScrollingUp = false
+
+export const isPageScrollingUp = (): boolean => isScrollingUp
+
+export const watchScrollDirection = (onChange: () => void): (() => void) => {
   let turn = globalThis.scrollY
 
   const update = (): void => {
@@ -17,7 +20,7 @@ export const watchScrollDirection = (onFlip: (isScrollingUp: boolean) => void): 
     if (travelled > SCROLL_DIRECTION_THRESHOLD_PX) {
       isScrollingUp = !isScrollingUp
       turn = top
-      onFlip(isScrollingUp)
+      onChange()
     }
   }
 
@@ -25,5 +28,6 @@ export const watchScrollDirection = (onFlip: (isScrollingUp: boolean) => void): 
 
   return () => {
     globalThis.removeEventListener("scroll", update)
+    isScrollingUp = false
   }
 }

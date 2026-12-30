@@ -3,7 +3,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { STORAGE } from "~/src/modules/_core/constants/storage"
 
 import { withWebStorage } from "~/src/lib/browser/web-storage"
-import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { scriptCall } from "~/src/lib/encoding/script-json"
 
 interface LocaleSuggestionOptions {
   readonly attribute: string
@@ -41,7 +41,7 @@ export const suggestLocale = ({ attribute, key, locales }: LocaleSuggestionOptio
   root.setAttribute(attribute, preferred)
 }
 
-export const localeSuggestionScript = (): string => `(${suggestLocale.toString()})(${toScriptJson(LOCALE_SUGGESTION)})`
+export const localeSuggestionScript = (): string => scriptCall({ options: LOCALE_SUGGESTION, run: suggestLocale })
 
 export const settleLocaleSuggestion = (): void => {
   withWebStorage({

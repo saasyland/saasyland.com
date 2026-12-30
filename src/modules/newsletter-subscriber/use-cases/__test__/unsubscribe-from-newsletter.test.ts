@@ -44,9 +44,9 @@ describe("unsubscribeFromNewsletter", () => {
   })
 
   it("answers a token that matches nothing the same way and changes nothing", async () => {
-    const unknown = "c".repeat(NEWSLETTER_SUBSCRIBER.TOKEN_LENGTH)
+    const token = "c".repeat(NEWSLETTER_SUBSCRIBER.TOKEN_LENGTH)
 
-    await expect(executeMutation({ options: unsubscribeFromNewsletterMutation, variables: { token: unknown } })).resolves.toStrictEqual({
+    await expect(executeMutation({ options: unsubscribeFromNewsletterMutation, variables: { token } })).resolves.toStrictEqual({
       unsubscribed: true,
     })
 

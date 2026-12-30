@@ -63,13 +63,13 @@ const coursePage = ({
   viewer: { mustConfirmEmail: false, signedIn: false },
 })
 
-const readGraph = (page: Course["page"]): unknown[] => {
+const readGraph = (page: Course["page"]) => {
   const data = courseStructuredData({ catalogue: "Kursy", level: "Początkujący", locale: I18N.SUPPORTED_LOCALE.PL_PL, page })
 
   return testingZodSchemas.structuredDataGraph.parse(data)["@graph"]
 }
 
-const readCourse = (page: Course["page"]): unknown => readGraph(page)[0]
+const readCourse = (page: Course["page"]) => readGraph(page)[0]
 
 describe(courseStructuredData, () => {
   it("describes a course with free and paid lessons, its cover, what it teaches and its length in its language", () => {

@@ -14,8 +14,10 @@ import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
 import type { Translations } from "~/src/modules/_core/types/translations"
 
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { runProgram } from "~/src/lib/programs/executables"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 import { headingPunctuationProblems, renderedKeys } from "~/src/lib/translations/rendered-headings"
 import { analyzeTranslations } from "~/src/lib/translations/translation-usage"
 
@@ -31,18 +33,9 @@ const CATALOGUE_NAMESPACES = ["countries", "currencies", "flow-features", "local
 const PAGE_METADATA_PATTERN = /^[\w.-]+\.metadata\.(?:description|title)$/u
 const NO_NAMES: ReadonlySet<string> = new Set()
 
-const compareAlphabetically = (left: string, right: string): number => left.localeCompare(right)
+type Exported = boolean | number | object | string | null | undefined
 
-const flattenMessageKeys = ({ messages, prefix }: { readonly messages: AbstractIntlMessages; readonly prefix?: string }): string[] =>
-  Object.entries(messages).flatMap(([key, nested]) => {
-    const path = prefix ? `${prefix}.${key}` : key
-
-    if (typeof nested === "string") {
-      return [path]
-    }
-
-    return flattenMessageKeys({ messages: nested, prefix: path })
-  })
+const messageKeys = (messages: AbstractIntlMessages): Set<string> => new Set(messageEntries(messages).map(([key]) => key))
 
 interface LocaleFiles {
   readonly locale: string
@@ -52,12 +45,12 @@ interface LocaleFiles {
 const messagesOf = ({ locale, root }: LocaleFiles): AbstractIntlMessages =>
   loadLocaleMessages({ locale, messagesDirectory: join(root, MESSAGES_DIRECTORY) })
 
-const loadLocaleKeys = (files: LocaleFiles): Set<string> => new Set(flattenMessageKeys({ messages: messagesOf(files) }))
+const loadLocaleKeys = (files: LocaleFiles): Set<string> => messageKeys(messagesOf(files))
 
 const localeParityProblems = ({ locale, root, sourceKeys }: LocaleFiles & { sourceKeys: Set<string> }): string[] => {
   const localeKeys = loadLocaleKeys({ locale, root })
-  const missing = [...sourceKeys].filter((key) => !localeKeys.has(key)).toSorted(compareAlphabetically)
-  const extra = [...localeKeys].filter((key) => !sourceKeys.has(key)).toSorted(compareAlphabetically)
+  const missing = [...sourceKeys].filter((key) => !localeKeys.has(key)).toSorted(codeUnitOrder)
+  const extra = [...localeKeys].filter((key) => !sourceKeys.has(key)).toSorted(codeUnitOrder)
 
   if (missing.length === 0 && extra.length === 0) {
     return []
@@ -109,7 +102,7 @@ export const missingKeys = ({
   readonly messages: AbstractIntlMessages
   readonly usage: Translations["translationUsage"]
 }): string[] => {
-  const keys = new Set(flattenMessageKeys({ messages }))
+  const keys = messageKeys(messages)
 
   return [
     ...new Set(
@@ -141,13 +134,13 @@ const checkStaticKeys = ({ root, usage }: UsageCheck): boolean => {
   return false
 }
 
-const stringValues = (value: unknown): string[] => {
+const stringValues = (value: Exported): string[] => {
   if (typeof value === "string") {
     return [value]
   }
 
   if (typeof value === "object" && value) {
-    return Object.values(value).flatMap((nested) => stringValues(nested))
+    return Object.values<Exported>({ ...value }).flatMap((nested) => stringValues(nested))
   }
 
   return []
@@ -157,7 +150,7 @@ export const recordContractNames = ({
   modules,
   usage,
 }: {
-  readonly modules: readonly unknown[]
+  readonly modules: readonly Exported[]
   readonly usage: Translations["translationUsage"]
 }): void => {
   for (const name of modules.flatMap((module) => stringValues(module))) {
@@ -227,9 +220,7 @@ export const isUsedKey = ({ key, usage }: { readonly key: string; readonly usage
   usage.reads.some((read) => readsKey({ key, keyRead: read, usage }))
 
 const checkUnusedKeys = ({ root, usage }: UsageCheck): boolean => {
-  const unused = [...loadLocaleKeys({ locale: SOURCE_LOCALE, root })]
-    .filter((key) => !isUsedKey({ key, usage }))
-    .toSorted(compareAlphabetically)
+  const unused = [...loadLocaleKeys({ locale: SOURCE_LOCALE, root })].filter((key) => !isUsedKey({ key, usage })).toSorted(codeUnitOrder)
 
   if (unused.length === 0) {
     process.stdout.write("✅ Every translation key is rendered by the application.\n")

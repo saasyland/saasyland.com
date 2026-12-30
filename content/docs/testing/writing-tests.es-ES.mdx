@@ -121,6 +121,7 @@ Reutilízalos antes de escribir uno propio. Un ayudante que solo necesita un mó
 | `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | notificar lo que jsdom no puede medir                                                     |
 | `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | controlar las media queries, los callbacks de inactividad y los fotogramas de animación   |
 | `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | leer el marcado de un estado de carga                                                     |
+| `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | guardar desde un objeto la vista de una tabla, los comandos recientes o un valor de KV    |
 
 | Ayudante de navegador                      | Archivo en `e2e/`                                            | Sirve para                                                                                        |
 | ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
@@ -133,6 +134,7 @@ Reutilízalos antes de escribir uno propio. Un ayudante que solo necesita un mó
 | `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | retener peticiones para ver un estado de carga                                                    |
 | `openDevice`                               | `fixtures/devices.ts`                                        | abrir un segundo dispositivo                                                                      |
 | `boxOf`                                    | `fixtures/box.ts`                                            | medir dónde está un elemento                                                                      |
+| `pageRecord`                               | `fixtures/page-record.ts`                                    | leer un valor que un script registró en la página                                                 |
 
 Toda prueba que usa el `test` base falla además, sin pedirlo, cuando una página incumple su Content Security Policy, envía una Permissions-Policy que el navegador no reconoce o registra un error de traducción.
 

@@ -50,15 +50,14 @@ interface Run {
 
 const runUrl = (day: string): string => `https://github.com/saasyland/saasyland.com/actions/runs/${Date.parse(day)}`
 
-const runsAnswer = (runs: readonly Run[]): string =>
-  JSON.stringify({
-    workflow_runs: runs.map(({ conclusion, day, name = CI.JOURNEY.ALL_CHECKS }) => ({
-      conclusion,
-      display_title: name,
-      html_url: runUrl(day),
-      run_started_at: day,
-    })),
-  })
+const runsAnswer = (runs: readonly Run[]) => ({
+  workflow_runs: runs.map(({ conclusion, day, name = CI.JOURNEY.ALL_CHECKS }) => ({
+    conclusion,
+    display_title: name,
+    html_url: runUrl(day),
+    run_started_at: day,
+  })),
+})
 
 const useGh = ({
   onHead = { args: RUNS_ON_HEAD, stdout: runsAnswer([]) },
@@ -71,7 +70,7 @@ const useGh = ({
 }): Testing["scriptedExecutable"] => {
   const gh = createScriptedExecutable({
     answers: [
-      { args: VIEW, stdout: JSON.stringify({ headRefName: BRANCH, headRefOid: HEAD, title }) },
+      { args: VIEW, stdout: { headRefName: BRANCH, headRefOid: HEAD, title } },
       onMain,
       onHead,
       { args: ["pr", "edit"] },

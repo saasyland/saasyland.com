@@ -25,7 +25,7 @@ const deriveKey = async ({ info, secret }: Purpose): Promise<CryptoKey> => {
 }
 
 const purposeKey = ({ info, secret }: Purpose): Promise<CryptoKey> => {
-  const id = JSON.stringify([info, secret])
+  const id = `${info}\n${secret}`
 
   const existing = keys.get(id)
   if (existing) {

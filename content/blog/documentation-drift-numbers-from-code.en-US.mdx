@@ -153,7 +153,7 @@ Ours does the same one step earlier: `src/lib/build/generate-repository-facts.ts
 The generator itself is about a hundred lines. It writes each group, the facts and the tables that only the docs print, as a module whose type is the exact value it holds, so a page that reads a fact the generator no longer writes fails the type check, and a missing module fails the build rather than printing a default:
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
-export const literalType = (value: unknown): string => {
+export const literalType = (value: zod.infer<typeof buildZodSchemas.exportedValue>): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }

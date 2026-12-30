@@ -42,7 +42,7 @@ Les traductions se trouvent dans `messages/<locale>/<namespace>.json`. Le nom du
 
 ## Dates, montants et nombres
 
-Un composant formate toutes les dates, tous les montants, tous les nombres et toutes les listes avec `const format = useFormat()` de `src/hooks/intl/use-format.ts` : `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Il repose sur le formateur de use-intl, qui utilise l’`Intl` du navigateur et du Worker. Une autre présentation que la présentation habituelle est un format nommé de `I18N.FORMATS`, jamais écrit sous forme de texte ni d’options à l’appel, pour qu’un même type de valeur ait le même aspect partout. Les dates circulent sous forme de chaînes ISO, de la base de données à la page. Le code hors de React, comme un flux, appelle `formatterFor(locale)`. La règle de lint `code-style/one-formatter` refuse toute autre façon de faire.
+Un composant formate toutes les dates, tous les montants, tous les nombres et toutes les listes avec `const format = useFormat()` de `src/hooks/intl/use-format.ts` : `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Il repose sur le formateur de use-intl, qui utilise l’`Intl` du navigateur et du Worker. Une autre présentation que la présentation habituelle est un format nommé de `I18N.FORMATS`, jamais écrit sous forme de texte ni d’options à l’appel, pour qu’un même type de valeur ait le même aspect partout. Les dates circulent sous forme de chaînes ISO, de la base de données à la page. Le code hors de React, comme un flux, appelle `formatterFor(locale)`. Le linter refuse toute autre façon de faire.
 
 ## Liens
 

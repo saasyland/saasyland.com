@@ -6,7 +6,7 @@ metaDescription: "Copertura del codice al massimo senza barare: elimina i rami i
 excerpt: "Una soglia di copertura che non ammette nessuna riga non testata è facile da rispettare e facile da falsare, e gli agenti AI trovano ogni strada per aggirarla. Questa guida mostra come fare invece di ogni riga non testata una decisione: eliminare il ramo che non può essere eseguito, testare quello che può esserlo, chiudere le scappatoie e controllare che i test verifichino qualcosa, con i rifiuti, gli incidenti e una prova di mutation testing di saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-30
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "File di quadrati grigi attraversano una linea ciano e ne escono bianchi; in una fila un quadrato barrato si ferma prima della linea, e quella fila prosegue con un quadrato in meno, senza vuoti."
 tags:
@@ -158,7 +158,7 @@ Ogni strumento di copertura permette a un commento di togliere codice dal report
 
 Il nostro repository vieta i commenti, tranne una sola riga con il link al punto in cui si trova la motivazione, e il controllo dei commenti segnalava già qualsiasi direttiva `oxlint-disable`, `eslint-disable` o `@ts-` anche quando termina con un link. Scrivendo questo articolo abbiamo provato la scappatoia più ovvia, e ha funzionato: `// v8 ignore next https://vitest.dev/guide/coverage` sono tre parole e un link, quindi ha superato sia la regola di lint sia `bun run check:comments`, e Vitest gli ha obbedito. In un file di prova, l’`if` che lo seguiva è sparito dal report, mentre un ripiego `??` senza direttiva, più in basso nello stesso file, risultava ancora come ramo scoperto. Nessun agente aveva ancora preso questa strada. La pull request che pubblica questo articolo la chiude: il pattern che riconosce le direttive ora trova le direttive di copertura in qualsiasi punto di un commento.
 
-```ts title="src/lib/lint/code-style-plugin.ts"
+```ts title="src/lib/checks/check-comments.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -234,7 +234,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 
 ### Fai fallire la forma che li nasconde
 
-Eliminare un ramo alla volta non ferma il prossimo. Il 23 novembre la #327 ha aggiunto una regola di lint, `code-style/no-undefined-branch`, che fa fallire un ternario con un ramo `undefined` o `null` e un `return undefined`, le forme che più spesso si portano dietro un ramo di cui nessuno ha bisogno. Misurata su `main` quel giorno, ha segnalato 210 punti nel codice sottoposto a lint. Una serie di pull request li ha affrontati cartella per cartella, con ogni rimozione revisionata come una modifica di design e non come un cerca e sostituisci, finché la regola non è valsa ovunque. Molti dei 210 non erano affatto irraggiungibili: si portavano dietro un valore assente attraverso diverse funzioni prima che qualcosa decidesse cosa significasse, come faceva il prezzo dell’upgrade. La regola ha spostato quella decisione nel punto in cui il valore viene prodotto, che è anche il punto in cui un test può produrlo. Il 25 novembre la #389 ha tolto le ultime cartelle dal backlog della regola, che ora vale in tutto il repository.
+Eliminare un ramo alla volta non ferma il prossimo. Il 23 novembre la #327 ha aggiunto una regola di lint che fa fallire un ternario con un ramo `undefined` o `null` e un `return undefined`, le forme che più spesso si portano dietro un ramo di cui nessuno ha bisogno. Misurata su `main` quel giorno, ha segnalato 210 punti nel codice sottoposto a lint. Una serie di pull request li ha affrontati cartella per cartella, con ogni rimozione revisionata come una modifica di design e non come un cerca e sostituisci, finché la regola non è valsa ovunque. Molti dei 210 non erano affatto irraggiungibili: si portavano dietro un valore assente attraverso diverse funzioni prima che qualcosa decidesse cosa significasse, come faceva il prezzo dell’upgrade. La regola ha spostato quella decisione nel punto in cui il valore viene prodotto, che è anche il punto in cui un test può produrlo. Il 25 novembre la #389 ha tolto le ultime cartelle dal backlog della regola, che ora vale in tutto il repository.
 
 ### La copertura non trova il codice morto
 

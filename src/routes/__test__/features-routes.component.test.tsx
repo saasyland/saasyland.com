@@ -8,10 +8,10 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { FEATURE } from "~/src/modules/_core/constants/feature"
 import { FEATURE_CATALOGUE } from "~/src/modules/_core/constants/feature-catalogue"
-import { HTTP } from "~/src/modules/_core/constants/http"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { present } from "~/src/lib/testing/lib/present"
+import { structuredData } from "~/src/lib/testing/lib/structured-data"
 import { renderPage } from "~/src/lib/testing/render/page"
 
 import { FeaturesPending } from "~/src/presentation/components/custom/features/features-pending"
@@ -27,9 +27,7 @@ describe("the features page", () => {
   it("describes the page and its breadcrumb for search", async () => {
     await renderPage({ path: ROUTES.FEATURES })
 
-    const structuredData = present(document.querySelector(`script[type="${HTTP.CONTENT_TYPE.LD_JSON}"]`)?.textContent)
-
-    expect(JSON.parse(structuredData)).toMatchObject({
+    expect(structuredData()).toMatchObject({
       "@graph": [
         { "@type": "WebPage", name: messages.metadata.title },
         { "@type": "BreadcrumbList", itemListElement: [{ position: 1 }, { name: messages.breadcrumb, position: 2 }] },

@@ -44,7 +44,6 @@ export const useAuditLogColumns = (): Table<AuditLog["listRow"]>["columnDef"][] 
           header: t("pages.admin.users.audit-log.table.headers.action"),
           meta: {
             export: ({ action }) => t(`pages.admin.users.audit-log.actions.${action}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: AUDIT_LOG.ACTIONS.map((value) => ({ label: t(`pages.admin.users.audit-log.actions.${value}`), value })),

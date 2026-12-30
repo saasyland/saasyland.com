@@ -165,7 +165,9 @@ describe("the licence's Polar events", () => {
     recorders.recordOrder.mockRejectedValueOnce(mirror)
     handlers.onOrderPaid.mockReturnValueOnce(slow.promise)
 
-    const dispatch = vi.fn<() => Promise<Result<unknown>>>(() => attemptAsync(() => handlePolarEvent(PAID)))
+    const dispatch = vi.fn<() => Promise<Result<Awaited<ReturnType<typeof handlePolarEvent>>>>>(() =>
+      attemptAsync(() => handlePolarEvent(PAID)),
+    )
     const dispatched = dispatch()
     await vi.waitFor(() => {
       expect(handlers.onOrderPaid).toHaveBeenCalledExactlyOnceWith(PAID)

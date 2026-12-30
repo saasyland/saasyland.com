@@ -15,7 +15,7 @@ export const DataGridFilterOptionsList = <TData extends Table["row"]>({
   filter,
 }: {
   readonly column: Table<TData>["column"]
-  readonly filter: Extract<Table["filter"], { readonly options: unknown }>
+  readonly filter: Extract<Table["filter"], { kind: typeof TABLE.FILTER.MULTI_SELECT | typeof TABLE.FILTER.SELECT }>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.options")
   const isMultiple = filter.kind === TABLE.FILTER.MULTI_SELECT

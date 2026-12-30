@@ -16,7 +16,7 @@ import type { Cli } from "~/src/modules/_core/types/cli"
 export const cliCommand = (command: (typeof CLI.COMMAND)[keyof typeof CLI.COMMAND]): string => `${CLI.RELEASE.EXEC} ${command}`
 
 const keepLegalAnswers = (selection: Stack["selection"]): Stack["selection"] => {
-  const kept: Record<string, unknown> = {}
+  const kept: Record<string, string> = {}
   for (const choice of STACK_CHOICES) {
     const answer = choice.options.find((option) => option.id === selection[choice.id])
     if (answer && isOptionLegal(answer, kept)) {

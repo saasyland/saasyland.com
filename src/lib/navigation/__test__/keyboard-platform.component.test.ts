@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { KEYBOARD_PLATFORM } from "~/src/modules/_core/constants/keyboard-platform"
 
+import { scriptCall } from "~/src/lib/encoding/script-json"
 import { keyboardPlatformScript, markKeyboardPlatform } from "~/src/lib/navigation/keyboard-platform"
 
 const OPTIONS = { applePattern: KEYBOARD_PLATFORM.APPLE_PATTERN, attribute: KEYBOARD_PLATFORM.ATTRIBUTE, platforms: KEYBOARD_PLATFORM.NAME }
@@ -67,7 +68,7 @@ describe("the platform marked before the first paint", () => {
   it("inlines the same function into the document head, with nothing that ends the script", () => {
     const script = keyboardPlatformScript()
 
-    expect(script).toBe(`(${markKeyboardPlatform.toString()})(${JSON.stringify(OPTIONS)})`)
+    expect(script).toBe(scriptCall({ options: OPTIONS, run: markKeyboardPlatform }))
     expect(script).not.toMatch(/<\/script|__vite|import\(/u)
   })
 })

@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
+import { postJson } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -8,11 +9,11 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { ROUTES } from "~/src/routes"
@@ -27,17 +28,10 @@ const postAuth = ({
   cookie = "",
   path,
 }: {
-  readonly body: Record<string, unknown>
+  readonly body: Testing["jsonObject"]
   readonly cookie?: string
   readonly path: string
-}): Promise<Response> =>
-  auth.handler(
-    new Request(createTestRequestUrl(`${ROUTES.API.AUTH.BASE}${path}`), {
-      body: JSON.stringify(body),
-      headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.10", "content-type": "application/json", cookie, origin: TESTING.APP_URL },
-      method: "POST",
-    }),
-  )
+}): Promise<Response> => auth.handler(postJson({ body, browser: { cookie }, pathname: `${ROUTES.API.AUTH.BASE}${path}` }))
 
 const createSignedInUser = async (): Promise<{ cookie: string; userId: User["select"]["id"] }> => {
   const context = await auth.$context
@@ -61,13 +55,13 @@ const createSignedInUser = async (): Promise<{ cookie: string; userId: User["sel
   return { cookie, userId: created.id }
 }
 
-const signUp = async (body: Record<string, unknown>): Promise<Record<string, unknown>> => {
+const signUp = async (body: Testing["jsonObject"]) => {
   const response = await postAuth({ body: { name: "Timezone Tester", password: PASSWORD, ...body }, path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
   await flushWaitUntil()
 
   expect(response.status).toBe(HTTP.STATUS.OK)
 
-  const { user: created } = await response.json<{ user: Record<string, unknown> }>()
+  const { user: created } = await response.json<{ user: { readonly id: string; readonly timezone: string } }>()
 
   return created
 }
@@ -136,15 +130,15 @@ describe("validated user timezone", () => {
     const created = await signUp({ email })
     const repeated = await signUp({ email })
 
-    expect(created["timezone"]).toBe(I18N.DEFAULT_TIMEZONE)
-    expect(repeated["timezone"]).toBe(I18N.DEFAULT_TIMEZONE)
+    expect(created.timezone).toBe(I18N.DEFAULT_TIMEZONE)
+    expect(repeated.timezone).toBe(I18N.DEFAULT_TIMEZONE)
     expect(Object.keys(repeated).toSorted(codeUnitOrder)).toStrictEqual(Object.keys(created).toSorted(codeUnitOrder))
   })
 
   it("stores a supported timezone chosen at sign-up", async () => {
     const created = await signUp({ email: `timezone-${crypto.randomUUID()}@example.test`, timezone: VALID_TIMEZONE })
 
-    expect(created["timezone"]).toBe(VALID_TIMEZONE)
-    await expect(readTimezone(String(created["id"]))).resolves.toBe(VALID_TIMEZONE)
+    expect(created.timezone).toBe(VALID_TIMEZONE)
+    await expect(readTimezone(created.id)).resolves.toBe(VALID_TIMEZONE)
   })
 })

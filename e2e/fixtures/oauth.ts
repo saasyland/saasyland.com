@@ -8,7 +8,7 @@ const authorizationPage = ({ approval, provider }: { readonly approval: URL; rea
   </head>
   <body>
     <script>
-      window.location.replace(${JSON.stringify(approval.toString())})
+      window.location.replace("${approval.toString()}")
     </script>
   </body>
 </html>`

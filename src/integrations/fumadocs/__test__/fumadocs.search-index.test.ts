@@ -14,7 +14,7 @@ const page = ({ contents = [], title, url }: { readonly contents?: readonly stri
 })
 
 const openIndex = async (pages: readonly ReturnType<typeof page>[]) =>
-  openSearchIndex(await Response.json(await initAdvancedSearch({ indexes: [...pages] }).export()).json())
+  openSearchIndex(await Response.json(await initAdvancedSearch({ indexes: [...pages] }).export()).text())
 
 describe(searchIndex, () => {
   it("lists each page that matches with its title and breadcrumbs, followed by the headings and passages that match", async () => {

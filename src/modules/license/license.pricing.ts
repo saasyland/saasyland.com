@@ -23,9 +23,9 @@ export const regionalPrice = ({ amount, multiplierKey }: { readonly amount: numb
   Math.floor((amount * multiplierKey) / LICENSE.PPP.PERCENT)
 
 export const parseTierPrices = (stamp: string) => {
-  const [prices] = decodeJson(stamp)
+  const [prices] = decodeJson({ schema: licenseZodSchemas.tierPrices, text: stamp })
 
-  return licenseZodSchemas.tierPrices.safeParse(prices).data
+  return prices
 }
 
 export const priceInHours = (amount: number): number => Math.ceil(amount / LICENSE.ILLUSTRATIVE_HOURLY_RATE)

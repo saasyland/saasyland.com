@@ -3,8 +3,8 @@ import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants
 import { HTTP } from "~/src/modules/_core/constants/http"
 
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
-  const nonceElement = {
-    element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
+  const nonceElement: HTMLRewriterElementContentHandlers = {
+    element: (element) => {
       element.setAttribute(WORKERS.NONCE_ATTRIBUTE, nonce)
     },
   }

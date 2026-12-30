@@ -10,7 +10,8 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"

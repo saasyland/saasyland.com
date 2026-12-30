@@ -5,12 +5,13 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { GITHUB_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 
 import { present } from "~/src/lib/testing/lib/present"
 
 import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
-import { GITHUB_ACCOUNT, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import type { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 import messages from "~/messages/en-US/pages.auth.two-factor-setup.json"

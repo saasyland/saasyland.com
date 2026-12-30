@@ -18,7 +18,6 @@ const generateInvoice = async (orderId: Order["select"]["id"]) => {
     expected: [
       { matches: (error) => isPolarStatus(error, HTTP.STATUS.UNPROCESSABLE_CONTENT), reason: ORDER.INVOICE.STATUS.MISSING_DETAILS },
     ],
-
     run: () => polar.orders.generateInvoice(orderId),
   })
 

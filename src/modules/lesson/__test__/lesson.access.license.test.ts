@@ -102,11 +102,9 @@ const lessonsOf = async (viewer: Viewer) => {
     async ({ id, locked, slug }) => ({
       locked,
       playback: await attemptAsync(() => executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug }))),
-
       progress: await attemptAsync(() =>
         executeMutation({ options: saveLessonProgressMutation, variables: { completed: false, lessonId: id, positionMs: 0 } }),
       ),
-
       slug,
     }),
   )

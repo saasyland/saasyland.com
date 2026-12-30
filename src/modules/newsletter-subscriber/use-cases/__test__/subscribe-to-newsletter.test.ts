@@ -39,7 +39,8 @@ const readSubscriber = async () => {
   return rows[0]
 }
 
-const confirmationTokenOf = (row: unknown): string => testingZodSchemas.pendingSubscriber.parse(row).confirmationToken
+const confirmationTokenOf = (row: Awaited<ReturnType<typeof readSubscriber>>): string =>
+  testingZodSchemas.pendingSubscriber.parse(row).confirmationToken
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 

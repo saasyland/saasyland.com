@@ -10,7 +10,7 @@ interface LandingPage {
   readonly queryClient: QueryClient
 }
 
-const SECTION_PRELOADS: readonly ((page: LandingPage) => Promise<unknown>)[] = [
+const SECTION_PRELOADS: readonly ((page: LandingPage) => Promise<object>)[] = [
   ({ locale, queryClient }) => queryClient.query(comparedPostsQuery(locale)),
   ({ locale, queryClient }) => queryClient.query(landingNotesQuery(locale)),
 ]

@@ -128,7 +128,6 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
           },
         ]
       }),
-
       readAt: new Date(),
     }
   })

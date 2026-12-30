@@ -5,6 +5,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import { jsonZodSchemas } from "~/src/modules/_core/zod/json"
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 
 import { ROUTES } from "~/src/routes"
@@ -25,6 +26,10 @@ const settingsSearch = zod.object({
 const email = zod.email({ error: "emailInvalid" }).max(AUTH.LIMITS.emailMaxLength, {
   error: "emailMaxLength",
 })
+
+const emailParam = searchParamsZodSchemas.param(zod.string().trim().pipe(email))
+
+const accountEmail = zod.email({ pattern: zod.regexes.unicodeEmail })
 
 const AVATAR_HOSTS: ReadonlySet<string> = new Set(Object.values(AUTH.OAUTH.CLIENTS).map(({ avatarHost }) => avatarHost))
 
@@ -61,7 +66,11 @@ const clientFile = zod.object({
   web: zod.object({ client_id: clientId, client_secret: zod.string(), redirect_uris: redirectUris }),
 })
 
-const errorFields = zod.object({ body: zod.unknown(), code: zod.unknown(), status: zod.unknown(), statusCode: zod.unknown() }).partial()
+const errorCode = zod.object({ code: zod.coerce.string().toUpperCase() }).partial()
+
+const errorFields = errorCode
+  .extend({ body: errorCode, status: zod.union([zod.number(), zod.string()]), statusCode: zod.number() })
+  .partial()
 
 const linkedAccount = zod.object({ providerId: zod.string() })
 
@@ -69,7 +78,7 @@ const location = zod.string()
 
 const passwordChange = zod.object({ newPassword: strictPassword })
 
-const passwordChangeResponse = zod.object({ user: zod.object({ email: zod.string(), name: zod.string() }) })
+const passwordChangeResponse = zod.object({ user: zod.object({ email: accountEmail, name: zod.string() }) })
 
 const passwordOnlySession = zod.object({ user: zod.object({ twoFactorEnabled: zod.literal(false) }) })
 
@@ -77,10 +86,7 @@ const refusal = zod.object({ message: zod.enum([ERROR_CODES.FORBIDDEN, ERROR_COD
 
 const repeatedSignUp = zod.object({ name: zod.string(), password: zod.string(), userId: zod.string() })
 
-const repeatedSignUpValue = zod
-  .string()
-  .transform((value): unknown => JSON.parse(value))
-  .pipe(repeatedSignUp)
+const repeatedSignUpValue = jsonZodSchemas.text().pipe(repeatedSignUp)
 
 const role = zod.enum(AUTH.ROLES)
 
@@ -117,7 +123,7 @@ const requestBodies: Readonly<Record<string, zod.ZodType>> = {
   [ROUTES.API.AUTH.UPDATE_USER]: zod.object({ image: imageUrl.nullish(), name: name.optional() }),
 }
 
-const signUp = zod.object({ callbackURL: zod.string().optional(), email: zod.string(), name: zod.string(), password: zod.string() })
+const signUp = zod.object({ callbackURL: zod.string().optional(), email, name: zod.string(), password: zod.string() })
 
 const signUpCallback = zod.object({ callbackURL: zod.string() })
 
@@ -135,7 +141,7 @@ const twoFactorTurnedOn = zod.object({ newSession: twoFactorSignIn, session: pas
 const unconfirmedAccount = zod.object({
   accounts: zod.array(linkedAccount),
   user: zod.object({
-    email: zod.string(),
+    email: accountEmail,
     emailVerified: zod.literal(false),
     id: zod.string(),
     name: zod.string(),
@@ -151,6 +157,7 @@ const userTarget = zod.object({ userId: zod.string() })
 const verifyEmailQuery = zod.object({ token: zod.string() })
 
 export const authZodSchemas = {
+  accountEmail,
   adminPasswordResetResponse,
   app,
   authSearch,
@@ -158,6 +165,7 @@ export const authZodSchemas = {
   clientFile,
   email,
   emailForm,
+  emailParam,
   errorFields,
   imageUrl,
   location,

@@ -12,7 +12,7 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { takeAnalyticsDataPoints } from "~/src/lib/testing/mocks/cloudflare"
 
-const fieldsOf = (blobs: readonly unknown[] | undefined) =>
+const fieldsOf = (blobs: AnalyticsEngineDataPoint["blobs"]) =>
   Object.fromEntries(ANALYTICS_ENGINE.COLUMNS.map((column, index) => [column, blobs?.[index]]))
 
 describe(countCheckoutStart, () => {

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT, GOOGLE_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 import type { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
@@ -12,12 +13,7 @@ import { SESSION } from "~/src/modules/session/session.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 
-import {
-  CREDENTIAL_ACCOUNT,
-  GITHUB_ACCOUNT,
-  GOOGLE_ACCOUNT,
-  renderSettings,
-} from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { PasswordCard } from "~/src/presentation/components/custom/settings/password-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"

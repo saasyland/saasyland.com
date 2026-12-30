@@ -17,7 +17,7 @@ const downloadSearch = async (url: string): Promise<SearchPages> => {
   ])
 
   if (response.ok) {
-    const index = openSearchIndex(await response.json())
+    const index = openSearchIndex(await response.text())
 
     return (query) => searchIndex({ index, query })
   }

@@ -5,7 +5,6 @@ import { TEST_STAR_COUNT } from "~/src/integrations/github/__test__/fixtures/sta
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP } from "~/src/modules/_core/constants/http"
 import { SEO } from "~/src/modules/_core/constants/seo"
 import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
 import type { Blog } from "~/src/modules/_core/types/blog"
@@ -15,6 +14,7 @@ import { NOTES, landingNotes, noteCard, seedLanding } from "~/src/routes/__test_
 import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
 import { landingNotesQuery } from "~/src/lib/landing/landing-notes"
 import { present } from "~/src/lib/testing/lib/present"
+import { structuredData } from "~/src/lib/testing/lib/structured-data"
 import { renderPage } from "~/src/lib/testing/render/page"
 
 import commonMessages from "~/messages/en-US/common.json"
@@ -88,9 +88,7 @@ describe("the landing page", () => {
   it("describes the organisation in its structured data", async () => {
     await renderPage({ path: ROUTES.HOME, seed: seedLanding })
 
-    const structuredData = present(document.querySelector(`script[type="${HTTP.CONTENT_TYPE.LD_JSON}"]`)?.textContent)
-
-    expect(JSON.parse(structuredData)).toStrictEqual(SEO.SITE_STRUCTURED_DATA)
+    expect(structuredData()).toStrictEqual(SEO.SITE_STRUCTURED_DATA)
   })
 
   it("links every comparison post from the comparison section, grouped into starter kits and the stack", async () => {

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -69,6 +70,15 @@ describe("getAuditLog", () => {
     const { readAt } = await executeQuery(getAuditLogPageQuery())
 
     expect(readAt).toStrictEqual(READ_AT)
+  })
+
+  it("names an account whose address came from Google or GitHub and would not pass a form", async () => {
+    const email = "sales&support@example.test"
+    await db.update(user).set({ email }).where(eq(user.id, CUSTOMER.id))
+
+    const { rows } = await executeQuery(getAuditLogPageQuery({ filters: { action: [AUDIT_LOG.ACTION.BAN] } }))
+
+    expect(rows).toMatchObject([{ actor: { email: ADMIN.email }, target: { email, name: CUSTOMER.name } }])
   })
 
   it("lists every entry newest first with the accounts that still exist, the details and the country", async () => {

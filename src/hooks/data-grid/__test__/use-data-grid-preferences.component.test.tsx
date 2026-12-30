@@ -6,18 +6,10 @@ import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import { useDataGridPreferences } from "~/src/hooks/data-grid/use-data-grid-preferences"
 
 import { writeCookie } from "~/src/lib/browser/write-cookie"
-import { readCookie } from "~/src/lib/http/cookie"
+import { savedLayout, storeLayout, storedLayout } from "~/src/lib/testing/lib/grid-layout"
 import { present } from "~/src/lib/testing/lib/present"
 
-const cookieOf = (id: string): string | undefined => readCookie({ header: document.cookie, name: `${TABLE.COOKIE.PREFIX}${id}` })
-
-const savedPreferences = (id: string): unknown => JSON.parse(present(cookieOf(id)))
-
-const storeCookie = ({ id, value }: { readonly id: string; readonly value: string }): void => {
-  writeCookie({ name: `${TABLE.COOKIE.PREFIX}${id}`, value })
-}
-
-const COLUMN_ORDER_ONLY = encodeURIComponent(JSON.stringify({ columnOrder: [""] })).length
+const COLUMN_ORDER_ONLY = encodeURIComponent('{"columnOrder":[""]}').length
 
 const columnOrderOfLength = (length: number): { readonly columnOrder: string[] } => ({
   columnOrder: ["a".repeat(length - COLUMN_ORDER_ONLY)],
@@ -25,7 +17,7 @@ const columnOrderOfLength = (length: number): { readonly columnOrder: string[] }
 
 describe("data grid preferences in the browser", () => {
   it("reads the layout a grid saved earlier in this browser's cookie", () => {
-    storeCookie({ id: "saved", value: JSON.stringify({ density: TABLE.DENSITY.COMPACT, pageSize: 25 }) })
+    storeLayout({ id: "saved", layout: { density: TABLE.DENSITY.COMPACT, pageSize: 25 } })
 
     const { result } = renderHook(() => useDataGridPreferences("saved"))
 
@@ -33,8 +25,8 @@ describe("data grid preferences in the browser", () => {
   })
 
   it("starts from nothing when the saved layout is not JSON or not a layout", () => {
-    storeCookie({ id: "broken", value: "{" })
-    storeCookie({ id: "foreign", value: JSON.stringify({ pageSize: 7 }) })
+    writeCookie({ name: `${TABLE.COOKIE.PREFIX}broken`, value: "{" })
+    storeLayout({ id: "foreign", layout: { pageSize: 7 } })
 
     expect(renderHook(() => useDataGridPreferences("broken")).result.current.preferences).toStrictEqual({})
     expect(renderHook(() => useDataGridPreferences("foreign")).result.current.preferences).toStrictEqual({})
@@ -51,18 +43,18 @@ describe("data grid preferences in the browser", () => {
     })
 
     expect(result.current.preferences).toStrictEqual({ columnVisibility: { email: false }, density: TABLE.DENSITY.COMPACT })
-    expect(savedPreferences("changes")).toStrictEqual(result.current.preferences)
+    expect(savedLayout("changes")).toStrictEqual(result.current.preferences)
 
     act(() => {
       result.current.reset()
     })
 
     expect(result.current.preferences).toStrictEqual({})
-    expect(cookieOf("changes")).toBeUndefined()
+    expect(storedLayout("changes")).toBeUndefined()
   })
 
   it("shows a previewed change at once and leaves the cookie as it was until the preview is committed", () => {
-    storeCookie({ id: "previewed", value: JSON.stringify({ density: TABLE.DENSITY.COMPACT }) })
+    storeLayout({ id: "previewed", layout: { density: TABLE.DENSITY.COMPACT } })
     const { result } = renderHook(() => useDataGridPreferences("previewed"))
 
     act(() => {
@@ -70,13 +62,13 @@ describe("data grid preferences in the browser", () => {
     })
 
     expect(result.current.preferences).toStrictEqual({ columnSizing: { email: 240 }, density: TABLE.DENSITY.COMPACT })
-    expect(savedPreferences("previewed")).toStrictEqual({ density: TABLE.DENSITY.COMPACT })
+    expect(savedLayout("previewed")).toStrictEqual({ density: TABLE.DENSITY.COMPACT })
 
     act(() => {
       result.current.commit()
     })
 
-    expect(savedPreferences("previewed")).toStrictEqual(result.current.preferences)
+    expect(savedLayout("previewed")).toStrictEqual(result.current.preferences)
   })
 
   it(`stores a layout of up to ${TABLE.COOKIE.MAX_VALUE_LENGTH} encoded characters and keeps a longer one for the visit only`, () => {
@@ -88,7 +80,7 @@ describe("data grid preferences in the browser", () => {
       result.current.update(fits)
     })
 
-    const bounded = present(cookieOf("bounded"))
+    const bounded = present(storedLayout("bounded"))
 
     expect(encodeURIComponent(bounded)).toHaveLength(TABLE.COOKIE.MAX_VALUE_LENGTH)
 
@@ -97,14 +89,14 @@ describe("data grid preferences in the browser", () => {
     })
 
     expect(result.current.preferences).toStrictEqual(tooLong)
-    expect(savedPreferences("bounded")).toStrictEqual(fits)
+    expect(savedLayout("bounded")).toStrictEqual(fits)
 
     act(() => {
       result.current.reset()
     })
 
     expect(result.current.preferences).toStrictEqual({})
-    expect(cookieOf("bounded")).toBeUndefined()
+    expect(storedLayout("bounded")).toBeUndefined()
   })
 
   it("keeps the layout for the visit when the browser refuses the cookie", () => {
@@ -116,6 +108,6 @@ describe("data grid preferences in the browser", () => {
     })
 
     expect(result.current.preferences).toStrictEqual({ pageSize: 50 })
-    expect(cookieOf("refused")).toBeUndefined()
+    expect(storedLayout("refused")).toBeUndefined()
   })
 })

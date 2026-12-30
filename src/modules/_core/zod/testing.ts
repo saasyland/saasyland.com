@@ -1,25 +1,33 @@
 import type { ComponentProps } from "react"
 
+import type { createServerFn } from "@tanstack/react-start"
 import * as zod from "zod"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { FEATURE } from "~/src/modules/_core/constants/feature"
 import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import { jsonZodSchemas } from "~/src/modules/_core/zod/json"
 import { localizedTextZodSchemas } from "~/src/modules/_core/zod/localized-text"
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 
 import type { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
 
-const isFunction = (value: unknown): boolean => typeof value === "function"
+const functionOf = <TFunction>() => zod.custom<TFunction>((value) => typeof value === "function")
 
 const syntaxNode = zod.object({ end: zod.number(), start: zod.number(), type: zod.string() })
 
 const assignedValue = zod.object({ expression: zod.object({ right: syntaxNode }) })
 
-const batch = zod.array(zod.unknown())
-
 const calls = zod.array(zod.array(zod.string()))
+
+const compiledHandler =
+  functionOf<
+    (
+      extracted: ReturnType<ReturnType<typeof createServerFn>["handler"]>["__executeServer"],
+      run: object,
+    ) => ReturnType<ReturnType<typeof createServerFn>["handler"]>
+  >()
 
 const chunk = zod.tuple([zod.instanceof(Buffer)])
 
@@ -28,7 +36,7 @@ const columnGroup = zod.union([zod.int(), zod.string()])
 const contactForm = ({ emailInvalid, nameRequired }: { readonly emailInvalid: string; readonly nameRequired: string }) =>
   zod.object({ email: zod.email({ error: emailInvalid }), name: zod.string().min(1, { error: nameRequired }) })
 
-const contentLoader = zod.custom<(locale: string) => Promise<unknown>>((value) => typeof value === "function")
+const contentLoader = functionOf<(locale: string) => Promise<object>>()
 
 const blogLoader = zod.object({ loadBlogIndex: contentLoader })
 
@@ -42,18 +50,11 @@ const customerSession = zod.object({ customer_id: zod.string(), customer_portal_
 
 const d1Statement = zod.object({ sql: zod.string() }).transform((statement) => statement.sql)
 
-const d1Batch = zod
-  .string()
-  .transform((json): unknown => JSON.parse(json))
-  .pipe(zod.array(d1Statement))
+const d1Batch = jsonZodSchemas.text().pipe(zod.array(d1Statement))
 
 const docsMenu = zod.object({ pages: zod.array(zod.string()) })
 
 const docsMeta = zod.object({ icon: zod.string().optional() })
-
-const mdxAttribute = zod.object({ name: zod.string(), value: zod.unknown() })
-
-const docsTable = zod.object({ attributes: zod.array(mdxAttribute), name: zod.literal("RepositoryTable") })
 
 const docsTableName = zod.custom<ComponentProps<typeof RepositoryTable>["name"]>((name) => typeof name === "string")
 
@@ -115,15 +116,13 @@ const localizedForm = zod.object({ summary: localizedTextZodSchemas.optionalLoca
 
 const loggedEntry = zod.looseObject({ event: zod.string() })
 
-const mdxNode = zod.object({ children: zod.array(zod.unknown()).default([]) })
-
-const pluginHandler = zod.custom<(id: string) => string>(isFunction)
+const pluginHandler = functionOf<(id: string) => string>()
 
 const resolveFilter = zod.object({ id: pattern })
 
 const messagesPlugin = zod.object({
   apply: zod.literal("build"),
-  applyToEnvironment: zod.custom<(environment: { readonly config: { readonly consumer: string } }) => boolean>(isFunction),
+  applyToEnvironment: functionOf<(environment: { readonly config: { readonly consumer: string } }) => boolean>(),
   enforce: zod.literal("pre"),
   load: zod.object({ filter: loadFilter, handler: pluginHandler }),
   name: zod.literal("saasyland:worker-locale-messages"),
@@ -131,15 +130,13 @@ const messagesPlugin = zod.object({
 })
 
 const precompiledMessages = zod.object({
-  config: zod.custom<() => unknown>(isFunction),
+  config: functionOf<() => object>(),
   enforce: zod.literal("pre"),
   name: zod.literal("saasyland:precompiled-messages"),
-  transform: zod.object({ filter: resolveFilter, handler: zod.custom<(code: string, id: string) => string>(isFunction) }),
+  transform: zod.object({ filter: resolveFilter, handler: functionOf<(code: string, id: string) => string>() }),
 })
 
 const messagesPlugins = zod.tuple([messagesPlugin, precompiledMessages])
-
-const method = zod.custom<(...args: unknown[]) => unknown>((value) => typeof value === "function")
 
 const routeStaticData = zod.object({ namespace: zod.string() })
 
@@ -166,15 +163,20 @@ const problemsAnswer = zod.object({ problems: zod.array(zod.string()) })
 
 const programArguments = zod.tuple([zod.enum(["local", "preview"]), zod.email()])
 
-const prototype = zod.instanceof(Object)
+const record = zod.record(zod.string(), zod.json())
 
-const record = zod.record(zod.string(), zod.unknown())
+const jsonText = jsonZodSchemas.text().pipe(zod.json())
 
 const recordInput = zod.object({ recordId: zod.string().min(1) })
 
-const records = zod.array(zod.record(zod.string(), zod.unknown()))
+const records = zod.array(record)
 
-const routeOptions = zod.object({ id: zod.string(), options: zod.object({ beforeLoad: zod.unknown().optional() }).optional() })
+const response = zod.instanceof(Response)
+
+const routeOptions = zod.object({
+  id: zod.string(),
+  options: zod.object({ beforeLoad: functionOf<() => void>().optional() }).optional(),
+})
 
 const searchCode = zod.string().length(ZOD_FIELDS.CURRENCY_CODE_LENGTH)
 
@@ -182,7 +184,7 @@ const searchIndexes = zod.object({ SEARCH_INDEXES: zod.record(zod.string(), zod.
 
 const signInRequest = zod.object({ provider: zod.literal(AUTH.OAUTH.PROVIDERS.map(({ id }) => id)) })
 
-const signUpResponse = zod.object({ token: zod.null(), user: zod.record(zod.string(), zod.unknown()) })
+const signUpResponse = zod.object({ token: zod.null(), user: record })
 
 const signedClaim = zod.object({ expiry: zod.string(), signature: zod.string() })
 
@@ -190,23 +192,11 @@ const signedIn = zod.object({ session: zod.object({ token: zod.string() }) })
 
 const specifier = zod.object({ specifier: zod.string() })
 
-const sql = zod.union([zod.object({ statement: zod.string() }).transform(({ statement }) => statement), zod.string()])
-
-const statementSqlMs = zod.object({ meta: zod.object({ duration: zod.number() }) }).transform(({ meta }) => meta.duration)
-
-const sqlMs = zod.union([
-  zod.array(statementSqlMs),
-  statementSqlMs.transform((duration) => [duration]),
-  zod.strictObject({ count: zod.number(), duration: zod.number() }).transform(({ duration }) => [duration]),
-])
-
 const startedSignIn = zod.object({ url: zod.url() })
 
 const statementParameters = zod.array(zod.union([zod.string(), zod.number(), zod.null()]))
 
-const structuredDataGraph = zod.object({ "@graph": zod.array(zod.unknown()) })
-
-const structuredDataRecords = zod.object({ "@graph": zod.array(record) })
+const structuredDataGraph = zod.object({ "@graph": zod.array(record) })
 
 const tableNames = zod.array(zod.object({ name: zod.string() }))
 
@@ -251,17 +241,16 @@ const googleGrant = googleIdentity.extend({ codeChallenge: zod.string().min(1) }
 
 export const testingZodSchemas = {
   assignedValue,
-  batch,
   blogLoader,
   calls,
   chunk,
+  compiledHandler,
   contactForm,
   contentLoaders,
   customerSession,
   d1Batch,
   docsMenu,
   docsMeta,
-  docsTable,
   docsTableName,
   emailForm,
   faqPost,
@@ -276,15 +265,14 @@ export const testingZodSchemas = {
   impersonation,
   indexNowSubmission,
   journeyRuns,
+  jsonText,
   legalNoticeMessages,
   lintPlugin,
   listSearch,
   localHttpServerAddress,
   localizedForm,
   loggedEntry,
-  mdxNode,
   messagesPlugins,
-  method,
   nameClaims,
   number,
   pageMessages,
@@ -293,10 +281,10 @@ export const testingZodSchemas = {
   port,
   problemsAnswer,
   programArguments,
-  prototype,
   record,
   recordInput,
   records,
+  response,
   routeOptions,
   searchCode,
   searchIndexes,
@@ -305,12 +293,9 @@ export const testingZodSchemas = {
   signedClaim,
   signedIn,
   specifier,
-  sql,
-  sqlMs,
   startedSignIn,
   statementParameters,
   structuredDataGraph,
-  structuredDataRecords,
   tableNames,
   text,
   textOrTexts,

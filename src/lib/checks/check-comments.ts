@@ -4,25 +4,30 @@ import { join } from "node:path"
 import process from "node:process"
 import { parse as parseStylesheet } from "postcss"
 import { parseSync } from "vite/rolldown/utils"
-import { Parser } from "yaml"
-import type * as zod from "zod"
+import { CST, Lexer } from "yaml"
 
 import { CHECKS } from "~/src/modules/_core/constants/checks"
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
-import type { Lint } from "~/src/modules/_core/types/lint"
-import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
-import { COMMENT_MESSAGES, commentMessageId, isLinkComment } from "~/src/lib/lint/code-style-plugin"
 import { runProgram, systemExecutable } from "~/src/lib/programs/executables"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 
 const STYLE_EXTENSION = ".css"
 const YAML_EXTENSION = /\.ya?ml$/u
+const YAML_MARKERS: ReadonlySet<string> = new Set([CST.DOCUMENT, CST.FLOW_END, CST.SCALAR])
 const NOT_GENERATED = ":(attr:!linguist-generated)"
 const PINNED_ACTION = /^ *(?:- )?uses: [\w.-]+\/[\w./-]+@[\da-f]{40} # v\d+(?:\.\d+){0,2}$/u
 
-type SourceComment = Lint["commentSpan"] & {
+const DIRECTIVE =
+  /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+const TASK_MARKER = /\b(?:FIXME|HACK|TODO|XXX)\b/u
+const LINK_COMMENT = new RegExp(String.raw`^(?:[\p{L}\p{N}'’,.:-]+ ){0,${CHECKS.COMMENTS.LINK_WORDS}}(?:https://|/docs/)\S+$`, "u")
+
+interface SourceComment {
   readonly column: number
+  readonly endLine: number
+  readonly line: number
+  readonly text: string
 }
 
 const positionAt = ({ offset, source }: { readonly offset: number; readonly source: string }): Pick<SourceComment, "column" | "line"> => ({
@@ -58,24 +63,23 @@ const styleComments = ({ path, source }: { readonly path: string; readonly sourc
   return comments
 }
 
-const yamlTokens = (token: unknown): zod.infer<typeof checksZodSchemas.yamlComment>[] => {
-  const comment = checksZodSchemas.yamlComment.safeParse(token)
+const yamlComments = (source: string): SourceComment[] => {
+  const lexemes = [...new Lexer().lex(source)]
+  let end = 0
 
-  if (comment.success) {
-    return [comment.data]
-  }
+  return lexemes.flatMap((text, index) => {
+    const offset = end
+    end += YAML_MARKERS.has(text) ? 0 : text.length
 
-  const children = checksZodSchemas.yamlChildren.safeParse(token)
+    if (CST.tokenType(text) === "comment" && lexemes[index - 1] !== CST.SCALAR) {
+      const { column, line } = positionAt({ offset, source })
 
-  return children.success ? children.data.flatMap(yamlTokens) : []
-}
+      return [{ column, endLine: line, line, text }]
+    }
 
-const yamlComments = (source: string): SourceComment[] =>
-  yamlTokens([...new Parser().parse(source)]).map((comment) => {
-    const { column, line } = positionAt({ offset: comment.offset, source })
-
-    return { column, endLine: line, line, text: comment.source }
+    return []
   })
+}
 
 export const commentsOf = ({ path, source }: { readonly path: string; readonly source: string }): SourceComment[] => {
   if (YAML_EXTENSION.test(path)) {
@@ -88,8 +92,18 @@ export const commentsOf = ({ path, source }: { readonly path: string; readonly s
 const pinnedActionLines = (source: string): Set<number> =>
   new Set(source.split("\n").flatMap((text, index) => (PINNED_ACTION.test(text) ? [index + 1] : [])))
 
-const codeProblem = ({ comment, comments }: { readonly comment: SourceComment; readonly comments: readonly SourceComment[] }): string[] =>
-  isLinkComment({ comment, comments }) ? [] : [COMMENT_MESSAGES[commentMessageId(comment.text)]]
+const codeProblem = ({ comment, comments }: { readonly comment: SourceComment; readonly comments: readonly SourceComment[] }): string[] => {
+  const { endLine, line, text } = comment
+
+  if (DIRECTIVE.test(text)) {
+    return [CHECKS.COMMENTS.DIRECTIVE_MESSAGE]
+  }
+
+  const isLink = line === endLine && !TASK_MARKER.test(text) && LINK_COMMENT.test(text.trim())
+  const standsAlone = comments.every((other) => other === comment || other.endLine < line - 1 || other.line > endLine + 1)
+
+  return isLink && standsAlone ? [] : [CHECKS.COMMENTS.MESSAGE]
+}
 
 export const commentProblems = ({ path, source }: { readonly path: string; readonly source: string }): string[] => {
   const comments = commentsOf({ path, source })

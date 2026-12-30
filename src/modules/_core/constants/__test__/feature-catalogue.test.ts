@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
@@ -10,6 +10,7 @@ import { FEATURE_CATALOGUE } from "~/src/modules/_core/constants/feature-catalog
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { readJson } from "~/src/lib/programs/read-json"
 
 import catalogue from "~/messages/en-US/feature-catalogue.json"
 import page from "~/messages/en-US/pages.features.json"
@@ -53,13 +54,14 @@ const FEATURE_PAGES = readdirSync(FEATURES_FOLDER)
   .filter((slug) => slug !== FEATURES_INDEX)
   .toSorted(codeUnitOrder)
 
-const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
-
 const menuEntries = (locale: I18n["locale"]): string[] =>
-  testingZodSchemas.docsMenu.parse(readJson(join(FEATURES_FOLDER, `meta.${locale}.json`))).pages
+  readJson({ path: join(FEATURES_FOLDER, `meta.${locale}.json`), schema: testingZodSchemas.docsMenu }).pages
 
 const menuGroups = (locale: I18n["locale"]): MenuGroup[] => {
-  const { groups } = testingZodSchemas.featureGroupTitles.parse(readJson(join(MESSAGES_DIRECTORY, locale, "feature-catalogue.json")))
+  const { groups } = readJson({
+    path: join(MESSAGES_DIRECTORY, locale, "feature-catalogue.json"),
+    schema: testingZodSchemas.featureGroupTitles,
+  })
 
   return FEATURE_CATALOGUE.map(({ features, id }) => ({
     docs: features.map(({ docs }) => docs),

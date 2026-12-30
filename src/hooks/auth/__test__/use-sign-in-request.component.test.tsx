@@ -8,8 +8,9 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { useSignInRequest } from "~/src/hooks/auth/use-sign-in-request"
 
-import { TestProviders, createTestRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter } from "~/src/lib/testing/render/render"
 import { TestMessages } from "~/src/lib/testing/render/test-messages"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 import { ROUTES } from "~/src/routes"
 

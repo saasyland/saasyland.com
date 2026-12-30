@@ -2,6 +2,7 @@ import type { ComponentProps } from "react"
 import { prerender } from "react-dom/static"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import type { Nodes } from "mdast"
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import remarkMdx from "remark-mdx"
@@ -37,13 +38,14 @@ vi.mock(import("~/src/integrations/use-intl/i18n.locale"), async (importOriginal
 
 const mdxParser = unified().use(remarkParse).use(remarkMdx)
 
-const tableNames = (node: unknown): ComponentProps<typeof RepositoryTable>["name"][] => {
-  const table = testingZodSchemas.docsTable.safeParse(node)
-  const attributes = table.success ? table.data.attributes : []
-  const { children } = testingZodSchemas.mdxNode.parse(node)
+const tableNames = (node: Nodes): ComponentProps<typeof RepositoryTable>["name"][] => {
+  const attributes = node.type === "mdxJsxFlowElement" && node.name === RepositoryTable.name ? node.attributes : []
+  const children = "children" in node ? node.children : []
 
   return [
-    ...attributes.filter(({ name }) => name === NAME).map(({ value }) => testingZodSchemas.docsTableName.parse(value)),
+    ...attributes.flatMap((attribute) =>
+      attribute.type === "mdxJsxAttribute" && attribute.name === NAME ? [testingZodSchemas.docsTableName.parse(attribute.value)] : [],
+    ),
     ...children.flatMap((child) => tableNames(child)),
   ]
 }

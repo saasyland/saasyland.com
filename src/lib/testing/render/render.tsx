@@ -1,10 +1,8 @@
-import type { PropsWithChildren, ReactElement } from "react"
+import type { ReactElement } from "react"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient } from "@tanstack/react-query"
 import {
   type AnyRoute,
-  Match,
-  RouterContextProvider,
   type RouterHistory,
   createMemoryHistory,
   createRootRoute,
@@ -13,11 +11,9 @@ import {
 } from "@tanstack/react-router"
 import { type RenderOptions, render } from "@testing-library/react"
 
-import { AriaProvider } from "~/src/providers/aria-provider"
-
 import { localeRewrite } from "~/src/integrations/use-intl/i18n.locale"
 
-import { present } from "~/src/lib/testing/lib/present"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 export const createTestRouter = ({
   path = "/",
@@ -37,32 +33,6 @@ export const createTestRouter = ({
   })
 
   return router
-}
-
-export const TestProviders = ({
-  children,
-  router,
-  queryClient,
-}: PropsWithChildren<{
-  readonly router: ReturnType<typeof createTestRouter>
-  readonly queryClient: QueryClient
-}>) => {
-  const [matchedRoutes] = router.getMatchedRoutes(router.state.location.pathname)
-  const route = present(matchedRoutes.findLast(Boolean))
-  const routeId = String(route.id)
-  const options = { ...route.options, component: () => children }
-  const page: unknown = Object.create(route, { options: { value: options } })
-  Object.assign(router.routesById, { [routeId]: page })
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      <RouterContextProvider router={router}>
-        <AriaProvider>
-          <Match routeId={routeId} />
-        </AriaProvider>
-      </RouterContextProvider>
-    </QueryClientProvider>
-  )
 }
 
 export const renderWithRouter = ({

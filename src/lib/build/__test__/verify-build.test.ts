@@ -1,5 +1,5 @@
 import { getRootConfigPath, getWorkerConfigPath } from "@cloudflare/build-output-utils"
-import { createSearchAPI } from "fumadocs-core/search/server"
+import type { AdvancedIndex } from "fumadocs-core/search/server"
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -32,16 +32,12 @@ import { totalOf } from "~/src/lib/collections/total"
 import { systemExecutable } from "~/src/lib/programs/executables"
 import { changelogDays, changelogFiles } from "~/src/lib/testing/lib/changelog-days"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
+import { exportedSearchIndex } from "~/src/lib/testing/lib/exported-search-index"
 import { localeLinkTags } from "~/src/lib/testing/lib/locale-link-tags"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-interface SearchPage {
-  readonly title: string
-  readonly url: string
-}
 
 const PROJECT = process.cwd()
 const ROOT_CONFIG = relative(PROJECT, getRootConfigPath(PROJECT))
@@ -63,7 +59,7 @@ const GIT_SETTINGS = [
   "core.hooksPath=/dev/null",
 ]
 const DOCS_TITLE = "Documentation"
-const DOCS_PAGES: readonly SearchPage[] = [{ title: DOCS_TITLE, url: ROUTES.DOCS.INDEX }]
+const DOCS_PAGES: readonly Pick<AdvancedIndex, "title" | "url">[] = [{ title: DOCS_TITLE, url: ROUTES.DOCS.INDEX }]
 const PUBLISHED_POST = "launch"
 const DRAFT_POST = "draft"
 const SECOND_LOCALE: I18n["locale"] = I18N.SUPPORTED_LOCALE.DE_DE
@@ -95,20 +91,6 @@ const localizedPage = ({ locale, pathname }: { locale: string; pathname: string 
 
 const mdx = (frontmatter: string): string => `---\n${frontmatter}\n---\n\nBody\n`
 
-const searchIndex = async (pages: readonly SearchPage[]): Promise<string> =>
-  JSON.stringify(
-    await createSearchAPI("advanced", {
-      indexes: pages.map(({ title, url }) => ({
-        breadcrumbs: [],
-        description: "",
-        id: url,
-        structuredData: { contents: [], headings: [] },
-        title,
-        url,
-      })),
-    }).export(),
-  )
-
 const LOCALIZED_FILES = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
   BUILD.LOCALIZED_PAGES.map((pathname) => {
     const localized = localizePathname({ locale, pathname })
@@ -124,7 +106,7 @@ const DOCS_FILES = await Promise.all(
 
     return {
       [docsPagesFile(locale)]: `export default ${JSON.stringify(records)}\n`,
-      [searchIndexFile(locale)]: await searchIndex(pages),
+      [searchIndexFile(locale)]: await exportedSearchIndex(pages),
     }
   }),
 )
@@ -156,11 +138,14 @@ const testWorkerFiles = (environment: Environment["name"]): Record<string, strin
   return {}
 }
 
-const workerConfig = (name: string): string =>
-  JSON.stringify({ compatibilityDate: "2026-12-01", manifest: { mainModule: "index.js", modules: {}, type: "partial" }, name })
+const workerConfig = (name: string) => ({
+  compatibilityDate: "2026-12-01",
+  manifest: { mainModule: "index.js", modules: {}, type: "partial" },
+  name,
+})
 
-const buildFiles = ({ environment, mode }: { environment: Environment["name"]; mode: string }): Record<string, string> => ({
-  [ROOT_CONFIG]: JSON.stringify({ buildContext: { isPreview: false, mode } }),
+const buildFiles = ({ environment, mode }: { environment: Environment["name"]; mode: string }): Record<string, object | string> => ({
+  [ROOT_CONFIG]: { buildContext: { isPreview: false, mode } },
   [WORKER_CONFIG]: workerConfig(readWorker(environment).name),
   ...changelogFiles(),
   [join(FUMADOCS.DOCS.DIRECTORY, `index.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx(`title: ${DOCS_TITLE}`),
@@ -189,7 +174,7 @@ const buildFiles = ({ environment, mode }: { environment: Environment["name"]; m
 
 interface BuildFixture {
   readonly environment?: Environment["name"]
-  readonly files?: Readonly<Record<string, string>>
+  readonly files?: Readonly<Record<string, object | string>>
   readonly mode?: string
   readonly omit?: readonly string[]
 }
@@ -598,14 +583,14 @@ describe("verifyBuild on the Worker and the search indexes", () => {
 
   it("refuses a locale with two search indexes", async () => {
     await expectFailure({
-      fixture: { files: { [assetFile(`search-index-${SECOND_LOCALE}-ffffff.json`)]: await searchIndex([]) } },
+      fixture: { files: { [assetFile(`search-index-${SECOND_LOCALE}-ffffff.json`)]: await exportedSearchIndex([]) } },
       message: `Expected one search index for ${SECOND_LOCALE} in ${ASSETS_DIR}, found 2`,
     })
   })
 
   it("refuses a search index without a docs page", async () => {
     await expectFailure({
-      fixture: { files: { [searchIndexFile(I18N.DEFAULT_LOCALE)]: await searchIndex([]) } },
+      fixture: { files: { [searchIndexFile(I18N.DEFAULT_LOCALE)]: await exportedSearchIndex([]) } },
       message: `The ${I18N.DEFAULT_LOCALE} search index does not hold exactly the 1 pages of ${FUMADOCS.DOCS.DIRECTORY} under their ${I18N.DEFAULT_LOCALE} titles`,
     })
   })

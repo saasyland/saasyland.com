@@ -1,9 +1,9 @@
-import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
+import { playwrightZodSchemas } from "~/src/integrations/playwright/playwright.zod"
 
 import { CI } from "~/src/modules/_core/constants/ci"
 
@@ -19,9 +19,11 @@ const COLOURED_ERROR = "\u001B[31mError: Resend did not return the email\u001B[3
 const passed = { results: [{ duration: 61_200 }], status: PLAYWRIGHT.OUTCOME.EXPECTED }
 const failed = { results: [{ duration: 64_100, error: { message: COLOURED_ERROR } }], status: PLAYWRIGHT.OUTCOME.UNEXPECTED }
 
+const summaryOf = (report: object): string => journeySummary(playwrightZodSchemas.report.parse(report))
+
 describe(journeySummary, () => {
   it("counts the outcomes and lists each test with its result and duration, from nested suites too", () => {
-    const summary = journeySummary({
+    const summary = summaryOf({
       stats: STATS,
       suites: [{ specs: [{ tests: [passed], title: CORE }], suites: [{ specs: [{ tests: [failed], title: UPGRADE }] }] }],
     })
@@ -32,14 +34,14 @@ describe(journeySummary, () => {
   })
 
   it("prints the error of each failed test without its terminal colours", () => {
-    const summary = journeySummary({ stats: STATS, suites: [{ specs: [{ tests: [failed], title: UPGRADE }] }] })
+    const summary = summaryOf({ stats: STATS, suites: [{ specs: [{ tests: [failed], title: UPGRADE }] }] })
 
     expect(summary).toContain(`### ${UPGRADE}\n\n\`\`\`text\nError: Resend did not return the email\n    at inbox.ts:40\n\`\`\``)
     expect(summary).not.toContain("\u001B[")
   })
 
   it("prints the errors that stopped the run before any test, such as missing settings", () => {
-    const summary = journeySummary({
+    const summary = summaryOf({
       errors: [{ message: "Error: Set POLAR_ACCESS_TOKEN in .env.preview or the environment to run the journey." }],
       stats: { ...STATS, expected: 0, unexpected: 0 },
       suites: [],
@@ -52,12 +54,12 @@ describe(journeySummary, () => {
   it("labels the flaky and skipped tests and refuses a status that Playwright's report never writes", () => {
     const flaky = { results: [{ duration: 2000, error: {} }, { duration: 3000 }], status: PLAYWRIGHT.OUTCOME.FLAKY }
     const skipped = { results: [], status: PLAYWRIGHT.OUTCOME.SKIPPED }
-    const summary = journeySummary({ stats: STATS, suites: [{ specs: [{ tests: [flaky, skipped], title: CORE }] }] })
+    const summary = summaryOf({ stats: STATS, suites: [{ specs: [{ tests: [flaky, skipped], title: CORE }] }] })
 
     expect(summary).toContain(`| ${CORE} | flaky | 5 s |\n| ${CORE} | skipped | 0 s |`)
-    expect(() =>
-      journeySummary({ stats: STATS, suites: [{ specs: [{ tests: [{ results: [], status: "timedOut" }], title: CORE }] }] }),
-    ).toThrow(zod.ZodError)
+    expect(() => summaryOf({ stats: STATS, suites: [{ specs: [{ tests: [{ results: [], status: "timedOut" }], title: CORE }] }] })).toThrow(
+      zod.ZodError,
+    )
   })
 })
 
@@ -73,13 +75,12 @@ describe(writeJourneySummary, () => {
   it("writes the summary of the report the journey wrote", () => {
     const output = captureProgramOutput()
     const report = { stats: STATS, suites: [{ specs: [{ tests: [passed], title: CORE }] }] }
-    const path = join(createContentDirectory({}), "journey.json")
+    const path = join(createContentDirectory({ "journey.json": report }), "journey.json")
 
-    writeFileSync(path, JSON.stringify(report))
     withScriptArguments([path])
     writeJourneySummary()
 
-    expect(output.stdout()).toBe(`${journeySummary(report)}\n`)
+    expect(output.stdout()).toBe(`${summaryOf(report)}\n`)
     expect(output.stdout()).toContain(`| ${CORE} | passed | 61 s |`)
   })
 

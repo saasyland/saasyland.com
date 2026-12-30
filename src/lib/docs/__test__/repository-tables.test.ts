@@ -85,12 +85,13 @@ describe(rowNamespaces, () => {
 })
 
 describe(groupRows, () => {
-  it("collects the rows that share a first cell, in the order the cells appear", () => {
+  it("collects the rows whose first cell has the same label, in the order the labels appear, and leaves out a row without one", () => {
     expect(
       groupRows([
         [{ label: "auth", namespace: NAMESPACES.FLOW_FEATURES }, "sign-in"],
         [{ label: "admin", namespace: NAMESPACES.FLOW_FEATURES }, "ban"],
         [{ label: "auth", namespace: NAMESPACES.FLOW_FEATURES }, "sign-out"],
+        ["sign-up", 2],
       ]),
     ).toStrictEqual([
       { heading: { label: "auth", namespace: NAMESPACES.FLOW_FEATURES }, rows: [["sign-in"], ["sign-out"]] },

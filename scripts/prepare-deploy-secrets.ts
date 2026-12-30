@@ -9,6 +9,7 @@ import { DEPLOY_SECRETS } from "~/src/modules/_core/constants/deploy-secrets"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 
 import { readDeploySecrets } from "~/src/lib/deploy/deploy-secrets"
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { scriptArguments } from "~/src/lib/programs/executables"
 
 const [environment] = scriptArguments()
@@ -25,6 +26,6 @@ const values = parseEnv(await readFile(environmentFile, "utf8"))
 const deploySecrets = readDeploySecrets({ file: environmentFile, names, values })
 
 await mkdir(dirname(secretsFile), { recursive: true })
-await writeFile(secretsFile, JSON.stringify(deploySecrets), { mode: DEPLOY_SECRETS.FILE_MODE })
+await writeFile(secretsFile, jsonFileText(deploySecrets), { mode: DEPLOY_SECRETS.FILE_MODE })
 
 process.stdout.write(`Wrote the ${names.length} secrets cloudflare.config.ts declares for ${environment} to ${secretsFile}.\n`)

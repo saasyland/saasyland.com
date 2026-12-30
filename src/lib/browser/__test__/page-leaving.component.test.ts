@@ -4,6 +4,7 @@ import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions
 
 import { leavePage, restorePage, showPage, startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leaving"
 import { isPageLeaving, pageLeavingScript, trackPageLeaving } from "~/src/lib/browser/page-leaving"
+import { scriptCall } from "~/src/lib/encoding/script-json"
 
 const pressPointer = (): void => {
   globalThis.dispatchEvent(new Event("pointerdown"))
@@ -63,6 +64,6 @@ describe("a visitor who leaves the page", () => {
   })
 
   it("is written into the page as a call of the function with its settings", () => {
-    expect(pageLeavingScript()).toBe(`(${trackPageLeaving.toString()})(${JSON.stringify(PAGE_TRANSITIONS.LEAVING)})`)
+    expect(pageLeavingScript()).toBe(scriptCall({ options: PAGE_TRANSITIONS.LEAVING, run: trackPageLeaving }))
   })
 })

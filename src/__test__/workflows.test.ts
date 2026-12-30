@@ -17,6 +17,7 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { actionReferences, workflowPaths } from "~/src/lib/dependencies/github-actions"
 import { declaredPlaywrightImage, playwrightImage } from "~/src/lib/dependencies/playwright-image"
+import { readJson } from "~/src/lib/programs/read-json"
 import { importClosure, importSpecifiers, typeCheckedFiles } from "~/src/lib/testing/lib/import-closure"
 
 import { CLI_TEST_LICENSE_KEY_SECRET } from "~/e2e/deployed/cli-journey"
@@ -338,7 +339,7 @@ describe("the jobs that drive a browser", () => {
   })
 
   it("use the image of the installed @playwright/test, which package.json pins", () => {
-    const { version } = testingZodSchemas.version.parse(JSON.parse(readFileSync(INSTALLED_PLAYWRIGHT, "utf8")))
+    const { version } = readJson({ path: INSTALLED_PLAYWRIGHT, schema: testingZodSchemas.version })
 
     expect(declaredPlaywrightImage()).toBe(playwrightImage({ distribution: PLAYWRIGHT_IMAGE.DISTRIBUTION.E2E, version }))
   })

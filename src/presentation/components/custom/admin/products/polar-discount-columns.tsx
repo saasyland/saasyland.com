@@ -106,7 +106,6 @@ export const usePolarDiscountColumns = (): Table<Polar["discountCode"]>["columnD
         header: t("headers.status"),
         meta: {
           export: ({ status }) => t(`statusLabels.${status}`),
-
           filter: {
             kind: TABLE.FILTER.MULTI_SELECT,
             options: POLAR.DISCOUNT.STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),

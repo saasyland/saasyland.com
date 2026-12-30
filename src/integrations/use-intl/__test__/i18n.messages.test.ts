@@ -16,6 +16,8 @@ import {
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { compileMessageFile } from "~/src/integrations/use-intl/i18n.vite"
 
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+
 import enResetMessages from "~/messages/en-US/emails.reset-password-email.json"
 import enAccessMessages from "~/messages/en-US/errors.not-found.json"
 import plAccessMessages from "~/messages/pl-PL/errors.not-found.json"
@@ -30,7 +32,7 @@ describe.each(I18N.SUPPORTED_LOCALES)("the messages in %s", (locale) => {
     const namespaces = files.map((file) => basename(file, I18N.MESSAGES.FILE_EXTENSION))
     const loaded = await Promise.all(namespaces.map((namespace) => loadNamespace({ locale, namespace })))
 
-    expect(loaded).toStrictEqual(files.map((file): unknown => JSON.parse(compileMessageFile({ code: read(file) }))))
+    expect(loaded).toStrictEqual(files.map((file) => testingZodSchemas.jsonText.parse(compileMessageFile({ code: read(file) }))))
   })
 
   it("say the subject of an email in their own words", async () => {

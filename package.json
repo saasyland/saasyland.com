@@ -226,6 +226,7 @@
     "jsdom": "^31.3.0",
     "jsonc-parser": "^3.3.1",
     "miniflare": "5.20261217.1",
+    "oxlint-plugin-eslint": "1.99.0",
     "parse5": "^8.1.1",
     "postcss": "^8.5.35",
     "react-doctor": "^0.9.23",
@@ -280,8 +281,6 @@
         },
         {
           "files": [
-            "src/integrations/github/github.rewrite.ts",
-            "src/lib/build/docs-markdown.ts",
             "src/lib/seo/seo.ts"
           ],
           "rules": [

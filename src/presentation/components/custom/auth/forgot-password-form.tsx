@@ -11,6 +11,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import type { User } from "~/src/modules/user/user.types"
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
@@ -38,7 +39,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
 
   const router = useRouter()
 
-  const request = (email: string) => {
+  const request = (email: User["select"]["email"]) => {
     setIsChangingEmail(false)
     resetLink.send({ email, redirectTo: router.buildLocation({ to: ROUTES.AUTH.RESET_PASSWORD }).publicHref })
   }

@@ -1,5 +1,4 @@
 import { spawnSync } from "node:child_process"
-import { readFileSync } from "node:fs"
 import { posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import type * as zod from "zod"
@@ -9,16 +8,15 @@ import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 
 const TYPESCRIPT_FILES = ["*.cts", "*.mts", "*.ts", "*.tsx"]
 const REMOTION = "remotion"
 
-const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
-
-const WEBSITE = repositoryZodSchemas.tsconfig.parse(readJson("tsconfig.json"))
-const VIDEOS = repositoryZodSchemas.tsconfig.parse(readJson(posix.join(REMOTION, "tsconfig.json")))
-const WEBSITE_MANIFEST = checksZodSchemas.packageManifest.parse(readJson("package.json"))
-const VIDEOS_MANIFEST = checksZodSchemas.packageManifest.parse(readJson(posix.join(REMOTION, "package.json")))
+const WEBSITE = readJson({ path: "tsconfig.json", schema: repositoryZodSchemas.tsconfig })
+const VIDEOS = readJson({ path: posix.join(REMOTION, "tsconfig.json"), schema: repositoryZodSchemas.tsconfig })
+const WEBSITE_MANIFEST = readJson({ path: "package.json", schema: checksZodSchemas.packageManifest })
+const VIDEOS_MANIFEST = readJson({ path: posix.join(REMOTION, "package.json"), schema: checksZodSchemas.packageManifest })
 
 const trackedFiles = (patterns: readonly string[]): string[] =>
   spawnSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), ["ls-files", "-z", "--", ...patterns], { encoding: "utf8" })
@@ -70,8 +68,11 @@ describe("the type check", () => {
     expect(WEBSITE_MANIFEST.scripts["check:fix"]).toMatch(/&& vp check --fix && bun run check:types$/u)
   })
 
-  it("keeps every strict option on, and verbatimModuleSyntax out, with which server code reaches the client's bundle", () => {
-    expect(WEBSITE.compilerOptions).toMatchObject({
+  it.each([
+    { compilerOptions: WEBSITE.compilerOptions, program: "website" },
+    { compilerOptions: VIDEOS.compilerOptions, program: "videos" },
+  ])("keeps every strict option on for the $program", ({ compilerOptions }) => {
+    expect(compilerOptions).toMatchObject({
       allowUnreachableCode: false,
       allowUnusedLabels: false,
       erasableSyntaxOnly: true,
@@ -85,6 +86,9 @@ describe("the type check", () => {
       noUnusedParameters: true,
       strict: true,
     })
+  })
+
+  it("leaves out verbatimModuleSyntax, with which server code reaches the client's bundle", () => {
     expect(WEBSITE.compilerOptions).not.toHaveProperty("verbatimModuleSyntax")
   })
 })

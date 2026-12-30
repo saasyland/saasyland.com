@@ -1,3 +1,4 @@
+import type { AnyFieldApi } from "@tanstack/react-form"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
@@ -12,10 +13,9 @@ describe(fieldErrorMessage, () => {
     expect(fieldErrorMessage([{ message: "Invalid email" }])).toBe("Invalid email")
   })
 
-  it("gives no message for unrecognized and missing errors", () => {
-    for (const errors of [[], [null], [42], [{}], [{ message: 42 }]]) {
-      expect(fieldErrorMessage(errors)).toBeUndefined()
-    }
+  it("gives no message while there is no error", () => {
+    expect(fieldErrorMessage([])).toBeUndefined()
+    expect(fieldErrorMessage([undefined])).toBeUndefined()
   })
 })
 
@@ -34,7 +34,7 @@ describe("field error timing", () => {
   })
 
   it("validates a field with the change validator when the visitor leaves it", () => {
-    const validate = vi.fn<(cause: string) => unknown>()
+    const validate = vi.fn<AnyFieldApi["validate"]>()
 
     validateOnBlur({ fieldApi: { validate } })
 

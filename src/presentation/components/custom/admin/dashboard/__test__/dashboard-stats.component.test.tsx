@@ -24,7 +24,8 @@ import { MISSING_CHUNK } from "~/src/lib/browser/__test__/fixtures/stale-build"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { adminQueryClient, dashboardRouter, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { DASHBOARD_STATS, DashboardStats } from "~/src/presentation/components/custom/admin/dashboard/stats"
+import { DASHBOARD_STATS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-stats"
+import { DashboardStats } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats-pending"
 import { DefaultError } from "~/src/presentation/components/custom/page/default-error"
 

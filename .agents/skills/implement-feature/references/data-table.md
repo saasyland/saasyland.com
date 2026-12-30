@@ -35,7 +35,7 @@ Build or change an admin or workspace table as the one DataGrid with an <entity>
 - Per-page tables kept multiplying until every admin table moved onto the one `DataGrid` and the older `DataTable` was deleted (#350).
 - The dashboard's newest users passed one page of rows as `data`, so its search and filters saw only that page until the grid took a server `query` (#388).
 - Column headers broke inside a word until a browser test checked every admin table in every language; a new grid joins that test (#368).
-- Admin screens showed sample figures that no data backed until `admin-data/no-literal-data` failed demo data in admin code (#259).
+- Admin screens showed sample figures that no data backed until #259: build a screen once its data has a source.
 
 ## Not covered by checks
 

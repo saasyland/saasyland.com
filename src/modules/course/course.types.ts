@@ -53,6 +53,7 @@ export interface Course {
   courseFilters: zod.output<typeof courseZodSchemas.getCourses>["filters"]
   courseCoverSource: zod.input<typeof courseZodSchemas.courseCoverSource>
   courseDocument: zod.input<typeof courseZodSchemas.courseDocument>
+  courseDocumentText: zod.input<typeof courseZodSchemas.courseDocumentText>
   courseForm: zod.input<typeof courseZodSchemas.courseForm>
   courseIdInput: zod.input<typeof courseZodSchemas.courseIdInput>
   createCourse: zod.input<typeof courseZodSchemas.createCourse>

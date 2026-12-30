@@ -80,7 +80,7 @@ const productNode = zod.looseObject({
   sku: zod.enum(LICENSE.TIERS),
 })
 
-const structuredData = zod.looseObject({ "@graph": zod.array(zod.unknown()) })
+const structuredData = zod.looseObject({ "@graph": zod.array(zod.looseObject({})) })
 
 const TIER_PAGES = new Set<string>([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])
 

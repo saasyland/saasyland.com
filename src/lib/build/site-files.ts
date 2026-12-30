@@ -10,25 +10,21 @@ import { WEB_MANIFEST } from "~/src/modules/_core/constants/web-manifest"
 import type { StaticFiles } from "~/src/modules/_core/types/static-files"
 import { iconSizes } from "~/src/modules/_core/utils/seo"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
+
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const JSON_INDENT = 2
-
 export const webManifest = (): string =>
-  `${JSON.stringify(
-    {
-      background_color: THEME.COLORS.light.background,
-      display: "browser",
-      icons: WEB_MANIFEST.ICONS.map(({ PATH, SIZE }) => ({ sizes: iconSizes(SIZE), src: PATH, type: SEO.SOCIAL_IMAGE.TYPE })),
-      name: APP_NAME,
-      short_name: APP_NAME,
-      start_url: ROUTES.HOME,
-      theme_color: THEME.COLORS.light.background,
-    },
-    undefined,
-    JSON_INDENT,
-  )}\n`
+  jsonFileText({
+    background_color: THEME.COLORS.light.background,
+    display: "browser",
+    icons: WEB_MANIFEST.ICONS.map(({ PATH, SIZE }) => ({ sizes: iconSizes(SIZE), src: PATH, type: SEO.SOCIAL_IMAGE.TYPE })),
+    name: APP_NAME,
+    short_name: APP_NAME,
+    start_url: ROUTES.HOME,
+    theme_color: THEME.COLORS.light.background,
+  })
 
 export const siteIconFiles = (
   render: Pick<Awaited<ReturnType<typeof createSocialCardRenderer>>, "favicon" | "logo">,

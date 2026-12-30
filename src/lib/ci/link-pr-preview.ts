@@ -49,8 +49,8 @@ export const linkPrPreview = (): void => {
 
   if (linked !== body) {
     gh({
-      args: ["api", "--method", HTTP.METHOD.PATCH, `repos/${GITHUB_REPOSITORY}/pulls/${pullRequest}`, "--input", "-", "--silent"],
-      input: JSON.stringify({ body: linked }),
+      args: ["api", "--method", HTTP.METHOD.PATCH, `repos/${GITHUB_REPOSITORY}/pulls/${pullRequest}`, "--field", "body=@-", "--silent"],
+      input: linked,
     })
   }
 

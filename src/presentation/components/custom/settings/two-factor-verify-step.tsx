@@ -40,7 +40,6 @@ export const TwoFactorVerifyStep = ({ onVerified, totpURI }: TwoFactorVerifyStep
 
   const verifyTotp = useMutation({
     ...verifyTotpMutation,
-
     onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.ALL }),
   })
 

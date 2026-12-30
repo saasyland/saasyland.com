@@ -10,7 +10,7 @@ import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { video } from "~/src/modules/video/video.schema"
 import type { videoZodSchemas } from "~/src/modules/video/video.zod"
 
-type Database<TRunResult> = BaseSQLiteDatabase<"async", TRunResult, Record<string, unknown>>
+type Database<TRunResult> = Pick<BaseSQLiteDatabase<"async", TRunResult>, "delete" | "insert" | "select" | "update">
 
 export const queuedUploadsQuery = <TRunResult>(database: Database<TRunResult>) =>
   database

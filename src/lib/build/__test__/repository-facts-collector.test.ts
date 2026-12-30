@@ -1,6 +1,7 @@
 import { API_BASE_PATH, API_ERROR_STATUS, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import type { UserConfig } from "vite-plus"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { bucketName, type resourceIds } from "~/src/integrations/cloudflare-workers/workers.config"
@@ -11,6 +12,7 @@ import { SONARQUBE } from "~/src/integrations/sonarqube/sonarqube.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { AGENT_FILES } from "~/src/modules/_core/constants/agent-files"
+import { CHECKS } from "~/src/modules/_core/constants/checks"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { PERFORMANCE } from "~/src/modules/_core/constants/performance"
 import { POLISH_GLOSSARY } from "~/src/modules/_core/constants/polish-glossary"
@@ -36,7 +38,7 @@ import {
   readPublishedCourses,
 } from "~/src/lib/build/repository-facts-collector"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { LINK_COMMENT_WORDS } from "~/src/lib/lint/code-style-plugin"
+import { readJson } from "~/src/lib/programs/read-json"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { neverTermText, polishGlossary } from "~/src/lib/translations/glossary-terms"
 
@@ -52,26 +54,27 @@ const configWith = ({
   hookTimeout = 4000,
   lines = 90,
   reporter = ["text", "json-summary"],
-}: { readonly exclude?: string[]; readonly hookTimeout?: number; readonly lines?: number; readonly reporter?: string[] } = {}) => ({
-  fmt: { printWidth: 120, tabWidth: 4 },
-  lint: {
-    rules: {
-      "max-lines": ["error", { max: 500 }],
-      "max-lines-per-function": ["error", { max: 80 }],
-      "max-statements": ["error", { max: 15 }],
+}: { readonly exclude?: string[]; readonly hookTimeout?: number; readonly lines?: number; readonly reporter?: string[] } = {}) =>
+  ({
+    fmt: { printWidth: 120, tabWidth: 4 },
+    lint: {
+      rules: {
+        "max-lines": ["error", { max: 500 }],
+        "max-lines-per-function": ["error", { max: 80 }],
+        "max-statements": ["error", { max: 15 }],
+      },
     },
-  },
-  test: {
-    coverage: {
-      exclude,
-      include: ["src/**/*.ts"],
-      reporter,
-      reportsDirectory: "./reports",
-      thresholds: { branches: 90, functions: 90, lines, statements: 90 },
+    test: {
+      coverage: {
+        exclude,
+        include: ["src/**/*.ts"],
+        reporter,
+        reportsDirectory: "./reports",
+        thresholds: { branches: 90, functions: 90, lines, statements: 90 },
+      },
+      projects: [{ test: { name: "node" } }, { test: { hookTimeout, name: "integration", testTimeout: 4000 } }],
     },
-    projects: [{ test: { name: "node" } }, { test: { hookTimeout, name: "integration", testTimeout: 4000 } }],
-  },
-})
+  }) satisfies UserConfig
 
 const measured = (exclude: string[]): number => collectRepositoryFacts(configWith({ exclude }))([]).coverageFiles
 
@@ -97,7 +100,7 @@ describe(collectRepositoryFacts, () => {
     expect(collectRepositoryFacts(configWith())([])).toMatchObject({
       coverageThreshold: 90,
       integrationTestTimeoutSeconds: 4,
-      linkCommentWords: LINK_COMMENT_WORDS,
+      linkCommentWords: CHECKS.COMMENTS.LINK_WORDS,
       maxLines: 500,
       maxLinesPerFunction: 80,
       maxStatements: 15,
@@ -140,8 +143,8 @@ describe(collectRepositoryFacts, () => {
   })
 
   it("counts the courses of the course curriculum, which publishes every course it holds", () => {
-    const curriculum = createContentDirectory({ "courses.json": JSON.stringify({ courses: [{}, {}] }) })
-    const { courses } = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE.CURRICULUM_FILE, "utf8")))
+    const curriculum = createContentDirectory({ "courses.json": { courses: [{}, {}] } })
+    const { courses } = readJson({ path: COURSE.CURRICULUM_FILE, schema: courseZodSchemas.courseDocument })
 
     expect(readPublishedCourses(join(curriculum, "courses.json"))).toBe(2)
     expect(new Set(courses.map(({ status }) => status))).toStrictEqual(new Set([COURSE.STATUS.PUBLISHED]))
@@ -482,7 +485,7 @@ describe(collectSkillFiles, () => {
       [`${AGENT_FILES.AGENTS.SKILLS}/fix-bug/${AGENT_FILES.SKILL.FILE}`]: "# Fix a bug\n",
       [`${AGENT_FILES.AGENTS.SKILLS}/resend/${AGENT_FILES.SKILL.FILE}`]: "# Resend\n",
       [`${AGENT_FILES.AGENTS.SKILLS}/add-route/${AGENT_FILES.SKILL.FILE}`]: "# Add a route\n",
-      [SKILLS.LOCK_FILE]: JSON.stringify({ skills: { resend: vendor } }),
+      [SKILLS.LOCK_FILE]: { skills: { resend: vendor } },
     })
 
     expect(collectSkillFiles(root)).toStrictEqual({ "add-route": "# Add a route\n", "fix-bug": "# Fix a bug\n" })

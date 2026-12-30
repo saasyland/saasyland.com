@@ -14,6 +14,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
@@ -24,8 +25,8 @@ import { ROUTES } from "~/src/routes"
 const SIGN_IN_ATTEMPTS_PER_WINDOW = 3
 const PROVIDER_CALLBACK = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}/${AUTH.PROVIDER.GITHUB}`
 
-const readClientError = async (response: Response): Promise<Record<string, unknown>> => ({
-  ...(await response.json<Record<string, unknown>>()),
+const readClientError = async (response: Response) => ({
+  ...(await response.json<Testing["jsonObject"]>()),
   status: response.status,
   statusText: response.statusText,
 })

@@ -75,7 +75,7 @@ export const postJson = ({
   browser = {},
   pathname,
 }: {
-  readonly body: Record<string, unknown>
+  readonly body: Testing["jsonObject"]
   readonly browser?: Browser
   readonly pathname: string
 }): Request => {

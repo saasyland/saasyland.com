@@ -1,3 +1,4 @@
+import { hashKey } from "@tanstack/react-query"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -92,7 +93,7 @@ describe(licenseActivationsQuery, () => {
       (issued) => licenseActivationsQuery(issued).queryKey,
     )
 
-    expect(new Set(keys.map((key) => JSON.stringify(key))).size).toBe(keys.length)
+    expect(new Set(keys.map((key) => hashKey(key))).size).toBe(keys.length)
     expect(keys.map((key) => key.slice(0, LICENSE.QUERY_KEYS.ACTIVATIONS.length))).toStrictEqual(
       keys.map(() => LICENSE.QUERY_KEYS.ACTIVATIONS),
     )

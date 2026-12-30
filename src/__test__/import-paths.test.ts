@@ -6,12 +6,7 @@ import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { importSpecifiers, shippedFiles } from "~/src/lib/testing/lib/import-closure"
 
-const RELATIVE_IMPORT_ROOTS = [
-  "vite.config.ts",
-  "cloudflare.config.ts",
-  "src/lib/build/generate-routes.ts",
-  ...globSync(["src/lib/lint/*-plugin.ts", "src/integrations/*/*.lint-plugin.ts"]),
-]
+const RELATIVE_IMPORT_ROOTS = ["vite.config.ts", "cloudflare.config.ts", "src/lib/build/generate-routes.ts"]
 const SOURCE_FILES = globSync(["**/*.{ts,tsx,mts}"], {
   exclude: ["**/node_modules/**", "remotion/**", ".cloudflare/**", ".source/**", "coverage/**", "src/routeTree.gen.ts"],
 }).filter((file) => statSync(file).isFile())

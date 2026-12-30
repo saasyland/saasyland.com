@@ -1,47 +1,54 @@
-import type { Testing } from "~/src/modules/_core/types/testing"
-import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
-
-const D1_STATEMENT_METHODS = ["all", "first", "raw", "run"] as const
-
-const D1_STATEMENT_PROBE = "SELECT 1"
-
-type WrapCall = (call: { readonly call: () => Promise<unknown>; readonly sql: readonly string[] }) => Promise<unknown>
-
-const sqlOf = (value: unknown): string => testingZodSchemas.sql.safeParse(value).data ?? ""
-
-const wrapMethod = ({
-  method,
-  readSql,
-  target,
-  wrap,
-}: {
-  readonly method: string
-  readonly readSql: (call: { readonly args: readonly unknown[]; readonly self: unknown }) => readonly string[]
-  readonly target: object
-  readonly wrap: WrapCall
-}): void => {
-  const original = testingZodSchemas.method.parse(Reflect.get(target, method))
-
-  const wrapped = new Proxy(original, {
-    apply: (callee, self: unknown, args: unknown[]) =>
-      wrap({ call: () => Promise.resolve(Reflect.apply(callee, self, args)), sql: readSql({ args, self }) }),
-  })
-  Reflect.set(target, method, wrapped)
+interface D1Call<TResult> {
+  readonly call: () => Promise<TResult>
+  readonly sql: readonly string[]
+  readonly sqlMs?: (result: TResult) => readonly number[]
 }
 
-export const wrapD1 = ({ database, wrap }: { readonly database: Testing["d1Binding"]; readonly wrap: WrapCall }): void => {
-  const statement = testingZodSchemas.prototype.parse(Reflect.getPrototypeOf(database.prepare(D1_STATEMENT_PROBE)))
-  const binding = testingZodSchemas.prototype.parse(Reflect.getPrototypeOf(database))
+type WrapCall = <TResult>(call: D1Call<TResult>) => Promise<TResult>
 
-  for (const method of D1_STATEMENT_METHODS) {
-    wrapMethod({ method, readSql: ({ self }) => [sqlOf(self)], target: statement, wrap })
-  }
+const statementSql = new WeakMap<D1PreparedStatement, string>()
 
-  wrapMethod({
-    method: "batch",
-    readSql: ({ args: [statements] }) => testingZodSchemas.batch.parse(statements).map((prepared) => sqlOf(prepared)),
-    target: binding,
-    wrap,
+const statementMs = ({ meta }: D1Result): number => meta.duration
+
+const wrapStatement = ({
+  sql,
+  statement,
+  wrap,
+}: {
+  readonly sql: string
+  readonly statement: D1PreparedStatement
+  readonly wrap: WrapCall
+}): D1PreparedStatement => {
+  const all = statement.all.bind(statement)
+  const bind = statement.bind.bind(statement)
+  const first = statement.first.bind(statement)
+  const raw = statement.raw.bind(statement)
+  const run = statement.run.bind(statement)
+  statementSql.set(statement, sql)
+
+  return Object.assign(statement, {
+    all: () => wrap({ call: () => all(), sql: [sql], sqlMs: (result) => [statementMs(result)] }),
+    bind: (...values: Parameters<typeof bind>) => wrapStatement({ sql, statement: bind(...values), wrap }),
+    first: (...options: Parameters<typeof first>) => wrap({ call: () => first(...options), sql: [sql] }),
+    raw: (...options: Parameters<typeof raw>) => wrap({ call: () => raw(...options), sql: [sql] }),
+    run: () => wrap({ call: () => run(), sql: [sql], sqlMs: (result) => [statementMs(result)] }),
   })
-  wrapMethod({ method: "exec", readSql: ({ args: [query] }) => [sqlOf(query)], target: binding, wrap })
+}
+
+export const wrapD1 = ({ database, wrap }: { readonly database: D1Database; readonly wrap: WrapCall }): void => {
+  const batch = database.batch.bind(database)
+  const exec = database.exec.bind(database)
+  const prepare = database.prepare.bind(database)
+
+  Object.assign(database, {
+    batch: (statements: D1PreparedStatement[]) =>
+      wrap({
+        call: () => batch(statements),
+        sql: statements.map((statement) => statementSql.get(statement) ?? ""),
+        sqlMs: (results) => results.map((result) => statementMs(result)),
+      }),
+
+    exec: (query: string) => wrap({ call: () => exec(query), sql: [query], sqlMs: ({ duration }) => [duration] }),
+    prepare: (query: string) => wrapStatement({ sql: query, statement: prepare(query), wrap }),
+  })
 }

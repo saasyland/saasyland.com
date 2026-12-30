@@ -53,7 +53,7 @@ const subscribe = async ({
   throw new AppError(ERROR_CODES.FORBIDDEN)
 }
 
-const unsubscribe = async (email: string) => {
+const unsubscribe = async (email: User["select"]["email"]) => {
   await db
     .update(newsletterSubscriber)
     .set({ status: NEWSLETTER_SUBSCRIBER.STATUS.UNSUBSCRIBED, unsubscribedAt: new Date() })

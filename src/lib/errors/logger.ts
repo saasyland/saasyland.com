@@ -1,6 +1,6 @@
 import type { LogEvent } from "~/src/modules/_core/types/log-event"
 
-export const loggableError = (error: unknown): unknown =>
+export const loggableError = (error: Error | string) =>
   error instanceof Error && "params" in error && "query" in error ? { cause: error.cause, query: error.query } : error
 
 const write =
@@ -11,13 +11,12 @@ const write =
     event,
   }: {
     readonly details?: Readonly<Record<string, number | string | undefined>>
-    readonly error?: unknown
+    readonly error?: Error | string
     readonly event: LogEvent["name"]
   }): void => {
     const entry = { event, ...details }
-    const isFailure = Boolean(error)
 
-    if (isFailure) {
+    if (error instanceof Error || error) {
       console[level](entry, loggableError(error))
 
       return

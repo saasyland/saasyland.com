@@ -139,8 +139,6 @@ const dateOf = ({ release, time }: Merge): string => {
   return isoDate(time * TIME.MILLISECONDS_PER_SECOND)
 }
 
-const byKeyDescending = (first: Changelog["entry"], second: Changelog["entry"]): number => keyOrder.compare(second.key, first.key)
-
 export const readChangelog = async ({
   cwd,
   locale,
@@ -151,8 +149,8 @@ export const readChangelog = async ({
   readonly merges?: ReturnType<typeof readMerges>
 }): Promise<Changelog["contents"]> => {
   const entries = await readEntries({ cwd, locale })
-  const merged = entries
-    .toSorted(byKeyDescending)
+  const newestFirst = entries.toSorted((first, second) => keyOrder.compare(second.key, first.key))
+  const merged = newestFirst
     .flatMap((entry) => {
       const merge = merges.get(entry.key)
 
@@ -163,7 +161,7 @@ export const readChangelog = async ({
 
   return {
     days: days.toSorted((first, second) => keyOrder.compare(second.date, first.date)),
-    unreleased: entries.filter(({ key }) => !merges.has(key)).toSorted(byKeyDescending),
+    unreleased: newestFirst.filter(({ key }) => !merges.has(key)),
   }
 }
 

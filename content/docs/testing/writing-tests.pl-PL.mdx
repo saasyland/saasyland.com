@@ -121,6 +121,7 @@ Użyj ich, zanim napiszesz własną. Funkcja pomocnicza potrzebna tylko jednemu 
 | `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | zgłasza to, czego jsdom nie potrafi zmierzyć                                            |
 | `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | steruje media queries, wywołaniami w czasie bezczynności i klatkami animacji            |
 | `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | odczytuje znaczniki stanu oczekiwania                                                   |
+| `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | zapisuje z obiektu widok tabeli, ostatnie polecenia albo wartość w KV                   |
 
 | Funkcja dla przeglądarki                   | Plik w `e2e/`                                                | Do czego służy                                                                                    |
 | ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
@@ -133,6 +134,7 @@ Użyj ich, zanim napiszesz własną. Funkcja pomocnicza potrzebna tylko jednemu 
 | `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | wstrzymywanie żądań, żeby zobaczyć stan oczekiwania                                               |
 | `openDevice`                               | `fixtures/devices.ts`                                        | otwarcie drugiego urządzenia                                                                      |
 | `boxOf`                                    | `fixtures/box.ts`                                            | pomiar położenia elementu                                                                         |
+| `pageRecord`                               | `fixtures/page-record.ts`                                    | odczyt wartości, którą skrypt zapisał na stronie                                                  |
 
 Każdy test korzystający z podstawowego `test` kończy się też błędem, bez dodatkowego kodu, gdy strona łamie swoją Content Security Policy, wysyła Permissions-Policy, której przeglądarka nie rozpoznaje, albo zapisuje w logu błąd tłumaczenia.
 

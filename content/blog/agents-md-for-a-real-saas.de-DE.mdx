@@ -6,7 +6,7 @@ metaDescription: "Welche Dateien Claude Code, Codex, Copilot und Cursor lesen, w
 excerpt: "Eine Anweisungsdatei ist der eine Text, den jede Sitzung eines Agenten liest. Dieser Leitfaden beginnt damit, welche Datei jeder Coding-Agent liest, und zeigt dann, was hineingehört und was besser in Prüfungen wandert, wie du Regeln schreibst, denen ein Agent folgt, die Definition of Done, die Pfade, die eine Person brauchen, und wie die Datei kurz und wahr bleibt, mit der Geschichte unserer eigenen AGENTS.md und einer Vorlage zum Kopieren."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Fünf unterschiedlich lange Reihen grauer Quadrate, wie die Zeilen einer kurzen Datei, überqueren eine cyanfarbene Linie und werden dahinter zu je zwei weißen Quadraten; eine Reihe ist vor der Linie durchgestrichen, und das letzte weiße Quadrat ist cyanfarben umrahmt."
 tags:
@@ -159,10 +159,10 @@ Unsere `AGENTS.md` hat einen Abschnitt namens „Rules without exceptions“, al
 
 | Regel                                                                          | Durchgesetzt von                                                                                                                                        | Art                  |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| 1. Kein Kommentar außer einem einzeiligen Link                                 | `code-style/no-comments` und `bun run check:comments`                                                                                                   | Prüfung              |
+| 1. Kein Kommentar außer einem einzeiligen Link                                 | `bun run check:comments`                                                                                                                                | Prüfung              |
 | 2. Keine Disable-Kommentare, `as`-Casts oder `any`                             | `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` und `typescript/no-explicit-any`; eine Disable-Direktive ist ein Kommentar         | Prüfung              |
-| 3. Keine mehrzeiligen ternären Ausdrücke; bedingte Klassen über `cn`           | `code-style/no-multiline-ternary`; die Objektsyntax von `cn` im Review                                                                                  | Größtenteils Prüfung |
-| 4. Kein `?? undefined` und `null` nur, wo eine API es vorsieht                 | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` und `unicorn/no-null`                                                              | Prüfung              |
+| 3. Keine mehrzeiligen ternären Ausdrücke; bedingte Klassen über `cn`           | `eslint-js/multiline-ternary`; die Objektsyntax von `cn` im Review                                                                                      | Größtenteils Prüfung |
+| 4. Kein `?? undefined` und `null` nur, wo eine API es vorsieht                 | `eslint-js/no-restricted-syntax` und `unicorn/no-null`                                                                                                  | Prüfung              |
 | 5. Domänenwerte und Längen als benannte Konstanten                             | `no-magic-numbers` für Zahlen; wiederholte String-Werte im Review                                                                                       | Teilweise            |
 | 6. Serverfunktionen validieren, typisieren und autorisieren ihre Eingabe       | `src/__test__/module-tables.test.ts` liest für die Dokumentation den Aufruf `authorized(...)` jedes Use-Cases; ob einer öffentlich sein darf, im Review | Teilweise            |
 | 7. Das Formularmuster von shadcn und das eine `DataGrid`                       | Die ältere Tabellenkomponente ist gelöscht, also gibt es nur noch eine; das Formularmuster im Review                                                    | Teilweise            |

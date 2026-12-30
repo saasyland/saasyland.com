@@ -21,7 +21,7 @@ const optionNames = zod.record(zod.string(), zod.string())
 
 const choiceNames = zod.object({ options: optionNames }).partial()
 
-const splitBehavior = zod.custom<(params: { readonly routeId: string }) => unknown>((value) => typeof value === "function")
+const splitBehavior = zod.custom<(params: { readonly routeId: string }) => string[][] | undefined>((value) => typeof value === "function")
 
 const codeSplitting = zod.object({ codeSplittingOptions: zod.object({ splitBehavior }) })
 
@@ -58,7 +58,9 @@ const issueForm = zod.strictObject({
   type: zod.string().optional(),
 })
 
-const lintBlock = zod.object({ jsPlugins: zod.array(zod.string()), rules: zod.record(zod.string(), zod.unknown()) })
+const lintPlugin = zod.union([zod.string(), zod.object({ name: zod.string(), specifier: zod.string() })])
+
+const lintBlock = zod.object({ jsPlugins: zod.array(lintPlugin), rules: zod.record(zod.string(), zod.json()) })
 
 const lint = zod.object({ lint: lintBlock })
 
@@ -66,13 +68,15 @@ const categories = zod.record(zod.string(), zod.string())
 
 const lintCategories = zod.object({ lint: zod.object({ categories }) })
 
+const lintProblem = zod.object({ code: zod.string(), filename: zod.string(), help: zod.string().default(""), message: zod.string() })
+
+const lintReport = zod.object({ diagnostics: zod.array(lintProblem) })
+
 const listedFile = zod.object({ file: zod.string() })
 
 const listedPath = zod.object({ path: zod.string() })
 
 const markdownLink = zod.object({ url: zod.url() })
-
-const messageNode = zod.record(zod.string(), zod.unknown())
 
 const nameList = zod.array(zod.string())
 
@@ -93,7 +97,7 @@ const reactDoctor = zod.strictObject({
   supplyChain: zod.strictObject({ enabled: zod.boolean() }),
 })
 
-const severity = zod.union([zod.literal("error"), zod.tuple([zod.literal("error")], zod.unknown())])
+const severity = zod.union([zod.literal("error"), zod.tuple([zod.literal("error")], zod.json())])
 
 const splitOptions = zod.tuple([zod.object({ router: codeSplitting })])
 
@@ -106,7 +110,7 @@ const tableRow = zod.object({ files: zod.string(), folder: zod.string() })
 const treeLine = zod.object({ indent: zod.string(), name: zod.string() })
 
 const tsconfig = zod.object({
-  compilerOptions: zod.record(zod.string(), zod.unknown()),
+  compilerOptions: zod.record(zod.string(), zod.json()),
   exclude: zod.array(zod.string()).default([]),
   include: zod.array(zod.string()),
 })
@@ -120,10 +124,10 @@ export const repositoryZodSchemas = {
   issueForm,
   lint,
   lintCategories,
+  lintReport,
   listedFile,
   listedPath,
   markdownLink,
-  messageNode,
   namedRun,
   packageManifest,
   reactDoctor,

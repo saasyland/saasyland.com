@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers"
 
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
+import { type MockInstance, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { readWorker } from "~/src/integrations/cloudflare-workers/workers.config"
 import { documentPolicy } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
@@ -196,7 +196,7 @@ const respondBeforeLastRewrite = {
   rendered: respondWith.rendered,
 }
 
-const nonceOnScripts = async (): Promise<unknown[][]> => {
+const nonceOnScripts = async (): Promise<[name: string, value: string][]> => {
   const setAttribute = vi.fn<(name: string, value: string) => void>()
   await runElementHandler({
     element: { setAttribute },
@@ -332,9 +332,8 @@ describe("a request that reaches the app", () => {
   })
 })
 
-const askedOfStaticFiles = (assets: {
-  readonly mock: { readonly calls: readonly (readonly [RequestInfo | URL, ...unknown[]])[] }
-}): Request[] => assets.mock.calls.map(([asked]) => new Request(asked))
+const askedOfStaticFiles = (assets: MockInstance<typeof env.ASSETS.fetch>): Request[] =>
+  assets.mock.calls.map(([asked]) => new Request(asked))
 
 describe("a request for a static file", () => {
   it.each([

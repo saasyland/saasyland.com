@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs"
 import process from "node:process"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
@@ -6,6 +5,7 @@ import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import { runCommand, runProgram, scriptArguments } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 
 const VERIFY_SCRIPT_INFIX = ":verify:"
 
@@ -33,7 +33,7 @@ const main = (): void => {
   const [environment] = scriptArguments()
 
   if (environment === ENVIRONMENT.NAME.PREVIEW || environment === ENVIRONMENT.NAME.PRODUCTION) {
-    const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
+    const { scripts } = readJson({ path: "package.json", schema: checksZodSchemas.packageManifest })
 
     const status = firstFailure(deployChecks({ environment, scripts }))
 

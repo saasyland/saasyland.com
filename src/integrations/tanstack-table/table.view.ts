@@ -1,3 +1,5 @@
+import type { ColumnFilter } from "@tanstack/react-table"
+
 import { columnIdOf } from "~/src/integrations/tanstack-table/table.columns"
 import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
@@ -10,7 +12,13 @@ import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
 import { omit } from "~/src/lib/collections/omit"
 import { omitEmpty } from "~/src/lib/collections/omit-empty"
 
-const isFilterValue = ({ filter, value }: { readonly filter: Table["filter"] | undefined; readonly value: unknown }): boolean => {
+const isFilterValue = ({
+  filter,
+  value,
+}: {
+  readonly filter: Table["filter"] | undefined
+  readonly value: ColumnFilter["value"]
+}): boolean => {
   if (!filter) {
     return false
   }
@@ -45,7 +53,6 @@ export const knownView = <TData extends Table["row"]>({
 
   return {
     ...view,
-
     columnFilters: columnFilters.filter(({ id, value }) => isFilterValue({ filter: filters.get(id), value })),
     sorting: sorting.filter(({ id }) => sortable.has(id)),
   }

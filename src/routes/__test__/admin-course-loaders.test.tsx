@@ -2,7 +2,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
@@ -11,6 +10,7 @@ import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-edi
 import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 
 import { buildTitle } from "~/src/lib/seo/seo"
+import { layoutCookie } from "~/src/lib/testing/lib/grid-layout"
 import { leafMatch, openPage } from "~/src/lib/testing/lib/page"
 
 import { COURSE_GRID_ID } from "~/src/presentation/components/custom/admin/courses/course-columns"
@@ -30,15 +30,13 @@ describe("admin course loaders", () => {
   })
 
   it("reads the courses at the page size the administrator's courses grid stored in its cookie", async () => {
-    const stored = encodeURIComponent(JSON.stringify({ pageSize: PAGINATION.PAGE_SIZE.MAX }))
+    const cookie = layoutCookie({ id: COURSE_GRID_ID, layout: { pageSize: PAGINATION.PAGE_SIZE.MAX } })
     const router = await openPage({
       account: ADMINISTRATOR,
       path: ROUTES.ADMIN.COURSES.INDEX,
 
       seed: () => {
-        vi.mocked(getRequest).mockReturnValue(
-          new Request(getRequest(), { headers: { cookie: `${TABLE.COOKIE.PREFIX}${COURSE_GRID_ID}=${stored}` } }),
-        )
+        vi.mocked(getRequest).mockReturnValue(new Request(getRequest(), { headers: { cookie } }))
       },
     })
     const { queryClient } = router.options.context

@@ -10,9 +10,9 @@ const LOCALE = I18N.DEFAULT_LOCALE
 describe(loadLocaleMessages, () => {
   it("builds one message tree from a locale's message files, a dotted file name nesting its namespace", () => {
     const directory = createContentDirectory({
-      [`${LOCALE}/common.json`]: JSON.stringify({ save: "Save" }),
+      [`${LOCALE}/common.json`]: { save: "Save" },
       [`${LOCALE}/notes.txt`]: "skipped",
-      [`${LOCALE}/pages.landing.json`]: JSON.stringify({ hero: { title: "Ship it." } }),
+      [`${LOCALE}/pages.landing.json`]: { hero: { title: "Ship it." } },
     })
 
     expect(loadLocaleMessages({ locale: LOCALE, messagesDirectory: directory })).toStrictEqual({
@@ -22,9 +22,9 @@ describe(loadLocaleMessages, () => {
   })
 
   it.each([
-    ["a list", JSON.stringify(["Save"])],
-    ["a number", JSON.stringify({ count: 1 })],
-    ["a nested list", JSON.stringify({ steps: { first: ["Save"] } })],
+    ["a list", ["Save"]],
+    ["a number", { count: 1 }],
+    ["a nested list", { steps: { first: ["Save"] } }],
   ])("refuses a message file that holds %s instead of messages", (_shape, source) => {
     const directory = createContentDirectory({ [`${LOCALE}/common.json`]: source })
 

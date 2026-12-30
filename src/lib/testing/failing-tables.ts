@@ -1,9 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 
 import { TESTING } from "~/src/modules/_core/constants/testing"
-import type { Testing } from "~/src/modules/_core/types/testing"
-
-import { wrapD1 } from "~/src/lib/testing/d1-calls"
 
 const failingRequests = new AsyncLocalStorage<{
   readonly failed: Set<string>
@@ -15,21 +12,21 @@ export const failingTableMessage = (table: string): string => `The test Worker f
 const reads = ({ sql, table }: { readonly sql: readonly string[]; readonly table: string }): boolean =>
   sql.some((statement) => statement.includes(`"${table}"`))
 
-export const failTables = (database: Testing["d1Binding"]): void => {
-  wrapD1({
-    database,
+export const failTable = <TResult>({
+  call,
+  sql,
+}: {
+  readonly call: () => Promise<TResult>
+  readonly sql: readonly string[]
+}): Promise<TResult> => {
+  const failing = failingRequests.getStore()
+  if (failing && reads({ sql, table: failing.table })) {
+    failing.failed.add(failing.table)
 
-    wrap: ({ call, sql }) => {
-      const failing = failingRequests.getStore()
-      if (failing && reads({ sql, table: failing.table })) {
-        failing.failed.add(failing.table)
+    return Promise.reject(new Error(failingTableMessage(failing.table)))
+  }
 
-        return Promise.reject(new Error(failingTableMessage(failing.table)))
-      }
-
-      return call()
-    },
-  })
+  return call()
 }
 
 export const withFailingTable = async ({

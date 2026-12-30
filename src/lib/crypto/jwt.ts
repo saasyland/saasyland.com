@@ -3,21 +3,21 @@ import type * as zod from "zod"
 import { decodeJson } from "~/src/lib/encoding/decode-json"
 import { attempt } from "~/src/lib/errors/result"
 
-const decodeSegment = (segment: string): unknown[] => {
+const decodeSegment = (segment: string): string => {
   const decoded = attempt(() => Uint8Array.fromBase64(segment, { alphabet: "base64url" }))
 
-  return decoded.ok ? decodeJson(new TextDecoder().decode(decoded.value)) : []
+  return decoded.ok ? new TextDecoder().decode(decoded.value) : ""
 }
 
-export const readUnverifiedJwtPayload = <Schema extends zod.ZodType>({
+export const readUnverifiedJwtPayload = <TPayload>({
   schema,
   token,
 }: {
-  readonly schema: Schema
+  readonly schema: zod.ZodType<TPayload>
   readonly token: string
-}): zod.output<Schema> | undefined => {
+}): TPayload | undefined => {
   const [, segment = ""] = token.split(".")
-  const [payload] = decodeSegment(segment)
+  const [payload] = decodeJson({ schema, text: decodeSegment(segment) })
 
-  return schema.safeParse(payload).data
+  return payload
 }

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readJson } from "~/src/lib/programs/read-json"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_BUYER_ORDERS, TEST_REVENUE_ORDERS } from "~/e2e/data/payments"
@@ -51,7 +51,7 @@ for (const target of APP_MATRIX) {
   })
 
   test(`the dialog that adds a user in ${locale} at ${viewport.width}px matches its approved screenshot`, async ({ authPage, page }) => {
-    const { actions } = e2eZodSchemas.usersMessages.parse(JSON.parse(readFileSync(`messages/${locale}/pages.admin.users.json`, "utf8")))
+    const { actions } = readJson({ path: `messages/${locale}/pages.admin.users.json`, schema: e2eZodSchemas.usersMessages })
     await authPage.signIn(TEST_ADMIN.email)
     await expect(page).not.toHaveURL(AUTH_PAGES)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.ADMIN.USERS.ALL, viewport } })

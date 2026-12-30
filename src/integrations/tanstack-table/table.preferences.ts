@@ -38,9 +38,9 @@ interface CookieRead {
 const storedValue = ({ header, id }: CookieRead): string => readCookie({ header, name: cookieName(id) }) ?? ""
 
 const parse = (raw: string): Table["preferences"] => {
-  const [preferences] = decodeJson(raw)
+  const [preferences = {}] = decodeJson({ schema: tableZodSchemas.preferences, text: raw })
 
-  return tableZodSchemas.preferences.safeParse(preferences).data ?? {}
+  return preferences
 }
 
 const cookiePreferences = ({ header, id }: CookieRead): Table["preferences"] => {

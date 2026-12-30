@@ -133,7 +133,8 @@ test.describe("the verify page", () => {
     await authPage.signUp({ email, password: PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     const link = await expectVerificationEmail({ recipient: email, request })
-    const unsigned = `e30.${Buffer.from(JSON.stringify({ email, exp: 1 })).toString("base64url")}.signature`
+    const claims = `{"email":"${email}","exp":1}`
+    const unsigned = `e30.${Buffer.from(claims).toString("base64url")}.signature`
 
     await authPage.open(`${ROUTES.AUTH.VERIFY_EMAIL}?token=${unsigned}`)
     await expect(page.getByRole("heading", { level: 1, name: "This link no longer works" })).toBeVisible()

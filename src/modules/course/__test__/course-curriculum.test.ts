@@ -11,6 +11,7 @@ import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { readJson } from "~/src/lib/programs/read-json"
 import { buildTitle } from "~/src/lib/seo/seo"
 
 const CURRICULUM = readFileSync(COURSE.CURRICULUM_FILE, "utf8")
@@ -22,7 +23,7 @@ const lessons = parsed.courses.flatMap(({ chapters }) => chapters.flatMap((chapt
 const BING_TITLE_LIMIT = 70
 
 const catalogueTitle = (locale: I18n["locale"]): string =>
-  testingZodSchemas.pageMessages.parse(JSON.parse(readFileSync(`messages/${locale}/pages.courses.json`, "utf8"))).metadata.title
+  readJson({ path: `messages/${locale}/pages.courses.json`, schema: testingZodSchemas.pageMessages }).metadata.title
 
 const pageTitles = (locale: I18n["locale"]): string[] =>
   [

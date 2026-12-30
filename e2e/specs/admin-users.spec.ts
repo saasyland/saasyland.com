@@ -582,9 +582,7 @@ test("the users table keeps its filter, sorting and page in the address", async 
   await signInAsAdmin(page)
   await expectViewInAddress({
     appPage,
-
     filter: (grid) => filterByOption({ column: headers.role, grid, option: usersMessages.filters.role.options[AUTH.ROLE.CUSTOMER] }),
-
     label: usersMessages.table.label,
     page,
     path: ROUTES.ADMIN.USERS.ALL,

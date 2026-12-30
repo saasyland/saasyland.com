@@ -188,9 +188,7 @@ const { coverageThreshold, languages } = REPOSITORY_FACTS
 
 export const Route = createFileRoute("/_site/_marketing/open-source")({
   component: OpenSourcePage,
-
   loader: () => ({ metadata: { values: { coverageThreshold, languages } } }),
-
   head: pageHead,
   pendingComponent: ProductPagePending,
   staticData: { namespace: NAMESPACES.PAGES.OPEN_SOURCE },

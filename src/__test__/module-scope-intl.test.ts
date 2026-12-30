@@ -7,19 +7,15 @@ const ENTRY_MODULES = [
 
 const REACT_ARIA_COLD_LOAD_TIMEOUT_MS = 20_000
 
-const intlReadsWhileLoading = async (load: () => Promise<unknown>) => {
+const intlReadsWhileLoading = async (load: () => Promise<object>) => {
   const reads: string[] = []
 
   vi.resetModules()
   vi.stubGlobal(
     "Intl",
     new Proxy(Intl, {
-      get: (target, key) => {
-        const value: unknown = Reflect.get(target, key)
-
+      get: (_target, key) => {
         reads.push(String(key))
-
-        return value
       },
     }),
   )

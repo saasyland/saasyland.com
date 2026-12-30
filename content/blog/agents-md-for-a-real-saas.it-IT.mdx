@@ -6,7 +6,7 @@ metaDescription: "Quali file leggono Claude Code, Codex, Copilot e Cursor, cosa 
 excerpt: "Il file di istruzioni è l’unico testo che ogni sessione di un agente legge. Questa guida parte da quale file legge ogni agente di programmazione, poi spiega cosa metterci e cosa spostare nei controlli, come scrivere regole che un agente segue, i criteri di completamento, i percorsi che richiedono una persona e come mantenere il file breve e veritiero, con la storia del nostro AGENTS.md e un template da copiare."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinque file di quadrati grigi di lunghezze diverse, come le righe di un file breve, attraversano una linea ciano e diventano ciascuna due quadrati bianchi; una fila è barrata prima della linea, e l’ultimo quadrato bianco è incorniciato in ciano."
 tags:
@@ -159,10 +159,10 @@ Il nostro `AGENTS.md` ha una sezione intitolata «Rules without exceptions», ci
 
 | Regola                                                                          | Retta da                                                                                                                                                  | Tipo                    |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| 1. Nessun commento, tranne un link su una riga                                  | `code-style/no-comments` e `bun run check:comments`                                                                                                       | Controllo               |
+| 1. Nessun commento, tranne un link su una riga                                  | `bun run check:comments`                                                                                                                                  | Controllo               |
 | 2. Niente commenti di disattivazione, cast con `as` o `any`                     | `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` e `typescript/no-explicit-any`; una direttiva di disattivazione è un commento        | Controllo               |
-| 3. Niente ternari su più righe; classi condizionali tramite `cn`                | `code-style/no-multiline-ternary`; la sintassi a oggetto di `cn`, in revisione                                                                            | Per lo più un controllo |
-| 4. Niente `?? undefined`, e `null` solo dove lo prevede un’API                  | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` e `unicorn/no-null`                                                                  | Controllo               |
+| 3. Niente ternari su più righe; classi condizionali tramite `cn`                | `eslint-js/multiline-ternary`; la sintassi a oggetto di `cn`, in revisione                                                                                | Per lo più un controllo |
+| 4. Niente `?? undefined`, e `null` solo dove lo prevede un’API                  | `eslint-js/no-restricted-syntax` e `unicorn/no-null`                                                                                                      | Controllo               |
 | 5. Valori di dominio e lunghezze come costanti con un nome                      | `no-magic-numbers` per i numeri; i valori stringa ripetuti, in revisione                                                                                  | In parte                |
 | 6. Le server function validano, tipizzano e autorizzano il loro input           | `src/__test__/module-tables.test.ts` legge la chiamata `authorized(...)` di ogni use case per la documentazione; se uno può essere pubblico, in revisione | In parte                |
 | 7. Il pattern dei form di shadcn e l’unico `DataGrid`                           | Il vecchio componente di tabella è stato eliminato, quindi ne esiste uno solo; il pattern dei form, in revisione                                          | In parte                |

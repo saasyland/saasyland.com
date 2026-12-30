@@ -44,9 +44,9 @@ describe("SITE_ICONS.SVG_CONTENT", () => {
 
 describe(webManifest, () => {
   it("names the site, opens its home page in the browser and lists the square icons with their sizes", () => {
-    const manifest: unknown = JSON.parse(webManifest())
+    const manifest = testingZodSchemas.webManifest.parse(JSON.parse(webManifest()))
 
-    expect(testingZodSchemas.webManifest.parse(manifest)).toStrictEqual({
+    expect(manifest).toStrictEqual({
       background_color: THEME.COLORS.light.background,
       display: "browser",
       icons: [

@@ -7,10 +7,12 @@ import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
+import { layoutCookie } from "~/src/lib/testing/lib/grid-layout"
+
 const GRID = "loader"
 
-const requestWith = (preferences: Table["preferences"]): void => {
-  const cookie = `${TABLE.COOKIE.PREFIX}${GRID}=${encodeURIComponent(JSON.stringify(preferences))}`
+const requestWith = (layout: Table["preferences"]): void => {
+  const cookie = layoutCookie({ id: GRID, layout })
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { cookie } }))
 }
 

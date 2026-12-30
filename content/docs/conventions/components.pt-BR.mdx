@@ -11,28 +11,24 @@ Os componentes são onde o código mais facilmente ganha camadas que ninguém pe
 Um arquivo de rota define o componente `<Name>Page` ou `<Name>Layout`, o loader, `head` e, em `staticData`, os namespaces dos textos dele. A página apenas posiciona widgets; os widgets ficam em `src/presentation/components/custom/<feature>/`. Um layout fica assim (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
-const AppLayout = (): JSX.Element => {
-  useWorkspacePreload(ROUTES.APP.INDEX)
-
-  return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
-          </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+const AppLayout = (): JSX.Element => (
+  <SidebarProvider className="h-svh overflow-hidden">
+    <AppSidebar />
+    <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+      <Background className="z-[-1]" />
+      <ImpersonationBanner />
+      <AppHeader />
+      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
+        <div className={WORKSPACE_CONTENT_CLASS}>
+          <EmailVerificationBanner />
+          <Outlet />
         </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
-  )
-}
+        <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+      </div>
+      <AppBottomNavigation />
+    </SidebarInset>
+  </SidebarProvider>
+)
 ```
 
 A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION` de `src/modules/_core/constants/element-ids.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/presentation/styles/classes/page.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
@@ -69,7 +65,7 @@ Um componente recebe só as props que usa, e só o que apenas o componente pai s
 - Ele tira o tipo de um valor de onde o valor vem, nunca digitado à mão: `Course["editorChapter"]` ou `Pick<User["select"], "email" | "name">` da interface do módulo, e `ComponentProps<typeof Other>["side"]` para um valor que passa a outro componente ([Módulos](/docs/conventions/modules#one-source-from-the-table-to-the-screen)). Só um texto ou uma flag que existe apenas na tela é `string` ou `boolean`.
 - Os dados de um item continuam sendo uma prop, como o registro que um formulário edita, ou viram um id quando o cache de queries já tem o resto.
 - Um `id` que só liga um rótulo ao campo vem de `useId` dentro do componente, não de quem chama.
-- Uma função com dois ou mais parâmetros recebe um único objeto, como exige `code-style/named-arguments` ([Estilo de código](/docs/conventions/code-style)).
+- Uma função com dois ou mais parâmetros recebe um único objeto, como exige `eslint-js/no-restricted-syntax` ([Estilo de código](/docs/conventions/code-style)).
 
 Assim, um layout que recebe `locale` só para repassá-lo a uma caixa de busca perde a prop, e a caixa de busca chama ela mesma `getCurrentLocale()` de `src/integrations/use-intl/i18n.locale.ts`.
 
@@ -88,7 +84,7 @@ export const EditChapterForm = ({ chapter }: { readonly chapter: Course["editorC
 - Um arquivo contém um único componente, com o nome do arquivo e declarado como `export const Name = (...): JSX.Element =>`. Um componente que pode não renderizar nada retorna `JSX.Element | undefined`. Um componente auxiliar é um arquivo próprio ao lado do componente que o renderiza, mesmo quando nada mais o renderiza, e componentes que andam juntos compartilham uma pasta, como explica [Arquivos e nomenclatura](/docs/conventions/files-and-naming). Um arquivo de rota contém seu único componente de página ou de layout, e os primitivos do shadcn mantêm a forma que a CLI do shadcn escreve. Em `src/presentation/components/custom`, nada mais é declarado ao lado do componente: qualquer outra função fica em `src/lib`, em um arquivo utils ou em `src/hooks`.
 - As props são `readonly`, em uma interface `<Name>Props` acima do componente, ou inline quando há uma única prop, e seus tipos partem dos tipos do React, como explica a próxima seção.
 - Os hooks vêm primeiro, na ordem e com o espaçamento descritos em [Estilo de código](/docs/conventions/code-style), depois os callbacks locais e, por fim, o JSX.
-- Um componente não chama nenhum efeito por conta própria. Um efeito fica num hook `src/hooks/<part>/` com o nome do sistema externo que ele mantém sincronizado, como o react.dev recomenda em [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), e o componente chama esse hook. `ref` é uma prop, nunca `forwardRef`. `no-restricted-imports` recusa `useEffect`, `useLayoutEffect` e `useInsertionEffect` fora de `src/hooks/`, e `forwardRef` em qualquer lugar. Depois, `code-style/effect-external-system` só deixa um efeito rodar num arquivo que `EFFECT_SYSTEMS` em `src/lib/lint/effect-systems.ts` lista com esse sistema, e exige que ele retorne uma limpeza, a menos que a entrada diga que não há nada a desfazer. `react/set-state-in-effect` e `react/no-deriving-state-in-effects`, que as categorias `correctness` e `perf` ativam, fazem falhar um setter de estado chamado de forma síncrona no corpo de um efeito. `code-style/dom-only-refs` faz falhar um `useRef` em `src/presentation/` cujo tipo não é um elemento do DOM, então um valor que só os handlers de eventos leem fica num hook em `src/hooks/`.
+- Um componente não chama nenhum efeito por conta própria. Um efeito fica num hook `src/hooks/<part>/` com o nome do sistema externo que ele mantém sincronizado, como o react.dev recomenda em [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), e o componente chama esse hook. `ref` é uma prop, nunca `forwardRef`. `no-restricted-imports` recusa `useEffect`, `useLayoutEffect` e `useInsertionEffect` fora de `src/hooks/`, e `forwardRef` em qualquer lugar. Um efeito desfaz o que monta: `bun run check:react` faz falhar um timer, um listener ou uma assinatura sem limpeza. `react/set-state-in-effect` e `react/no-deriving-state-in-effects`, que as categorias `correctness` e `perf` ativam, fazem falhar um setter de estado chamado de forma síncrona no corpo de um efeito. O ref de um componente guarda um elemento do DOM, e `react/refs` faz falhar um ref lido enquanto o componente renderiza; um valor que só os handlers de eventos leem fica num hook em `src/hooks/`.
 - A escolha entre dois trechos de JSX é um ternário de uma linha, e o JSX que aparece ou não usa `&&`; tudo o que é mais longo é um retorno antecipado ou um componente pequeno ([Ternários](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## As props partem dos tipos do React [#props-come-from-reacts-types]
@@ -105,16 +101,17 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - Um componente que envolve outro recebe `ComponentProps<typeof Other>` e as repassa, como `PasswordInput` em `custom/auth/password-input.tsx` recebe as props de `InputGroupInput` do shadcn.
 - Qualquer outro componente declara só as próprias props e recebe o conteúdo que envolve por `PropsWithChildren<Own>`.
 
-Nenhum componente tipa à mão `children`, `className` ou um atributo do DOM como `id`, `onClick` ou `aria-label`, e nenhum recebe uma segunda prop de classes, como `menuClassName`, para repassar a um elemento interno. Em vez disso, quem chama compõe: renderiza ele mesmo o elemento interno, com o próprio `className`, e o passa adiante. Duas regras de lint garantem isso: `code-style/no-hand-typed-dom-props` faz falhar uma prop tipada à mão, também nos primitivos do shadcn, e `react/no-multi-comp`, um segundo componente em um arquivo. Só o arquivo de um primitivo tem vários, porque o shadcn publica as partes de um primitivo, como `Card` e `CardHeader`, em um único arquivo.
+Nenhum componente tipa à mão `children`, `className` ou um atributo do DOM como `id`, `onClick` ou `aria-label`, e nenhum recebe uma segunda prop de classes, como `menuClassName`, para repassar a um elemento interno. Em vez disso, quem chama compõe: renderiza ele mesmo o elemento interno, com o próprio `className`, e o passa adiante. `react/no-multi-comp` faz falhar um segundo componente em um arquivo. Só o arquivo de um primitivo tem vários, porque o shadcn publica as partes de um primitivo, como `Card` e `CardHeader`, em um único arquivo.
 
 ## Efeitos, estado e refs [#effects-state-and-refs]
 
 Os guias do React traçam os limites que esta seção mantém: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [Separating Events from Effects](https://react.dev/learn/separating-events-from-effects), [Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs), [Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) e [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks).
 
 - **Um efeito mantém o React em sincronia com um sistema externo, e fica em um hook.** Um timer, uma API do navegador que o React não controla, uma biblioteca de terceiros ou uma inscrição em eventos é o único motivo para usar `useEffect`. O efeito fica em um hook em `src/hooks/<part>/` cujo nome diz o que ele sincroniza, e retorna a limpeza que o desfaz: `useDebouncedCallback` em `src/hooks/browser/use-debounced-callback.ts` cancela o timer quando o componente é desmontado.
-- **Todo o resto tem um lugar melhor que um efeito.** Um valor derivado de props ou de estado é calculado durante a renderização. O que um evento provoca acontece no handler dele, que também avisa o componente pai pelo callback do pai. Um estado que precisa recomeçar quando uma prop muda recebe uma `key`. Nenhuma atualização dispara outra por meio de um efeito, os dados vêm de uma query, como explica [Busca de dados e cache](/docs/conventions/data-fetching), e o trabalho que roda uma vez quando o app inicia roda onde o router é criado.
+- **Todo o resto tem um lugar melhor que um efeito.** Um valor derivado de props ou de estado é calculado durante a renderização. O que um evento provoca acontece no handler dele, que também avisa o componente pai pelo callback do pai. Um estado que precisa recomeçar quando uma prop muda recebe uma `key`. O que começa quando um elemento aparece e termina quando ele some é o callback de ref do elemento, que devolve a sua limpeza, como `triggerConfetti` no painel de uma nova licença. Nenhuma atualização dispara outra por meio de um efeito, os dados vêm de uma query, como explica [Busca de dados e cache](/docs/conventions/data-fetching), e o trabalho que roda uma vez quando o app inicia roda onde o router é criado. O que precisa seguir cada navegação escuta ali o evento `onRendered` do router, como faz `preloadAfterNavigation` (`src/lib/navigation/page-preload.ts`).
 - **Um valor do navegador que o React não controla é lido com `useSyncExternalStore`**, cujo snapshot do servidor faz a primeira renderização no navegador coincidir com a do servidor. `useIsOffline` em `use-is-offline.ts` se inscreve nos eventos `online` e `offline` e lê `navigator.onLine`, e no servidor a conexão está sempre ativa.
 - **O estado guarda só o que o usuário muda na tela**, como um diálogo aberto, o texto de uma caixa de busca ou a opção escolhida em um controle. `useState` nunca guarda uma cópia de uma prop, de um parâmetro de busca, de um valor do formulário, do status, do erro ou das variáveis de uma mutation, nem de dados do cache de queries: o componente renderiza a partir da fonte, que já muda quando deve.
+- **Uma caixa de busca cujo texto está no endereço mostra o que foi digitado enquanto a página muda.** `PostFinder` (`src/presentation/components/custom/blog/post-finder.tsx`) inicia a navegação em `useTransition` e mostra o texto digitado enquanto a transição está pendente, e depois o texto do endereço, então nada copia um para o outro.
 - **O React Aria guarda se um diálogo está aberto.** Um botão e o diálogo que ele abre ficam em um mesmo `DialogTrigger`, ou `AlertDialogTrigger`, sem `useState`, e o formulário fecha o diálogo depois de salvar com `use(OverlayTriggerStateContext)?.close()`. Só um diálogo que um item de menu abre tem um estado, no componente que renderiza o menu, porque o menu fecha antes de o diálogo abrir.
 - **O formulário de um diálogo de edição é um componente dentro de `<Dialog>`,** como `EditChapterForm`. Ele é montado a cada vez que o diálogo abre, então parte dos valores salvos sem um efeito nem uma `key`. Adicionar e editar são dois componentes, nunca um só com um registro opcional. No editor do curso, os diálogos de adição, como `chapter-dialog.tsx`, mantêm o formulário em volta de `<Dialog>`: um rascunho fechado por engano continua lá, e salvar o reinicia.
 - **Um diálogo com formulário usa `DialogForm`** (`custom/feedback/dialog-form.tsx`), que desenha o título, os campos e os botões e envia o `form` que recebe, e toda pergunta antes de uma exclusão usa `ConfirmDialog`, ao lado dele. A importação de cursos, que mostra o seu plano entre os campos e os botões (`import-courses-form.tsx`), e o diálogo de dois fatores, cujas etapas têm cada uma o seu próprio formulário, desenham os seus.
@@ -140,9 +137,9 @@ Nenhum elemento recebe um `style` inline para uma aparência que uma classe pode
 
 `~/src/integrations/tailwindcss/tailwindcss.utils` é obrigatório, não uma preferência. Ele é `createCn`, montado a partir de `src/integrations/tailwindcss/tailwindcss.cn.config.ts` e das tabelas que `bun run generate:cn` grava em `.source/cn-tables.ts`. A configuração registra os tokens tipográficos do projeto (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` e os tamanhos `text-headline-*` e `text-display-*`) como tamanhos de fonte. Um `cn` comum os leria como cores e descartaria uma de duas classes que ele considera conflitantes: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` perderia o tamanho da fonte. Use esses tokens para a tipografia em vez de tamanhos brutos, e as cores do tema (`text-foreground`, `text-muted-foreground`, `bg-card`) em vez de cores fixas.
 
-Os cantos tiram o raio da escala conforme o tipo de elemento: `rounded-lg` para superfícies como cards, diálogos e popovers, `rounded-md` para controles como botões, campos e badges, `rounded-sm` para elementos dentro de uma superfície ou de um controle com padding, como os itens de um menu e os gatilhos de abas, e `rounded-full` para círculos e pílulas. Um elemento interno nunca tem um raio maior que o do seu contêiner. A regra de lint `radius/no-off-scale` faz `bun run check` falhar com qualquer outro degrau ou com um raio arbitrário; veja [Tema](/docs/ui/theme#corner-radius).
+Os cantos tiram o raio da escala conforme o tipo de elemento: `rounded-lg` para superfícies como cards, diálogos e popovers, `rounded-md` para controles como botões, campos e badges, `rounded-sm` para elementos dentro de uma superfície ou de um controle com padding, como os itens de um menu e os gatilhos de abas, e `rounded-full` para círculos e pílulas. Um elemento interno nunca tem um raio maior que o do seu contêiner. O linter faz falhar qualquer outro degrau e um raio arbitrário; veja [Tema](/docs/ui/theme#corner-radius).
 
-O texto tira o tamanho de uma escala do mesmo tipo: `text-spec` para metadados, `text-label` para rótulos curtos e badges, nunca `text-xs` nem um tamanho arbitrário, e `font-mono` só para código, comandos, teclas e identificadores. Caso contrário, as regras de lint `type/no-off-scale` e `type/mono-for-code` fazem `bun run check` falhar; veja [Tema](/docs/ui/theme#type-scale).
+O texto tira o tamanho de uma escala do mesmo tipo: `text-spec` para metadados, `text-label` para rótulos curtos e badges, nunca `text-xs` nem um tamanho arbitrário, e `font-mono` só para código, comandos, teclas e identificadores. O linter faz falhar um tamanho fora da escala; veja [Tema](/docs/ui/theme#type-scale).
 
 Um status, um nível de acesso ou o tipo de um curso é o `Badge` do shadcn com uma `variant`: `neutral`, `accent`, `warning` ou `destructive`. Uma tela nunca desenha um badge com um `span` estilizado nem muda o tamanho, o espaçamento, o raio ou a cor de um badge; veja [Tema](/docs/ui/theme#badges).
 

@@ -25,7 +25,7 @@ const SUGGESTION_TAGS = {
 interface EmailSuggestionProps extends Omit<ComponentProps<"output">, "children"> {
   readonly email: User["select"]["email"]
   readonly isShown: boolean
-  readonly onAccept: (email: string) => void
+  readonly onAccept: (email: User["select"]["email"]) => void
 }
 
 export const EmailSuggestion = ({ className, email, isShown, onAccept, ...props }: Readonly<EmailSuggestionProps>): JSX.Element => {

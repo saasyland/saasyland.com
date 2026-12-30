@@ -23,8 +23,8 @@ const LOOKUP = {
   post: {
     body: { term: "deployment" },
 
-    findProblems: ({ answer, origin }) =>
-      testingZodSchemas.problemsAnswer.parse(answer).problems.map((problem) => `${problem} on ${origin}`),
+    findProblems: async ({ origin, response }) =>
+      testingZodSchemas.problemsAnswer.parse(await response.json()).problems.map((problem) => `${problem} on ${origin}`),
 
     name: "lookup",
   },
@@ -168,14 +168,15 @@ describe("verifyDeployment on a working site", () => {
 
   it("asks once per path and once for the home page's entry script, without following a redirect, and stops waiting on a path that hangs", async () => {
     serve()
-    const timeout = vi.spyOn(AbortSignal, "timeout")
+    const { signal } = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(signal)
 
     await verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.NAME.PRODUCTION })
 
     expect(fetchMock).toHaveBeenCalledTimes(REQUESTED_PATHS.length)
     expect(new Set(fetchMock.mock.calls.map(([, { redirect }]) => redirect))).toStrictEqual(new Set(["manual"]))
     expect(timeout.mock.calls).toStrictEqual(REQUESTED_PATHS.map(() => [LIVE_SITE.TIMEOUT_MS]))
-    expect(fetchMock.mock.calls.map(([, { signal }]) => signal)).toStrictEqual(timeout.mock.results.map(({ value }): unknown => value))
+    expect(fetchMock.mock.calls.map(([, init]) => init.signal)).toStrictEqual(REQUESTED_PATHS.map(() => signal))
   })
 
   it("posts a check's JSON body from the site's own origin and fetches every other path without a body", async () => {

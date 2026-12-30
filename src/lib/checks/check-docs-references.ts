@@ -10,6 +10,7 @@ import { codeBlocksOf, gitOutput, trackedFiles } from "~/src/lib/checks/docs-che
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { decodeUri } from "~/src/lib/encoding/decode-uri"
 import { runProgram } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -423,11 +424,8 @@ export const ownPackageDeclarations = (root: string): string[] => {
   return existsSync(scope) ? readdirSync(scope).flatMap((name) => declarationsIn(join(scope, name))) : []
 }
 
-export const packageScripts = (root: string): string[] => {
-  const manifest: unknown = JSON.parse(textOf(join(root, "package.json")))
-
-  return Object.keys(checksZodSchemas.packageManifest.parse(manifest).scripts)
-}
+export const packageScripts = (root: string): string[] =>
+  Object.keys(readJson({ path: join(root, "package.json"), schema: checksZodSchemas.packageManifest }).scripts)
 
 export const proseFiles = ({ files, root }: { readonly files: readonly string[]; readonly root: string }): ProseFile[] =>
   files

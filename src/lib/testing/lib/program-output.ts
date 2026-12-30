@@ -1,5 +1,5 @@
+import { Console } from "node:console"
 import process from "node:process"
-import { format } from "node:util"
 import { onTestFinished, vi } from "vite-plus/test"
 
 const collect =
@@ -10,12 +10,6 @@ const collect =
     return true
   }
 
-const logTo =
-  (chunks: string[]) =>
-  (...data: unknown[]): void => {
-    chunks.push(`${format(...data)}\n`)
-  }
-
 export const captureProgramOutput = () => {
   const stdout: string[] = []
   const stderr: string[] = []
@@ -23,9 +17,8 @@ export const captureProgramOutput = () => {
   const spies = [
     vi.spyOn(process.stdout, "write").mockImplementation(collect(stdout)),
     vi.spyOn(process.stderr, "write").mockImplementation(collect(stderr)),
-    vi.spyOn(console, "log").mockImplementation(logTo(stdout)),
-    vi.spyOn(console, "error").mockImplementation(logTo(stderr)),
   ]
+  vi.stubGlobal("console", new Console({ colorMode: false, stderr: process.stderr, stdout: process.stdout }))
 
   onTestFinished(() => {
     for (const spy of spies) {

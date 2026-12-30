@@ -121,6 +121,7 @@ Réutilisez-les avant d’écrire le vôtre. Un utilitaire dont un seul module a
 | `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | signaler ce que jsdom ne peut pas mesurer                                                       |
 | `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | piloter les media queries, les callbacks d’inactivité et les images d’animation                 |
 | `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | lire le balisage d’un état d’attente                                                            |
+| `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | enregistrer depuis un objet la vue d’une grille, les commandes récentes ou une valeur de KV     |
 
 | Utilitaire navigateur                      | Fichier dans `e2e/`                                          | Il sert à                                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
@@ -133,6 +134,7 @@ Réutilisez-les avant d’écrire le vôtre. Un utilitaire dont un seul module a
 | `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | retenir des requêtes pour voir un état d’attente                                                  |
 | `openDevice`                               | `fixtures/devices.ts`                                        | ouvrir un second appareil                                                                         |
 | `boxOf`                                    | `fixtures/box.ts`                                            | mesurer la position d’un élément                                                                  |
+| `pageRecord`                               | `fixtures/page-record.ts`                                    | lire une valeur qu’un script a enregistrée dans la page                                           |
 
 Tout test qui utilise le `test` de base échoue aussi, sans le demander, quand une page enfreint sa Content Security Policy, envoie une Permissions-Policy que le navigateur ne reconnaît pas ou journalise une erreur de traduction.
 

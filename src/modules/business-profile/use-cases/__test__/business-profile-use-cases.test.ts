@@ -41,7 +41,7 @@ const storedText = async (key: string): Promise<string | null> => {
   return object && new Response(object.body).text()
 }
 
-const removeProfile = (): PromiseLike<unknown> => db.delete(businessProfile)
+const removeProfile = () => db.delete(businessProfile)
 
 const PROFILE_EDITOR_ID = "business-profile-editor"
 

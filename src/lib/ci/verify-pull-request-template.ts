@@ -54,8 +54,13 @@ export const checkPullRequestTemplate = ({ body, isFork, issues, types }: Ci["de
 
 export const verifyPullRequestTemplate = async (): Promise<void> => {
   const { GITHUB_REPOSITORY, PULL_REQUEST } = ciZodSchemas.verifyPullRequestTemplateEnvironment.parse(process.env)
-  const answer = await queryRepository({ number: PULL_REQUEST, query: PULL_REQUEST_QUERY, repository: GITHUB_REPOSITORY })
-  const { issueTypes, pullRequest } = ciZodSchemas.verifyPullRequestTemplateResponse.parse(answer).data.repository
+  const { data } = await queryRepository({
+    number: PULL_REQUEST,
+    query: PULL_REQUEST_QUERY,
+    repository: GITHUB_REPOSITORY,
+    schema: ciZodSchemas.verifyPullRequestTemplateResponse,
+  })
+  const { issueTypes, pullRequest } = data.repository
   const { message, passed } = checkPullRequestTemplate({
     body: pullRequest.body,
     isFork: pullRequest.isCrossRepository,

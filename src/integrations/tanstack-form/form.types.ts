@@ -11,7 +11,11 @@ export interface Form<TText extends string = string> {
   }
   fieldErrorTiming: { readonly state: { readonly meta: { readonly isBlurred: boolean; readonly isValid: boolean } } }
   fieldErrors: {
-    readonly state: { readonly meta: Form["fieldErrorTiming"]["state"]["meta"] & { readonly errors: readonly unknown[] } }
+    readonly state: {
+      readonly meta: Form["fieldErrorTiming"]["state"]["meta"] & {
+        readonly errors: readonly (string | Pick<Error, "message"> | undefined)[]
+      }
+    }
   }
   fileField: {
     readonly state: Form["fieldErrors"]["state"] & { readonly value: { readonly file?: File }["file"] }
@@ -25,7 +29,7 @@ export interface Form<TText extends string = string> {
     handleChange: (value: string) => void
   }
   submitTarget: Form<TText>["fieldErrorTarget"] & {
-    readonly state: { readonly fieldMeta: Partial<Record<TText, unknown>>; readonly isValid: boolean }
+    readonly state: { readonly fieldMeta: Partial<Record<TText, AnyFieldLikeMetaBase>>; readonly isValid: boolean }
     handleSubmit: () => Promise<void>
   }
 }

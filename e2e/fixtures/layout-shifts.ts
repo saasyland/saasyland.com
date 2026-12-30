@@ -3,6 +3,7 @@ import type * as zod from "zod"
 
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { paintFrames } from "~/e2e/fixtures/frames"
+import { pageRecord } from "~/e2e/fixtures/page-record"
 
 // The browsers' own limit: https://wicg.github.io/layout-instability/#sec-shift-value
 const SMALLEST_SHIFT_PX = 3
@@ -107,5 +108,5 @@ export const recordLayoutShifts = async ({ page, within = "body" }: { readonly p
 export const layoutShifts = async (page: Page): Promise<zod.infer<typeof e2eZodSchemas.layoutShifts>> => {
   await paintFrames({ count: 2, page })
 
-  return e2eZodSchemas.layoutShifts.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), SHIFTS_KEY))
+  return pageRecord({ key: SHIFTS_KEY, page, schema: e2eZodSchemas.layoutShifts })
 }

@@ -101,7 +101,7 @@ const runCheck = async (body: string): Promise<string[][]> => {
   }
   const issueTypes = { nodes: [{ name: TEMPLATE_SECTIONS.ISSUE_TYPE.TASK }] }
   const gh = createScriptedExecutable({
-    answers: [{ args: ["api", "graphql"], stdout: JSON.stringify({ data: { repository: { issueTypes, pullRequest } } }) }],
+    answers: [{ args: ["api", "graphql"], stdout: { data: { repository: { issueTypes, pullRequest } } } }],
     name: PROGRAMS.SYSTEM.GH,
   })
 

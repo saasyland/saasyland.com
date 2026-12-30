@@ -88,7 +88,6 @@ export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
           header: t("pages.admin.orders.table.headers.discount"),
           meta: {
             export: ({ discount }) => (discount ? discountLabel(discount) : ""),
-
             filter: {
               kind: TABLE.FILTER.SELECT,
               options: [
@@ -115,7 +114,6 @@ export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
           header: t("pages.admin.orders.table.headers.status"),
           meta: {
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),

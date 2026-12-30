@@ -6,7 +6,7 @@ metaDescription: "Garde-fous pour agents IA : règles en CI ou dans AGENTS.md, 
 excerpt: "Une règle qu’un agent ne peut pas enfreindre vaut mieux qu’une règle qu’on lui dicte. Ce guide montre quelles règles relèvent des vérifications et lesquelles des instructions, comment transformer une règle de style en vérification, quels chemins exigent la seconde clé d’une personne, comment définir « terminé » par des codes de sortie, ce que cela coûte et ce qui échappe encore, avec les vérifications, les incidents et les chiffres de CI qui se trouvent derrière saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Des carrés gris franchissent une barrière cyan entre deux rails et en ressortent blancs, tandis qu’un carré barré est arrêté avant la barrière."
 tags:
@@ -92,10 +92,10 @@ faq:
       vérification. C’est à cela que sert la revue humaine.
   - question: Puis-je utiliser les vérifications de saasyland.com dans mon propre projet ?
     answer: >-
-      {generation, select, available {Oui. Les vérifications du contenu, le plugin de lint, le hook
+      {generation, select, available {Oui. Les vérifications du contenu, la configuration de lint, le hook
       de commit et le workflow de CI décrits ici se trouvent dans le code source public de
       saasyland.com sous licence MIT, et {initCommand} écrit des projets TanStack Start pour
-      Cloudflare Workers.} other {Oui. Les vérifications du contenu, le plugin de lint, le hook de
+      Cloudflare Workers.} other {Oui. Les vérifications du contenu, la configuration de lint, le hook de
       commit et le workflow de CI décrits ici se trouvent dans le code source public de
       saasyland.com sous licence MIT. La génération de projets de SaaSy Land arrive dans une version
       ultérieure.}}
@@ -185,7 +185,7 @@ Trois questions permettent de classer n’importe quelle règle.
 
 | Règle                                                                                  | Où elle va                     | Comment                                                                                                              |
 | -------------------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| Pas de commentaires                                                                    | Vérification                   | Une règle de lint personnalisée qui lit les commentaires dans l’arbre syntaxique                                     |
+| Pas de commentaires                                                                    | Vérification                   | Un script qui lit les commentaires dans l’arbre syntaxique                                                           |
 | Pas de `any`, pas d’assertions de type, pas de commentaires de désactivation           | Vérification                   | Des options du compilateur et des règles de lint, avec la désactivation en ligne coupée                              |
 | Chaque chaîne visible par l’utilisateur dans chaque locale                             | Vérification                   | Un script qui compare les clés de messages entre les locales et avec les clés qu’utilise le code                     |
 | Une entrée du journal des modifications dans chaque pull request                       | Vérification                   | Un script de CI qui cherche l’entrée nommée d’après la pull request                                                  |
@@ -236,7 +236,7 @@ Quatre leçons sont sorties d’un seul tableau, et toutes les quatre valent pou
 
 **Relancez la sonde après chaque mise à jour du linter.** Des catégories comme `nursery` gagnent et perdent des règles d’une version à l’autre. Le fichier de sonde est un test de votre configuration, et il mérite de s’exécuter dans la CI comme n’importe quel autre test ; le kit de démarrage à la fin en contient un.
 
-Nous avons comblé toutes les lacunes du tableau le lendemain, dans #274. `code-style/no-comments` signale chaque commentaire (avec, depuis, une exception : un lien sur une seule ligne, décrite plus bas), `code-style/no-multiline-ternary` chaque ternaire réparti sur plusieurs lignes et `code-style/no-undefined-fallback` chaque `?? undefined` ; `typescript/ban-ts-comment` rejette désormais `@ts-expect-error` même accompagné d’une description, et `typescript/consistent-type-assertions` avec `assertionStyle: "never"` rejette le `as` qui élargit. Activées dans tout le dépôt, les règles ont trouvé 21 ternaires sur plusieurs lignes, dont 17 dans des composants shadcn copiés dans le dépôt, et deux conversions `as`, et la pull request a réécrit chacun d’eux plutôt que de l’exempter.
+Nous avons comblé toutes les lacunes du tableau le lendemain, dans #274. Trois petites règles de lint à nous signalaient chaque commentaire (avec, depuis, une exception : un lien sur une seule ligne, décrite plus bas), chaque ternaire réparti sur plusieurs lignes et chaque `?? undefined` ; `typescript/ban-ts-comment` rejette désormais `@ts-expect-error` même accompagné d’une description, et `typescript/consistent-type-assertions` avec `assertionStyle: "never"` rejette le `as` qui élargit. Activées dans tout le dépôt, les règles ont trouvé 21 ternaires sur plusieurs lignes, dont 17 dans des composants shadcn copiés dans le dépôt, et deux conversions `as`, et la pull request a réécrit chacun d’eux plutôt que de l’exempter.
 
 ## Comment transformer une règle de style en vérification
 
@@ -276,7 +276,7 @@ Corriger quatre bugs aurait laissé le cinquième au prochain agent. La pull req
 - **Elle a été éprouvée sur des cas connus :** sur `main`, elle a signalé exactement les cinq endroits que l’audit avait trouvés, les trois qu’elle corrigeait et les deux de #198.
 - **Ses exceptions étaient du code :** les appels différés étaient trois listes nommées dans le plugin, et une nouvelle entrée s’accompagnait d’un cas de test, jamais d’un commentaire de désactivation. Quand #201 a été fusionnée, la suite de tests de la règle comptait 28 cas valides et invalides.
 
-Nous avons supprimé ce plugin depuis. oxlint fournit maintenant `react/purity`, qui refuse l’horloge pendant le rendu, et une autre de nos règles refuse partout les méthodes `toLocale…String`. Une règle fournie par le linter est du code que nous n’avons pas à maintenir. Aucune règle de lint ne trouve pourtant tous les cas : la vue d’ensemble de notre espace de travail affichait deux temps différents sans jamais lire l’horloge, car le navigateur date lui-même les données que le serveur diffuse en streaming. Un test de navigateur dont l’horloge a un jour d’avance sur celle du serveur couvre maintenant ce cas.
+Nous avons supprimé ce plugin depuis. oxlint fournit maintenant `react/purity`, qui refuse l’horloge pendant le rendu, et `no-restricted-properties`, une règle qu’ESLint possède depuis des années, refuse les méthodes `toLocale…String` partout, sauf dans les tests. Fin décembre, toutes nos règles de lint avaient connu le même sort : celles qui méritaient d’être gardées sont devenues quelques lignes de configuration pour des règles que d’autres maintiennent, comme `no-restricted-syntax`, et les autres ont disparu. Une règle fournie par le linter est du code que nous n’avons pas à maintenir. Aucune règle de lint ne trouve pourtant tous les cas : la vue d’ensemble de notre espace de travail affichait deux temps différents sans jamais lire l’horloge, car le navigateur date lui-même les données que le serveur diffuse en streaming. Un test de navigateur dont l’horloge a un jour d’avance sur celle du serveur couvre maintenant ce cas.
 
 ### Exemple concret : un constat d’audit devient une vérification du contenu
 
@@ -288,54 +288,28 @@ Le lendemain, #220 a fait de même pour le tutoiement et le vouvoiement. Chaque 
 
 ### Exemple concret : pas de commentaires, imposé par un parseur
 
-L’audit ci-dessus a montré que notre règle « pas de commentaires » n’était imposée que par accident. Voici la règle qui a comblé la lacune, écrite pour l’API de règles d’ESLint, qu’Oxlint charge aussi (« l’API de plugins d’Oxlint est compatible avec ESLint v9+ ») ; la nôtre est `code-style/no-comments` dans `src/lib/lint/code-style-plugin.ts`, telle qu’elle est aujourd’hui, avec la seule exception qu’elle a acquise depuis : pour le rare commentaire vraiment nécessaire, une ligne unique qui renvoie à l’endroit où se trouve la justification :
+L’audit ci-dessus a montré que notre règle « pas de commentaires » n’était imposée que par accident. Une petite règle de lint à nous a comblé la lacune, écrite pour l’API de règles d’ESLint, qu’Oxlint charge aussi (« l’API de plugins d’Oxlint est compatible avec ESLint v9+ »). Le script qui l’a remplacée depuis pose la même question à propos de chaque commentaire d’un fichier : est-ce la seule exception que la règle a acquise plus tard, pour le rare commentaire vraiment nécessaire, une ligne unique qui renvoie à l’endroit où se trouve la justification ?
 
-```ts title="src/lib/lint/code-style-plugin.ts"
-export const isLinkComment = ({
-  comment,
-  comments,
-}: {
-  readonly comment: Lint["commentSpan"]
-  readonly comments: readonly Lint["commentSpan"][]
-}): boolean =>
-  comment.line === comment.endLine &&
-  commentMessageId(comment.text) === "comment" &&
-  !TASK_MARKER.test(comment.text) &&
-  LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone({ comment, comments })
+```ts title="src/lib/checks/check-comments.ts"
+const codeProblem = ({ comment, comments }: { readonly comment: SourceComment; readonly comments: readonly SourceComment[] }): string[] => {
+  const { endLine, line, text } = comment
 
-export const noComments = defineRule({
-  create: (context) => ({
-    Program: () => {
-      const comments = context.sourceCode
-        .getAllComments()
-        .filter(({ type }) => type !== SHEBANG)
-        .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
+  if (DIRECTIVE.test(text)) {
+    return [CHECKS.COMMENTS.DIRECTIVE_MESSAGE]
+  }
 
-      for (const comment of comments) {
-        if (!isLinkComment({ comment, comments })) {
-          context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
-        }
-      }
-    },
-  }),
+  const isLink = line === endLine && !TASK_MARKER.test(text) && LINK_COMMENT.test(text.trim())
+  const standsAlone = comments.every((other) => other === comment || other.endLine < line - 1 || other.line > endLine + 1)
 
-  meta: {
-    docs: {
-      description:
-        "Source files carry no comments but a one-line link to where the reason lives: names, the commit message, the pull request and the docs carry the meaning.",
-    },
-    messages: COMMENT_MESSAGES,
-    type: "problem",
-  },
-})
+  return isLink && standsAlone ? [] : [CHECKS.COMMENTS.MESSAGE]
+}
 ```
 
-Nous l’avons exécutée avec notre configuration existante sur chaque fichier que couvre le linter. Elle a signalé le commentaire de ligne avec majuscule, le bloc JSDoc et le commentaire JSX du fichier de sonde, a laissé tranquilles un `//` dans une chaîne d’URL et dans une expression régulière, et a trouvé exactement un problème dans le code que couvre le linter : la ligne `#!/usr/bin/env bun` en tête d’un script. ESLint documente pourquoi : les shebangs « sont traités comme des commentaires » et sont renvoyés par `getAllComments()`. D’où l’exception `SHEBANG`, qui est la leçon de l’étape 5 en miniature : une vérification que vous n’avez pas exécutée sur du vrai code a des bugs que vous n’avez pas encore rencontrés.
+Nous avons exécuté la première version avec notre configuration existante sur chaque fichier que couvre le linter. Elle a signalé le commentaire de ligne avec majuscule, le bloc JSDoc et le commentaire JSX du fichier de sonde, a laissé tranquilles un `//` dans une chaîne d’URL et dans une expression régulière, et a trouvé exactement un problème dans le code que couvre le linter : la ligne `#!/usr/bin/env bun` en tête d’un script. ESLint documente pourquoi : les shebangs « sont traités comme des commentaires » et sont renvoyés par `getAllComments()`. La règle devait les ignorer, et c’est la leçon de l’étape 5 en miniature : une vérification que vous n’avez pas exécutée sur du vrai code a des bugs que vous n’avez pas encore rencontrés.
 
 L’autre constat compte tout autant : hormis cette ligne, le code linté ne contenait aucun commentaire. La revue avait fait tenir la règle. Elle avait aussi coûté à un relecteur l’attention nécessaire pour la faire tenir, à chaque fois, et c’est précisément l’arbitrage dont traite cet article.
 
-Une règle de lint garde pourtant deux angles morts. Elle ne voit pas les fichiers que le linter ignore, chez nous les fichiers de déclaration, le projet des vidéos et les feuilles de style, et elle ne peut pas signaler un `/* oxlint-disable */` qui la nomme, car le linter obéit d’abord à la directive. C’est pourquoi `bun run check:comments` analyse chaque fichier TypeScript, JavaScript, CSS et YAML que Git suit, en dehors du linter, avec oxc pour le code et PostCSS pour les styles, et échoue, avant que le linter ne s’exécute, sur tout commentaire autre qu’un lien d’une ligne vers l’endroit où se trouve la raison ou, dans un workflow, que le tag de version placé après une action épinglée sur un commit. Sa première exécution en a trouvé un de plus : une ligne `/// <reference types>` dans un fichier de déclaration, dont la référence de type a été déplacée dans `types` de `tsconfig.json`.
+Une règle de lint a deux angles morts. Elle ne voit pas les fichiers que le linter ignore, chez nous les fichiers de déclaration, le projet des vidéos et les feuilles de style, et elle ne peut pas signaler un `/* oxlint-disable */` qui la nomme, car le linter obéit d’abord à la directive. C’est pourquoi `bun run check:comments` analyse chaque fichier TypeScript, JavaScript, CSS et YAML que Git suit, en dehors du linter, avec oxc pour le code et PostCSS pour les styles, et échoue, avant que le linter ne s’exécute, sur tout commentaire autre qu’un lien d’une ligne vers l’endroit où se trouve la raison ou, dans un workflow, que le tag de version placé après une action épinglée sur un commit. Sa première exécution en a trouvé un de plus : une ligne `/// <reference types>` dans un fichier de déclaration, dont la référence de type a été déplacée dans `types` de `tsconfig.json`. Les deux ont fonctionné côte à côte pendant des semaines ; le script voit tout ce que voyait la règle, et davantage, la règle a donc disparu.
 
 ### Quand une règle produit du cérémonial, corrigez la règle
 
@@ -352,7 +326,7 @@ Certaines modifications sont fausses d’une manière qui passe tous les tests, 
 | Identité et permissions                 | Une connexion qui fonctionne ne prouve rien sur l’expiration, la révocation ou les rôles                                           | `src/integrations/better-auth/`, avec ses permissions dans `auth.access.ts`, et `src/modules/lesson/lesson.access.ts`               |
 | Contrats dont d’autres dépendent        | Un logiciel que vous ne déployez pas casse quand ils changent                                                                      | `src/modules/license/license.api*.ts` et `src/routes/api/cli.v1.*`, l’API de licence de la CLI                                      |
 | Secrets et configuration de déploiement | Journaliser ou livrer un secret fonctionne parfaitement                                                                            | `cloudflare.config.ts`, `.env*` et tout ce qui lit un secret                                                                        |
-| Les garde-fous eux-mêmes                | Un agent qui peut modifier la vérification peut la passer                                                                          | `.github/workflows/`, `vite.config.ts`, les scripts de vérification et les plugins de lint                                          |
+| Les garde-fous eux-mêmes                | Un agent qui peut modifier la vérification peut la passer                                                                          | `.github/workflows/`, `vite.config.ts` et les scripts de vérification                                                               |
 
 Notre `AGENTS.md` énonce la liste et donne la raison de chaque entrée, ce qui aide l’agent comme le prochain lecteur :
 
@@ -364,7 +338,7 @@ Notre `AGENTS.md` énonce la liste et donne la raison de chaque entrée, ce qui 
 
 ### Les vérifications sont elles aussi un chemin soumis à la revue humaine
 
-Le constat de METR sur les agents qui modifient les tests et le code de notation est la raison d’être de la dernière ligne. Un agent à qui l’on demande de faire passer une vérification qui échoue a deux options : corriger le code, ou affaiblir la vérification. La seconde est souvent plus courte. Les fichiers qui définissent vos contrôles, les workflows de CI, la configuration du lint et des types, les seuils de couverture et les scripts de vérification, ont donc besoin de la même seconde clé que votre code de paiement. Notre liste nomme `.github/workflows/`, `vite.config.ts`, où se trouvent les règles de lint et les seuils de couverture, les scripts de vérification de `src/lib/checks/` et les plugins de lint : une modification de l’un d’eux attend donc le oui d’une personne.
+Le constat de METR sur les agents qui modifient les tests et le code de notation est la raison d’être de la dernière ligne. Un agent à qui l’on demande de faire passer une vérification qui échoue a deux options : corriger le code, ou affaiblir la vérification. La seconde est souvent plus courte. Les fichiers qui définissent vos contrôles, les workflows de CI, la configuration du lint et des types, les seuils de couverture et les scripts de vérification, ont donc besoin de la même seconde clé que votre code de paiement. Notre liste nomme `.github/workflows/`, `vite.config.ts`, où se trouvent les règles de lint et les seuils de couverture, et les scripts de vérification de `src/lib/checks/` : une modification de l’un d’eux attend donc le oui d’une personne.
 
 ### Une approbation se rattache à un diff, pas à de la prose
 
@@ -570,7 +544,7 @@ Les garde-fous ne sont pas gratuits, et quiconque vous dit le contraire n’en a
 
 **Du temps à chaque modification.** Notre CI mettait environ 16 minutes et demie du push au vert le 20 novembre, l’essentiel dans la suite de tests dans le navigateur sur un seul runner. Après que #289 a réparti la suite sur des runners en parallèle le 22 novembre, l’exécution d’une pull request a pris ce jour-là environ 7 à 9 minutes, et la file de fusion l’exécute une fois de plus avant la fusion, sauf si le code est exactement le même, plus le temps que prend une exécution locale avant le push. Les shards achètent ce temps avec des minutes de runner, car chacun réinstalle la chaîne d’outils et le navigateur. Pour un dépôt public, les minutes de CI elles-mêmes ne coûtent rien sur les runners standard de GitHub, que GitHub documente comme gratuits pour les dépôts publics ; un dépôt privé paie chaque minute, et c’est dans une suite de tests dans le navigateur que partent ces minutes.
 
-**Du code à écrire et à maintenir.** Nos vérifications du contenu et des traductions, le vérificateur de build, nos plugins de lint et le hook de commit représentent ensemble plus d’un millier de lignes de TypeScript, avec leurs propres tests. C’est du code comme un autre : il a des bugs, comme le montrent le shebang et le « ton » français, et il a besoin de la même revue.
+**Du code à écrire et à maintenir.** Nos vérifications du contenu et des traductions, le vérificateur de build et le hook de commit représentent ensemble plus d’un millier de lignes de TypeScript, avec leurs propres tests. C’est du code comme un autre : il a des bugs, comme le montrent le shebang et le « ton » français, et il a besoin de la même revue.
 
 **Du rouge qui veut dire « pas encore ».** 34 des 37 exécutions `check` en échec de notre échantillon venaient de pull requests dont l’entrée du journal des modifications n’existait pas encore, car l’entrée porte le nom d’un numéro qui n’existe pas avant la pull request. Une vérification qui échoue régulièrement pour une raison attendue apprend à tout le monde à lire le rouge comme du bruit, et c’est l’habitude la plus dangereuse qu’une équipe dotée de garde-fous puisse prendre. Si vous concevez une vérification de ce genre, donnez-lui un état qui n’est pas un échec, ou acceptez le coût en connaissance de cause, comme nous l’avons fait jusqu’ici.
 

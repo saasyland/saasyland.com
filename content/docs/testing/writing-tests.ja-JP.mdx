@@ -121,6 +121,7 @@ bun run test:e2e:ui
 | `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | jsdom では測れないものを通知する                                       |
 | `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | メディアクエリ、アイドルコールバック、アニメーションフレームを操作する |
 | `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | 待機状態のマークアップを読み取る                                       |
+| `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | グリッドの表示、最近使ったコマンド、KV の値をオブジェクトから保存する  |
 
 | ブラウザーのヘルパー                       | `e2e/` 内のファイル                                          | 用途                                                                                                 |
 | ------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
@@ -133,6 +134,7 @@ bun run test:e2e:ui
 | `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | 待機状態を確認するためにリクエストを保留する                                                         |
 | `openDevice`                               | `fixtures/devices.ts`                                        | 2 台目のデバイスを開く                                                                               |
 | `boxOf`                                    | `fixtures/box.ts`                                            | 要素の位置を測る                                                                                     |
+| `pageRecord`                               | `fixtures/page-record.ts`                                    | スクリプトがページに記録した値を読み取る                                                             |
 
 ベースの `test` を使うすべてのテストは、指定しなくても、ページが Content Security Policy に違反した場合、ブラウザーが認識しない Permissions-Policy を送った場合、翻訳エラーをログに出した場合に失敗します。
 

@@ -1,3 +1,4 @@
+import type { AnyFormApi } from "@tanstack/react-form"
 import { noop } from "@tanstack/react-query"
 import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it, vi } from "vite-plus/test"
@@ -12,7 +13,7 @@ const renderWithErrorAt = (path: string) => {
     fieldMeta: { [path]: { isBlurred: true } },
     values: { title: {} },
   }
-  const validate = vi.fn<(cause: "change") => void>()
+  const validate = vi.fn<AnyFormApi["validate"]>()
   const form = { store: { get: () => state, subscribe: () => ({ unsubscribe: noop }) }, validate }
   const { result } = renderHook(() => useFormLanguages({ form, texts: ["title"] }))
 

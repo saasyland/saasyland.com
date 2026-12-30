@@ -53,10 +53,20 @@ const checkoutBody = (productId: string) => ({
 
 const adHocPrice = (amount: number) => ({ amount_type: POLAR.FIXED_PRICE, price_amount: amount, price_currency: POLAR.PRICE.CURRENCY })
 
-const post = ({ body, token, url }: { readonly body: unknown; readonly token: string; readonly url: string }): Promise<Response> =>
+const post = ({
+  body,
+  headers = {},
+  token,
+  url,
+}: {
+  readonly body: object
+  readonly headers?: Record<string, string>
+  readonly token: string
+  readonly url: string
+}): Promise<Response> =>
   fetch(url, {
     body: JSON.stringify(body),
-    headers: { authorization: `Bearer ${token}`, "content-type": HTTP.CONTENT_TYPE.JSON },
+    headers: { authorization: `Bearer ${token}`, "content-type": HTTP.CONTENT_TYPE.JSON, ...headers },
     method: HTTP.METHOD.POST,
   })
 
@@ -103,11 +113,7 @@ describe("Resend test double", () => {
   it("answers 409 when an idempotency key is reused for a different email", async () => {
     const email = { from: env.RESEND_EMAIL_FROM, html: "<p>Hi</p>", subject: "Hi", to: "ada@example.test" }
     const send = (subject: string) =>
-      fetch(RESEND_EMAILS, {
-        body: JSON.stringify({ ...email, subject }),
-        headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "idempotency-key": "same-key" },
-        method: HTTP.METHOD.POST,
-      })
+      post({ body: { ...email, subject }, headers: { "idempotency-key": "same-key" }, token: env.RESEND_API_KEY, url: RESEND_EMAILS })
 
     await expect(send("Hi")).resolves.toHaveProperty("status", HTTP.STATUS.OK)
     await expect(send("Hello")).resolves.toHaveProperty("status", HTTP.STATUS.CONFLICT)

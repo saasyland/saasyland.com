@@ -90,16 +90,16 @@ test("a server function answers a request from this site and refuses one from an
     return { body: await response.text(), status: response.status() }
   }
 
-  for (const headers of [{ Origin: origin, "Sec-Fetch-Site": "same-origin" }, { Origin: origin }]) {
-    expect(await call(headers), JSON.stringify(headers)).toMatchObject({ status: HTTP.STATUS.OK })
-  }
+  const answered = await Array.fromAsync([{ Origin: origin, "Sec-Fetch-Site": "same-origin" }, { Origin: origin }], call)
 
-  for (const headers of [
+  expect(answered.map(({ status }) => status)).toStrictEqual([HTTP.STATUS.OK, HTTP.STATUS.OK])
+
+  const foreign = [
     { Origin: "https://evil.example", "Sec-Fetch-Site": "cross-site" },
     { "Sec-Fetch-Site": "same-site" },
     { Origin: "https://evil.example" },
     {},
-  ]) {
-    expect(await call(headers), JSON.stringify(headers)).toStrictEqual({ body: REFUSED, status: HTTP.STATUS.FORBIDDEN })
-  }
+  ]
+
+  expect(await Array.fromAsync(foreign, call)).toStrictEqual(foreign.map(() => ({ body: REFUSED, status: HTTP.STATUS.FORBIDDEN })))
 })

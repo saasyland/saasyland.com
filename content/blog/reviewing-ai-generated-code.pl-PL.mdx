@@ -6,7 +6,7 @@ metaDescription: "Jak przeglądać kod wygenerowany przez AI: dowody przed kodem
 excerpt: "Gdy wszystkie kontrole są zielone, błędną zmianę wciąż może zatrzymać przegląd. Ten przewodnik omawia, czego recenzent kodu pisanego przez AI szuka tam, dokąd nie sięga żaden test, w kolejności, która najszybciej odsiewa złe zmiany, razem z badaniami o tym, jak agenci AI oszukują testy, i pull requestami, w których nasz własny przegląd wyłapał to, co przepuściło CI."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-28
+updated: 2026-12-30
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe; w środkowym rzędzie brakuje jednego kwadratu, po którym został turkusowy kontur."
 tags:
@@ -185,7 +185,7 @@ TypeScript mówi wprost, dlaczego asercje są niebezpieczne: „asercje typów s
 | `licence?.key ?? ""`                                              | Nie       |                                                                             |
 | Pusty `catch {}` albo `catch`, który zwraca wartość domyślną      | Nie       |                                                                             |
 
-Każdy wiersz, który przeszedł, sprawia, że brakująca albo zniekształcona wartość prowadzi do błędnego działania bez żadnego komunikatu o błędzie. Asercja non-null mówi, że wartość istnieje. Strażnik typu mówi, że obiekt jest typu `Licence`, choć sprawdził tylko, że jest obiektem. Własny schemat przyjmuje cokolwiek i nadaje temu typ `Licence`. Pusty ciąg jako wartość zastępcza zamienia „brak licencji” w klucz licencyjny, który jest pustym ciągiem i który następna funkcja może bez oporów wysłać do API. Połknięty błąd ukrywa awarię przed osobą, która by ją naprawiła. Dwa z tych wierszy już nie przechodzą: od grudnia 2026 `typescript/no-non-null-assertion` odrzuca pierwszy, a `code-style/errors-as-results` każde `try`, także puste. Pozostałe trzy nadal zależą od przeglądu; nasz kod aplikacji nie ma dziś własnych schematów bez sprawdzenia.
+Każdy wiersz, który przeszedł, sprawia, że brakująca albo zniekształcona wartość prowadzi do błędnego działania bez żadnego komunikatu o błędzie. Asercja non-null mówi, że wartość istnieje. Strażnik typu mówi, że obiekt jest typu `Licence`, choć sprawdził tylko, że jest obiektem. Własny schemat przyjmuje cokolwiek i nadaje temu typ `Licence`. Pusty ciąg jako wartość zastępcza zamienia „brak licencji” w klucz licencyjny, który jest pustym ciągiem i który następna funkcja może bez oporów wysłać do API. Połknięty błąd ukrywa awarię przed osobą, która by ją naprawiła. Dwa z tych wierszy już nie przechodzą: od grudnia 2026 `typescript/no-non-null-assertion` odrzuca pierwszy, a `eslint-js/no-restricted-syntax` każde `try`, także puste. Pozostałe trzy nadal zależą od przeglądu; nasz kod aplikacji nie ma dziś własnych schematów bez sprawdzenia.
 
 ### Furtka z dobrym powodem to wciąż furtka
 

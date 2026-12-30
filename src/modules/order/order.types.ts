@@ -1,6 +1,7 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import type * as zod from "zod"
 
+import type { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import type { searchZodSchemas } from "~/src/modules/_core/zod/search"
 import type { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
 import type { createCheckout } from "~/src/modules/order/order.checkout"
@@ -35,8 +36,8 @@ export interface Order {
   detail: Awaited<ReturnType<typeof getOrder>>
   filterOptions: Awaited<ReturnType<typeof getOrderFilters>>
   polarDetail: Awaited<ReturnType<typeof getOrderPolar>>
-  polarOrder: Extract<Order["polarDetail"]["polar"], { amounts: unknown }>
-  dispute: Extract<Order["polarDetail"]["disputes"], { disputes: unknown }>["disputes"][number]
+  polarOrder: Extract<Order["polarDetail"]["polar"], { outcome: typeof READ_OUTCOME.READY }>
+  dispute: Extract<Order["polarDetail"]["disputes"], { outcome: typeof READ_OUTCOME.READY }>["disputes"][number]
   currentOrders: Awaited<ReturnType<typeof getCurrentOrders>>
   currentOrder: Order["currentOrders"]["orders"][number]
   salesFunnel: Awaited<ReturnType<typeof getSalesFunnel>>

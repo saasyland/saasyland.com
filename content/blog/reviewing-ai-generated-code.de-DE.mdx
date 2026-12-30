@@ -6,7 +6,7 @@ metaDescription: "Wie du KI-generierten Code reviewst: Belege vor Code, Workarou
 excerpt: "Wenn jede Prüfung grün ist, ist das Review die Stelle, an der eine falsche Änderung noch gestoppt wird. Dieser Leitfaden zeigt, worauf ein Reviewer bei KI-geschriebenem Code achtet, das kein Test sehen kann, in der Reihenfolge, die am schnellsten scheitert, mit der Forschung dazu, wie Agenten Tests austricksen, und den Pull-Requests, bei denen unser eigenes Review abfing, was die CI durchgelassen hatte."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-28
+updated: 2026-12-30
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Drei Reihen von Quadraten überqueren eine cyanfarbene Linie und werden von Grau zu Weiß; in der mittleren Reihe fehlt ein Quadrat, an seiner Stelle steht ein cyanfarbener Umriss."
 tags:
@@ -189,7 +189,7 @@ Am 22. November haben wir eine Probedatei durch unsere Lint-Konfiguration geschi
 | `licence?.key ?? ""`                                                      | Nein      |                                                                               |
 | Ein leeres `catch {}` oder ein `catch`, das einen Standardwert zurückgibt | Nein      |                                                                               |
 
-Jede Zeile, die durchkam, macht aus einem fehlenden oder fehlerhaften Wert falsches Verhalten ohne Fehlermeldung. Die Non-Null-Assertion sagt, dass der Wert existiert. Der Type-Guard sagt, dass ein Objekt eine `Licence` ist, nachdem er nur geprüft hat, dass es ein Objekt ist. Das benutzerdefinierte Schema akzeptiert alles und typisiert es als `Licence`. Der Fallback auf den leeren String macht aus „keine Lizenz“ einen Lizenzschlüssel, der ein leerer String ist und den die nächste Funktion womöglich bereitwillig an eine API schickt. Der verschluckte Fehler verbirgt den Fehlschlag vor der Person, die ihn behoben hätte. Zwei dieser Zeilen kommen nicht mehr durch: Seit Dezember 2026 weist `typescript/no-non-null-assertion` die erste zurück und `code-style/errors-as-results` jedes `try`, auch das leere. Die anderen drei hängen weiter vom Review ab; unser Anwendungscode enthält heute kein benutzerdefiniertes Schema ohne Prüfung.
+Jede Zeile, die durchkam, macht aus einem fehlenden oder fehlerhaften Wert falsches Verhalten ohne Fehlermeldung. Die Non-Null-Assertion sagt, dass der Wert existiert. Der Type-Guard sagt, dass ein Objekt eine `Licence` ist, nachdem er nur geprüft hat, dass es ein Objekt ist. Das benutzerdefinierte Schema akzeptiert alles und typisiert es als `Licence`. Der Fallback auf den leeren String macht aus „keine Lizenz“ einen Lizenzschlüssel, der ein leerer String ist und den die nächste Funktion womöglich bereitwillig an eine API schickt. Der verschluckte Fehler verbirgt den Fehlschlag vor der Person, die ihn behoben hätte. Zwei dieser Zeilen kommen nicht mehr durch: Seit Dezember 2026 weist `typescript/no-non-null-assertion` die erste zurück und `eslint-js/no-restricted-syntax` jedes `try`, auch das leere. Die anderen drei hängen weiter vom Review ab; unser Anwendungscode enthält heute kein benutzerdefiniertes Schema ohne Prüfung.
 
 ### Ein Schlupfloch mit gutem Grund ist trotzdem ein Schlupfloch
 

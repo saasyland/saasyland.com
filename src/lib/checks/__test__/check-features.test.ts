@@ -22,6 +22,7 @@ import {
   removedNames,
   removedNamespaces,
 } from "~/src/lib/checks/check-features"
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { pruneProject } from "~/src/lib/features/prune-references"
 import { runCommand } from "~/src/lib/programs/executables"
 import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
@@ -257,7 +258,7 @@ describe(danglingScripts, () => {
   const targets = { isBinary: (name: string) => name === "cn", isGone: (file: string) => file === CHECK }
 
   it("names each script that runs a deleted file, or runs with bun what is neither a script nor an installed binary", () => {
-    const source = JSON.stringify({
+    const source = jsonFileText({
       scripts: { check: "bun run lint && bun run check:content", "check:content": `bun ${CHECK}`, generate: "bun run --bun cn build" },
     })
 
@@ -338,7 +339,7 @@ const featureRepository = ({ scripts = {}, sources = {} }: { scripts?: object; s
     [CONFIRM_PAGE]: "export const ConfirmPage = () => null\n",
     [GENERATED]: "export const routeTree = {}\n",
     [LANDING_MESSAGES]: "{}\n",
-    [DEPENDENCIES.FILE.PACKAGE_JSON]: JSON.stringify({ scripts }),
+    [DEPENDENCIES.FILE.PACKAGE_JSON]: { scripts },
     [PAGES_FILE]: PAGES_SOURCE,
     ...sources,
   })

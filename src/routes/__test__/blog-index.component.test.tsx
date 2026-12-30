@@ -12,11 +12,12 @@ import { BLOG } from "~/src/modules/_core/constants/blog"
 import { SEO } from "~/src/modules/_core/constants/seo"
 
 import { ARCHIVE, indexedPost } from "~/src/routes/__test__/data/blog-notes"
-import { renderBlog, rowsOf, sectionTitled, structuredData } from "~/src/routes/__test__/fixtures/blog"
+import { renderBlog, rowsOf, sectionTitled } from "~/src/routes/__test__/fixtures/blog"
 
 import { postListNode } from "~/src/lib/blog/blog-seo"
 import { buildTitle } from "~/src/lib/seo/seo"
 import { openPage } from "~/src/lib/testing/lib/page"
+import { structuredData } from "~/src/lib/testing/lib/structured-data"
 
 import messages from "~/messages/en-US/pages.blog.json"
 import frMessages from "~/messages/fr-FR/pages.blog.json"

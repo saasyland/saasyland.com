@@ -2,13 +2,14 @@ import { spawnSync } from "node:child_process"
 import { existsSync, globSync, readFileSync, readdirSync } from "node:fs"
 import { basename, dirname, extname } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
+import type { ESTree } from "vite/rolldown/utils"
 
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
 import type { SyntaxTree } from "~/src/modules/_core/types/syntax-tree"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { analyzeModule } from "~/src/lib/features/module-bindings"
+import { analyzeModule, childNodes } from "~/src/lib/features/module-bindings"
 import { systemExecutable } from "~/src/lib/programs/executables"
 import { importClosure, importSpecifiers, resolveImport, shippedFiles } from "~/src/lib/testing/lib/import-closure"
 
@@ -18,7 +19,7 @@ const CORE_CONSTANTS_FOLDER = "src/modules/_core/constants"
 
 const CORE_CONSTANTS_FILES = globSync(`${CORE_CONSTANTS_FOLDER}/*.ts`)
 
-const CORE_CONSTANTS_MODULES = import.meta.glob<Readonly<Record<string, unknown>>>("../modules/_core/constants/*.ts", { eager: true })
+const CORE_CONSTANTS_MODULES = import.meta.glob<Readonly<Record<string, object>>>("../modules/_core/constants/*.ts", { eager: true })
 
 const CONSTANTS_FILES = globSync(["src/modules/_core/constants/*.ts", "src/**/*.constants.ts"]).filter(
   (file) => !file.includes("/__test__/"),
@@ -99,10 +100,8 @@ const SHIPPED_FILES = shippedFiles(SITE_ENTRIES)
 
 const MODULE_DOUBLES = `${LIB_FOLDER}/testing/mocks/`
 
-const LINT_RULES = `${LIB_FOLDER}/lint/`
-
 const CODE_FILES = [
-  ...LIB_FILES.filter((file) => !file.startsWith(MODULE_DOUBLES) && !file.startsWith(LINT_RULES)),
+  ...LIB_FILES.filter((file) => !file.startsWith(MODULE_DOUBLES)),
   ...globSync(["scripts/*.ts", "src/modules/_core/utils/*.ts"]),
 ]
 
@@ -147,12 +146,15 @@ const TAILWIND_UTILITIES = [
   "w",
 ] as const
 
-const stringsOf = (node: object): string[] => {
-  const own = "value" in node && typeof node.value === "string" ? [node.value] : []
-  const cooked = "cooked" in node && typeof node.cooked === "string" ? [node.cooked] : []
+const textOf = (node: ESTree.Node): string => {
+  if (node.type === "TemplateElement") {
+    return node.value.raw
+  }
 
-  return [...own, ...cooked, ...childNodesOf(node).flatMap((child) => stringsOf(child))]
+  return "value" in node && typeof node.value === "string" ? node.value : ""
 }
+
+const stringsOf = (node: ESTree.Node): string[] => [textOf(node), ...childNodes(node).flatMap(([, child]) => stringsOf(child))]
 
 const isUtility = (token: string): boolean => {
   const utility = token.slice(token.lastIndexOf(":") + 1).replace(/^-/u, "")
@@ -263,9 +265,6 @@ const AUGMENTING_FILES = TRACKED_CODE.filter((file) => CODE_SOURCE.test(file)).f
   )
 })
 
-const childNodesOf = (node: object): object[] =>
-  Object.values(node).flatMap((value: unknown) => [value].flat().filter((item) => item instanceof Object && "type" in item))
-
 interface ExportedValue {
   readonly kind: string
   readonly name: string
@@ -294,9 +293,8 @@ const exportedValuesOf = (file: string): ExportedValue[] =>
 const isCodeExport = ({ kind }: ExportedValue): boolean =>
   kind === "FunctionDeclaration" || kind === "ClassDeclaration" || FUNCTION_NODES.has(kind)
 
-const isComputedNode = (node: object): boolean =>
-  ("type" in node && typeof node.type === "string" && COMPUTED_NODES.has(node.type)) ||
-  childNodesOf(node).some((child) => isComputedNode(child))
+const isComputedNode = (node: ESTree.Node): boolean =>
+  COMPUTED_NODES.has(node.type) || childNodes(node).some(([, child]) => isComputedNode(child))
 
 const writtenConstantsOf = (file: string): string[] => {
   const { bindings, program } = analyzeModule({ file, source: readFileSync(file, "utf8") })
@@ -431,7 +429,7 @@ describe("the source layout", () => {
 })
 
 describe("the place of the constants", () => {
-  it("exports no constant from src/lib, scripts or src/modules/_core/utils, whose files export code; a constant, written or computed, lives in a constants file, except in the lint rules, which the linter loads without the ~/ paths, and in the doubles, which export what the module they stand for exports", () => {
+  it("exports no constant from src/lib, scripts or src/modules/_core/utils, whose files export code; a constant, written or computed, lives in a constants file, except in the doubles, which export what the module they stand for exports", () => {
     expect(
       CODE_FILES.flatMap((file) =>
         exportedValuesOf(file)

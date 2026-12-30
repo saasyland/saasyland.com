@@ -1,3 +1,4 @@
+import type { Query } from "drizzle-orm"
 import { type SqliteRemoteDatabase, drizzle } from "drizzle-orm/sqlite-proxy"
 
 import { D1 } from "~/src/integrations/cloudflare-d1/d1.constants"
@@ -8,15 +9,12 @@ import { databaseId } from "~/src/integrations/cloudflare-workers/workers.config
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import type { Environment } from "~/src/modules/_core/types/environment"
 
-interface Statement {
-  readonly params: readonly unknown[]
-  readonly sql: string
-}
+type Statement = Pick<Query, "params" | "sql">
 
-const withLiterals = ({ params, sql }: Statement): { readonly sql: string } => {
+const queryText = ({ params, sql }: Statement): string => {
   const literals = d1ZodSchemas.literals.parse(params)
 
-  return { sql: String.raw({ raw: sql.split("?") }, ...literals) }
+  return JSON.stringify({ sql: String.raw({ raw: sql.split("?") }, ...literals) })
 }
 
 const batchesOf = (statements: readonly Statement[]) => {
@@ -24,9 +22,9 @@ const batchesOf = (statements: readonly Statement[]) => {
   let bytes = 1
 
   return Map.groupBy(
-    statements.map((statement) => withLiterals(statement)),
-    (statement) => {
-      const size = Buffer.byteLength(JSON.stringify(statement)) + 1
+    statements.map((statement) => queryText(statement)),
+    (query) => {
+      const size = Buffer.byteLength(query) + 1
 
       if (bytes + size > D1.BATCH_MAX_BYTES) {
         batch += 1
@@ -42,11 +40,11 @@ const batchesOf = (statements: readonly Statement[]) => {
 
 export const d1Database = (environment: Environment["name"]): SqliteRemoteDatabase => {
   const execute = async (statements: readonly Statement[]) => {
-    const responses = await Array.fromAsync(batchesOf(statements).values(), async (batch) => {
+    const responses = await Array.fromAsync(batchesOf(statements).values(), async (queries) => {
       const response = await runCf({
         command: ["d1", "raw", databaseId(environment)],
         environment,
-        options: ["--batch", JSON.stringify(batch)],
+        options: ["--batch", `[${queries.join(",")}]`],
         stdout: PROGRAMS.OUTPUT.CAPTURE,
       })
 

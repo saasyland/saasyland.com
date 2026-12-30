@@ -53,7 +53,9 @@ const CoursesPage = (): JSX.Element => {
         emptyDescription={t("table.emptyDescription")}
         id={COURSE_GRID_ID}
         label={t("title")}
-        onReorder={({ offset, row }) => move.mutateAsync({ courseId: row.id, offset })}
+        onReorder={async ({ offset, row }) => {
+          await move.mutateAsync({ courseId: row.id, offset })
+        }}
         query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
         search={t("table.search")}
         selectable
@@ -97,7 +99,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
     return {
       metadata: {
-        title: localize({ text: data.course.title, locale }),
+        title: localize({ locale, text: data.course.title }),
       },
     }
   },
@@ -169,15 +171,15 @@ Nigdy nie wpisuj tablicy ani obiektu z danymi bezpośrednio w `createFileRoute`;
 
 `validateSearch` to `zod.object` zbudowany z `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). To jedyny schemat Zod, który stoi w pliku trasy; schemat, który czyta kilka tras, jest w pliku Zod swojej tabeli albo dostawcy:
 
-| Funkcja                                                | Wartość, gdy parametru brak lub jest błędny | Zastosowanie                       |
-| ------------------------------------------------------ | ------------------------------------------- | ---------------------------------- |
-| `searchParamsZodSchemas.text()`                        | `undefined`                                 | Tokeny, adresy e-mail, kody błędów |
-| `searchParamsZodSchemas.flag()`                        | `undefined`                                 | Wartości logiczne                  |
-| `searchParamsZodSchemas.number({ min })`               | `undefined`                                 | Liczba całkowita                   |
-| `searchParamsZodSchemas.option(options)`               | `undefined`                                 | Jedna wartość z listy, np. pakiet  |
-| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                 | Każdy inny schemat, np. ścieżka    |
-| `searchParamsZodSchemas.tables()`                      | `undefined`                                 | Widoki siatek danych na stronie    |
-| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                  | Zakładka lub widok                 |
+| Funkcja                                                | Wartość, gdy parametru brak lub jest błędny | Zastosowanie                                     |
+| ------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------ |
+| `searchParamsZodSchemas.text()`                        | `undefined`                                 | Tokeny, kody błędów                              |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                                 | Wartości logiczne                                |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                                 | Liczba całkowita                                 |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                                 | Jedna wartość z listy, np. pakiet                |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                 | Każdy inny schemat, np. ścieżka lub adres e-mail |
+| `searchParamsZodSchemas.tables()`                      | `undefined`                                 | Widoki siatek danych na stronie                  |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                  | Zakładka lub widok                               |
 
 Brakujący tekst pozostaje `undefined`, więc wartość domyślna nigdy nie przecieka do URL-a budowanego przez router. Parametr `searchParamsZodSchemas.choice` idzie w parze z `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }`, które usuwa wartość domyślną z URL-a. Strona, na którą inny serwis odsyła odwiedzających, deklaruje też `search: { middlewares: [onlyDeclaredSearch(schema)] }` z własnym schematem, jak robią to `/app` i `/app/license` dla strony płatności Polara: router buduje wtedy jej adres tylko z zadeklarowanych parametrów, a serwer przekierowuje adres z jakimkolwiek innym parametrem na ten sam adres bez niego, zanim odczyta go guard albo strona. Nigdy nie pisz ręcznie sprawdzeń `typeof search["x"] === "string"`; dodaj funkcję pomocniczą, gdy potrzebny jest nowy rodzaj pola. Komponent podrzędny, który potrzebuje parametru, odczytuje go z routera, zamiast dostawać go jako prop. Element jednej trasy odczytuje go po identyfikatorze tej trasy, tak jak `ResetPasswordForm` odczytuje `token` przez `getRouteApi(ROUTES.AUTH.RESET_PASSWORD).useSearch()`. Element, który pokazuje kilka tras, odczytuje go przez `useSearch({ strict: false })`, tak jak `SettingsTabs` odczytuje `tab`, a każda z tych tras albo layout nad nią deklaruje ten parametr. Nigdy nie parsuj `location.search` drugi raz. Strony, które czytają te same parametry, współdzielą jeden schemat w pliku `.zod.ts` modułu, z którego czytają dane, tak jak `/app/license` i część przeglądu dodawana przez funkcję licencji robią to z `licenseZodSchemas.licenseSearch` (`src/modules/license/license.zod.ts`).
 

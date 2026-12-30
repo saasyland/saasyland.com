@@ -28,9 +28,7 @@ const testsOf = ({
   ...suite.suites.flatMap((child) => testsOf({ path: [...path, child.title], suite: child })),
 ]
 
-export const parseBrowserTests = (json: string): E2e["browserTest"][] => {
-  const { errors, suites } = playwrightZodSchemas.listing.parse(JSON.parse(json))
-
+export const browserTestsOf = ({ errors, suites }: Playwright["listing"]): E2e["browserTest"][] => {
   const [error] = errors
 
   if (error) {
@@ -40,7 +38,7 @@ export const parseBrowserTests = (json: string): E2e["browserTest"][] => {
   return suites.flatMap((suite) => testsOf({ path: [], suite }))
 }
 
-export const readBrowserTestList = (): Promise<string> => {
+const printedListing = (): Promise<string> => {
   const { promise, resolve } = Promise.withResolvers<string>()
   const chunks: string[] = []
   const listing = spawn(
@@ -71,6 +69,10 @@ export const readBrowserTestList = (): Promise<string> => {
   return promise
 }
 
-export const listBrowserTests = async (): Promise<E2e["browserTest"][]> => parseBrowserTests(await readBrowserTestList())
+export const listBrowserTests = async (): Promise<E2e["browserTest"][]> => {
+  const listing = playwrightZodSchemas.listing.parse(JSON.parse(await printedListing()))
+
+  return browserTestsOf(listing)
+}
 
 export const testLabel = ({ spec, title }: E2e["flowTest"]): string => `${spec}${PLAYWRIGHT.TITLE_SEPARATOR}${title}`

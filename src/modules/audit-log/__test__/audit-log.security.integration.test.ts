@@ -38,11 +38,11 @@ const LOG_LEVEL = { INFO: "info", WARN: "warn" } as const
 
 type LogLevel = (typeof LOG_LEVEL)[keyof typeof LOG_LEVEL]
 
-const written: { readonly entry: unknown; readonly level: LogLevel }[] = []
+const written: { readonly entry: object; readonly level: LogLevel }[] = []
 
 const writeAt =
   (level: LogLevel) =>
-  (entry: unknown): void => {
+  (entry: object): void => {
     written.push({ entry, level })
   }
 
@@ -56,7 +56,7 @@ const everythingLogged = (): string => JSON.stringify(written)
 
 const writtenAbout = (event: string) => written.filter(({ entry }) => testingZodSchemas.loggedEntry.safeParse(entry).data?.event === event)
 
-const logged = (event: string): readonly unknown[] => writtenAbout(event).map(({ entry }) => entry)
+const logged = (event: string): readonly object[] => writtenAbout(event).map(({ entry }) => entry)
 
 const levels = (event: string): readonly LogLevel[] => writtenAbout(event).map(({ level }) => level)
 

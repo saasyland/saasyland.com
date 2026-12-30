@@ -9,6 +9,7 @@ import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__te
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { Testing } from "~/src/modules/_core/types/testing"
+import { SETTINGS_DATE } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import type { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
@@ -16,7 +17,7 @@ import type { revokeSessionMutation } from "~/src/modules/session/use-cases/revo
 
 import { present } from "~/src/lib/testing/lib/present"
 
-import { SETTINGS_DATE, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"

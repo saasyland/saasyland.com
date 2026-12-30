@@ -1,0 +1,1 @@
+- Fixed: the landing video project resolves `minimatch` to 11.0.31, which is past [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr), a flaw that lets a crafted glob pattern block Node.js for seconds. Only the project's lint tools use the package, and the website was not affected. See [Dependencies](/docs/conventions/dependencies).

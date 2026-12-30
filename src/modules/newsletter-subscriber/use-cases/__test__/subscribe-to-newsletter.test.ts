@@ -24,8 +24,6 @@ import { APP_PREVIEW_DOMAIN, APP_URL } from "~/src/presentation/branding"
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex")
 
-const HEADERS = new Headers()
-
 const SUBSCRIBER = "Ada@Example.com"
 const ADDRESS = "ada@example.com"
 
@@ -41,12 +39,6 @@ const readSubscriber = async () => {
 
 const confirmationTokenOf = (row: Awaited<ReturnType<typeof readSubscriber>>): string =>
   testingZodSchemas.pendingSubscriber.parse(row).confirmationToken
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
 
 describe("subscribeToNewsletter", () => {
   it("stores the address as pending and asks the owner of it to confirm", async () => {

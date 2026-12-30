@@ -46,10 +46,15 @@ export const CUSTOMER_KEPT_OUT = {
   title: "lesson videos › a customer cannot open the course admin or stream a video without a signed path",
 } as const
 
+const DROP_VIDEO = {
+  spec: "course-videos.spec.ts",
+  title: "lesson videos › a recording that an administrator drops on a lesson uploads and waits for the encoder",
+} as const
+
 export const UPLOAD_VIDEO = {
   spec: "course-videos.spec.ts",
   title:
-    "lesson videos › an administrator drops a recording on a lesson, the encoder publishes it, the lesson plays it through a signed path and the video can be deleted",
+    "lesson videos › an administrator chooses a recording for a lesson, the encoder publishes it, the lesson plays it through a signed path and the video can be deleted",
 } as const
 
 const LIBRARY_VIDEO = {
@@ -373,9 +378,9 @@ export const COURSES_ADMIN_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_VIDEOS,
     id: "admin-upload-video",
     outcome:
-      "The admin drops a recording file on a lesson, it uploads in parts and waits for the encoder, and once encoded the lesson editor plays it through a signed playlist whose segments may be cached, while a forged signature is refused",
+      "The admin drops a recording file on a lesson or chooses it, it uploads in parts and waits for the encoder, and once encoded the lesson editor plays it through a signed playlist whose segments may be cached, while a forged signature is refused",
     status: FLOW_STATUS.COVERED,
-    tests: [UPLOAD_VIDEO],
+    tests: [DROP_VIDEO, UPLOAD_VIDEO],
   },
   {
     feature: FLOW_FEATURE.ADMIN_VIDEOS,

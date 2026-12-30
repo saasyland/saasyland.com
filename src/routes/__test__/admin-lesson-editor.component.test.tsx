@@ -15,6 +15,7 @@ import type { Video } from "~/src/modules/video/video.types"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 
+import { chooseLanguage } from "~/src/presentation/components/custom/admin/__test__/fixtures/form-languages"
 import {
   COURSE_PATH,
   EDITED_COURSE,
@@ -26,11 +27,7 @@ import {
   RECORDING,
   editorWithLesson,
 } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/course-editor"
-import {
-  chooseLanguage,
-  fillPolishInPanel,
-  renderAdminCourses,
-} from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/course-pages"
+import { fillPolishInPanel, renderAdminCourses } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/course-pages"
 
 import validations from "~/messages/en-US/course.validations.json"
 import errors from "~/messages/en-US/errors.json"

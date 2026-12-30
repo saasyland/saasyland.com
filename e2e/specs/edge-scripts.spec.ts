@@ -24,8 +24,8 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 
     const ran = await page.evaluate(() => [Reflect.has(globalThis, "__edge"), Reflect.has(globalThis, "__injected")])
 
-    expect(ran).toEqual([true, false])
+    expect(ran).toStrictEqual([true, false])
     await expect.poll(() => cspViolations.length).toBe(1)
-    expect(cspViolations.splice(0)).toEqual([expect.stringContaining("script-src")])
+    expect(cspViolations.splice(0)).toStrictEqual([expect.stringContaining("script-src")])
   })
 }

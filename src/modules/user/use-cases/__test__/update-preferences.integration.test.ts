@@ -1,7 +1,8 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { postJson } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { postJson, sessionCookie } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -20,12 +21,9 @@ const PASSWORD = "PreferencesPassword1!"
 const CHOSEN_TIMEZONE = "Asia/Tokyo"
 const { host: HOST } = new URL(TESTING.APP_URL)
 
-const request = vi.hoisted(() => ({ headers: new Headers() }))
-
-vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  getRequest: () => new Request(TESTING.APP_URL, { headers: request.headers }),
-}))
+const browse = (headers: Headers): void => {
+  vi.mocked(getRequest).mockReturnValue(new Request(TESTING.APP_URL, { headers }))
+}
 
 const signIn = async (): Promise<string> => {
   const context = await auth.$context
@@ -40,13 +38,7 @@ const signIn = async (): Promise<string> => {
   const response = await auth.handler(
     postJson({ body: { email, password: PASSWORD }, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}` }),
   )
-  request.headers = new Headers({
-    cookie: response.headers
-      .getSetCookie()
-      .map((entry) => entry.split(";")[0])
-      .join("; "),
-    host: HOST,
-  })
+  browse(new Headers({ cookie: sessionCookie({ cookieCache: true, response: response.headers }), host: HOST }))
 
   return created.id
 }
@@ -58,7 +50,7 @@ const storedTimezone = async (userId: string) => {
 }
 
 beforeEach(() => {
-  request.headers = new Headers({ host: HOST })
+  browse(new Headers({ host: HOST }))
 })
 
 describe("updatePreferences", () => {
@@ -70,7 +62,7 @@ describe("updatePreferences", () => {
     })
 
     await expect(storedTimezone(userId)).resolves.toBe(CHOSEN_TIMEZONE)
-    await expect(auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true } })).resolves.toMatchObject({
+    await expect(auth.api.getSession({ headers: getRequest().headers, query: { disableCookieCache: true } })).resolves.toMatchObject({
       user: { id: userId, timezone: CHOSEN_TIMEZONE },
     })
   })

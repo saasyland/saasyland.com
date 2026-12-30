@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -27,14 +28,6 @@ const ACCOUNT_ID = "01900000-0000-7000-8000-0000000000a1"
 const OTHER_USER_ID = "01900000-0000-7000-8000-0000000000b2"
 const LINKED_LATER_AT = new Date("2026-11-02T00:00:00Z")
 
-const request = vi.hoisted(() => ({ headers: new Headers() }))
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/app/settings`, { headers: request.headers })),
-}))
-
 const linkedAccount = ({
   overrides = {},
   providerId,
@@ -52,7 +45,9 @@ const linkedAccount = ({
 })
 
 beforeEach(() => {
-  request.headers = new Headers({ referer: `${ORIGIN}/pl-PL/app/settings?tab=security` })
+  vi.mocked(getRequest).mockReturnValue(
+    new Request(`${ORIGIN}/app/settings`, { headers: { referer: `${ORIGIN}/pl-PL/app/settings?tab=security` } }),
+  )
   signInAs()
 })
 

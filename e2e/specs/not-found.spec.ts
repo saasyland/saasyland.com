@@ -87,7 +87,7 @@ for (const path of LITERAL_DOLLAR_PATHS) {
     expect(response.headers()["location"]).toBeUndefined()
     expect(await visit({ page, path })).toBe(HTTP.STATUS.NOT_FOUND)
     await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toBeVisible()
-    expect(new URL(page.url()).pathname).toBe(path)
+    await expect(page).toHaveURL((url) => url.pathname === path)
   })
 }
 
@@ -103,13 +103,13 @@ for (const colorScheme of COLOR_SCHEMES) {
     await page.emulateMedia({ colorScheme })
     await visit({ page, path: `/${MISSING}` })
 
-    expect(await accessibilityViolations(page)).toEqual([])
+    expect(await accessibilityViolations(page)).toStrictEqual([])
   })
 }
 
 test("sends /premium, the pricing page of an earlier site, to the pricing section instead of the not-found page", async ({ page }) => {
   expect(await visit({ page, path: "/premium" })).toBe(HTTP.STATUS.OK)
-  expect(new URL(page.url()).hash).toBe(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`)
+  await expect(page).toHaveURL((url) => url.hash === `#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`)
   await expect(page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`)).toBeVisible()
   await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toHaveCount(0)
 })

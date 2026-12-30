@@ -55,7 +55,7 @@ export const deliveredEmailHtml = async ({
 }): Promise<string> => {
   await expect
     .poll(() => sentEmailId({ recipient, subject }), { intervals: POLL_INTERVALS_MS, timeout: DELIVERY_TIMEOUT_MS })
-    .toEqual(expect.any(String))
+    .toStrictEqual(expect.any(String))
 
   const id = testingZodSchemas.text.parse(await sentEmailId({ recipient, subject }))
   const { data, error } = await withinRateLimit(() => resend.emails.get(id))

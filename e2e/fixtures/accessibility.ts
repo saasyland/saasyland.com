@@ -52,6 +52,6 @@ export const accessibilityViolations = async (page: Page): Promise<string[]> => 
 export const expectAccessibleInEveryColorScheme = async (page: Page): Promise<void> => {
   for (const colorScheme of COLOR_SCHEMES) {
     await page.emulateMedia({ colorScheme })
-    expect(await accessibilityViolations(page), colorScheme).toEqual([])
+    expect(await accessibilityViolations(page), colorScheme).toStrictEqual([])
   }
 }

@@ -9,7 +9,6 @@ import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
-import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { LOCALIZED_TEXT } from "~/src/modules/_core/constants/localized-text"
 import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
@@ -23,6 +22,7 @@ import { present } from "~/src/lib/testing/lib/present"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { chooseLanguage, languagePicker } from "~/src/presentation/components/custom/admin/__test__/fixtures/form-languages"
 import { TextInput } from "~/src/presentation/components/custom/admin/__test__/text-input"
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
 import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
@@ -91,19 +91,6 @@ const renderForm = () => {
   renderAdmin({ ui: <LocalizedForm onSave={onSave} /> })
 
   return { onSave, user: userEvent.setup({ delay: null }) }
-}
-
-const languagePicker = (): HTMLElement => screen.getByRole("button", { name: new RegExp(copy.label, "u") })
-
-const chooseLanguage = async ({
-  locale,
-  user,
-}: {
-  readonly locale: I18n["locale"]
-  readonly user: ReturnType<typeof userEvent.setup>
-}): Promise<void> => {
-  await user.click(languagePicker())
-  await user.click(await screen.findByRole("option", { name: new RegExp(locale, "u") }))
 }
 
 const progress = (complete: number): string =>

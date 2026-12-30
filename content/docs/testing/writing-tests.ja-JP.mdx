@@ -69,13 +69,13 @@ expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE.STATUS.ACTIV
 
 ## 認証フローをテストする
 
-認証のスイートは、`auth.server.ts` の本物の `auth` に対して実行されます。`src/integrations/better-auth/__test__/fixtures/auth.harness.ts` は、訪問者と同じ手順でアカウントを作成します。`signUp`、`verifyEmail`（配信されたメール内のトークンをたどり、それによって開始されたセッションを返します）、`signIn`、`signUpAndVerify` です。`browserHeaders()` はリクエストごとに専用の `CF-Connecting-IP` を付けるため、あるテストが別のテストの許容回数を使い切ることなく、本番環境と同じように Better Auth のレート制限が適用されます。Better Auth がバックグラウンドで送信するメールを読む前に、`flushWaitUntil()` を await してください。
+認証のスイートは、`auth.server.ts` の本物の `auth` に対して実行されます。`src/integrations/better-auth/__test__/fixtures/auth.harness.ts` は、訪問者と同じ手順でアカウントを作成します。`signUp`、`verifyEmail`（配信されたメール内のトークンをたどり、それによって開始されたセッションを返します）、`signIn`、`signUpAndVerify` です。`browserHeaders()` はリクエストごとに専用の `CF-Connecting-IP` を付けるため、あるテストが別のテストの許容回数を使い切ることなく、本番環境と同じように Better Auth のレート制限が適用されます。Better Auth がバックグラウンドで送信するメールを読む前に、`flushWaitUntil()` を await してください。`signedInAdmin()` はアカウントを登録して管理者にし、そのリクエストヘッダーと Cookie を付けて返します。
 
 ## コンポーネントをテストする
 
-コンポーネントのテストは、`messages/en-US` の実際のメッセージを使ってレンダリングし、ミューテーションオプションを提供するユースケースのモジュールをモックして、Testing Library と `userEvent` で UI を操作します。処理中の状態をテストするには、`Promise.withResolvers()` でモックしたリクエストを保留したままにして処理中の UI をアサートし、その後 `act` 内で解決してアイドル状態の UI をアサートします。時間をおいて変化するコンポーネントは、実際の時間を待つのではなく、`src/lib/testing/lib/clock.ts` の `controlTimers()` でテストします。これはそのテストの間だけタイマーを模擬のものに置き換え、タイマーを進める `userEvent` を返します。時計は `passTime(ms)` で `act` の中で進めます。フィールドへの入力には `src/lib/testing/lib/fill.ts` の `fill` を使います。ルートのテストの `QueryClient` はローダーが取得したデータを新鮮な状態に保つ（`staleTime: Infinity`）ため、マシンのレンダリング速度によってクエリの実行回数が変わることはありません。完全な例は `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` です。ルートのテストは `src/lib/testing/render/page.tsx` の `renderPage` で実際のルートツリー上のページを開き、そのローダーと head は `node` テストで `src/lib/testing/lib/page.ts` の `openPage` を使って検証します。`src/routes/__test__/marketing-routes.component.test.tsx` と `public-pages.test.tsx` がその両側の例です。
+コンポーネントのテストは、`messages/en-US` の実際のメッセージを使ってレンダリングし、ミューテーションオプションを提供するユースケースのモジュールをモックして、Testing Library と `userEvent` で UI を操作します。処理中の状態をテストするには、`Promise.withResolvers()` でモックしたリクエストを保留したままにして処理中の UI をアサートし、その後 `act` 内で解決してアイドル状態の UI をアサートします。時間をおいて変化するコンポーネントは、実際の時間を待つのではなく、`src/lib/testing/lib/clock.ts` の `controlTimers()` でテストします。これはそのテストの間だけタイマーを模擬のものに置き換え、タイマーを進める `userEvent` を返します。時計は `passTime(ms)` で `act` の中で進めます。フィールドへの入力には `src/lib/testing/lib/fill.ts` の `fill` を使います。ルートのテストの `QueryClient` はローダーが取得したデータを新鮮な状態に保つ（`staleTime: Infinity`）ため、マシンのレンダリング速度によってクエリの実行回数が変わることはありません。完全な例は `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` です。ルートのテストは `src/lib/testing/render/page.tsx` の `renderPage` で実際のルートツリー上のページを開き、そのローダーと head は `node` テストで `src/lib/testing/lib/page.ts` の `openPage` を使って検証します。`src/routes/__test__/marketing-routes.component.test.tsx` と `public-pages.test.tsx` がその両側の例です。`vi.mock(import("…"), { spy: true })` はモジュールをそのまま残し、テストがその関数の応答を決めたり、呼び出しを確かめたりできるようにします。更新し続けなければならないモジュールの写しは要りません。`src/lib/testing/lib/session-request.ts` の `sessionRequest` はセッションのリクエストで、テストは `mockResolvedValue` で応答を決めます。
 
-## 負荷の高いマシンでのテスト
+## 負荷の高いマシンでのテスト [#busy-machine]
 
 Vitest のタイムアウトと `waitFor`・`findBy*` の 1 秒の猶予は実時間で数えるため、振る舞いに必要のない処理をするテストやタイマーを待つテストは、何も壊れていなくても負荷の高いマシンで失敗します。既定のタイムアウトはそのままにし、遅いテストは処理を減らすように直します。
 
@@ -84,7 +84,7 @@ Vitest のタイムアウトと `waitFor`・`findBy*` の 1 秒の猶予は実�
 - **コンポーネントを読み込み直さず、モジュールを一度だけ置き換えます。** `affiliate-referral.component.test.tsx` は `AFFONSO.PROGRAM` を一度だけモックし、各テストで値を設定します。`vi.resetModules()` のあとにコンポーネントを読み込み直すと、そのインポートグラフ全体がテストの中で評価し直されます。
 - **すべてのテストが読むフィクスチャはファイルごとに一度だけ作ります。** `getTestMessages` のメッセージがその例です。
 - **キー入力そのものを確かめるのでなければ、フォームには `user.paste` で入力します。** `src/lib/testing/lib/fill.ts` の `fill` はフィールドをクリックして貼り付けます。`user.type` は 1 文字ごとにフォームの検証と描画を実行します。
-- **デバウンスやポーリングを待つテストは、待つ代わりに時計を進めます。** `src/lib/testing/lib/clock.ts` の `controlTimers()` はそのテストの間だけタイマーを模擬のものに置き換え、タイマーは実時間に合わせて進み続けます。`passTime(ms)` はコンポーネント自身の定数の分だけ `act` の中で時計を進めます。`DataGrid` の検索のテストは `TABLE.TYPING_DELAY_MS`、ライセンスのページのテストは `LICENSE.POLL_MS.KEY` の分だけ進めます。実際の遅延を待つテストはその時間を何もせずに過ごし、負荷の高いマシンではその時間がさらに延びます。
+- **デバウンスやポーリングを待つテストは、待つ代わりに時計を進めます。** `src/lib/testing/lib/clock.ts` の `controlTimers()` はそのテストの間だけタイマーを模擬のものに置き換え、タイマーは実時間に合わせて進み続けます。`passTime(ms)` はコンポーネント自身の定数の分だけ `act` の中で時計を進めます。`DataGrid` の検索のテストは `TABLE.TYPING_DELAY_MS`、ライセンスのページのテストは `LICENSE.POLL_MS.KEY` の分だけ進めます。実際の遅延を待つテストはその時間を何もせずに過ごし、負荷の高いマシンではその時間がさらに延びます。正確な時点を確かめるテストは `vi.useFakeTimers()` を使います。その時計は、テストが進めるまで止まっています。日付だけが必要なテストは、タイマーを本物のまま残す `vi.setSystemTime` を使います。
 - **テストは操作の最後の段階を待ち、残りはそのあとで確かめます。** 別のページを開いてからメッセージを表示する操作は、メッセージが出た時点で終わります。`app-layout.component.test.tsx` はサインアウトのあとにそのメッセージを待ちます。新しいアドレスを待つテストは、負荷の高いマシンではメッセージを早く読みすぎます。
 - **長い選択肢のリストは安く再描画できるようにします。** タイムゾーンのコンボボックス `timezone-combobox.tsx` は選択肢をメモ化した `items` として `ComboboxList` に渡すので、フォームが再描画されても React Aria はそれを再利用します。
 
@@ -109,17 +109,20 @@ bun run test:e2e:ui
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `executeQuery`, `executeMutation`                          | `lib/query.ts`                                                                  | クエリやミューテーションのオプションを新しい `QueryClient` で実行する  |
 | `signInAs`, `signOut`, `visitAs`                           | `lib/session.ts`                                                                | テストのセッションを設定する                                           |
+| `sessionRequest`                                           | `lib/session-request.ts`                                                        | ページが送るセッションのリクエストに応答する                           |
 | `openPage`, `createPage`, `leafMatch`                      | `lib/page.ts`                                                                   | 本物のルートツリーのルートを描画せずに読み込む                         |
 | `renderPage`                                               | `render/page.tsx`                                                               | そのルートを描画する                                                   |
 | `renderWithRouter`                                         | `render/render.tsx`                                                             | ルーターと `QueryClient` を付けてコンポーネントを描画する              |
 | `TestMessages`                                             | `render/test-messages.tsx`                                                      | コンポーネントに文言を与える                                           |
 | `controlTimers`, `passTime`                                | `lib/clock.ts`                                                                  | 時計を進める                                                           |
 | `fill`                                                     | `lib/fill.ts`                                                                   | 貼り付けでフィールドに入力する                                         |
+| `fileInput`                                                | `lib/file-input.ts`                                                             | ファイルを受け取るフィールドを見つける                                 |
 | `present`                                                  | `lib/present.ts`                                                                | 必要な値がないときにテストを失敗させる                                 |
 | `insertEach`                                               | `lib/d1.ts`                                                                     | D1 のパラメーター数の上限内で、シードの行を 1 行 1 文で挿入する        |
 | `flushWaitUntil`                                           | `mocks/cloudflare.ts`                                                           | リクエストがバックグラウンドに残した処理を待つ                         |
 | `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | jsdom では測れないものを通知する                                       |
 | `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | メディアクエリ、アイドルコールバック、アニメーションフレームを操作する |
+| `prefersReducedMotion`                                     | `lib/match-media.ts`                                                            | 訪問者が視差効果を減らす設定にしているかどうかを決める                 |
 | `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | 待機状態のマークアップを読み取る                                       |
 | `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | グリッドの表示、最近使ったコマンド、KV の値をオブジェクトから保存する  |
 
@@ -133,6 +136,7 @@ bun run test:e2e:ui
 | `waitForHydration`                         | `fixtures/hydration.ts`                                      | React が要素をハイドレートするまで待つ                                                               |
 | `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | 待機状態を確認するためにリクエストを保留する                                                         |
 | `openDevice`                               | `fixtures/devices.ts`                                        | 2 台目のデバイスを開く                                                                               |
+| `slowDownCpu`, `exposedRoles`              | `fixtures/chromium.ts`                                       | プロセッサーを遅くする、または支援技術から見える要素を一覧にする（Chromium のみ）                    |
 | `boxOf`                                    | `fixtures/box.ts`                                            | 要素の位置を測る                                                                                     |
 | `pageRecord`                               | `fixtures/page-record.ts`                                    | スクリプトがページに記録した値を読み取る                                                             |
 

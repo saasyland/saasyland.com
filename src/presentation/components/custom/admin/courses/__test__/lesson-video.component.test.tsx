@@ -18,6 +18,7 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
 
+import { fileInput } from "~/src/lib/testing/lib/file-input"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { EDITED_LESSON, PLAYBACK, RECORDING } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/course-editor"
@@ -25,7 +26,6 @@ import {
   QUEUED_UPLOAD,
   recording,
   renderLessonVideo,
-  videoFileInput,
 } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/lesson-video"
 
 import validations from "~/messages/en-US/course.validations.json"
@@ -76,13 +76,13 @@ describe("lesson video without a video", () => {
       screen.getByText("M4V, MKV, MOV, MP4, or WebM up to 10 GB. Large files upload in parts and pick up where they stopped."),
     ).toBeVisible()
 
-    await user.upload(videoFileInput(), new File(["%PDF"], "notes.pdf"))
+    await user.upload(fileInput(), new File(["%PDF"], "notes.pdf"))
 
     expect(screen.getByText(UNSUPPORTED_TYPE)).toBeVisible()
     expect(start).not.toHaveBeenCalled()
 
     const file = recording()
-    await user.upload(videoFileInput(), file)
+    await user.upload(fileInput(), file)
 
     expect(screen.queryByText(UNSUPPORTED_TYPE)).toBeNull()
     expect(start).toHaveBeenCalledWith(file)
@@ -200,7 +200,7 @@ describe("lesson with a video", () => {
     const { user } = await renderLessonVideo({ video: RECORDING })
 
     const file = recording()
-    await user.upload(videoFileInput(), file)
+    await user.upload(fileInput(), file)
 
     expect(start).toHaveBeenCalledWith(file)
   })
@@ -211,7 +211,7 @@ describe("lesson with a video", () => {
   ])("starts nothing when the file dialog of $opener closes without a file", async ({ video }) => {
     await renderLessonVideo({ video })
 
-    fireEvent.change(videoFileInput(), { target: { files: [] } })
+    fireEvent.change(fileInput(), { target: { files: [] } })
 
     expect(start).not.toHaveBeenCalled()
   })

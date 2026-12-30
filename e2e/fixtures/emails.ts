@@ -60,7 +60,7 @@ export const expectNoEmail = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<void> => {
-  expect(await getSentEmails({ recipient, request })).toEqual([])
+  expect(await getSentEmails({ recipient, request })).toStrictEqual([])
 }
 
 const JSON_WEB_TOKEN = /^[\w-]+\.[\w-]+\.[\w-]+$/u
@@ -112,7 +112,7 @@ export const latestEmail = async ({
   const email = emails.at(-1)
   assert.ok(email, `No ${purpose} email was sent to ${recipient}`)
 
-  expect(email.to).toEqual([recipient])
+  expect(email.to).toStrictEqual([recipient])
 
   return email
 }

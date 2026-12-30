@@ -15,6 +15,7 @@ import { savePostDraftMutation } from "~/src/lib/blog/post-editor"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 
+import { chooseLanguage } from "~/src/presentation/components/custom/admin/__test__/fixtures/form-languages"
 import {
   POST_HEAD,
   POST_SLUG,
@@ -151,8 +152,7 @@ describe("the post editor", () => {
   it("describes each field of another language with its locale and the English text, and only with its locale where English has none", async () => {
     const { user } = await renderPostEditor()
 
-    await user.click(screen.getByRole("button", { name: new RegExp(formLanguages.label, "u") }))
-    await user.click(await screen.findByRole("option", { name: /de-DE/u }))
+    await chooseLanguage({ locale: I18N.SUPPORTED_LOCALE.DE_DE, user })
 
     const english = formattedText({ message: formLanguages.source, values: { language: locales[I18N.SUPPORTED_LOCALE.EN_US] } })
 

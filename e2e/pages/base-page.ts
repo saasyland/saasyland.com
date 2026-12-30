@@ -1,4 +1,4 @@
-import type { BrowserContext, Page, Response, Route } from "@playwright/test"
+import type { Page, Response, Route } from "@playwright/test"
 import type { RegisteredRouter } from "@tanstack/react-router"
 
 import { PRELOAD } from "~/src/modules/_core/constants/preload"
@@ -74,14 +74,13 @@ export const watchPreloads = async (page: Page) => {
   })
 
   return {
-    count: () => preloads.evaluate(({ length }) => length),
-
     finished: () =>
       preloads.evaluate(async (started) => {
         await Promise.all(started)
       }),
 
     pagesSinceOpen: () => pageRecord({ key: ROUTER_RECORD.PRELOADED_PAGES, page, schema: e2eZodSchemas.texts }),
+    started: () => preloads.evaluate(({ length }) => length),
   }
 }
 
@@ -183,18 +182,4 @@ export class BasePage {
       { timeout: APP_READY_TIMEOUT_MS },
     )
   }
-}
-
-export const openInNewTab = async ({
-  context,
-  path,
-}: {
-  readonly context: BrowserContext
-  readonly path: string
-}): Promise<{ response: Response | null; tab: Page }> => {
-  const tab = await context.newPage()
-  const response = await tab.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(tab).waitForAppReady()
-
-  return { response, tab }
 }

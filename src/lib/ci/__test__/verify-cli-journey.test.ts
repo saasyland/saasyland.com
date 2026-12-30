@@ -18,11 +18,7 @@ import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib
 
 import { CLI_JOURNEY_COMMANDS, CLI_TEST_LICENSE_KEY_SECRET } from "~/e2e/deployed/cli-journey"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
-})
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const LICENSE_KEY = "SL-TEST-0000"
 const RELEASE = "0.1.0-beta.6"

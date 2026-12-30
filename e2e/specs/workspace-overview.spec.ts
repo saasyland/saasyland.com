@@ -126,7 +126,7 @@ test.describe("workspace overview", () => {
     const printed = await learning.getByText(/\s· opened /u).innerText()
 
     expect(html, `the server printed "${printed}"`).toContain(printed)
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 
   test("the licence page hides the key until asked and lists the machines in a table", async ({ appPage, origin, page, request }) => {
@@ -149,7 +149,7 @@ test.describe("workspace overview", () => {
       await page.setViewportSize(SMALL_PHONE_VIEWPORT)
       for (const pathname of [ROUTES.APP.INDEX, ROUTES.APP.LICENSE]) {
         await appPage.open(localizePathname({ locale, pathname }))
-        expect(await sidewaysOverflow(page)).toEqual([])
+        expect(await sidewaysOverflow(page)).toStrictEqual([])
       }
     })
   }

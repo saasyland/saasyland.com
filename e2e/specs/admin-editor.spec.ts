@@ -37,7 +37,7 @@ test("an editor turns on two-factor authentication before the console opens, wor
   await page.getByRole("searchbox", { name: ordersMessages.filters.search }).fill(marker)
   const ordersRead = await read
 
-  const editor = await openSignedInDevice({ browser, email })
+  await using editor = await openSignedInDevice({ browser, email })
 
   await test.step("the console opens for the editor only after two-factor authentication", async () => {
     await confirmAfterSignIn({ authPage: editor.authPage, email, page: editor.page, request })
@@ -90,5 +90,4 @@ test("an editor turns on two-factor authentication before the console opens, wor
 
   const refused = await editor.context.request.get(ordersRead.url(), { headers: { ...headersWithoutCookies(ordersRead), origin } })
   expect(await serverErrorCode(refused)).toBe(ERROR_CODES.FORBIDDEN)
-  await editor.context.close()
 })

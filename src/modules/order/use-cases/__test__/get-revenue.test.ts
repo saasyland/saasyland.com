@@ -57,7 +57,7 @@ const valueOn = ({
 }): number | undefined => points.find((point) => point.start === start)?.value
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await db.delete(order)
   await insertEach({ rows: ORDERS, table: order })
   signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })

@@ -1,6 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -13,31 +12,29 @@ import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibi
 import { ADMIN_HOME, expect, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import type { AuthPage } from "~/e2e/pages/auth-page"
-import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
+const ANY_TEXT = /\S/u
 const APP_HOME = /\/app\/?$/u
 
 const PREFERENCES = [
-  { expected: THEME.NAME.DARK, stored: THEME.NAME.DARK, system: THEME.NAME.LIGHT },
-  { expected: THEME.NAME.LIGHT, stored: THEME.NAME.LIGHT, system: THEME.NAME.DARK },
-  { expected: THEME.NAME.DARK, stored: THEME.NAME.SYSTEM, system: THEME.NAME.DARK },
-  { expected: THEME.NAME.DARK, stored: null, system: THEME.NAME.DARK },
+  { expected: THEME.NAME.DARK, name: THEME.NAME.DARK, stored: [THEME.NAME.DARK], system: THEME.NAME.LIGHT },
+  { expected: THEME.NAME.LIGHT, name: THEME.NAME.LIGHT, stored: [THEME.NAME.LIGHT], system: THEME.NAME.DARK },
+  { expected: THEME.NAME.DARK, name: THEME.NAME.SYSTEM, stored: [THEME.NAME.SYSTEM], system: THEME.NAME.DARK },
+  { expected: THEME.NAME.DARK, name: "default", stored: [], system: THEME.NAME.DARK },
 ] as const
 
 const appNavigation = (page: Page): Locator => page.getByRole("navigation", { exact: true, name: "App navigation" })
 
 for (const preference of PREFERENCES) {
-  test(`workspace applies ${preference.stored ?? "default"} theme before hydration with ${preference.system} system preference`, async ({
+  test(`workspace applies ${preference.name} theme before hydration with ${preference.system} system preference`, async ({
     origin,
     page,
   }) => {
     await page.emulateMedia({ colorScheme: preference.system })
-    if (typeof preference.stored === "string") {
-      await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: preference.stored }])
-    }
-
+    await page.context().addCookies(preference.stored.map((value) => ({ name: THEME.COOKIE_NAME, url: origin, value })))
     await page.addInitScript(() => {
       const observer = new MutationObserver(() => {
         const body = document.querySelector("body")
@@ -98,7 +95,7 @@ test("admin can sign in and load the permitted workspace", async ({ appPage, aut
 
   await appNavigation(page).getByRole("link", { exact: true, name: "Admin console" }).click()
   await expect(page).toHaveURL(ADMIN_HOME)
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 test("customer can sign in and load the permitted workspace", async ({ authPage, context, page }, testInfo) => {
@@ -136,7 +133,8 @@ test("customer can sign in and load the permitted workspace", async ({ authPage,
   })
 
   await test.step("open the settings of the Polish workspace", async () => {
-    const { tab } = await openInNewTab({ context, path: "/pl-PL/app" })
+    await using tab = await context.newPage()
+    await new BasePage(tab).open("/pl-PL/app")
     const polishNavigation = tab.getByRole("navigation", { exact: true, name: "Nawigacja aplikacji" })
     await expect(tab.getByRole("heading").first()).toBeVisible()
     await expectCurrent({ name: "Przegląd", navigation: polishNavigation })
@@ -145,34 +143,29 @@ test("customer can sign in and load the permitted workspace", async ({ authPage,
     await expectCurrent({ name: "Ustawienia", navigation: polishNavigation })
     await expect(tab.getByRole("heading", { exact: true, level: 1, name: "Ustawienia" })).toBeVisible()
     await tab.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-polish.png") })
-    await tab.close()
   })
 
   await test.step("the admin console sends the customer back to the workspace", async () => {
-    const { tab } = await openInNewTab({ context, path: ROUTES.ADMIN.INDEX })
+    await using tab = await context.newPage()
+    await new BasePage(tab).open(ROUTES.ADMIN.INDEX)
     await expect(tab).toHaveURL(APP_HOME)
-    await tab.close()
   })
 
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 for (const account of TEST_ACCOUNTS) {
-  for (const { heading, path } of workspacePages(account.role)) {
+  for (const { heading = ANY_TEXT, path } of workspacePages(account.role)) {
     test(`${account.role} opens ${path} without an error`, async ({ appPage, context, origin, page }) => {
       const errors: string[] = []
       context.on("weberror", (webError) => errors.push(webError.error().message))
       await signInThroughTheApi({ email: account.email, origin, request: page.request })
 
       await appPage.open(path)
-      await expect(page.getByRole("heading").first()).toBeVisible()
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
       await expect(page.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
       await expect(page.getByText("Page not found", { exact: true })).toHaveCount(0)
-      if (heading) {
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
-      }
-
-      expect(errors).toEqual([])
+      expect(errors).toStrictEqual([])
     })
   }
 }
@@ -184,13 +177,12 @@ for (const account of TEST_ACCOUNTS) {
     landingPage,
     page,
   }) => {
-    const workspace = account.role === AUTH.ROLE.ADMIN ? ROUTES.ADMIN.SETTINGS : ROUTES.APP.SETTINGS.INDEX
     await authPage.signIn(account.email)
     await appPage.waitForAppReady()
 
     for (const locale of [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.PL_PL]) {
       const home = localizePathname({ locale, pathname: ROUTES.HOME })
-      const response = await appPage.open(localizePathname({ locale, pathname: workspace }))
+      const response = await appPage.open(localizePathname({ locale, pathname: account.settings }))
       expect(response?.ok()).toBe(true)
       const wordmark = page.getByRole("link", { exact: true, name: APP_NAME })
       await expect(wordmark).toHaveAttribute("href", home)
@@ -212,7 +204,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
   await test.step("sign in on a phone, with the sidebar closed, in the light and the dark theme", async () => {
     await signInToWorkspace({ authPage, email: TEST_CUSTOMER.email, home: APP_HOME, page })
     await expect(page.getByRole("heading", { exact: true, name: "Overview" })).toBeVisible()
-    await expect(sidebar).not.toBeVisible()
+    await expect(sidebar).toBeHidden()
     await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-overview-mobile.png") })
     await page.emulateMedia({ colorScheme: THEME.NAME.DARK })
     await expect(page.locator("html")).toHaveClass(/dark/u)
@@ -226,7 +218,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
     await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-sidebar-mobile.png") })
     await sidebar.getByRole("link", { exact: true, name: "Settings" }).click()
     await expect(page).toHaveURL(/\/app\/settings$/u)
-    await expect(sidebar).not.toBeVisible()
+    await expect(sidebar).toBeHidden()
     await expect(page.getByRole("heading", { exact: true, level: 1, name: "Settings" })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-mobile.png") })
@@ -236,7 +228,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
     await trigger.click()
     await expect(sidebar).toBeVisible()
     await page.keyboard.press("Escape")
-    await expect(sidebar).not.toBeVisible()
+    await expect(sidebar).toBeHidden()
     await expect(trigger).toBeFocused()
   })
 
@@ -254,7 +246,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
     }
   })
 
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 for (const account of TEST_ACCOUNTS) {

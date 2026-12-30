@@ -1,10 +1,12 @@
-import { act, render, screen, within } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 
 import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx/mdx-headings"
 
@@ -60,7 +62,7 @@ describe("the headings of an MDX page", () => {
   })
 
   it("copies the address of the heading as its link leads there, and says so until the confirmation ends", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     const writeText = vi.fn<() => Promise<void>>(() => Promise.resolve())
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
     renderHeadings()
@@ -72,9 +74,7 @@ describe("the headings of an MDX page", () => {
     await expect(screen.findByRole("link", { name: fumadocsMessages.copy.linkCopied })).resolves.toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^Install the kit$/u)
 
-    act(() => {
-      vi.advanceTimersByTime(CONFIRMATION_MS)
-    })
+    await passTime(CONFIRMATION_MS)
 
     expect(screen.getByRole("link", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
   })

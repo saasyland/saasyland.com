@@ -35,7 +35,7 @@ export interface E2e {
   cliRunner: (args: readonly string[]) => E2e["cliRun"]
   createdUser: Pick<User["select"], "email" | "id">
   demoSeed: (now: number) => Promise<string>
-  device: {
+  device: AsyncDisposable & {
     readonly authPage: AuthPage
     readonly context: BrowserContext
     readonly page: Page

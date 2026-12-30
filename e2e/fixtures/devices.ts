@@ -19,7 +19,12 @@ export const openDevice = async ({ browser, contextOptions = {} }: E2e["newDevic
   await context.addInitScript(recordRouter, ROUTER_RECORD)
   const page = await context.newPage()
 
-  return { authPage: new AuthPage(page), context, page }
+  return {
+    [Symbol.asyncDispose]: () => context.close(),
+    authPage: new AuthPage(page),
+    context,
+    page,
+  }
 }
 
 export const openSignedInDevice = async ({

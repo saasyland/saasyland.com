@@ -30,7 +30,7 @@ export const expectPurchaseConfirmation = async ({
   const email = emails.find((sent) => isPurchaseConfirmation(sent))
   assert.ok(email, `No purchase confirmation was sent to ${recipient}`)
 
-  expect(email.to).toEqual([recipient])
+  expect(email.to).toStrictEqual([recipient])
 
   return `${email.subject}\n${email.html}`
 }

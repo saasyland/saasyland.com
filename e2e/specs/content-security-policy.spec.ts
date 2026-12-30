@@ -37,8 +37,10 @@ test.describe("content security policy", () => {
       expect(policyNonce(second.headers()[POLICY_HEADER])).not.toBe(nonce)
       expect(
         Array.from(html.matchAll(SCRIPT_TAG), ([tag]) => tag).filter((tag) => !DATA_BLOCK.test(tag) && !tag.includes(` nonce="${nonce}"`)),
-      ).toEqual([])
-      expect(Array.from(html.matchAll(MODULE_PRELOAD), ([tag]) => tag).filter((tag) => !tag.includes(` nonce="${nonce}"`))).toEqual([])
+      ).toStrictEqual([])
+      expect(Array.from(html.matchAll(MODULE_PRELOAD), ([tag]) => tag).filter((tag) => !tag.includes(` nonce="${nonce}"`))).toStrictEqual(
+        [],
+      )
       expect(ROUTER_NONCE.exec(html)?.groups?.["nonce"]).toBe(nonce)
       expect(html).not.toContain('http-equiv="Content-Security-Policy"')
       expect(first.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.REVALIDATE)

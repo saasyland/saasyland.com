@@ -28,7 +28,7 @@ bun run test:coverage
 
 `src/lib/testing/` には共通の配線がまとめられています。それ以外はすべて、所有するコードと同じ場所に置かれます。
 
-- `setup.ts` は jest-dom のマッチャーを登録し、各テストの前に KV、R2 バケット、レート制限のカウンター、プロバイダーのテストダブルを空にし、`createServerFn` をサーバー関数をプロセス内で実行する版に置き換えます。jsdom にないブラウザー API である `IntersectionObserver` と `ResizeObserver` は、テストが `reportIntersection` や `reportSizes` で通知するまで何も通知しないテストダブルとしてすべてのテストに用意し、各テストのあとに Cookie を消去します。それ以外のテーブルの行は、テストが削除するまで残ります。また `scrollTo` と `matchMedia` もスタブします。`matchMedia` は、テストが `stubMatchMedia` を呼ぶまでどのクエリにも一致しません。
+- `setup.ts` は jest-dom のマッチャーを登録し、各テストの前に KV、R2 バケット、レート制限のカウンター、プロバイダーのテストダブルを空にし、`createServerFn` をサーバー関数をプロセス内で実行する版に置き換えます。jsdom にないブラウザー API である `IntersectionObserver` と `ResizeObserver` は、テストが `reportIntersection` や `reportSizes` で通知するまで何も通知しないテストダブルとしてすべてのテストに用意し、各テストのあとに Cookie を消去します。それ以外のテーブルの行は、テストが削除するまで残ります。また `scrollTo` と `matchMedia` もスタブします。`matchMedia` は、テストが `stubMatchMedia` を呼ぶまでどのクエリにも一致しません。`getRequest` もモックします。テストが `vi.mocked(getRequest).mockReturnValue` で別のリクエストを渡すまで、サイトへのリクエストを返します。`@tanstack/react-start/server-only` は空にするので、どのテストもこの 2 つを改めてモックしません。
 - `setup.ts` は、タイムゾーンなしで書式設定した日付や、値の一部が欠けたメッセージなど、use-intl がエラーをログに出力したテストも失敗させます。翻訳をレンダリングするテストは、`IntlProvider` に、`TranslationsProvider` がアプリに渡すものと同じ `formats={I18N.FORMATS}` と `timeZone={I18N.DEFAULT_TIMEZONE}` を渡します。
 - `vite.config.ts` は Vitest でも `i18nVitePlugins` を実行し、`use-intl` をインライン化するので、テストはアプリと同じコンパイル済みメッセージを整形します。メッセージの文面が必要なテストは、`src/lib/translations/i18n-messages.ts` の `loadLocaleMessages` で読み込みます。この関数はファイルを書かれたとおりに返します。
 - `mocks/cloudflare.ts` は `cloudflare:workers` を置き換えます。D1 はチェックイン済みのすべてのマイグレーションを適用したインメモリの `node:sqlite` データベース、KV はインメモリのマップ、R2 の各バケット（`MEDIA` と `BUNDLES`）は範囲指定とページ単位の一覧に対応したインメモリのストアです。

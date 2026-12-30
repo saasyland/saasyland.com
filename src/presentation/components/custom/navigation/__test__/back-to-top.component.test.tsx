@@ -9,10 +9,8 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
-
 import { intersectionObserver, observersOf, reportIntersection } from "~/src/lib/testing/lib/intersection-observer"
-import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { prefersReducedMotion } from "~/src/lib/testing/lib/match-media"
 import { present } from "~/src/lib/testing/lib/present"
 import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
 
@@ -34,10 +32,6 @@ const JITTER_PX = 10
 
 const browserWindow: Window = globalThis.window
 const scrollToTop = vi.fn<(options: ScrollToOptions) => void>()
-
-const prefersReducedMotion = (matches: boolean) => {
-  stubMatchMedia((query) => matches && query === PAGE_MOTION.REDUCED_QUERY)
-}
 
 const sentinel = (): Element => present(document.querySelector('[aria-hidden="true"]'))
 

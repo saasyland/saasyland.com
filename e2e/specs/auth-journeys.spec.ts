@@ -115,7 +115,7 @@ test.describe("the verify page", () => {
     await authPage.waitForAppReady()
     await expect(page.getByRole("heading", { level: 1, name: "Check your inbox" })).toBeVisible()
 
-    const inbox = await context.newPage()
+    await using inbox = await context.newPage()
     const link = await expectVerificationEmail({ recipient: email, request })
     await inbox.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(inbox).toHaveURL(ROUTES.APP.LICENSE)
@@ -255,26 +255,25 @@ test.describe("signing in again", () => {
       landingPage,
       page,
     }) => {
-      const workspace = account.role === AUTH.ROLE.ADMIN ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
       await page.setViewportSize(DESKTOP_VIEWPORT)
       await authPage.signIn(account.email)
-      await expect(page).toHaveURL(workspace)
+      await expect(page).toHaveURL(account.workspace)
 
       await test.step("on a desktop, the header and the footer lead there instead of to sign-in", async () => {
         await landingPage.goto()
         await appPage.waitForAppReady()
         const header = page.getByRole("navigation", { name: navigationMessages.ariaLabel })
         const accountLink = header.getByRole("link", { exact: true, name: navigationAuthMessages.header.account })
-        await expect(accountLink).toHaveAttribute("href", workspace)
+        await expect(accountLink).toHaveAttribute("href", account.workspace)
         await expect(header.getByRole("link", { exact: true, name: navigationAuthMessages.header.signIn })).toHaveCount(0)
         const footer = page.getByRole("contentinfo")
         await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.account })).toHaveAttribute(
           "href",
-          workspace,
+          account.workspace,
         )
         await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.signIn })).toHaveCount(0)
         await accountLink.click()
-        await expect(page).toHaveURL(workspace)
+        await expect(page).toHaveURL(account.workspace)
         await appPage.waitForAppReady()
       })
 
@@ -285,10 +284,10 @@ test.describe("signing in again", () => {
         await page.getByRole("button", { exact: true, name: polishNavigationMessages.openMenu }).click()
         const menu = page.getByRole("dialog", { exact: true, name: polishNavigationMessages.menu })
         const polishAccount = menu.getByRole("link", { exact: true, name: polishNavigationAuthMessages.header.account })
-        await expect(polishAccount).toHaveAttribute("href", `${POLISH_PREFIX}${workspace}`)
+        await expect(polishAccount).toHaveAttribute("href", `${POLISH_PREFIX}${account.workspace}`)
         await expect(menu.getByRole("link", { exact: true, name: polishNavigationAuthMessages.header.signIn })).toHaveCount(0)
         await polishAccount.click()
-        await expect(page).toHaveURL(`${POLISH_PREFIX}${workspace}`)
+        await expect(page).toHaveURL(`${POLISH_PREFIX}${account.workspace}`)
       })
     })
   }

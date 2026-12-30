@@ -2,6 +2,7 @@ import type { Locator, Page, Request } from "@playwright/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { TEST_ADMIN } from "~/e2e/data/accounts"
@@ -73,7 +74,7 @@ const preloadConsole = async (page: Page): Promise<void> => {
         await page.mouse.move(x, y)
       }
 
-      return preloads.count()
+      return preloads.started()
     })
     .toBeGreaterThan(0)
   await preloads.finished()
@@ -114,13 +115,15 @@ test("an admin opens every console page again without a request, so returning to
   page,
 }) => {
   const sidebar = await openConsole({ appPage, origin, page })
-  const entries = await sidebar.getByRole("link").all()
+  const links = sidebar.getByRole("link")
+  await expect(links).toHaveCount(ADMIN_NAVIGATION.GROUPS.flatMap(({ items }) => items).length)
+  const entries = await links.all()
   await openEach({ appPage, entries, page })
   const requests = serverFunctionRequests(page)
 
   await openEach({ appPage, entries, page })
 
-  expect(requests).toEqual([])
+  expect(requests).toStrictEqual([])
 })
 
 test("hovering a console entry loads its page, so the click opens it while every server function is held", async ({
@@ -153,7 +156,7 @@ test("a pointer that moves on the console loads the code and messages of its pag
   await sidebar.getByRole("link", { exact: true, name: paymentsNavigation.admin.orders }).click()
 
   await expect(page.getByRole("heading", { level: 1, name: adminOrders.title })).toBeVisible()
-  expect(scripts).toEqual([])
+  expect(scripts).toStrictEqual([])
 })
 
 test("an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it", async ({

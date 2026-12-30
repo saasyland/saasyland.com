@@ -70,10 +70,9 @@ test("an administrator orders chapters and lessons by dragging them, a lesson in
     await appPage.waitForAppReady()
     await expect.poll(() => order(page)).toStrictEqual(["Shipping", "Deploy", "Monitor", "Basics", "Install"])
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     await visitor.goto(`/courses/${courseSlug}/install`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const neighbours = visitor.getByRole("navigation", { name: "Previous and next lessons" })
     await expect(neighbours.getByRole("link", { name: /Monitor/u })).toBeVisible()
-    await visitor.close()
   })
 })

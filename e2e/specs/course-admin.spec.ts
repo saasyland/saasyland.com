@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import assert from "node:assert/strict"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -91,13 +92,12 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   })
 
   await test.step("a visitor watches the lesson", async () => {
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     const playlist = visitor.waitForResponse(`**/${TEST_VIDEO.id}/master.m3u8`)
     await visitor.goto(`/courses/${courseSlug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByRole("heading", { level: 1, name: "A first look" })).toBeVisible()
     const playlistResponse = await playlist
     expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
-    await visitor.close()
   })
 
   const row = await findCourse({ appPage, page, slug: courseSlug })
@@ -106,10 +106,9 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   await test.step("open the public page from the course's row", async () => {
     const opened = page.waitForEvent("popup")
     await chooseRowAction({ item: coursesMessages.actions.view, menu, row })
-    const publicPage = await opened
+    await using publicPage = await opened
     await expect(publicPage).toHaveURL(new RegExp(`/courses/${courseSlug}$`, "u"))
     await expect(publicPage.getByRole("heading", { level: 1, name: "Shipping the first release" })).toBeVisible()
-    await publicPage.close()
   })
 
   await test.step("copy the link and open the editor from the course's row", async () => {
@@ -240,13 +239,14 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
       .toStrictEqual([expect.stringContaining("Course docs"), expect.stringContaining("Workbook")])
   })
 
-  const visitor = await browser.newPage()
+  await using visitor = await browser.newPage()
 
   const workbook = await test.step("a visitor downloads the file, with the recording still on its way", async () => {
     await visitor.goto(lessonPath, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
     const download = await visitor.getByRole("region", { name: "Materials" }).getByRole("link", { name: "Workbook" }).getAttribute("href")
-    const response = await visitor.request.get(download ?? "")
+    assert.ok(download)
+    const response = await visitor.request.get(download)
     expect(response.status()).toBe(HTTP.STATUS.OK)
     await expect(visitor.getByRole("link", { name: "Course docs" })).toHaveAttribute("href", "/docs/features/courses")
     await expect(visitor.getByRole("region", { name: "Materials" }).getByRole("link").first()).toHaveAccessibleName("Course docs")
@@ -266,7 +266,6 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const playlistResponse = await playlist
     expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
-    await visitor.close()
   })
 
   await test.step("delete the course, which deletes its file", async () => {
@@ -274,7 +273,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await chooseRowAction({ item: "Delete", menu: "Actions for Materials and recordings", row })
     await page.getByRole("alertdialog", { name: "Delete this course?" }).getByRole("button", { name: "Delete course" }).click()
     await expect(row).toHaveCount(0)
-    const deleted = await page.request.get(workbook ?? "")
+    const deleted = await page.request.get(workbook)
     expect(deleted.status()).toBe(HTTP.STATUS.NOT_FOUND)
   })
 })
@@ -312,12 +311,11 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
   })
 
   await test.step("the server renders the same layout for a page without JavaScript", async () => {
-    const firstPaint = await browser.newPage({ javaScriptEnabled: false, storageState: await page.context().storageState() })
+    await using firstPaint = await browser.newPage({ javaScriptEnabled: false, storageState: await page.context().storageState() })
     await firstPaint.goto(ROUTES.ADMIN.COURSES.INDEX)
     const served = gridOf({ label: coursesMessages.title, page: firstPaint })
     await expect(served.getByRole("columnheader")).toHaveText(arranged)
     await expect(rowsPerPage(served)).toContainText(String(PAGINATION.PAGE_SIZE.MAX))
-    await firstPaint.close()
   })
 
   await test.step("the layout and the search stay after a reload, and a new search then asks the server once", async () => {

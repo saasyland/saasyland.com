@@ -1,7 +1,13 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { browserHeaders, findUser, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import {
+  browserHeaders,
+  findUser,
+  promoteToAdmin,
+  signUpAndVerify,
+  signedInAdmin,
+} from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -34,8 +40,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
   })
 
   it("lets an admin with two-factor authentication through", async () => {
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     const target = await signUpAndVerify()
 
     await auth.api.banUser({ body: { userId: target.userId }, headers: admin.headers })
@@ -61,8 +66,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
   })
 
   it("lets an admin stop impersonating a user who became an editor without two-factor authentication meanwhile", async () => {
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     const editor = await signUpAndVerify()
 
     const { headers: impersonation } = await auth.api.impersonateUser({

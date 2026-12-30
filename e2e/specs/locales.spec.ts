@@ -55,7 +55,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
       }
     })
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 
   test(`${locale}: localized docs and blog retain their language after navigation`, async ({ appPage, page }) => {
@@ -86,7 +86,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
       await expect(page.locator('head link[rel="alternate"][hreflang]')).toHaveCount(I18N.SUPPORTED_LOCALES.length + 1)
     })
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 }
 

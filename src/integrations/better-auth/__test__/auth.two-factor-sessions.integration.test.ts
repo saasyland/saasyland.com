@@ -8,10 +8,10 @@ import {
   browserHeaders,
   findUser,
   postJson,
-  promoteToAdmin,
   sessionCookie,
   signIn,
   signUpAndVerify,
+  signedInAdmin,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -161,8 +161,7 @@ describe("turning two-factor authentication on", () => {
   })
 
   it("is refused to an admin who tries it for another account", async () => {
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     const editor = await signUpAndVerify()
     await db.update(user).set({ role: AUTH.ROLE.EDITOR }).where(eq(user.id, editor.userId))
 

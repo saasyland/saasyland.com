@@ -15,11 +15,7 @@ import { systemExecutable } from "~/src/lib/programs/executables"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
-})
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const URL = "https://pr-577-saasyland-preview.example.workers.dev"
 const OTHER_URL = "https://pr-578-saasyland-preview.example.workers.dev"

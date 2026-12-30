@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -10,7 +11,6 @@ import { banUserMutation } from "~/src/modules/user/use-cases/ban-user"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
-const HEADERS = new Headers()
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 
 describe("banUser", () => {
@@ -24,7 +24,7 @@ describe("banUser", () => {
     ).resolves.toBeUndefined()
     expect(banUser).toHaveBeenCalledWith({
       body: { banReason: "spam", userId: TARGET_USER_ID },
-      headers: HEADERS,
+      headers: getRequest().headers,
     })
   })
 

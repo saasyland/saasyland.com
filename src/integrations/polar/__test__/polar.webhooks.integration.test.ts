@@ -5,7 +5,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
@@ -196,8 +196,7 @@ describe("one paid licence order for the licence and the copy of the order", () 
 describe("a paid licence order whose customer matches no account", () => {
   it("alerts the site's contact address and lists the order, then grants the licence once the customer is linked and the events are redelivered", async () => {
     vi.spyOn(console, "error").mockReturnValue()
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     const paid = createGuestPolarOrder({
       email: "guest@example.test",
       name: "Guest Buyer",

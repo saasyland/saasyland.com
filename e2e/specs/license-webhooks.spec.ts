@@ -76,6 +76,12 @@ const emailsWithPurpose = async ({
   return emails.filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`))
 }
 
+const orderAlerts = async ({ orderId, request }: { readonly orderId: string; readonly request: APIRequestContext }) => {
+  const emails = await emailsWithPurpose({ email: CONTACT_EMAIL, purpose: LICENSE.EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT, request })
+
+  return emails.filter(({ html }) => html.includes(orderId))
+}
+
 const machinesInUse = ({ tier, used }: { readonly tier: License["select"]["tier"]; readonly used: number }): string =>
   `${used} of ${LICENSE.ACTIVATION_LIMITS[tier]}`
 
@@ -172,22 +178,13 @@ test.describe("licence webhooks for an order", () => {
 
     const { orderId } = await deliverGuestOrder({ guestPurchase: { email, name: "Guest Buyer", tier: LICENSE.TIER.AGENCY }, request })
 
-    const isAlert = ({ html, idempotencyKey }: { readonly html: string; readonly idempotencyKey: string }): boolean =>
-      idempotencyKey.startsWith(`${LICENSE.EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}/`) && html.includes(orderId)
-    await expect
-      .poll(async () => {
-        const emails = await getSentEmails({ recipient: CONTACT_EMAIL, request })
-
-        return emails.filter((sent) => isAlert(sent)).length
-      })
-      .toBe(1)
-    const emails = await getSentEmails({ recipient: CONTACT_EMAIL, request })
-    const alert = emails.find((sent) => isAlert(sent))
+    await expect.poll(() => orderAlerts({ orderId, request })).toHaveLength(1)
+    const [alert] = await orderAlerts({ orderId, request })
     assert.ok(alert)
     expect(alert.subject).toContain("Agency")
     expect(alert.html).toContain(email)
     expect(alert.html).toContain(polarDashboardUrl({ path: ["sales", orderId], server: TEST_POLAR.POLAR_SERVER }))
-    expect(await getSentEmails({ recipient: email, request })).toEqual([])
+    expect(await getSentEmails({ recipient: email, request })).toStrictEqual([])
   })
 
   test("an order.paid for a product that is not a licence grants no licence and sends no confirmation", async ({
@@ -206,7 +203,7 @@ test.describe("licence webhooks for an order", () => {
     await appPage.open(ROUTES.APP.LICENSE)
     await expect(page.getByRole("region", { name: "Get your licence" })).toBeVisible()
     await expect(page.getByRole("button", { name: "Copy licence key" })).toHaveCount(0)
-    expect(await purchaseConfirmations({ email, request })).toEqual([])
+    expect(await purchaseConfirmations({ email, request })).toStrictEqual([])
   })
 
   test("a Polar webhook with a missing or wrong signature is refused and changes nothing", async ({ appPage, origin, page, request }) => {
@@ -222,7 +219,7 @@ test.describe("licence webhooks for an order", () => {
     expect(unsigned.status()).toBe(HTTP.STATUS.FORBIDDEN)
     await appPage.open(ROUTES.APP.LICENSE)
     await expect(page.getByRole("region", { name: "Get your licence" })).toBeVisible()
-    expect(await purchaseConfirmations({ email, request })).toEqual([])
+    expect(await purchaseConfirmations({ email, request })).toStrictEqual([])
   })
 
   test("without the consent, the purchase confirmation states the right of withdrawal and its period", async ({ origin, request }) => {
@@ -304,7 +301,7 @@ test.describe("licence webhooks for a refund", () => {
     expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land Complete licence was refunded`)
     expect(notice.html).toContain(`We refunded ${amount} for order`)
     expect(notice.html).toContain(`${ROUTES.APP.LICENSE}"`)
-    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, request })).toEqual([])
+    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, request })).toStrictEqual([])
   })
 
   test("a full refund of an upgrade puts the licence back on Core and its machine limit, the key still works, and the buyer is told", async ({
@@ -364,7 +361,7 @@ test.describe("licence webhooks for a revoked key", () => {
     const notice = await latestEmail({ expectedCount: 1, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, recipient: email, request })
     expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land Core licence is no longer active`)
     expect(notice.html).toContain(`${ROUTES.LICENCE}"`)
-    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REFUND_NOTICE, request })).toEqual([])
+    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REFUND_NOTICE, request })).toStrictEqual([])
   })
 })
 
@@ -409,7 +406,7 @@ test.describe("licence webhooks for a payment dispute", () => {
     expect(
       await sendToApi({ connection: await machineConnection({ key, origin }), endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION }),
     ).toMatchObject({ success: true })
-    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, request })).toEqual([])
+    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, request })).toStrictEqual([])
   })
 
   test("a lost payment dispute on an upgrade puts the licence back on Core and its machine limit, the key still works, and the buyer is told once", async ({
@@ -433,6 +430,6 @@ test.describe("licence webhooks for a payment dispute", () => {
     })
     expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land upgrade to Complete is no longer active`)
     expect(notice.html).toContain("Your licence is back on Core")
-    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, request })).toEqual([])
+    expect(await emailsWithPurpose({ email, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, request })).toStrictEqual([])
   })
 })

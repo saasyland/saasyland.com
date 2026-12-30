@@ -5,6 +5,8 @@ import { TIME } from "~/src/modules/_core/constants/time"
 
 import { useCountdown } from "~/src/hooks/browser/use-countdown"
 
+import { passTime } from "~/src/lib/testing/lib/clock"
+
 beforeEach(() => {
   vi.useFakeTimers()
 })
@@ -17,7 +19,7 @@ describe(useCountdown, () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it("shows the new length in the render that starts or restarts it", () => {
+  it("shows the new length in the render that starts or restarts it", async () => {
     const rendered: number[] = []
     const { result } = renderHook(() => {
       const countdown = useCountdown()
@@ -33,9 +35,7 @@ describe(useCountdown, () => {
 
     expect(rendered).toStrictEqual([10])
 
-    act(() => {
-      vi.advanceTimersByTime(4000)
-    })
+    await passTime(4000)
     rendered.length = 0
     act(() => {
       result.current.start(2)
@@ -44,7 +44,7 @@ describe(useCountdown, () => {
     expect(rendered).toStrictEqual([2])
   })
 
-  it("counts the seconds down from the clock, and stops at zero", () => {
+  it("counts the seconds down from the clock, and stops at zero", async () => {
     const { result } = renderHook(() => useCountdown())
 
     expect(result.current.remainingSeconds).toBe(0)
@@ -55,29 +55,23 @@ describe(useCountdown, () => {
 
     expect(result.current.remainingSeconds).toBe(3)
 
-    act(() => {
-      vi.advanceTimersByTime(TIME.MILLISECONDS_PER_SECOND)
-    })
+    await passTime(TIME.MILLISECONDS_PER_SECOND)
 
     expect(result.current.remainingSeconds).toBe(2)
 
-    act(() => {
-      vi.advanceTimersByTime(5000)
-    })
+    await passTime(5000)
 
     expect(result.current.remainingSeconds).toBe(0)
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it("restarts from the new length when started again, and leaves no timer behind once unmounted", () => {
+  it("restarts from the new length when started again, and leaves no timer behind once unmounted", async () => {
     const { result, unmount } = renderHook(() => useCountdown())
 
     act(() => {
       result.current.start(10)
     })
-    act(() => {
-      vi.advanceTimersByTime(4000)
-    })
+    await passTime(4000)
     act(() => {
       result.current.start(2)
     })
@@ -89,15 +83,13 @@ describe(useCountdown, () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it("keeps the clock of each countdown apart when two run at once", () => {
+  it("keeps the clock of each countdown apart when two run at once", async () => {
     const { result } = renderHook(() => ({ first: useCountdown(), second: useCountdown() }))
 
     act(() => {
       result.current.first.start(5)
     })
-    act(() => {
-      vi.advanceTimersByTime(500)
-    })
+    await passTime(500)
     act(() => {
       result.current.second.start(2)
     })
@@ -105,23 +97,17 @@ describe(useCountdown, () => {
     expect(result.current.first.remainingSeconds).toBe(5)
     expect(result.current.second.remainingSeconds).toBe(2)
 
-    act(() => {
-      vi.advanceTimersByTime(1500)
-    })
+    await passTime(1500)
 
     expect(result.current.first.remainingSeconds).toBe(3)
     expect(result.current.second.remainingSeconds).toBe(1)
 
-    act(() => {
-      vi.advanceTimersByTime(TIME.MILLISECONDS_PER_SECOND)
-    })
+    await passTime(TIME.MILLISECONDS_PER_SECOND)
 
     expect(result.current.first.remainingSeconds).toBe(2)
     expect(result.current.second.remainingSeconds).toBe(0)
 
-    act(() => {
-      vi.advanceTimersByTime(2000)
-    })
+    await passTime(2000)
 
     expect(result.current.first.remainingSeconds).toBe(0)
     expect(vi.getTimerCount()).toBe(0)

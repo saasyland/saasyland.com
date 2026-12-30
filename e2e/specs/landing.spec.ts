@@ -78,7 +78,7 @@ test.describe("landing page", () => {
     await expect(page).toHaveURL(new RegExp(`/${POLISH}/?$`, "u"))
     await expect(landingPage.heroHeading()).toBeVisible()
     await expect(page.locator("html")).toHaveAttribute("lang", POLISH)
-    expect(await page.context().cookies()).toEqual(
+    expect(await page.context().cookies()).toStrictEqual(
       expect.arrayContaining([expect.objectContaining({ name: I18N.COOKIE_NAME, value: POLISH })]),
     )
   })
@@ -96,13 +96,13 @@ test.describe("landing page", () => {
         await document.fonts.ready
       })
 
-      const wider = await section
-        .locator("li")
-        .evaluateAll((cards) =>
-          cards
-            .filter((card) => card.getBoundingClientRect().right > (card.parentElement?.getBoundingClientRect().right ?? 0))
-            .map((card) => card.textContent),
-        )
+      const options = section.locator("li")
+      await expect(options, locale).not.toHaveCount(0)
+      const wider = await options.evaluateAll((cards) =>
+        cards
+          .filter((card) => card.getBoundingClientRect().right > (card.parentElement?.getBoundingClientRect().right ?? 0))
+          .map((card) => card.textContent),
+      )
       expect(wider, locale).toStrictEqual([])
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
@@ -177,7 +177,7 @@ test.describe("a page that is still loading", () => {
     await landingPage.leaveWhileLoading({ destination: ROUTES.PRIVACY, loading: await features.promise })
 
     await expect(page).toHaveURL(ROUTES.PRIVACY)
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 })
 
@@ -197,7 +197,7 @@ test.describe("a browser whose clock reads 1 January of a later year, east of UT
     const printed = await footer.getByText(/^© /u).innerText()
 
     expect(html, `the build printed "${printed}"`).toContain(printed)
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 })
 

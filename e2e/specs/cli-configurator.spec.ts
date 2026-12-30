@@ -1,5 +1,18 @@
 import type { Locator, Page } from "@playwright/test"
-import { CHOICE, DEPLOYMENT, ORM, STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
+import {
+  CHOICE,
+  CHOICE_GROUP,
+  DEPLOYMENT,
+  ORM,
+  STACK_CHOICES,
+  STACK_EXTRAS,
+  type Stack,
+  isOptionLegal,
+  optionCoverage,
+  stackArguments,
+  stackZodSchemas,
+} from "@saasyland/stack"
+import assert from "node:assert/strict"
 import { createTranslator } from "use-intl"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -7,9 +20,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { CLI } from "~/src/modules/_core/constants/cli"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
+import { resolveCliAnswers } from "~/src/lib/cli/cli"
+
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { boxOf } from "~/e2e/fixtures/box"
+import { CHROMIUM_TAG, slowDownCpu } from "~/e2e/fixtures/chromium"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -20,7 +36,6 @@ const { coming } = landing.cli
 
 const PRESS_MS = 120
 const EDGE_INSET_PX = 1
-const HYDRATION_CPU_SLOWDOWN = 4
 const PHONES = [{ height: 780, width: 360 }, PHONE_VIEWPORT] as const
 
 interface Box {
@@ -103,30 +118,75 @@ const expectAnsweredInPlace = async ({
   expect(await optionBoxes(page)).toStrictEqual(before)
 }
 
+const pressGeneratedOptions = async ({
+  answers,
+  buttons,
+  choiceId,
+  flagOf,
+  options,
+  page,
+  point,
+  state,
+}: Pick<Parameters<typeof expectAnsweredInPlace>[0], "page" | "point" | "state"> & {
+  readonly answers: Stack["partialAnswers"]
+  readonly buttons: Locator
+  readonly choiceId: string
+  readonly flagOf: (id: string) => string
+  readonly options: readonly Stack["option"][]
+}): Promise<string[]> => {
+  await expect(buttons).toHaveCount(options.length)
+  const states = options.map((option, index) => ({
+    enabled: isOptionLegal(option, answers) && optionCoverage(CLI.TEMPLATE_SUPPORT, answers, [choiceId, option.id]).generated,
+    id: option.id,
+    option: buttons.nth(index),
+  }))
+  for (const { enabled, option } of states) {
+    await expect(option).toBeEnabled({ enabled })
+  }
+
+  const generated = states.filter(({ enabled }) => enabled)
+  for (const { id, option } of generated) {
+    await expectAnsweredInPlace({ flag: flagOf(id), option, page, point, state })
+  }
+
+  return generated.map(({ id }) => id)
+}
+
 for (const { name, point } of PRESS_POINTS) {
-  test(`every available option answers one press at its ${name}, and no press moves any option`, async ({ landingPage, page }) => {
+  test(`every option the templates generate answers one press at its ${name}, every other one is disabled, and no press moves any option`, async ({
+    landingPage,
+    page,
+  }) => {
     await landingPage.goto()
+    const pressed: Record<string, string> = {}
+    const answersSoFar = () => resolveCliAnswers({ selection: pressed, supported: CLI.TEMPLATE_SUPPORT.choices })
+
+    const pressedExtras = await pressGeneratedOptions({
+      answers: answersSoFar(),
+      buttons: extras(page).getByRole("button"),
+      choiceId: CHOICE_GROUP.EXTRAS,
+      flagOf: (id) => stackArguments(stackZodSchemas.flags.out.parse({ [CHOICE_GROUP.EXTRAS]: [id] })).join(" "),
+      options: STACK_EXTRAS,
+      page,
+      point,
+      state: "aria-pressed",
+    })
+    expect(pressedExtras).toStrictEqual(CLI.TEMPLATE_SUPPORT.extras)
 
     for (const choice of STACK_CHOICES) {
-      const options = question({ label: choices[choice.id].label, page }).getByRole("radio")
-      await expect(options).toHaveCount(choice.options.length)
-      for (const [index, { id }] of choice.options.entries()) {
-        const flag = stackArguments(stackZodSchemas.flags.out.parse({ [choice.id]: id })).join(" ")
-
-        const option = options.nth(index)
-        if (await option.isEnabled()) {
-          await expectAnsweredInPlace({ flag, option, page, point, state: "aria-checked" })
-        }
-      }
-    }
-
-    for (const [index, { id }] of STACK_EXTRAS.entries()) {
-      const flag = stackArguments({ extras: [id] }).join(" ")
-
-      const option = extras(page).getByRole("button").nth(index)
-      if (await option.isEnabled()) {
-        await expectAnsweredInPlace({ flag, option, page, point, state: "aria-pressed" })
-      }
+      const pressedOptions = await pressGeneratedOptions({
+        answers: answersSoFar(),
+        buttons: question({ label: choices[choice.id].label, page }).getByRole("radio"),
+        choiceId: choice.id,
+        flagOf: (id) => stackArguments(stackZodSchemas.flags.out.parse({ [choice.id]: id })).join(" "),
+        options: choice.options,
+        page,
+        point,
+        state: "aria-checked",
+      })
+      const [answered] = pressedOptions.toReversed()
+      assert.ok(answered, `No option of ${choice.id} is generated`)
+      pressed[choice.id] = answered
     }
   })
 }
@@ -281,12 +341,7 @@ test("an option that is coming and that another answer rules out stays in place,
   await expect(configurator(page).getByText(coming, { exact: true })).toBeVisible()
 })
 
-test("an option answers the first press right after the landing page hydrates", async ({ browserName, page }) => {
-  if (browserName === "chromium") {
-    const devtools = await page.context().newCDPSession(page)
-    await devtools.send("Emulation.setCPUThrottlingRate", { rate: HYDRATION_CPU_SLOWDOWN })
-  }
-
+const expectFirstPressAnswered = async (page: Page): Promise<void> => {
   await page.goto("/", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   const noAuth = question({ label: choices.auth.label, page }).getByRole("radio", { exact: true, name: choices.auth.options.none })
   await waitForHydration(configurator(page).locator("dl").first())
@@ -294,7 +349,20 @@ test("an option answers the first press right after the landing page hydrates", 
   await press({ option: noAuth, page })
   await expect(noAuth).toHaveAttribute("aria-checked", "true")
   await expect(command(page)).toContainText("--no-auth")
+}
+
+test("an option answers the first press right after the landing page hydrates", async ({ page }) => {
+  await expectFirstPressAnswered(page)
 })
+
+test(
+  "an option answers the first press right after the landing page hydrates on a slow processor",
+  { tag: CHROMIUM_TAG },
+  async ({ page }) => {
+    await slowDownCpu(page)
+    await expectFirstPressAnswered(page)
+  },
+)
 
 test("the command, the output and the clipboard follow every answer", async ({ landingPage, page }) => {
   await page.addInitScript(() => {
@@ -343,7 +411,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     await landingPage.goto()
     await question({ label: choices.auth.label, page }).getByRole("radio", { exact: true, name: choices.auth.options.none }).click()
 
-    expect(await accessibilityViolations(page)).toEqual([])
+    expect(await accessibilityViolations(page)).toStrictEqual([])
   })
 }
 

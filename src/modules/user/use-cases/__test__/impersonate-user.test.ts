@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -10,7 +11,6 @@ import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonat
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
-const HEADERS = new Headers()
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 const FIXTURE_DATE = new Date("2024-01-01T00:00:00.000Z")
 
@@ -33,7 +33,7 @@ describe("impersonateUser", () => {
     await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: TARGET_USER_ID } })).resolves.toBeUndefined()
     expect(impersonateUser).toHaveBeenCalledWith({
       body: { userId: TARGET_USER_ID },
-      headers: HEADERS,
+      headers: getRequest().headers,
     })
   })
 

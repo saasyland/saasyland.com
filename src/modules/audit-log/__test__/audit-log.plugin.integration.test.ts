@@ -7,9 +7,9 @@ import {
   browserHeaders,
   createTestAccount,
   emailToken,
-  promoteToAdmin,
   signIn,
   signUpAndVerify,
+  signedInAdmin,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -33,13 +33,11 @@ const MS_PER_SECOND = 1000
 const COUNTRY = "PL"
 const NEW_PASSWORD = "AdminChosenSecret1!"
 
-const signedInAdmin = async () => {
-  const admin = await signUpAndVerify()
-  await promoteToAdmin({ userId: admin.userId })
-  const headers = new Headers(admin.headers)
-  headers.set(HTTP.HEADER.COUNTRY, COUNTRY.toLowerCase())
+const adminInCountry = async () => {
+  const admin = await signedInAdmin()
+  admin.headers.set(HTTP.HEADER.COUNTRY, COUNTRY.toLowerCase())
 
-  return { ...admin, headers }
+  return admin
 }
 
 const entriesAbout = (targetId: string) =>
@@ -74,7 +72,7 @@ const freshCookies = (headers: Headers): string =>
 
 describe("the audit log plugin", () => {
   it("records who banned and unbanned a user, with the reason, the end of the ban and the request's country", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
     const target = await signUpAndVerify()
     const before = Date.now()
 
@@ -91,7 +89,7 @@ describe("the audit log plugin", () => {
   })
 
   it("records nothing when Better Auth refuses the action", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
 
     await expect(auth.api.banUser({ body: { userId: admin.userId }, headers: admin.headers })).rejects.toThrow(
       ADMIN_ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
@@ -101,7 +99,7 @@ describe("the audit log plugin", () => {
   })
 
   it("records a role change made through set-role or update-user, and edits, bans and unbans made through update-user", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
     const target = await signUpAndVerify()
 
     await auth.api.setRole({ body: { role: AUTH.ROLE.ADMIN, userId: target.userId }, headers: admin.headers })
@@ -123,7 +121,7 @@ describe("the audit log plugin", () => {
   })
 
   it("records the start and the end of an impersonation under the admin who impersonated", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
     const target = await signUpAndVerify()
 
     const started = await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers, returnHeaders: true })
@@ -138,7 +136,7 @@ describe("the audit log plugin", () => {
 
 describe("the audit log plugin, for staff changes to an account and its sessions", () => {
   it("records an account an admin creates, the password an admin sets and the sessions an admin ends", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
     const { email, name } = createTestAccount()
 
     const { user: created } = await auth.api.createUser({ body: { email, name, password: AUTH_TEST_PASSWORD }, headers: admin.headers })
@@ -160,7 +158,7 @@ describe("the audit log plugin, for staff changes to an account and its sessions
   })
 
   it("records the end of an impersonation whose session is revoked or signed out, under the admin who impersonated", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
     const target = await signUpAndVerify()
 
     await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
@@ -179,7 +177,7 @@ describe("the audit log plugin, for staff changes to an account and its sessions
   })
 
   it("records no end for an impersonation that had already expired, nor for a session deleted outside a request", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
     const target = await signUpAndVerify()
     await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
     await db
@@ -203,7 +201,7 @@ describe("the audit log plugin, for staff changes to an account and its sessions
 
 describe("the audit log plugin, for deleted accounts", () => {
   it("records an account an admin removes", async () => {
-    const admin = await signedInAdmin()
+    const admin = await adminInCountry()
     const target = await signUpAndVerify()
 
     await auth.api.removeUser({ body: { userId: target.userId }, headers: admin.headers })

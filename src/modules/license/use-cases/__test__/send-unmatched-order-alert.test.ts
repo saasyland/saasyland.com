@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
-import { assert, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
@@ -10,17 +10,14 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { onlyEmail } from "~/src/modules/license/__test__/fixtures/license-emails"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
-
-import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import messages from "~/messages/en-US/emails.unmatched-order-alert-email.json"
 import { CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"
 
 const ORDER_ID = "8b0f5a52-2f3c-4d47-9f0e-0c6a3f6f9d21"
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const GUEST = { email: "guest@example.test", name: "Grace Hopper" }
 
@@ -32,24 +29,12 @@ const order = (customer: Pick<models.OrderCustomer, "email" | "name"> = GUEST) =
   total_amount: 71_920,
 })
 
-const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
-
-const onlyAlert = () => {
-  const [email, ...others] = getSentEmails(CONTACT_EMAIL)
-
-  expect(others).toStrictEqual([])
-
-  assert(email, `No email was sent to ${CONTACT_EMAIL}`)
-
-  return { ...email, text: spaced(email.html) }
-}
-
 describe("the unmatched order alert", () => {
   it("tells the site's contact address in the default language what was paid, by whom, and links the order in Polar, once per order, and a reply reaches the buyer", async () => {
     await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE.TIER.AGENCY })
     await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE.TIER.AGENCY })
 
-    const alert = onlyAlert()
+    const alert = onlyEmail(CONTACT_EMAIL)
 
     expect(alert).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
@@ -77,7 +62,7 @@ describe("the unmatched order alert", () => {
   it("says so when the order carries no customer email or name, and a reply goes to the support address", async () => {
     await sendUnmatchedOrderAlert({ order: order({ email: null, name: null }), tier: LICENSE.TIER.CORE })
 
-    const { replyTo, text } = onlyAlert()
+    const { replyTo, text } = onlyEmail(CONTACT_EMAIL)
 
     expect(text.split(messages.notGiven)).toHaveLength(3)
     expect(replyTo).toStrictEqual([CONTACT_EMAIL])

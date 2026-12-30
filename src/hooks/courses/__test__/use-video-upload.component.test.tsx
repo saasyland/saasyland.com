@@ -16,6 +16,7 @@ import { uploadLessonVideo } from "~/src/modules/video-upload/video-upload.trans
 import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { controlTimers } from "~/src/lib/testing/lib/clock"
 
 import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/courses"
 
@@ -211,7 +212,7 @@ describe(useVideoUpload, () => {
 
 describe("useVideoUpload when a part fails", () => {
   it("tries a failed part again after a pause", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     server.part.mockRejectedValueOnce(new Error(ERROR_CODES.INTERNAL_ERROR))
     const { result } = renderUpload()
 
@@ -229,7 +230,7 @@ describe("useVideoUpload when a part fails", () => {
   })
 
   it("stops after the last attempt and keeps the file so the upload can continue", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     server.part.mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
     const { result } = renderUpload()
     const file = recording()
@@ -255,7 +256,7 @@ describe("useVideoUpload when a part fails", () => {
   })
 
   it("reports a stopped upload only once the parts still being sent are stored, so they count when it continues", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     const firstPart = Promise.withResolvers<{ partNumber: number }>()
     server.part.mockReturnValueOnce(firstPart.promise).mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
     const { result } = renderUpload()

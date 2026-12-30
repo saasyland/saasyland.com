@@ -47,8 +47,6 @@ const useCaseMocks = vi.hoisted(() => ({
   sendUnmatchedOrderAlert: vi.fn<typeof sendUnmatchedOrderAlert>(),
 }))
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
 vi.mock(import("~/src/modules/license/use-cases/attach-license-key"), () => ({
   attachLicenseKey: useCaseMocks.attachLicenseKey,
 }))

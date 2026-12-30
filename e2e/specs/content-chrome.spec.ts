@@ -278,7 +278,7 @@ for (const locale of LOCALES) {
         for (const path of [DOCS_PAGE, BLOG_POST]) {
           await visit({ page, path: localizePathname({ locale, pathname: path }) })
           await expect(page.getByRole("main")).toBeVisible()
-          expect(await untranslatedFumadocsNames({ locale, page }), path).toEqual([])
+          expect(await untranslatedFumadocsNames({ locale, page }), path).toStrictEqual([])
         }
 
         const { label } = readJson({
@@ -306,7 +306,7 @@ for (const locale of LOCALES) {
               .map((link) => decodeURIComponent(link.getAttribute("href") ?? ""))
               .filter((href) => href.length > 1 && !document.querySelector(`#${CSS.escape(href.slice(1))}`)),
           )
-        expect(missing, path).toEqual([])
+        expect(missing, path).toStrictEqual([])
         const skipLink = page.getByRole("link", { exact: true, name: skipToContent })
         await expect(skipLink, path).toHaveCount(1)
         await expect(skipLink, path).toHaveAttribute("href", `#${contentId}`)
@@ -371,7 +371,7 @@ test.describe("a docs page while it hydrates", () => {
         await visit({ page, path })
         await waitForHydration(page.locator(DOCS_ARTICLE))
 
-        expect(await pageRecord({ key: REMOVED_CONTENT, page, schema: e2eZodSchemas.texts })).toEqual([])
+        expect(await pageRecord({ key: REMOVED_CONTENT, page, schema: e2eZodSchemas.texts })).toStrictEqual([])
         expect(await page.evaluate((server) => Reflect.get(globalThis, server) === document.querySelector("main"), SERVER_CONTENT)).toBe(
           true,
         )
@@ -493,7 +493,9 @@ test.describe("docs on a phone", () => {
         await document.fonts.ready
       })
 
-      expect(await japaneseLines({ scope: page.getByRole("main"), selector: JAPANESE_HEADINGS }), pathname).toStrictEqual(WELL_BROKEN)
+      const main = page.getByRole("main")
+      await expect(main.locator(JAPANESE_HEADINGS), pathname).not.toHaveCount(0)
+      expect(await japaneseLines({ scope: main, selector: JAPANESE_HEADINGS }), pathname).toStrictEqual(WELL_BROKEN)
     }
   })
 
@@ -527,7 +529,9 @@ test.describe("titles on a phone", () => {
       await page.evaluate(async () => {
         await document.fonts.ready
       })
-      const { wrongStarts } = await japaneseLines({ scope: page.getByRole("main"), selector: JAPANESE_LIST_TITLES })
+      const main = page.getByRole("main")
+      await expect(main.locator(JAPANESE_LIST_TITLES), pathname).not.toHaveCount(0)
+      const { wrongStarts } = await japaneseLines({ scope: main, selector: JAPANESE_LIST_TITLES })
 
       expect(wrongStarts, pathname).toStrictEqual([])
     }

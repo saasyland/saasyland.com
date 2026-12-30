@@ -29,12 +29,13 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import type { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/accept-invitation"
 import type { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { User } from "~/src/modules/user/user.types"
 
 import { Route as InviteRoute } from "~/src/routes/auth.invite"
 
 import { present } from "~/src/lib/testing/lib/present"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 
 import authOauthMessages from "~/messages/en-US/auth.oauth.json"
 import authValidationMessages from "~/messages/en-US/auth.validations.json"
@@ -44,7 +45,6 @@ import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const invitationRequest = vi.hoisted(() => vi.fn<() => Promise<Invitation["link"]>>())
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const accept = vi.hoisted(() => vi.fn<NonNullable<typeof acceptInvitationMutation.mutationFn>>())
 const claim = vi.hoisted(() => vi.fn<NonNullable<typeof claimInvitationMutation.mutationFn>>())
 const signOut = vi.hoisted(() => vi.fn<NonNullable<typeof signOutUserMutation.mutationFn>>())
@@ -58,11 +58,7 @@ vi.mock(import("~/src/modules/invitation/use-cases/get-invitation"), async (impo
     invitationQuery: (data: Invitation["tokenInput"]) => ({ ...actual.invitationQuery(data), queryFn: invitationRequest }),
   }
 })
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 vi.mock(import("~/src/modules/invitation/use-cases/accept-invitation"), () => ({
   acceptInvitationMutation: { mutationFn: accept, mutationKey: INVITATION.MUTATION_KEYS.ACCEPT },
 }))

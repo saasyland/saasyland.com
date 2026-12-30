@@ -227,7 +227,7 @@ test.describe("CLI licence API bundles", () => {
       })),
     )
 
-    expect(bundles.filter(({ bundle }) => !bundle.success)).toEqual([])
+    expect(bundles.filter(({ bundle }) => !bundle.success)).toStrictEqual([])
   })
 })
 

@@ -14,6 +14,8 @@ import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 import { useEmailLinkResend } from "~/src/hooks/auth/use-email-link-resend"
 
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+
 const INPUT = { email: "ada@example.com" }
 const OTHER_INPUT = { email: "grace@example.com" }
 const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
@@ -47,9 +49,7 @@ const renderResend = () => {
     await waitFor(() => {
       expect(result.current.isPending).toBe(false)
     })
-    act(() => {
-      vi.advanceTimersByTime(MINUTES_BETWEEN_REQUESTS * TIME.SECONDS_PER_MINUTE * TIME.MILLISECONDS_PER_SECOND)
-    })
+    await passTime(MINUTES_BETWEEN_REQUESTS * TIME.SECONDS_PER_MINUTE * TIME.MILLISECONDS_PER_SECOND)
   }
 
   return { mutationFn, result, sendAndWait }
@@ -89,7 +89,7 @@ describe(useEmailLinkResend, () => {
   })
 
   it("holds back a request once this page has asked for the hourly number of links to the address, and says when to try again", async () => {
-    vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
+    controlTimers({ now: FIRST_REQUEST })
     const { mutationFn, result, sendAndWait } = renderResend()
 
     await Array.fromAsync({ length: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max }, () => sendAndWait(INPUT))
@@ -110,7 +110,7 @@ describe(useEmailLinkResend, () => {
   })
 
   it("keeps sending to another address, and to the same one once its first request is an hour old", async () => {
-    vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
+    controlTimers({ now: FIRST_REQUEST })
     const { mutationFn, result, sendAndWait } = renderResend()
 
     await Array.fromAsync({ length: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max }, () => sendAndWait(INPUT))

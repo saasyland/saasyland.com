@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import drizzleConfig, { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
+import drizzleConfig from "~/src/integrations/drizzle-orm/drizzle.config"
 import { DRIZZLE } from "~/src/integrations/drizzle-orm/drizzle.constants"
 
 const LOCAL_FILE = ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject/local.sqlite"
@@ -21,7 +21,15 @@ describe("drizzle kit config", () => {
 
     const { default: localConfig } = await import("~/src/integrations/drizzle-orm/drizzle.config")
 
-    expect(localConfig).toStrictEqual({ ...DRIZZLE_PROJECT, dbCredentials: { url: LOCAL_FILE } })
+    expect(localConfig).toStrictEqual({
+      dbCredentials: { url: LOCAL_FILE },
+      dialect: "sqlite",
+      migrations: { prefix: "timestamp" },
+      out: "./src/integrations/drizzle-orm/migrations",
+      schema: "./src/integrations/drizzle-orm/drizzle.schemas.ts",
+      strict: true,
+      verbose: true,
+    })
   })
 
   it("uses the D1 HTTP driver when the local D1 file is empty", async () => {

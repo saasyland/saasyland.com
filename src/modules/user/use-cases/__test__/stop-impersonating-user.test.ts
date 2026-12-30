@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
@@ -12,7 +13,6 @@ import { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 
-const HEADERS = new Headers()
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000001"
 const CUSTOMER_ID = "01900000-0000-7000-8000-000000000005"
 const FIXTURE_DATE = new Date("2024-01-01T00:00:00.000Z")
@@ -21,12 +21,6 @@ type AuthApi = typeof auth.api
 
 const getSessionMock = vi.hoisted(() => vi.fn<AuthApi["getSession"]>())
 const stopImpersonatingMock = vi.hoisted(() => vi.fn<AuthApi["stopImpersonating"]>())
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
 
 describe("stopImpersonatingUser", () => {
   it("stops the impersonation and answers with the id and name of the impersonated user", async () => {
@@ -52,7 +46,7 @@ describe("stopImpersonatingUser", () => {
       id: CUSTOMER_ID,
       name: impersonated.user.name,
     })
-    expect(stopImpersonatingMock).toHaveBeenCalledWith({ headers: HEADERS })
+    expect(stopImpersonatingMock).toHaveBeenCalledWith({ headers: getRequest().headers })
   })
 
   it("returns a domain error when the caller is not signed in", async () => {

@@ -2,7 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { findUser, postJson, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { findUser, postJson, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -19,13 +19,6 @@ import { ROUTES } from "~/src/routes"
 
 const SET_ROLE = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_SET_ROLE}`
 const UPDATE_USER = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_UPDATE_USER}`
-
-const signedInAdmin = async () => {
-  const admin = await signUpAndVerify()
-  await promoteToAdmin({ userId: admin.userId })
-
-  return { ...admin, cookie: admin.headers.get("cookie") ?? "" }
-}
 
 const ownRoleChanges = (userId: string) => [
   { body: { role: AUTH.ROLE.CUSTOMER, userId }, path: SET_ROLE },

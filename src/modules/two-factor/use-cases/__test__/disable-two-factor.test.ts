@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -9,8 +10,6 @@ import { disableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/dis
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
-const HEADERS = new Headers()
-
 describe("disableTwoFactor", () => {
   it("calls auth.api.disableTwoFactor for admins", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
@@ -19,7 +18,7 @@ describe("disableTwoFactor", () => {
     await expect(executeMutation({ options: disableTwoFactorMutation, variables: { password: "SecretPass1!" } })).resolves.toMatchObject({
       status: true,
     })
-    expect(disableTwoFactor).toHaveBeenCalledWith({ body: { password: "SecretPass1!" }, headers: HEADERS })
+    expect(disableTwoFactor).toHaveBeenCalledWith({ body: { password: "SecretPass1!" }, headers: getRequest().headers })
   })
 
   it("returns a domain error when the caller is signed out", async () => {

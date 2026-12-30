@@ -8,13 +8,17 @@ import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { signInAsAdmin } from "~/e2e/fixtures/auth"
+import { boxOf } from "~/e2e/fixtures/box"
 import { cardTitled } from "~/e2e/fixtures/cards"
+import { CHROMIUM_TAG } from "~/e2e/fixtures/chromium"
 import { expect, test } from "~/e2e/fixtures/course"
 import { addChapter, addLesson, createCourse } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import { SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import { ROUTES } from "~/src/routes"
+
+test.describe.configure({ mode: "default" })
 
 const SIGNED_PATH = /^\/media\/[\da-z]+\.[\da-f]{64}\//u
 const FORGED_SIGNATURE = "0".repeat(64)
@@ -82,35 +86,43 @@ const recordParts = async ({ isCutOff, page }: { readonly isCutOff: boolean; rea
 
 const DRAG_COPY = 1
 
-const dropRecording = async ({ browserName, zone }: { readonly browserName: string; readonly zone: Locator }): Promise<void> => {
+const recordingFile = async (): Promise<string> => {
   const recording = test.info().outputPath(RECORDING.name)
   await writeFile(recording, RECORDING.text)
-  if (browserName === "chromium") {
-    await zone.scrollIntoViewIfNeeded()
-    const centre = await zone.evaluate((element) => {
-      const { height, width, x, y } = element.getBoundingClientRect()
 
-      return { x: x + width / 2, y: y + height / 2 }
-    })
-    const devtools = await zone.page().context().newCDPSession(zone.page())
-    const data = { dragOperationsMask: DRAG_COPY, files: [recording], items: [] }
-    await devtools.send("Input.dispatchDragEvent", { ...centre, data, type: "dragEnter" })
-    await devtools.send("Input.dispatchDragEvent", { ...centre, data, type: "dragOver" })
-    await expect(zone.getByText("Release to upload")).toBeVisible()
-    await devtools.send("Input.dispatchDragEvent", { ...centre, data, type: "drop" })
-    await devtools.detach()
+  return recording
+}
 
-    return
-  }
-
-  await zone.locator("input[type=file]").setInputFiles(recording)
+const dropRecording = async (zone: Locator): Promise<void> => {
+  await zone.scrollIntoViewIfNeeded()
+  const { height, width, x, y } = await boxOf(zone)
+  const centre = { x: x + width / 2, y: y + height / 2 }
+  const devtools = await zone.page().context().newCDPSession(zone.page())
+  const data = { dragOperationsMask: DRAG_COPY, files: [await recordingFile()], items: [] }
+  await devtools.send("Input.dispatchDragEvent", { ...centre, data, type: "dragEnter" })
+  await devtools.send("Input.dispatchDragEvent", { ...centre, data, type: "dragOver" })
+  await expect(zone.getByText("Release to upload")).toBeVisible()
+  await devtools.send("Input.dispatchDragEvent", { ...centre, data, type: "drop" })
+  await devtools.detach()
 }
 
 test.describe("lesson videos", () => {
-  test("an administrator drops a recording on a lesson, the encoder publishes it, the lesson plays it through a signed path and the video can be deleted", async ({
+  test(
+    "a recording that an administrator drops on a lesson uploads and waits for the encoder",
+    { tag: CHROMIUM_TAG },
+    async ({ appPage, courseSlug, page }) => {
+      await signInAsAdmin(page)
+      await createCourseWithLesson({ appPage, lessonType: "Video lesson", page, slug: courseSlug })
+      await editLesson({ appPage, page })
+      const card = cardTitled({ page, title: "Video" })
+      await dropRecording(card.locator("[data-slot=video-drop-zone]"))
+      await expect(card.getByText("Waiting for the encoder")).toBeVisible()
+    },
+  )
+
+  test("an administrator chooses a recording for a lesson, the encoder publishes it, the lesson plays it through a signed path and the video can be deleted", async ({
     appPage,
     browser,
-    browserName,
     courseSlug,
     page,
   }) => {
@@ -121,8 +133,8 @@ test.describe("lesson videos", () => {
     await editLesson({ appPage, page })
     const card = cardTitled({ page, title: "Video" })
 
-    await test.step("drop the recording, which then waits for the encoder", async () => {
-      await dropRecording({ browserName, zone: card.locator("[data-slot=video-drop-zone]") })
+    await test.step("choose the recording, which then waits for the encoder", async () => {
+      await card.locator("[data-slot=video-drop-zone] input[type=file]").setInputFiles(await recordingFile())
       await expect(card.getByText("Waiting for the encoder")).toBeVisible()
       await expect(card.getByText("bun run video:encode:test")).toBeVisible()
       await expect(card.getByRole("switch", { name: "This lesson has no video" })).toBeDisabled()
@@ -135,7 +147,7 @@ test.describe("lesson videos", () => {
       const encoded = await page.request.get("/__test/videos/encode")
       expect(encoded.status()).toBe(HTTP.STATUS.OK)
       const videos = e2eZodSchemas.encodedVideos.parse(await encoded.json())
-      expect(videos.encoded).not.toEqual([])
+      expect(videos.encoded).not.toStrictEqual([])
 
       await expect(card.getByText("Plays for everyone who may open the lesson")).toBeVisible()
       await expect(card.getByRole("paragraph").filter({ hasText: /^first-look$/u })).toBeVisible()
@@ -150,7 +162,7 @@ test.describe("lesson videos", () => {
       expect(forged.status()).toBe(HTTP.STATUS.FORBIDDEN)
     })
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
 
     await test.step("a visitor watches the lesson", async () => {
       const visitorPlaylist = visitor.waitForResponse((entry) => entry.url().endsWith("/master.m3u8"))
@@ -167,8 +179,6 @@ test.describe("lesson videos", () => {
       await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
     })
-
-    await visitor.close()
   })
 
   test("an administrator puts a video from the library on a lesson and visitors watch it", async ({
@@ -188,12 +198,11 @@ test.describe("lesson videos", () => {
     await expect(page.getByText("Video added to the lesson")).toBeVisible()
     await expect(page.getByRole("button", { name: "Remove from this lesson" })).toBeVisible()
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     const playlist = visitor.waitForResponse((response) => response.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
     await visitor.goto(`/courses/${courseSlug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const playlistResponse = await playlist
     expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
-    await visitor.close()
   })
 
   test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({
@@ -206,7 +215,7 @@ test.describe("lesson videos", () => {
     await createCourseWithLesson({ appPage, lessonType: "Text lesson, no video", page, slug: courseSlug })
     await expect(page.getByText("Text lesson", { exact: true })).toBeVisible()
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     await visitor.goto(`/courses/${courseSlug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByRole("heading", { level: 1, name: "A first look" })).toBeVisible()
     await expect(visitor.getByRole("article").getByText("Text lesson", { exact: true })).toBeVisible()
@@ -215,7 +224,6 @@ test.describe("lesson videos", () => {
     await expect(visitor.locator("video")).toHaveCount(0)
     await visitor.goto(`/courses/${courseSlug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByText("Recording now")).toHaveCount(0)
-    await visitor.close()
   })
 
   test("a customer cannot open the course admin or stream a video without a signed path", async ({ authPage, page }) => {

@@ -244,7 +244,7 @@ describe("data grid range filters", () => {
   })
 
   it("filters the days of a date column from a preset, in the visitor's time zone", async () => {
-    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const user = userEvent.setup()
     renderGrid()
 
@@ -266,7 +266,7 @@ describe("data grid range filters", () => {
   })
 
   it("filters the days picked on the calendar", async () => {
-    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const user = userEvent.setup()
     renderGrid()
 
@@ -283,7 +283,7 @@ describe("data grid range filters", () => {
   })
 
   it("reads the days in UTC when the page sets no time zone", async () => {
-    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const user = userEvent.setup()
     renderGrid({ props: {}, withoutTimeZone: true })
 

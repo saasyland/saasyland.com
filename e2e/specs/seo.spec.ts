@@ -1,3 +1,4 @@
+import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -61,8 +62,13 @@ const REGIONAL_BAND = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => countr
 const PERCENT_BASIS_POINTS = 10_000
 
 const VISITORS = [
-  { headers: {}, name: "at the regular price", regional: false },
-  { headers: { [HTTP.HEADER.COUNTRY]: TEST_REGIONAL_COUNTRY }, name: "with a regional discount", regional: true },
+  { headers: {}, name: "at the regular price", priceOf: (listPrice: number) => listPrice, regional: false },
+  {
+    headers: { [HTTP.HEADER.COUNTRY]: TEST_REGIONAL_COUNTRY },
+    name: "with a regional discount",
+    priceOf: (listPrice: number) => testRegionalPrice({ country: TEST_REGIONAL_COUNTRY, price: listPrice }),
+    regional: true,
+  },
 ] as const
 
 const copyFile = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): string =>
@@ -261,7 +267,8 @@ const metaContents = ({ html, key }: { readonly html: string; readonly key: stri
   )
 
 test("every prerendered page names its social image, a large Twitter card and its locale with every other locale as an alternate", () => {
-  const problems = globSync("**/index.html", { cwd: BUILD.CLIENT_DIRECTORY }).flatMap((file) => {
+  const files = globSync("**/index.html", { cwd: BUILD.CLIENT_DIRECTORY })
+  const problems = files.flatMap((file) => {
     const html = readFileSync(join(BUILD.CLIENT_DIRECTORY, file), "utf8")
     const { image, lang } = readPageHead(html)
     const others = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== lang).map((locale) => toOpenGraphLocale(locale))
@@ -281,6 +288,7 @@ test("every prerendered page names its social image, a large Twitter card and it
     return isDeepStrictEqual(found, expected) ? [] : [file]
   })
 
+  expect(files.length).toBeGreaterThan(0)
   expect(problems).toStrictEqual([])
 })
 
@@ -423,14 +431,16 @@ for (const path of SHARED_PAGES) {
     ])
 
     expect(image).toMatch(new RegExp(`^${APP_URL}/images/og/.+\\.${SEO.SOCIAL_IMAGE.FORMAT}$`, "u"))
-    expect(alt).toContain(title ?? "")
+    assert.ok(image)
+    assert.ok(title)
+    expect(alt).toContain(title)
     expect(path.startsWith("/ja-JP")).toBe(lang === I18N.SUPPORTED_LOCALE.JA_JP)
-    await expect(page.locator('head > meta[name="twitter:image"]')).toHaveAttribute("content", image ?? "")
+    await expect(page.locator('head > meta[name="twitter:image"]')).toHaveAttribute("content", image)
     await expect(page.locator('head > meta[name="twitter:card"]')).toHaveAttribute("content", SEO.SOCIAL_IMAGE.TWITTER_CARD)
     await expect(page.locator('head > meta[property="og:image:width"]')).toHaveAttribute("content", String(SEO.SOCIAL_IMAGE.WIDTH))
     await expect(page.locator('head > meta[property="og:image:height"]')).toHaveAttribute("content", String(SEO.SOCIAL_IMAGE.HEIGHT))
 
-    const response = await request.get(new URL(image ?? "").pathname)
+    const response = await request.get(new URL(image).pathname)
     const png = await response.body()
     expect(response.status()).toBe(HTTP.STATUS.OK)
     expect(response.headers()["content-type"]).toBe(SEO.SOCIAL_IMAGE.TYPE)
@@ -473,8 +483,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
       expect(response.status()).toBe(HTTP.STATUS.OK)
       expect(text.includes(collapse(offer))).toBe(visitor.regional)
       for (const tier of LICENSE.TIERS) {
-        const listPrice = LICENSE_TEST_PRICES[tier]
-        const amount = visitor.regional ? testRegionalPrice({ country: TEST_REGIONAL_COUNTRY, price: listPrice }) : listPrice
+        const amount = visitor.priceOf(LICENSE_TEST_PRICES[tier])
         expect(text).toContain(collapse(`${price(amount)} ${pricing.tiers[tier].period}`))
         expect(text.includes(collapse(`${pricing.tiers[tier].period} ${pricing.regional.label}`))).toBe(visitor.regional)
       }

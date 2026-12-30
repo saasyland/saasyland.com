@@ -52,7 +52,7 @@ describe("auth update user", () => {
 describe("auth send verification email", () => {
   it("resends verification to an unverified user without a session", async () => {
     const { email } = await signUp()
-    vi.useFakeTimers({ now: Date.now() + A_MINUTE_LATER_MS, toFake: ["Date"] })
+    vi.setSystemTime(Date.now() + A_MINUTE_LATER_MS)
 
     await auth.api.sendVerificationEmail({ body: { email }, headers: browserHeaders() })
     await flushWaitUntil()

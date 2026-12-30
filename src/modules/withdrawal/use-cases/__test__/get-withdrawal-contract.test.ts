@@ -43,7 +43,7 @@ const statementFor = ({ licenseId, polarOrderId }: Pick<Withdrawal["insert"], "l
 })
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: SERVER_NOW, toFake: ["Date"] })
+  vi.setSystemTime(SERVER_NOW)
   await seedWithdrawalBuyers()
 })
 

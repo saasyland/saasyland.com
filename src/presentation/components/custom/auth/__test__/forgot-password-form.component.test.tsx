@@ -1,5 +1,5 @@
 import { type MatcherFunction, act, screen, waitFor } from "@testing-library/react"
-import userEvent, { type UserEvent } from "@testing-library/user-event"
+import type { UserEvent } from "@testing-library/user-event"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -11,6 +11,7 @@ import { requestPasswordResetMutation } from "~/src/modules/verification/use-cas
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 import { reportBrowserTimezone } from "~/src/lib/testing/lib/browser-timezone"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 import { renderPage } from "~/src/lib/testing/render/page"
@@ -123,9 +124,8 @@ describe("forgot password form", () => {
 
 describe("the confirmation of the forgot password form", () => {
   it("resends the link after a countdown, and says so once the form has asked for the hourly number of links", async () => {
-    vi.useFakeTimers({ now: new Date("2026-12-19T10:00:00.000Z"), shouldAdvanceTime: true })
+    const user = controlTimers({ now: new Date("2026-12-19T10:00:00.000Z") })
     reportBrowserTimezone("Asia/Tokyo")
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: null })
     await renderPage({ path: ROUTES.AUTH.FORGOT_PASSWORD })
 
     await submitEmail(user)
@@ -136,9 +136,7 @@ describe("the confirmation of the forgot password form", () => {
     expect(resend).toHaveTextContent("1:00")
 
     await Array.fromAsync({ length: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max }, async () => {
-      act(() => {
-        vi.advanceTimersByTime(VERIFICATION.RESEND.COOLDOWN_SECONDS * TIME.MILLISECONDS_PER_SECOND)
-      })
+      await passTime(VERIFICATION.RESEND.COOLDOWN_SECONDS * TIME.MILLISECONDS_PER_SECOND)
 
       expect(resend).toBeEnabled()
 

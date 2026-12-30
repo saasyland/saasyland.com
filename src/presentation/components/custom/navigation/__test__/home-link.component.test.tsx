@@ -2,9 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
-
-import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { prefersReducedMotion } from "~/src/lib/testing/lib/match-media"
 import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
@@ -16,10 +14,6 @@ import { ROUTES } from "~/src/routes"
 const MODIFIERS = ["altKey", "ctrlKey", "metaKey", "shiftKey"] as const
 
 const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
-
-const prefersReducedMotion = (matches: boolean) => {
-  stubMatchMedia((query) => matches && query === PAGE_MOTION.REDUCED_QUERY)
-}
 
 const renderHomeLink = (path: string) => renderWithRouter({ router: createTestRouter({ path }), ui: <HomeLink /> })
 

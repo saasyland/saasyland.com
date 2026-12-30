@@ -75,35 +75,36 @@ const panel = ({ page, title }: { readonly page: Page; readonly title: string })
 
 const CHART_LOCALES = [I18N.SUPPORTED_LOCALE.PL_PL, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.JA_JP] as const
 
+const AXIS_TICKS = ".recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value"
+
 const clippedTicks = (chart: Locator): Promise<string[]> =>
-  chart.evaluate((element) => {
+  chart.evaluate((element, axisTicks) => {
     const surface = element.querySelector("svg.recharts-surface")
     if (surface) {
       const { left } = surface.getBoundingClientRect()
 
-      return [...element.querySelectorAll(".recharts-yAxis .recharts-cartesian-axis-tick-value")]
+      return [...element.querySelectorAll(axisTicks)]
         .filter((tick) => tick.getBoundingClientRect().left < left - 0.5)
         .map((tick) => tick.textContent)
     }
 
     return ["no chart"]
-  })
+  }, AXIS_TICKS)
 
-const descriptionsBesideActions = (page: Page): Promise<string[]> =>
-  page.evaluate(() =>
-    [...document.querySelectorAll("[data-slot=card-header]:has([data-slot=card-action]):has([data-slot=card-description])")].flatMap(
-      (header) => {
-        const action = header.querySelector("[data-slot=card-action]")?.getBoundingClientRect()
-
-        const description = header.querySelector("[data-slot=card-description]")?.getBoundingClientRect()
-        if (!action || !description || (description.top >= action.bottom - 1 && description.right >= action.right - 1)) {
-          return []
-        }
-
-        return [header.textContent.slice(0, 40)]
-      },
-    ),
-  )
+const expectDescriptionsUnderActions = async (page: Page): Promise<void> => {
+  const headers = page
+    .locator("[data-slot=card-header]")
+    .filter({ has: page.locator("[data-slot=card-action]") })
+    .filter({ has: page.locator("[data-slot=card-description]") })
+  await expect(headers).not.toHaveCount(0)
+  for (const header of await headers.all()) {
+    const action = await boxOf(header.locator("[data-slot=card-action]"))
+    const description = await boxOf(header.locator("[data-slot=card-description]"))
+    const title = await header.innerText()
+    expect(description.y, title).toBeGreaterThanOrEqual(action.y + action.height - 1)
+    expect(description.x + description.width, title).toBeGreaterThanOrEqual(action.x + action.width - 1)
+  }
+}
 
 const statOf = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
   page.getByRole("link", { exact: true, name: label }).locator("xpath=ancestor::dt/following-sibling::dd")
@@ -360,7 +361,7 @@ test.describe("on a 360 px phone", () => {
       expect(box.x + box.width).toBeLessThanOrEqual(width)
     }
 
-    expect(await descriptionsBesideActions(page)).toStrictEqual([])
+    await expectDescriptionsUnderActions(page)
   })
 
   for (const locale of CHART_LOCALES) {
@@ -374,6 +375,7 @@ test.describe("on a 360 px phone", () => {
       for (const tab of await tabs.all()) {
         await tab.click()
         await expect(tab).toHaveAttribute("aria-selected", "true")
+        await expect(revenuePanel.locator(AXIS_TICKS)).not.toHaveCount(0)
         await expect.poll(() => clippedTicks(revenuePanel), await tab.innerText()).toStrictEqual([])
       }
     })

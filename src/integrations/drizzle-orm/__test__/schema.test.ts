@@ -17,7 +17,7 @@ const UPDATE_TIMES = Object.values(SCHEMAS)
   .map((column) => ({ column, table: getTableName(column.table) }))
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
 })
 
 describe("database schema", () => {

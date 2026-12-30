@@ -14,6 +14,7 @@ import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-edi
 import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
 import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
 
+import { fileInput } from "~/src/lib/testing/lib/file-input"
 import { present } from "~/src/lib/testing/lib/present"
 import { stubImageEncoding } from "~/src/lib/testing/mocks/canvas"
 import { renderPage } from "~/src/lib/testing/render/page"
@@ -44,8 +45,6 @@ const renderCard = async (course = PUBLISHED_COURSE) => {
 
   return { ...page, invalidateQueries }
 }
-
-const fileInput = (): HTMLInputElement => present(document.querySelector<HTMLInputElement>("input[type=file]"))
 
 const PHOTO = new File([new Uint8Array(2500)], "cover.png", { type: "image/png" })
 

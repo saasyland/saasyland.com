@@ -3,7 +3,7 @@ import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { postJson, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { postJson, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -21,14 +21,6 @@ import { ROUTES } from "~/src/routes"
 const IMPERSONATE_USER = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER}`
 const STAFF_ROLES = AUTH.ROLES.filter((role) => hasPermission({ permission: { admin: ["access"] }, role }))
 
-const signedInAdmin = async () => {
-  const admin = await signUpAndVerify()
-  await promoteToAdmin({ userId: admin.userId })
-  vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
-
-  return { ...admin, cookie: admin.headers.get("cookie") ?? "" }
-}
-
 describe("impersonating staff", () => {
   it("counts every role that opens the console as staff", () => {
     expect(STAFF_ROLES).toStrictEqual([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])
@@ -40,6 +32,7 @@ describe("impersonating staff", () => {
       const target = await signUpAndVerify()
       await db.update(user).set({ role, twoFactorEnabled: true }).where(eq(user.id, target.userId))
       const admin = await signedInAdmin()
+      vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
 
       await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })).rejects.toThrow(
         AUTH.ERRORS.YOU_CANNOT_IMPERSONATE_ADMINS,
@@ -60,6 +53,7 @@ describe("impersonating staff", () => {
   it("still opens a session for a customer, marked with the admin who asked", async () => {
     const target = await signUpAndVerify()
     const admin = await signedInAdmin()
+    vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
 
     await executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })
 

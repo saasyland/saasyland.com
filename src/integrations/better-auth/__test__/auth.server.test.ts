@@ -161,7 +161,6 @@ describe("Better Auth rate-limit storage", () => {
   const { customStorage } = auth.options.rateLimit
 
   it("admits the rule's maximum, then refuses with the seconds left in the window", async () => {
-    vi.useFakeTimers()
     vi.setSystemTime(new Date("2026-09-24T10:00:00Z"))
     await Array.fromAsync({ length: rule.max }, () =>
       expect(customStorage.consume(key, rule)).resolves.toStrictEqual({ allowed: true, retryAfter: rule.window }),

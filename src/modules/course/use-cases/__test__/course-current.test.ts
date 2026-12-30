@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -22,10 +22,6 @@ const currentCourses = () => executeQuery(currentCoursesQuery({ locale: I18N.SUP
 
 beforeEach(async () => {
   await seedCatalogue()
-})
-
-afterEach(() => {
-  vi.useRealTimers()
 })
 
 describe("getCurrentCourses", () => {
@@ -62,7 +58,7 @@ describe("getCurrentCourses", () => {
   })
 
   it("returns the moment it read them, from which the page counts how long ago a course was opened", async () => {
-    vi.useFakeTimers({ now: LATER, toFake: ["Date"] })
+    vi.setSystemTime(LATER)
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     const { readAt } = await currentCourses()

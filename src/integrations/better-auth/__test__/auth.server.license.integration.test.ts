@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 import { describe, expect, it } from "vite-plus/test"
 
-import { emailToken, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { emailToken, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -94,8 +94,7 @@ describe("licence records of a deleted account", () => {
 
   it("keeps a refunded licence refunded, with no account, when an admin deletes the account", async () => {
     const { licenseId, userId } = await licensedAccount(LICENSE.STATUS.REFUNDED)
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
 
     await auth.api.removeUser({ body: { userId }, headers: admin.headers })
 

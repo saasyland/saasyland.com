@@ -4,8 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
 afterEach(() => {
   vi.resetModules()
 })

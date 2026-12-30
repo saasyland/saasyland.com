@@ -9,7 +9,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       const response = await appPage.open(path)
       expect(response?.ok()).toBe(true)
 
-      expect(await accessibilityViolations(page)).toEqual([])
+      expect(await accessibilityViolations(page)).toStrictEqual([])
     })
   }
 }

@@ -1,4 +1,5 @@
 import type { APIRequestContext, Page } from "@playwright/test"
+import assert from "node:assert/strict"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -55,7 +56,8 @@ const expectSeededCourseIntact = async (page: Page): Promise<void> => {
     .getByRole("region", { name: "Materials" })
     .getByRole("link", { name: TEST_WORKBOOK.title[I18N.SUPPORTED_LOCALE.EN_US] })
     .getAttribute("href")
-  const workbook = await page.request.get(download ?? "")
+  assert.ok(download)
+  const workbook = await page.request.get(download)
   expect(workbook.status()).toBe(HTTP.STATUS.OK)
 }
 
@@ -72,9 +74,8 @@ for (const { area, modules } of [
     const functions = await guardedServerFunctions(modules)
     expect(functions.length).toBeGreaterThan(0)
 
-    const visitor = await playwright.request.newContext({ baseURL: origin })
+    await using visitor = await playwright.request.newContext({ baseURL: origin })
     await expectRefused({ code: ERROR_CODES.UNAUTHORIZED, functions, origin, request: visitor })
-    await visitor.dispose()
 
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)

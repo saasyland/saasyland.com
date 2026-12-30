@@ -29,11 +29,6 @@ vi.mock(import("~/src/integrations/better-auth/auth.routes"), async (importOrigi
   rerouteRevalidatedSession: vi.fn<typeof rerouteRevalidatedSession>(),
 }))
 
-vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  getRequest: () => new Request("http://localhost/"),
-}))
-
 vi.mock(import("~/src/routeTree.gen"), async (importOriginal) => {
   const { routeTree } = await importOriginal()
   const { useQueryClient } = await import("@tanstack/react-query")

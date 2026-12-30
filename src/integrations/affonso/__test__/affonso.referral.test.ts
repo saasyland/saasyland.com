@@ -9,8 +9,6 @@ import { TESTING } from "~/src/modules/_core/constants/testing"
 const REFERRAL_ID = "cmh7q6ayf0001jz08referral"
 const LONGEST_REFERRAL_ID = "a".repeat(128)
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
 const receiveCookie = (cookie: string): void => {
   vi.mocked(getRequest).mockReturnValue(new Request(TESTING.APP_URL, { headers: { cookie } }))
 }

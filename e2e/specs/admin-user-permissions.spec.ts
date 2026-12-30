@@ -128,7 +128,7 @@ const verifiedRequest = async ({
 
 const REFUSED_PROBE = "Refused Probe"
 
-interface Refusal {
+interface Refusal extends AsyncDisposable {
   readonly attacker: E2e["createdUser"]
   readonly customer: APIRequestContext
   readonly origin: string
@@ -160,7 +160,18 @@ const prepareRefusal = async ({
     playwright.request.newContext({ baseURL: origin }),
   ])
 
-  return { attacker, customer, origin, probe, probeSession, visitor }
+  return {
+    [Symbol.asyncDispose]: async () => {
+      await Promise.all([probeSession.dispose(), customer.dispose(), visitor.dispose()])
+    },
+
+    attacker,
+    customer,
+    origin,
+    probe,
+    probeSession,
+    visitor,
+  }
 }
 
 const expectRefused = async ({
@@ -188,10 +199,6 @@ const expectSignedIn = async ({
   expect(await readSession(session)).toMatchObject({ user: { email } })
 }
 
-const disposeRefusal = async ({ customer, probeSession, visitor }: Refusal): Promise<void> => {
-  await Promise.all([probeSession.dispose(), customer.dispose(), visitor.dispose()])
-}
-
 test("a customer and a signed-out visitor are refused the user list, a user's profile and adding a user, and nothing changes", async ({
   appPage,
   origin,
@@ -199,7 +206,7 @@ test("a customer and a signed-out visitor are refused the user list, a user's pr
   playwright,
   request,
 }) => {
-  const refusal = await prepareRefusal({ origin, page, playwright, request })
+  await using refusal = await prepareRefusal({ origin, page, playwright, request })
   const { probe } = refusal
   const refusedEmail = `refused.${crypto.randomUUID()}@example.test`
 
@@ -245,7 +252,6 @@ test("a customer and a signed-out visitor are refused the user list, a user's pr
   await appPage.open(ROUTES.ADMIN.USERS.ALL)
   await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(refusedEmail)
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
-  await disposeRefusal(refusal)
 })
 
 test("a customer and a signed-out visitor are refused editing a user, changing their role, banning, unbanning and resetting their password, and nothing changes", async ({
@@ -255,7 +261,7 @@ test("a customer and a signed-out visitor are refused editing a user, changing t
   playwright,
   request,
 }) => {
-  const refusal = await prepareRefusal({ origin, page, playwright, request })
+  await using refusal = await prepareRefusal({ origin, page, playwright, request })
   const { probe, probeSession, visitor } = refusal
   const banned = await createUser({ name: "Refused Banned Customer", origin, request: page.request })
   await banUser({ origin, request: page.request, userId: banned.id })
@@ -342,8 +348,6 @@ test("a customer and a signed-out visitor are refused editing a user, changing t
     })
     expect(signIn.ok()).toBe(true)
   })
-
-  await disposeRefusal(refusal)
 })
 
 test("a customer and a signed-out visitor are refused impersonating a user, revoking their sessions and deleting them, and nothing changes", async ({
@@ -353,7 +357,7 @@ test("a customer and a signed-out visitor are refused impersonating a user, revo
   playwright,
   request,
 }) => {
-  const refusal = await prepareRefusal({ origin, page, playwright, request })
+  await using refusal = await prepareRefusal({ origin, page, playwright, request })
   const { attacker, customer, probe, probeSession } = refusal
 
   await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${probe.id}`)
@@ -404,5 +408,4 @@ test("a customer and a signed-out visitor are refused impersonating a user, revo
   await expect(cardTitled({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
   await expectSignedIn({ email: probe.email, session: probeSession })
   await expectSignedIn({ email: attacker.email, session: customer })
-  await disposeRefusal(refusal)
 })

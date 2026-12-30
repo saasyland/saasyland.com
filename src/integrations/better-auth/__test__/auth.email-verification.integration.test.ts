@@ -139,7 +139,7 @@ describe("signing in before verifying", () => {
     "refuses the session and sends a fresh link in the language and with the return path of the sign-in page $referer",
     async ({ link, referer, subject }) => {
       const account = await signUp()
-      vi.useFakeTimers({ now: Date.now() + TIME.MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
+      vi.setSystemTime(Date.now() + TIME.MILLISECONDS_PER_MINUTE)
 
       const response = await signInFrom({ account, referer })
 
@@ -155,7 +155,7 @@ describe("signing in before verifying", () => {
   )
 
   it("sends the fresh link even when the sign-in falls in the same second as the sign-up, whose token is the same", async () => {
-    vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] })
+    vi.setSystemTime(Date.now())
     const account = await signUp()
 
     const response = await signInFrom({ account, referer: undefined })

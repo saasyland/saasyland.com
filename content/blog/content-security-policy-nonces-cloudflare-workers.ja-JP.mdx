@@ -416,7 +416,7 @@ saasyland.com は手順 2 と 3 を行わず、その結果が上のインシデ
       const violations = consoleMessages({ context, matches: (text) => text.startsWith(CSP_VIOLATION) })
       await context.addInitScript(reportCspViolations, CSP_VIOLATION)
       await runWith(violations)
-      expect(violations, "No page may break its Content Security Policy").toEqual([])
+      expect(violations, "No page may break its Content Security Policy").toStrictEqual([])
     },
     { auto: true },
   ],
@@ -446,9 +446,9 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 
     const ran = await page.evaluate(() => [Reflect.has(globalThis, "__edge"), Reflect.has(globalThis, "__injected")])
 
-    expect(ran).toEqual([true, false])
+    expect(ran).toStrictEqual([true, false])
     await expect.poll(() => cspViolations.length).toBe(1)
-    expect(cspViolations.splice(0)).toEqual([expect.stringContaining("script-src")])
+    expect(cspViolations.splice(0)).toStrictEqual([expect.stringContaining("script-src")])
   })
 }
 ```

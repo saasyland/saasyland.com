@@ -12,11 +12,7 @@ import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
-})
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const GIT = systemExecutable({ name: PROGRAMS.SYSTEM.GIT })
 const COMMIT = "0123456789abcdef0123456789abcdef01234567"

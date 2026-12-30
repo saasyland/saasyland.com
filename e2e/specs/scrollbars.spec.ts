@@ -75,7 +75,7 @@ const growPastPage = async ({ page, scroller }: { readonly page: Page; readonly 
 const expectPageToStayWhenItFits = async ({ page, scroller }: { readonly page: Page; readonly scroller: Locator }): Promise<void> => {
   const scrolling = await spanOf(heading(page))
   await growPastPage({ page, scroller })
-  expect(await spanOf(heading(page))).toEqual(scrolling)
+  expect(await spanOf(heading(page))).toStrictEqual(scrolling)
 }
 
 const expectPageToStayWhileOpen = async ({
@@ -91,7 +91,7 @@ const expectPageToStayWhileOpen = async ({
   await trigger.click()
   await expect(overlay).toBeVisible()
   await expect.poll(() => isScrollLocked(page)).toBe(true)
-  expect(await spanOf(heading(page))).toEqual(closed)
+  expect(await spanOf(heading(page))).toStrictEqual(closed)
 }
 
 test("a public page keeps its column in place whether or not it scrolls", async ({ appPage, page }) => {
@@ -111,7 +111,7 @@ test("an admin page keeps its content in place whether or not it scrolls, and th
 }) => {
   await openAdminPage({ appPage, page, path: ROUTES.ADMIN.INDEX })
   await expectPageToStayWhenItFits({ page, scroller: page.locator("[data-page-scroller]") })
-  expect(await spanOf(page.locator("body"))).toEqual({ left: 0, width: WINDOW.width })
+  expect(await spanOf(page.locator("body"))).toStrictEqual({ left: 0, width: WINDOW.width })
 })
 
 test("the window keeps the scrollbar's room on a page that fits", async ({ appPage, browserName, page }) => {
@@ -120,7 +120,7 @@ test("the window keeps the scrollbar's room on a page that fits", async ({ appPa
   const scrollbar = await scrollbarWidth(page)
   expect(scrollbar).toBeGreaterThanOrEqual(LEAST_SCROLLBAR_WIDTH[browserName])
   await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable")
-  expect(await spanOf(page.locator("body"))).toEqual({ left: 0, width: WINDOW.width - scrollbar })
+  expect(await spanOf(page.locator("body"))).toStrictEqual({ left: 0, width: WINDOW.width - scrollbar })
 })
 
 test("opening the docs search leaves the docs page in place", async ({ appPage, page }) => {
@@ -154,7 +154,7 @@ test("opening and closing the site menu leaves the page in place", async ({ appP
   await expect(menu).toBeHidden()
 
   await expect.poll(() => isScrollLocked(page)).toBe(false)
-  expect(await spanOf(heading(page))).toEqual(closed)
+  expect(await spanOf(heading(page))).toStrictEqual(closed)
 })
 
 test("opening a dialog leaves the admin page in place", async ({ appPage, page }) => {

@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers"
 
 import { createHash } from "node:crypto"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -22,8 +22,6 @@ const NOTICES = {
   [LICENSE.STATUS.REFUNDED]: { purpose: LICENSE.EMAIL_PURPOSE.REFUND_NOTICE, upgrade: LICENSE.EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE },
   [LICENSE.STATUS.REVOKED]: { purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, upgrade: LICENSE.EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE },
 }
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const idempotencyKey = ({ orderId, purpose }: { readonly orderId: Order["select"]["id"]; readonly purpose: string }): string =>
   `${purpose}/${createHash("sha256").update(orderId).digest("hex")}`

@@ -68,7 +68,7 @@ const studioBundle = async () => {
 }
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await env.BUNDLES.put(bundleObjectKey(CLI_VERSION), ARCHIVE, DESCRIBED)
 })
 

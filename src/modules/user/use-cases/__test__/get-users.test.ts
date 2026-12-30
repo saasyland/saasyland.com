@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -42,13 +42,9 @@ beforeEach(async () => {
   signInAs({ role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
 describe("getUsers", () => {
   it("returns the moment it read them, from which the dashboard counts how long ago each joined", async () => {
-    vi.useFakeTimers({ now: READ_AT, toFake: ["Date"] })
+    vi.setSystemTime(READ_AT)
 
     const { readAt } = await executeQuery(getUsersPageQuery())
 

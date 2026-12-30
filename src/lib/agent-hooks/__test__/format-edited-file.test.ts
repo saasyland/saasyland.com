@@ -12,11 +12,7 @@ import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, packageExecutable: vi.fn<typeof actual.packageExecutable>(actual.packageExecutable) }
-})
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const ROOT = "/work/saasyland"
 const CODE_FILE = "src/lib/forms/email-suggestion.ts"

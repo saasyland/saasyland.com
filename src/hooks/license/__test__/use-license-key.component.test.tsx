@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { licenseKeyRequest } from "~/src/modules/license/__test__/fixtures/license-requests"
 import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { useLicenseKey } from "~/src/hooks/license/use-license-key"
@@ -22,13 +23,7 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 const LICENSE_KEY = "issued-license-key"
 const PENDING = "Key pending"
 
-const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ isPending: boolean; key?: string }>>())
-
-vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, licenseKeySetupQuery: { ...actual.licenseKeySetupQuery, queryFn: licenseKeyMock } }
-})
+vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), { spy: true })
 
 const KeyProbe = (): JSX.Element => {
   const { isDelayed, isRefetching, key, retry } = useLicenseKey()
@@ -56,7 +51,7 @@ const renderProbe = () =>
   })
 
 beforeEach(() => {
-  licenseKeyMock.mockReset().mockResolvedValue({ isPending: true })
+  licenseKeyRequest.mockReset().mockResolvedValue({ isPending: true })
 })
 
 describe(useLicenseKey, () => {
@@ -68,7 +63,7 @@ describe(useLicenseKey, () => {
 
     await passTime(LICENSE.POLL_MS.KEY)
 
-    expect(licenseKeyMock.mock.calls.length).toBeGreaterThan(1)
+    expect(licenseKeyRequest.mock.calls.length).toBeGreaterThan(1)
 
     await passTime(LICENSE.KEY.WAIT_MS)
 
@@ -76,13 +71,13 @@ describe(useLicenseKey, () => {
 
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
 
-    const requests = licenseKeyMock.mock.calls.length
+    const requests = licenseKeyRequest.mock.calls.length
     await passTime(LICENSE.POLL_MS.KEY * 3)
 
-    expect(licenseKeyMock).toHaveBeenCalledTimes(requests)
+    expect(licenseKeyRequest).toHaveBeenCalledTimes(requests)
 
     const issued = Promise.withResolvers<{ isPending: boolean; key: string }>()
-    licenseKeyMock.mockReturnValueOnce(issued.promise)
+    licenseKeyRequest.mockReturnValueOnce(issued.promise)
     await user.click(retry)
     await waitFor(() => {
       expect(retry).toBeDisabled()
@@ -97,7 +92,7 @@ describe(useLicenseKey, () => {
 
   it("stops waiting without a delay notice once the key has arrived", async () => {
     controlTimers()
-    licenseKeyMock.mockResolvedValue({ isPending: false, key: LICENSE_KEY })
+    licenseKeyRequest.mockResolvedValue({ isPending: false, key: LICENSE_KEY })
     renderProbe()
 
     await expect(screen.findByText(LICENSE_KEY)).resolves.toBeVisible()
@@ -105,6 +100,6 @@ describe(useLicenseKey, () => {
     await passTime(LICENSE.KEY.WAIT_MS)
 
     expect(screen.queryByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeNull()
-    expect(licenseKeyMock).toHaveBeenCalledOnce()
+    expect(licenseKeyRequest).toHaveBeenCalledOnce()
   })
 })

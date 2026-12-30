@@ -9,11 +9,12 @@ import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
 import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
 
+import { fileInput } from "~/src/lib/testing/lib/file-input"
+
 import {
   QUEUED_UPLOAD,
   recording,
   renderLessonVideo,
-  videoFileInput,
 } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/lesson-video"
 
 import errors from "~/messages/en-US/errors.json"
@@ -100,7 +101,7 @@ describe("upload stored on the server", () => {
     expect(screen.getByText("The upload of take-2.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
 
     const file = recording("take-2.mp4")
-    await user.upload(videoFileInput(), file)
+    await user.upload(fileInput(), file)
 
     expect(start).toHaveBeenCalledWith(file)
   })
@@ -159,7 +160,7 @@ describe("upload stored on the server", () => {
     const { user } = await renderLessonVideo({ upload: { ...QUEUED_UPLOAD, status: VIDEO_UPLOAD.STATUS.FAILED } })
     const file = recording("take-3.mp4")
 
-    await user.upload(videoFileInput(), file)
+    await user.upload(fileInput(), file)
 
     expect(start).toHaveBeenCalledWith(file)
   })

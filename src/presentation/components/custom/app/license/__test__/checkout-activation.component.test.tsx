@@ -7,12 +7,15 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { licenseKeyRequest, licenseRequest } from "~/src/modules/license/__test__/fixtures/license-requests"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
+import { passTime } from "~/src/lib/testing/lib/clock"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { CheckoutActivation } from "~/src/presentation/components/custom/app/license/checkout-activation"
@@ -24,45 +27,21 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
 const { activation } = pagesLicenseMessages
 
-const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
-const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ isPending: boolean; key?: string }>>())
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const stopConfettiMock = vi.hoisted(() => vi.fn<() => void>())
 const triggerConfettiMock = vi.hoisted(() => vi.fn<() => () => void>())
 
-vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return {
-    ...actual,
-    currentLicenseQuery: { ...actual.currentLicenseQuery, queryFn: currentLicenseMock },
-    licenseSetupQuery: { ...actual.licenseSetupQuery, queryFn: currentLicenseMock },
-  }
-})
-vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return {
-    ...actual,
-    currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: licenseKeyMock },
-    licenseKeySetupQuery: { ...actual.licenseKeySetupQuery, queryFn: licenseKeyMock },
-  }
-})
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/license/use-cases/get-current-license"), { spy: true })
+vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), { spy: true })
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 vi.mock(import("~/src/lib/browser/confetti"), () => ({ triggerConfetti: triggerConfettiMock }))
 
 const session = createAuthSessionFixture()
 
-const grantedLicense: License["select"] = {
+const grantedLicense: Omit<License["select"], "key"> = {
   activatedAt: null,
   createdAt: new Date("2026-11-13T10:00:00Z"),
   deliveredAt: null,
   id: "license-1",
-  key: null,
   lessonOpenedAt: null,
   openedLessonId: null,
   polarCustomerId: "customer-1",
@@ -106,15 +85,11 @@ const renderActivation = ({
   })
 }
 
-const advance = async (milliseconds: number): Promise<void> => {
-  await act(() => vi.advanceTimersByTimeAsync(milliseconds))
-}
-
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW })
   notifyManager.setScheduler(queueMicrotask)
-  currentLicenseMock.mockReset().mockResolvedValue({ license: undefined })
-  licenseKeyMock.mockReset().mockResolvedValue({ isPending: true })
+  licenseRequest.mockReset().mockResolvedValue({ license: undefined })
+  licenseKeyRequest.mockReset().mockResolvedValue({ isPending: true })
   sessionRequest.mockReset().mockResolvedValue(session)
   stopConfettiMock.mockReset()
   triggerConfettiMock.mockReset().mockReturnValue(stopConfettiMock)
@@ -130,13 +105,13 @@ describe("checkout activation", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
 
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
-    expect(currentLicenseMock).toHaveBeenCalledOnce()
+    expect(licenseRequest).toHaveBeenCalledOnce()
     expect(triggerConfettiMock).not.toHaveBeenCalled()
 
-    currentLicenseMock.mockResolvedValue({ license: grantedLicense })
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    licenseRequest.mockResolvedValue({ license: grantedLicense })
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
     expect(screen.getByRole("heading", { name: activation.active.title })).toBeVisible()
     expect(
@@ -146,22 +121,22 @@ describe("checkout activation", () => {
     expect(screen.getByRole("region", { name: pagesLicenseMessages.setup.title })).toBeVisible()
     expect(triggerConfettiMock).toHaveBeenCalledOnce()
 
-    currentLicenseMock.mockResolvedValue({
-      license: { ...grantedLicense, activatedAt: NOW, deliveredAt: NOW, key: "SAASY-KEY", polarLicenseKeyId: "key-1" },
+    licenseRequest.mockResolvedValue({
+      license: { ...grantedLicense, activatedAt: NOW, deliveredAt: NOW, polarLicenseKeyId: "key-1" },
     })
-    licenseKeyMock.mockResolvedValue({ isPending: false, key: "SAASY-KEY" })
-    await advance(LICENSE.ACTIVATION_TIMEOUT_MS)
-    const polls = currentLicenseMock.mock.calls.length
-    await advance(LICENSE.ACTIVATION_TIMEOUT_MS)
+    licenseKeyRequest.mockResolvedValue({ isPending: false, key: "SAASY-KEY" })
+    await passTime(LICENSE.ACTIVATION_TIMEOUT_MS)
+    const polls = licenseRequest.mock.calls.length
+    await passTime(LICENSE.ACTIVATION_TIMEOUT_MS)
 
-    expect(currentLicenseMock).toHaveBeenCalledTimes(polls)
+    expect(licenseRequest).toHaveBeenCalledTimes(polls)
     expect(triggerConfettiMock).toHaveBeenCalledOnce()
   })
 
   it("stops the confetti when the buyer leaves the page", async () => {
-    currentLicenseMock.mockResolvedValue({ license: grantedLicense })
+    licenseRequest.mockResolvedValue({ license: grantedLicense })
     const { unmount } = renderActivation()
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
     expect(triggerConfettiMock).toHaveBeenCalledOnce()
     expect(stopConfettiMock).not.toHaveBeenCalled()
@@ -175,18 +150,18 @@ describe("checkout activation", () => {
   it("keeps waiting after an upgrade until the licence reaches the tier being bought, never thanking the buyer for the old one", async () => {
     const thanks = (tier: keyof typeof pricingMessages.tiers) =>
       formattedText({ message: activation.active.body, values: { tier: pricingMessages.tiers[tier].name } })
-    currentLicenseMock.mockResolvedValue({ license: { ...grantedLicense, tier: LICENSE.TIER.CORE } })
+    licenseRequest.mockResolvedValue({ license: { ...grantedLicense, tier: LICENSE.TIER.CORE } })
     renderActivation({ search: { tier: LICENSE.TIER.COMPLETE } })
 
-    await advance(LICENSE.POLL_MS.ACTIVATION)
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
     expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
     expect(screen.queryByText(thanks(LICENSE.TIER.CORE))).toBeNull()
     expect(triggerConfettiMock).not.toHaveBeenCalled()
 
-    currentLicenseMock.mockResolvedValue({ license: grantedLicense })
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    licenseRequest.mockResolvedValue({ license: grantedLicense })
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
     expect(screen.getByRole("heading", { name: activation.active.title })).toBeVisible()
     expect(screen.getByText(thanks(LICENSE.TIER.COMPLETE))).toBeVisible()
@@ -194,10 +169,10 @@ describe("checkout activation", () => {
   })
 
   it("confirms a return that names no tier as soon as the licence is active", async () => {
-    currentLicenseMock.mockResolvedValue({ license: { ...grantedLicense, tier: LICENSE.TIER.CORE } })
+    licenseRequest.mockResolvedValue({ license: { ...grantedLicense, tier: LICENSE.TIER.CORE } })
     renderActivation({ search: {} })
 
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
     expect(
       screen.getByText(formattedText({ message: activation.active.body, values: { tier: pricingMessages.tiers.core.name } })),
@@ -207,9 +182,9 @@ describe("checkout activation", () => {
   it("offers the way back to the page the buyer came from once the licence is active", async () => {
     const lesson = "/courses/the-walkthrough/billing"
     renderActivation({ search: { redirect: lesson, tier: LICENSE.TIER.COMPLETE } })
-    currentLicenseMock.mockResolvedValue({ license: grantedLicense })
+    licenseRequest.mockResolvedValue({ license: grantedLicense })
 
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
     expect(screen.getByRole("link", { name: activation.active.continue })).toHaveAttribute("href", lesson)
   })
@@ -217,19 +192,19 @@ describe("checkout activation", () => {
   it("stops polling after the timeout and tells the buyer how to get help", async () => {
     renderActivation()
 
-    await advance(LICENSE.ACTIVATION_TIMEOUT_MS)
+    await passTime(LICENSE.ACTIVATION_TIMEOUT_MS)
 
     expect(screen.getByRole("heading", { name: activation.delayed.title })).toBeVisible()
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(screen.getByText(CHECKOUT_ID)).toBeVisible()
 
-    const polls = currentLicenseMock.mock.calls.length
+    const polls = licenseRequest.mock.calls.length
 
     expect(polls).toBe(LICENSE.ACTIVATION_TIMEOUT_MS / LICENSE.POLL_MS.ACTIVATION)
 
-    await advance(LICENSE.ACTIVATION_TIMEOUT_MS)
+    await passTime(LICENSE.ACTIVATION_TIMEOUT_MS)
 
-    expect(currentLicenseMock).toHaveBeenCalledTimes(polls)
+    expect(licenseRequest).toHaveBeenCalledTimes(polls)
   })
 
   it("waits the whole timeout on the browser's own timer when the server's clock runs ahead of it", async () => {
@@ -237,25 +212,25 @@ describe("checkout activation", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
 
-    await advance(LICENSE.ACTIVATION_TIMEOUT_MS - LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.ACTIVATION_TIMEOUT_MS - LICENSE.POLL_MS.ACTIVATION)
 
     expect(screen.getByRole("status")).toHaveTextContent(activation.activating.body)
 
-    await advance(LICENSE.POLL_MS.ACTIVATION)
+    await passTime(LICENSE.POLL_MS.ACTIVATION)
 
     expect(screen.getByRole("heading", { name: activation.delayed.title })).toBeVisible()
   })
 
   it("checks again on request and shows the license once it has arrived", async () => {
     renderActivation()
-    await advance(LICENSE.ACTIVATION_TIMEOUT_MS)
-    const check = Promise.withResolvers<{ license: License["select"] }>()
-    currentLicenseMock.mockReturnValue(check.promise)
+    await passTime(LICENSE.ACTIVATION_TIMEOUT_MS)
+    const check = Promise.withResolvers<{ license: typeof grantedLicense }>()
+    licenseRequest.mockReturnValue(check.promise)
 
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: activation.delayed.retry }))
     })
-    await advance(0)
+    await passTime(0)
 
     expect(screen.getByRole("button", { name: (name) => name.endsWith(activation.delayed.retry) })).toBeDisabled()
 

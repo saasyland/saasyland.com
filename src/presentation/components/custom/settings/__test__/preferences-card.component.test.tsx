@@ -17,11 +17,12 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { USER } from "~/src/modules/user/user.constants"
 
 import { reportBrowserTimezone } from "~/src/lib/testing/lib/browser-timezone"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { renderPage } from "~/src/lib/testing/render/page"
 import { renderWithRouter } from "~/src/lib/testing/render/render"
 
@@ -38,16 +39,11 @@ const BROWSER_TIMEZONE = "Asia/Tokyo"
 const UNLISTED_BROWSER_TIMEZONE = "Etc/GMT+5"
 
 const save = vi.hoisted(() => vi.fn<NonNullable<typeof updatePreferencesMutation.mutationFn>>())
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/modules/user/use-cases/update-preferences"), () => ({
   updatePreferencesMutation: { mutationFn: save, mutationKey: USER.MUTATION_KEYS.UPDATE_PREFERENCES },
 }))
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
 const labels = preferencesCardMessages
 const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)

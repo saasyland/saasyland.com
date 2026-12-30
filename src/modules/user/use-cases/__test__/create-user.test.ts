@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -9,8 +10,6 @@ import { createUserMutation } from "~/src/modules/user/use-cases/create-user"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
-
-const HEADERS = new Headers()
 
 describe("createUser", () => {
   it("creates a user when the caller is an admin, and answers with their id and name", async () => {
@@ -37,7 +36,7 @@ describe("createUser", () => {
         password: "Password1234!",
         role: AUTH.ROLE.CUSTOMER,
       },
-      headers: HEADERS,
+      headers: getRequest().headers,
     })
   })
 

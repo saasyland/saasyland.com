@@ -16,6 +16,7 @@ import { PUBLIC_PAGES } from "~/e2e/data/public-pages"
 import { LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { boxOf, topOf } from "~/e2e/fixtures/box"
+import { CHROMIUM_TAG, exposedRoles } from "~/e2e/fixtures/chromium"
 import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
 import { paintFrames } from "~/e2e/fixtures/frames"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
@@ -82,16 +83,6 @@ const isInMenu = (page: Page): Promise<boolean> => menu(page).evaluate((element)
 const LOCKED_SCROLL = "hidden"
 
 const pageScroll = (page: Page): Promise<string> => page.evaluate(() => getComputedStyle(document.documentElement).overflowY)
-
-const inertElements = (page: Page): Promise<number> => page.locator("[inert]").count()
-
-const exposedRoles = async (page: Page): Promise<string[]> => {
-  const session = await page.context().newCDPSession(page)
-  const { nodes } = await session.send("Accessibility.getFullAXTree")
-  await session.detach()
-
-  return nodes.filter(({ ignored }) => !ignored).map(({ role }) => String(role?.value))
-}
 
 const MENU_MOTION_PROPERTIES = ["bottom", "height", "left", "opacity", "right", "top", "transform", "translate", "width"]
 
@@ -427,24 +418,14 @@ test.describe("the phone menu", () => {
     await new BasePage(page).open(ROUTES.HOME)
   })
 
-  test("is a modal: focus moves to its close button, Tab stays inside, and assistive technology reaches only the menu, with nothing made inert", async ({
-    browserName,
-    page,
-  }) => {
+  test("is a modal: focus moves to its close button and Tab stays inside, with nothing made inert", async ({ page }) => {
     await menuButton(page).focus()
     await page.keyboard.press("Enter")
 
     await expect(menu(page)).toBeVisible()
     await expect(menu(page)).toHaveAttribute("aria-modal", "true")
     await expect(menu(page).getByRole("button", { exact: true, name: "Close menu" })).toBeFocused()
-    expect(await inertElements(page)).toBe(0)
-    if (browserName === "chromium") {
-      const roles = await exposedRoles(page)
-      expect(roles).toContain("dialog")
-      expect(roles).not.toContain("main")
-      expect(roles).not.toContain("banner")
-    }
-
+    await expect(page.locator("[inert]")).toHaveCount(0)
     const focusable = await menu(page).locator("a[href], button").count()
     for (let step = 1; step <= focusable + 1; step += 1) {
       await page.keyboard.press("Tab")
@@ -457,10 +438,7 @@ test.describe("the phone menu", () => {
     }
   })
 
-  test("returns focus to the menu button after Escape and after its close button, and gives the page back to assistive technology", async ({
-    browserName,
-    page,
-  }) => {
+  test("returns focus to the menu button after Escape and after its close button", async ({ page }) => {
     await menuButton(page).click()
     await expect(menu(page)).toBeVisible()
     await page.keyboard.press("Escape")
@@ -471,20 +449,38 @@ test.describe("the phone menu", () => {
     await menu(page).getByRole("button", { exact: true, name: "Close menu" }).click()
     await expect(menu(page)).toBeHidden()
     await expect(menuButton(page)).toBeFocused()
-    if (browserName === "chromium") {
-      expect(await exposedRoles(page)).toEqual(expect.arrayContaining(["banner", "main"]))
-    }
   })
+
+  test(
+    "is all that assistive technology reaches while it is open, and gives the page back once it closes",
+    { tag: CHROMIUM_TAG },
+    async ({ page }) => {
+      await menuButton(page).focus()
+      await page.keyboard.press("Enter")
+      await expect(menu(page)).toBeVisible()
+      const withMenu = await exposedRoles(page)
+      expect(withMenu).toContain("dialog")
+      expect(withMenu).not.toContain("main")
+      expect(withMenu).not.toContain("banner")
+
+      await menu(page).getByRole("button", { exact: true, name: "Close menu" }).click()
+      await expect(menu(page)).toBeHidden()
+      const withoutMenu = await exposedRoles(page)
+      expect(withoutMenu).toContain("banner")
+      expect(withoutMenu).toContain("main")
+      expect(withoutMenu).not.toContain("dialog")
+    },
+  )
 
   test("slides its links in with opacity and translate alone, and not at all for reduced motion", async ({ page }) => {
     const transitions = await transitionsOnOpen(page)
-    expect(transitions.toSorted(codeUnitOrder)).toEqual(["opacity", "translate"])
+    expect(transitions.toSorted(codeUnitOrder)).toStrictEqual(["opacity", "translate"])
     await expect(menu(page)).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(menu(page)).toBeHidden()
 
     await page.emulateMedia({ reducedMotion: "reduce" })
-    expect(await transitionsOnOpen(page)).toEqual([])
+    expect(await transitionsOnOpen(page)).toStrictEqual([])
     await expect(menu(page)).toBeVisible()
   })
 
@@ -628,7 +624,7 @@ test.describe("the header's pages", () => {
       await movePointer(page)
       await waitUntilIdle(page)
 
-      expect(await preloads.count()).toBe(0)
+      expect(await preloads.started()).toBe(0)
       expect(requests).toStrictEqual([])
     })
   }
@@ -677,7 +673,7 @@ test.describe("a page nothing interacts with", () => {
     const preloads = await watchPreloads(page)
     await waitUntilIdle(page)
 
-    expect(await preloads.count()).toBe(0)
+    expect(await preloads.started()).toBe(0)
     expect(await preloads.pagesSinceOpen()).toStrictEqual([])
     expect(requests).toStrictEqual([])
 

@@ -286,7 +286,7 @@ describe("POST /activations", () => {
 
 describe("the record of the first activation", () => {
   it("records when Polar first activates a machine for the key, in one update", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const { key } = await buy()
     const updates = watchLicenseUpdates()
 
@@ -313,7 +313,7 @@ describe("the record of the first activation", () => {
   })
 
   it("never overwrites the first activation when the key activates more machines later", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const { key } = await buy()
     await activated({ credentials: { key, machine: STUDIO } })
     vi.setSystemTime(LATER)
@@ -325,7 +325,7 @@ describe("the record of the first activation", () => {
   })
 
   it("records an activation that a machine already held when none is recorded yet", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const { key } = await buy()
     const activationId = await activated({ credentials: { key, machine: STUDIO } })
     await db.update(license).set({ activatedAt: null }).where(eq(license.key, key))
@@ -350,7 +350,7 @@ describe("the record of the first activation", () => {
   })
 
   it("answers serviceUnavailable while it cannot record the activation, and records it when the CLI retries", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const buyer = await buy()
     const errors = consoleErrors()
     const restore = await refuseRecordWrites(license.activatedAt)
@@ -570,7 +570,7 @@ describe("invalid requests", () => {
 
 describe("rate limits", () => {
   it("answers rateLimited to an address once it has sent the limit in one period, before reading the key", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const { key } = await buy()
     await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_ADDRESS }, () =>
       licenseApiHandlers.license({
@@ -604,7 +604,7 @@ describe("rate limits", () => {
   })
 
   it("answers rateLimited to every address once a key has sent its limit in one period", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const limited = await buy()
     const other = await buy()
     await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY }, (_, request) =>
@@ -625,7 +625,7 @@ describe("rate limits", () => {
   })
 
   it("does not count the requests that the address limit refused against the key", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const { key } = await buy()
     await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_ADDRESS + REFUSED_BY_ADDRESS }, () => getLicense({ key, machine: STUDIO }))
 
@@ -640,7 +640,7 @@ describe("rate limits", () => {
   it.each(EXHAUSTED_LIMITS)(
     "refuses a request over the $limit limit before it reads the body",
     async ({ refusedFrom, requests, sentFrom }) => {
-      vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+      vi.setSystemTime(NOW)
       const { key } = await buy()
       await Array.fromAsync({ length: requests }, (_, request) => getLicense({ address: sentFrom(request), key, machine: STUDIO }))
 

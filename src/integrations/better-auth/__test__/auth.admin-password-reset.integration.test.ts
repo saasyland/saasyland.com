@@ -2,7 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { promoteToAdmin, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { signIn, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -16,13 +16,6 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 import { ROUTES } from "~/src/routes"
 
 const NEW_PASSWORD = "AdminChosenSecret1!"
-
-const signedInAdmin = async () => {
-  const admin = await signUpAndVerify()
-  await promoteToAdmin({ userId: admin.userId })
-
-  return admin
-}
 
 const passwordNotices = (email: string) =>
   getSentEmails(email).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`) === true)

@@ -11,9 +11,9 @@ import { createCourseMutation } from "~/src/modules/course/use-cases/create-cour
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 
+import { chooseLanguage } from "~/src/presentation/components/custom/admin/__test__/fixtures/form-languages"
 import { CREATED_COURSE_ID, EDITED_COURSE } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/course-editor"
 import {
-  chooseLanguage,
   chooseOption,
   fillPolishInPanel,
   renderAdminCourses,

@@ -1,4 +1,5 @@
 import type { Locator, Page, Request } from "@playwright/test"
+import assert from "node:assert/strict"
 import { readFile, writeFile } from "node:fs/promises"
 import { createTranslator } from "use-intl"
 
@@ -142,7 +143,7 @@ test.describe("the details and the status of a course", () => {
       await expect(page.getByText("Video added to the lesson")).toBeVisible()
     })
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
 
     await test.step("a visitor reads the description and the key moments", async () => {
       await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: NEW_LESSON.slug }) })
@@ -153,8 +154,6 @@ test.describe("the details and the status of a course", () => {
       const moments = visitor.getByRole("region", { name: "Key moments" })
       await expect(moments.getByRole("button")).toHaveText([/0:01\s*The modules folder/u, /1:02:15\s*The last table/u])
     })
-
-    await visitor.close()
   })
 
   test("an administrator edits a course's title, summary, level and outcomes, and the course page follows", async ({
@@ -175,14 +174,13 @@ test.describe("the details and the status of a course", () => {
     await page.getByRole("button", { name: "Save details" }).click()
     await expect(page.getByText("Details saved")).toBeVisible()
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP.STATUS.OK)
     const header = visitor.locator("header").filter({ has: visitor.getByRole("heading", { level: 1 }) })
     await expect(visitor.getByRole("heading", { level: 1, name: editedTitle })).toBeVisible()
     await expect(header.getByText("A summary written after the course was created.")).toBeVisible()
     await expect(header.getByText("Advanced", { exact: true })).toBeVisible()
     await expect(visitor.getByText("Ship a course edit without a deploy")).toBeVisible()
-    await visitor.close()
   })
 
   test("an administrator unpublishes a course, whose page then answers 404 and which the catalogue no longer lists", async ({
@@ -193,7 +191,7 @@ test.describe("the details and the status of a course", () => {
   }) => {
     const title = `Course to unpublish ${crypto.randomUUID()}`
     const course = await courses.build({ chapters: [{ lessons: [NEW_LESSON], title: CHAPTER }], title })
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP.STATUS.OK)
 
     await openCourseEditor({ appPage, course, page })
@@ -203,7 +201,6 @@ test.describe("the details and the status of a course", () => {
     expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP.STATUS.NOT_FOUND)
     await visit({ page: visitor, path: ROUTES.COURSES.INDEX })
     await expect(visitor.getByRole("link", { name: new RegExp(title, "u") })).toHaveCount(0)
-    await visitor.close()
   })
 
   test("a draft course answers 404 to visitors and customers", async ({ courses, origin, page }) => {
@@ -263,11 +260,10 @@ test.describe("the chapters and lessons of a course", () => {
     await expect(dialog).toBeHidden()
     await expect(page.getByRole("heading", { level: 3, name: "Where it begins" })).toBeVisible()
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     await visit({ page: visitor, path: coursePath(course.slug) })
     await expect(visitor.getByRole("button", { name: /Where it begins/u })).toBeVisible()
     await expect(visitor.getByRole("button", { name: new RegExp(CHAPTER, "u") })).toHaveCount(0)
-    await visitor.close()
   })
 
   test("an administrator deletes a lesson, whose page then answers 404 while the lesson beside it stays", async ({
@@ -290,14 +286,13 @@ test.describe("the chapters and lessons of a course", () => {
     await page.getByRole("alertdialog", { name: "Delete this lesson?" }).getByRole("button", { name: "Delete" }).click()
     await expect(page.getByRole("row", { name: SECOND_LESSON.title })).toHaveCount(0)
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: SECOND_LESSON.slug }) })).toBe(
       HTTP.STATUS.NOT_FOUND,
     )
     await visit({ page: visitor, path: coursePath(course.slug) })
     await expect(visitor.getByRole("link", { name: new RegExp(SECOND_LESSON.title, "u") })).toHaveCount(0)
     expect(await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: NEW_LESSON.slug }) })).toBe(HTTP.STATUS.OK)
-    await visitor.close()
   })
 
   test("an administrator deletes a chapter with its lessons, and the course page keeps the other chapter", async ({
@@ -325,13 +320,12 @@ test.describe("the chapters and lessons of a course", () => {
     await expect(page.getByRole("heading", { level: 3, name: CHAPTER })).toHaveCount(0)
     await expect(page.getByRole("row", { name: NEW_LESSON.title })).toHaveCount(0)
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     expect(await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: NEW_LESSON.slug }) })).toBe(HTTP.STATUS.NOT_FOUND)
     await visit({ page: visitor, path: coursePath(course.slug) })
     await expect(visitor.getByRole("button", { name: new RegExp(CHAPTER, "u") })).toHaveCount(0)
     await expect(visitor.getByRole("link", { name: new RegExp(NEW_LESSON.title, "u") })).toHaveCount(0)
     await expect(visitor.getByRole("link", { name: new RegExp(later.title, "u") })).toBeVisible()
-    await visitor.close()
   })
 })
 
@@ -352,10 +346,9 @@ test.describe("the materials of a lesson", () => {
     await rename.getByRole("button", { name: "Save material" }).click()
     await expect(rename).toBeHidden()
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: lesson.slug }) })
     await expect(visitor.getByRole("region", { name: "Materials" }).getByRole("link")).toHaveText(["Module workbook"])
-    await visitor.close()
   })
 
   test("an administrator deletes a material, and the lesson page and the download path follow", async ({
@@ -366,10 +359,11 @@ test.describe("the materials of a lesson", () => {
   }) => {
     const lesson = lessonToBuild({ ...NEW_LESSON, materials: ["Workbook", "Cheat sheet"] })
     const course = await courses.build({ chapters: [{ lessons: [lesson], title: CHAPTER }], title: "A material that goes" })
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: lesson.slug }) })
     const materials = visitor.getByRole("region", { name: "Materials" })
-    const download = (await materials.getByRole("link", { name: "Cheat sheet" }).getAttribute("href")) ?? ""
+    const download = await materials.getByRole("link", { name: "Cheat sheet" }).getAttribute("href")
+    assert.ok(download)
     const served = await visitor.request.get(download)
     expect(served.status()).toBe(HTTP.STATUS.OK)
 
@@ -382,7 +376,6 @@ test.describe("the materials of a lesson", () => {
     await expect(materials.getByRole("link")).toHaveText(["Workbook"])
     const deleted = await visitor.request.get(download)
     expect(deleted.status()).toBe(HTTP.STATUS.NOT_FOUND)
-    await visitor.close()
   })
 
   test("a material over the size limit or of a type outside the list is refused before it is uploaded", async ({
@@ -507,7 +500,7 @@ test.describe("the file of a course", () => {
     const archive = await everything
     const exported = await readFile(await archive.path(), "utf8")
     const all = courseZodSchemas.courseDocument.parse(JSON.parse(exported))
-    expect(all.courses.map(({ slug }) => slug)).toEqual(expect.arrayContaining([TEST_COURSE.slug, course.slug]))
+    expect(all.courses.map(({ slug }) => slug)).toStrictEqual(expect.arrayContaining([TEST_COURSE.slug, course.slug]))
   })
 
   test("an administrator exports one course, and its file brings the deleted course back and then changes nothing", async ({
@@ -532,7 +525,7 @@ test.describe("the file of a course", () => {
       return file
     })
 
-    const visitor = await browser.newPage()
+    await using visitor = await browser.newPage()
     await test.step("delete the course, whose page then answers 404", async () => {
       await courses.remove(course.slug)
       expect(await visit({ page: visitor, path: coursePath(course.slug) })).toBe(HTTP.STATUS.NOT_FOUND)
@@ -564,7 +557,5 @@ test.describe("the file of a course", () => {
       expect(await visit({ page: visitor, path: lessonPath({ course: course.slug, lesson: NEW_LESSON.slug }) })).toBe(HTTP.STATUS.OK)
       await expect(visitor.getByRole("heading", { level: 1, name: NEW_LESSON.title })).toBeVisible()
     })
-
-    await visitor.close()
   })
 })

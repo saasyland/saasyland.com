@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { getRequest } from "@tanstack/react-start/server"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete-account-email"
@@ -13,16 +14,14 @@ import { ROUTES } from "~/src/routes"
 const ORIGIN = "http://127.0.0.1:3000"
 const DELETED_USER = { email: "delete@example.test", name: "Ada Lovelace" }
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/api/auth/delete-user`)),
-}))
-
 const betterAuthLink = (callbackURL: string): string =>
   `${ORIGIN}/api/auth/delete-user/callback?token=emailed-token&callbackURL=${encodeURIComponent(callbackURL)}`
 
 describe("account deletion email", () => {
+  beforeEach(() => {
+    vi.mocked(getRequest).mockReturnValue(new Request(`${ORIGIN}/api/auth/delete-user`))
+  })
+
   it.each([
     { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, messages: enMessages, path: "" },
     { callbackURL: "/pl-PL/app/settings/delete-account", messages: plMessages, path: "/pl-PL" },

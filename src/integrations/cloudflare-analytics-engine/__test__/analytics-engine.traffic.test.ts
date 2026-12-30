@@ -79,7 +79,7 @@ const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEng
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   signInAs({ role: AUTH.ROLE.ADMIN })
 })
 

@@ -58,7 +58,7 @@ const expectNoDiscountField = async (page: Page): Promise<void> => {
 const dropOrderAmounts = async ({ order, request }: { readonly order: string; readonly request: APIRequestContext }): Promise<void> => {
   const response = await request.get("/__test/orders/drop-amounts", { params: { order } })
   expect(response.ok()).toBe(true)
-  expect(e2eZodSchemas.dropped.parse(await response.json())).toEqual({ dropped: 1 })
+  expect(e2eZodSchemas.dropped.parse(await response.json())).toStrictEqual({ dropped: 1 })
 }
 
 const createDiscountCode = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<string> => {

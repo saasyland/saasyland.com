@@ -7,9 +7,9 @@ import {
   browserHeaders,
   emailToken,
   findUser,
-  promoteToAdmin,
   signIn,
   signUpAndVerify,
+  signedInAdmin,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -47,9 +47,8 @@ const actAs = (headers: Headers): void => {
   vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers }))
 }
 
-const signedInAdmin = async () => {
-  const admin = await signUpAndVerify()
-  await promoteToAdmin({ userId: admin.userId })
+const actAsAdmin = async () => {
+  const admin = await signedInAdmin()
   actAs(admin.headers)
 
   return admin
@@ -92,7 +91,7 @@ const openId = async (email: string): Promise<string> => {
 
 describe("inviting a user", () => {
   it("emails a link in the chosen language and lists the invitation as pending, with who sent it", async () => {
-    const admin = await signedInAdmin()
+    const admin = await actAsAdmin()
     const email = inviteeEmail()
 
     await expect(invite({ email: email.toUpperCase(), role: AUTH.ROLE.ADMIN })).resolves.toStrictEqual({ email })
@@ -114,7 +113,7 @@ describe("inviting a user", () => {
   })
 
   it("refuses an address that already has an account or an open invitation", async () => {
-    const admin = await signedInAdmin()
+    const admin = await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
 
@@ -123,7 +122,7 @@ describe("inviting a user", () => {
   })
 
   it("keeps no invitation when its email cannot be sent", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await Array.fromAsync({ length: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max }, async () => {
       await invite({ email })
@@ -135,10 +134,10 @@ describe("inviting a user", () => {
   })
 
   it("names no inviter once the admin who invited is deleted", async () => {
-    const admin = await signedInAdmin()
+    const admin = await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
-    await signedInAdmin()
+    await actAsAdmin()
 
     await db.delete(user).where(eq(user.id, admin.userId))
 
@@ -148,7 +147,7 @@ describe("inviting a user", () => {
 
 describe("resending and revoking", () => {
   it("sends a new link that replaces the earlier one", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
     const first = inviteToken(email)
@@ -165,7 +164,7 @@ describe("resending and revoking", () => {
   })
 
   it("keeps the earlier link when the new one cannot be sent", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
     const id = await openId(email)
@@ -180,7 +179,7 @@ describe("resending and revoking", () => {
   })
 
   it("stops the link of a revoked invitation, takes it off the list and records who revoked it", async () => {
-    const admin = await signedInAdmin()
+    const admin = await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
     const id = await openId(email)
@@ -198,7 +197,7 @@ describe("resending and revoking", () => {
   })
 
   it("lists an invitation whose link expired and refuses to accept it", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
     const token = inviteToken(email)
@@ -224,7 +223,7 @@ describe("resending and revoking", () => {
 
 describe("accepting an invitation", () => {
   it("creates the account with the role and a verified address, signs it in and spends the link", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email, role: AUTH.ROLE.ADMIN })
     const token = inviteToken(email)
@@ -250,7 +249,7 @@ describe("accepting an invitation", () => {
   })
 
   it("keeps the invitation open when the address signed up in the meantime", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
     const token = inviteToken(email)
@@ -264,7 +263,7 @@ describe("accepting an invitation", () => {
   })
 
   it("removes the new account when the invitation is revoked while it is created", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email })
     const token = inviteToken(email)
@@ -293,7 +292,7 @@ describe("accepting an invitation", () => {
   })
 
   it("gives a signed-in account with the invited address the role, and renews that browser's session cookie with it", async () => {
-    await signedInAdmin()
+    await actAsAdmin()
     const email = inviteeEmail()
     await invite({ email, role: AUTH.ROLE.ADMIN })
     const token = inviteToken(email)

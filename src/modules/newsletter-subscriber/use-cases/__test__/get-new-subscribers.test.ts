@@ -26,7 +26,7 @@ const READERS: readonly (readonly [(typeof NEWSLETTER_SUBSCRIBER.STATUS)[keyof t
 ]
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await db.delete(newsletterSubscriber)
   await db.insert(newsletterSubscriber).values(
     READERS.map(([status, subscribedAt], index) => ({

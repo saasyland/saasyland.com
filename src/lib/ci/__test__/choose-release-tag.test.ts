@@ -23,7 +23,7 @@ describe(chooseReleaseTag, () => {
     { commit: "released", tag: RELEASED, when: "keeps the tag a released commit already has" },
     { commit: "upcoming", tag: `${RELEASED}.2`, when: "numbers a new commit after the day's last release" },
   ] as const)("$when", ({ commit, tag }) => {
-    vi.useFakeTimers({ now: DEPLOYED_AT, toFake: ["Date"] })
+    vi.setSystemTime(DEPLOYED_AT)
     const repository = repositoryWithRelease()
     const output = captureProgramOutput()
 

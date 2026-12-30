@@ -27,7 +27,7 @@ export const DOCS_PAGES_MODULE = new RegExp(String.raw`^${FUMADOCS.CONTENT.INDEX
 
 export const DOCS_PAGES_CHUNK = new RegExp(String.raw`^${FUMADOCS.DOCS.PAGES}-(?<locale>[a-z]{2}-[A-Z]{2})-[\w-]+\.js$`, "u")
 
-const jsonModule = (data: unknown): string => `export default JSON.parse(${toScriptJson(JSON.stringify(data))})`
+const jsonModule = (data: object): string => `export default JSON.parse(${toScriptJson(JSON.stringify(data))})`
 
 const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly moduleId: string }): string =>
   `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
@@ -195,7 +195,7 @@ const contentReader = ({
   }: {
     readonly kind: zod.infer<typeof fumadocsZodSchemas.localeIndexKind>
     readonly locale: I18n["locale"]
-  }): Promise<unknown> => {
+  }): Promise<Fumadocs["blogIndex"] | Fumadocs["docsIndex"]["pages"] | Fumadocs["docsNavigation"]> => {
     if (kind === FUMADOCS.BLOG.INDEX) {
       const { blog } = await contentIndexesOf()
 
@@ -207,7 +207,7 @@ const contentReader = ({
       return pages
     }
 
-    return { tree } satisfies Fumadocs["docsNavigation"]
+    return { tree }
   }
 
   const clear = (): void => {

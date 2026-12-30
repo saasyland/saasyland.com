@@ -43,7 +43,6 @@ Its four folders are the four kinds of file a module has: `constants/` holds val
 | `constants/feature-catalogue.ts`   | `FEATURE_CATALOGUE`: the groups and entries of the features page, each with its status and source                                                                                                                                               |
 | `constants/file-size.ts`           | `FILE_SIZE`: the units of file size, `BYTES_PER_KILOBYTE`, `BYTES_PER_MEGABYTE`, `BYTES_PER_GIGABYTE` and `BYTES_PER_MEBIBYTE`                                                                                                                  |
 | `constants/fonts.ts`               | `FONTS`: `FILES`, the font files in `public/fonts`, and `LOCALE_FONTS`, the ones a page in each locale preloads                                                                                                                                 |
-| `constants/format-options.ts`      | `FORMAT_OPTIONS`, oxfmt's line width and line ending, which `vite.config.ts` and the post editor's formatter read                                                                                                                               |
 | `constants/forms-of-address.ts`    | `FORMS_OF_ADDRESS`: how each locale addresses the reader, and the words of the other form, which its copy never uses                                                                                                                            |
 | `constants/german-glossary.ts`     | `GERMAN_GLOSSARY`: the German glossary, with the names that stay in English, the terms and the phrases                                                                                                                                          |
 | `constants/git-hooks.ts`           | `GIT_HOOKS`: the emoji of each commit type, the format of a branch name and the folders of the git hooks                                                                                                                                        |
@@ -141,7 +140,6 @@ The locale catalogue lists every known locale; the locales the application serve
 | `types/http.ts`                 | `Http`: a cookie, and a cookie to write with its options                                                                                     |
 | `types/issue-templates.ts`      | `IssueTemplates`: one issue form                                                                                                             |
 | `types/landing-videos.ts`       | `LandingVideos`: a video's name, its props and its texts                                                                                     |
-| `types/lint.ts`                 | `Lint`: a comment, a CSS class and a function, as the project's lint rules read them                                                         |
 | `types/live-site.ts`            | `LiveSite`: one check of the live site, the file it looks for in a page and the request it posts                                             |
 | `types/locale.ts`               | `Locale`: the codes of the catalogue and the text direction                                                                                  |
 | `types/localized-text.ts`       | `LocalizedText`: a text or a list per locale, as the JSON columns store it                                                                   |
@@ -171,7 +169,6 @@ The locale catalogue lists every known locale; the locales the application serve
 | `types/time-series.ts`          | `TimeSeries`: a range, a period, a bucket, a point and the series they make                                                                  |
 | `types/timezone.ts`             | `Timezone`: the names of the time zones                                                                                                      |
 | `types/translations.ts`         | `Translations`: a glossary and its terms, a message as a component shows it and a problem the copy checks report                             |
-| `types/vendor-call.ts`          | `VendorCall`: one function of a vendor's package with the parameters a test reads                                                            |
 | `types/vendor-double.ts`        | `VendorDouble`: the members of a vendor's package that a test double replaces                                                                |
 
 ## Zod schemas
@@ -189,6 +186,7 @@ The locale catalogue lists every known locale; the locales the application serve
 | `zod/fields.ts`           | `fieldsZodSchemas`: the fields many schemas share, such as `id`, `locale`, `slug`, `countryCode`, `dateRange`, `laterPage` and `requiredFile`                                                                                |
 | `zod/git-hooks.ts`        | `gitHooksZodSchemas`: a branch name and an issue reference                                                                                                                                                                   |
 | `zod/github-double.ts`    | `githubDoubleZodSchemas`: the requests that the GitHub test double accepts                                                                                                                                                   |
+| `zod/json.ts`             | `jsonZodSchemas`: a JSON text inside another schema, which `text()` reads                                                                                                                                                    |
 | `zod/landing.ts`          | `landingZodSchemas`: the draft of the landing page that its editor sends to the preview                                                                                                                                      |
 | `zod/live-site.ts`        | `liveSiteZodSchemas`: the answer of the sign-in endpoint that the check of the live site reads                                                                                                                               |
 | `zod/localized-text.ts`   | `localizedTextZodSchemas`: a localized text, which requires `en-US` and allows at most <RepositoryFact name="localizedTextMaxLength" /> characters per text, a localized list, and the forms of both that an editor fills in |

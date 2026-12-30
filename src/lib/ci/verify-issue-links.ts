@@ -162,8 +162,8 @@ const kindOf = ({ issue, repository }: Ci["issueReference"]): Ci["referenceKind"
     return ciZodSchemas.isPullRequest.parse(stdout.trim()) ? CI.REFERENCE_KIND.PULL_REQUEST : CI.REFERENCE_KIND.ISSUE
   }
 
-  const [answer] = decodeJson(stdout)
-  if (ciZodSchemas.noIssue.safeParse(answer).success) {
+  const [noIssue] = decodeJson({ schema: ciZodSchemas.noIssue, text: stdout })
+  if (noIssue) {
     return CI.REFERENCE_KIND.UNREADABLE
   }
 
@@ -171,13 +171,13 @@ const kindOf = ({ issue, repository }: Ci["issueReference"]): Ci["referenceKind"
 }
 
 const readPullRequest = async (number: string): Promise<Ci["linkedPullRequest"]> => {
-  const answer = await queryRepository({
+  const { data } = await queryRepository({
     number,
     query: PULL_REQUEST_QUERY,
     repository: `${GITHUB.REPOSITORY.OWNER}/${GITHUB.REPOSITORY.NAME}`,
+    schema: ciZodSchemas.verifyIssueLinksResponse,
   })
-  const { closingIssuesReferences, commits, headRefName, title } =
-    ciZodSchemas.verifyIssueLinksResponse.parse(answer).data.repository.pullRequest
+  const { closingIssuesReferences, commits, headRefName, title } = data.repository.pullRequest
 
   return {
     branch: headRefName,

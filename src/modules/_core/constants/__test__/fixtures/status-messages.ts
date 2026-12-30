@@ -6,36 +6,30 @@ import {
   isTagElement,
   parse,
 } from "@formatjs/icu-messageformat-parser"
-import { readFileSync, readdirSync } from "node:fs"
+import { readdirSync } from "node:fs"
 import { join } from "node:path"
 
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { FEATURE } from "~/src/modules/_core/constants/feature"
 import type { Testing } from "~/src/modules/_core/types/testing"
+import { translationsZodSchemas } from "~/src/modules/_core/zod/translations"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { readJson } from "~/src/lib/programs/read-json"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 
 const MESSAGES_DIRECTORY = "messages"
 
 export const STATUS_VARIANTS = [FEATURE.STATUS.AVAILABLE, "other"]
 
-const flatten = ({ node, prefix = [] }: { readonly node: unknown; readonly prefix?: readonly string[] }): [string, string][] => {
-  if (typeof node === "string") {
-    return [[prefix.join("."), node]]
-  }
-
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten({ node: value, prefix: [...prefix, key] }))
-}
-
-const readJson = ({ file, locale }: { readonly file: string; readonly locale: I18n["locale"] }): unknown =>
-  JSON.parse(readFileSync(join(MESSAGES_DIRECTORY, locale, file), "utf8"))
-
 export const readMessages = (locale: I18n["locale"]): Testing["message"][] =>
   readdirSync(join(MESSAGES_DIRECTORY, locale))
     .filter((file) => file.endsWith(".json"))
     .flatMap((file) =>
-      flatten({ node: readJson({ file, locale }) }).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })),
+      messageEntries(readJson({ path: join(MESSAGES_DIRECTORY, locale, file), schema: translationsZodSchemas.messages })).map(
+        ([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value }),
+      ),
     )
 
 export const childrenOf = (node: MessageFormatElement): MessageFormatElement[][] => {

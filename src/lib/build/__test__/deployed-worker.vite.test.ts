@@ -28,7 +28,7 @@ const CONTENT_MODULE = prefixRegex("\0content:")
 const COMPILED_PAGES = ["/content/docs/getting-started/installation.en-US.mdx", "/content/blog/a-post.de-DE.mdx", CHANGELOG_PAGE]
 
 const contentPlugin = (): Plugin => ({
-  load: { filter: { id: CONTENT_MODULE }, handler: () => `export default ${JSON.stringify(PRERENDERED_ONLY)}` },
+  load: { filter: { id: CONTENT_MODULE }, handler: () => `export default "${PRERENDERED_ONLY}"` },
   name: "content",
   resolveId: {
     filter: { id: [...COMPILED_PAGES, DOCS_PAGES].map((source) => exactRegex(source)) },
@@ -49,7 +49,7 @@ const devServer = async () => {
   return server.environments.ssr.pluginContainer
 }
 
-const project = (files: Readonly<Record<string, string>>): string =>
+const project = (files: Readonly<Record<string, object | string>>): string =>
   createContentDirectory({
     [BADGE]: '<svg xmlns="http://www.w3.org/2000/svg" width="1"/>',
     [LOGO]: '<svg xmlns="http://www.w3.org/2000/svg"/>',
@@ -87,12 +87,12 @@ const deployedWorkerImporting = async ({
   files = {},
   source,
 }: {
-  readonly files?: Readonly<Record<string, string>>
+  readonly files?: Readonly<Record<string, object | string>>
   readonly source: string
 }): Promise<string> => {
   const root = project({
     [PRERENDERED_INDEX]: "<p></p>",
-    "server.js": `import * as content from ${JSON.stringify(source)}\nexport default { fetch: () => Response.json(content) }\n`,
+    "server.js": `import * as content from "${source}"\nexport default { fetch: () => Response.json(content) }\n`,
     ...files,
   })
   const builder = await builderOf({ clientInput: PRERENDERED_INDEX, root })
@@ -130,7 +130,7 @@ describe("the deployed Worker's module stand-ins", () => {
 })
 
 describe("the messages only prerendered pages use", () => {
-  const messages = JSON.stringify({ headline: PRERENDERED_ONLY })
+  const messages = { headline: PRERENDERED_ONLY }
 
   it.each([LANDING_MESSAGES, LEGAL_MESSAGES])("are left out of the deployed Worker: %s", async (file) => {
     const code = await deployedWorkerImporting({ files: { [file]: messages }, source: `./${file}` })
@@ -142,7 +142,7 @@ describe("the messages only prerendered pages use", () => {
   it("stay in every other build, and other messages stay in the deployed Worker", async () => {
     const container = await devServer()
 
-    const landing = await container.transform(messages, `/project/${LANDING_MESSAGES}`)
+    const landing = await container.transform(`{"headline":"${PRERENDERED_ONLY}"}`, `/project/${LANDING_MESSAGES}`)
     const code = await deployedWorkerImporting({ files: { [ACCOUNT_MESSAGES]: messages }, source: `./${ACCOUNT_MESSAGES}` })
 
     expect(landing.code).toContain(PRERENDERED_ONLY)

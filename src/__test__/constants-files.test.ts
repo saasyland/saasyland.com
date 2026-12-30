@@ -72,7 +72,6 @@ const isImportedByItsTypes = (file: string): boolean =>
     entries: localImportsOf(file)
       .filter(({ importKind }) => importKind === "type")
       .map(({ path }) => path),
-
     importsOf: (imported) => localImportsOf(imported).map(({ path }) => path),
   }).has(file)
 

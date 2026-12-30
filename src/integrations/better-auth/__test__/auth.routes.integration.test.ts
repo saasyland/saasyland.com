@@ -608,7 +608,6 @@ describe("a server function that refuses the cached session", () => {
     const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.INTERNAL_ERROR), queryClient: context.context.queryClient, router: watched })
-    await recheckRefusedSession({ error: "not an error", queryClient: context.context.queryClient, router: watched })
 
     expect(getSession).toHaveBeenCalledOnce()
     expect(watched.invalidate).not.toHaveBeenCalled()
@@ -635,14 +634,16 @@ describe("admin page permissions", () => {
       requirePermission({ admin: ["access"] })(context)
     }).not.toThrow()
 
-    await Array.fromAsync(
-      [{ auditLog: ["read"] }, { session: ["list"] }, { settings: ["manage"] }, { user: ["list"] }, { user: ["get"] }] as const,
-      (permission) =>
-        expect(Promise.try(requirePermission(permission), context), JSON.stringify(permission)).rejects.toHaveProperty(
-          "options.to",
-          ROUTES.ADMIN.INDEX,
-        ),
-    )
+    const refused = [
+      { auditLog: ["read"] },
+      { session: ["list"] },
+      { settings: ["manage"] },
+      { user: ["list"] },
+      { user: ["get"] },
+    ] as const
+    const answers = await Promise.allSettled(refused.map((permission) => Promise.try(requirePermission(permission), context)))
+
+    expect(answers).toMatchObject(refused.map(() => ({ reason: { options: { to: ROUTES.ADMIN.INDEX } }, status: "rejected" })))
   })
 
   it("refuses every admin page to a customer and to a caller without a session", async () => {

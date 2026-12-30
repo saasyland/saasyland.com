@@ -7,7 +7,6 @@ import { Document, Scalar, isMap, isScalar, parseDocument } from "yaml"
 import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { FORMAT_OPTIONS } from "~/src/modules/_core/constants/format-options"
 import type { Result } from "~/src/modules/_core/types/result"
 
 import { attempt } from "~/src/lib/errors/result"
@@ -17,10 +16,6 @@ const FRONTMATTER = /^---\r?\n(?<yaml>(?:[\s\S]*?\r?\n)?)---(?:\r?\n|$)/u
 const BLOCK_SEPARATOR = "\n\n"
 
 const LEADING_NEWLINES = /^\n+/u
-
-const ANY_CHARACTER = /./su
-
-const POST_FORMAT_OPTIONS = { ...FORMAT_OPTIONS, parser: "mdx" } as const
 
 type FrontmatterValue = boolean | number | string | readonly string[] | undefined
 
@@ -35,7 +30,7 @@ export const splitPost = (source: string): { readonly body: string; readonly fro
   frontmatter: FRONTMATTER.exec(source)?.groups?.["yaml"] ?? "",
 })
 
-const isEmpty = (value: FrontmatterValue): boolean => !ANY_CHARACTER.test(String(value ?? ""))
+const isEmpty = (value: FrontmatterValue): boolean => String(value ?? "").length === 0
 
 const writeField = ({
   document,
@@ -77,7 +72,7 @@ export const writeFrontmatter = ({
   readonly quoted: readonly string[]
 }): string => {
   const parsed = parseDocument(frontmatter)
-  if (ANY_CHARACTER.test(frontmatter) && !isMap(parsed.contents)) {
+  if (Boolean(frontmatter) && !isMap(parsed.contents)) {
     return frontmatter
   }
 
@@ -143,5 +138,5 @@ export const formatPost = createClientOnlyFn(async (source: string): Promise<str
     import("prettier/plugins/yaml"),
   ])
 
-  return format(source, { ...POST_FORMAT_OPTIONS, plugins: [markdown, yaml] })
+  return format(source, { parser: "mdx", plugins: [markdown, yaml] })
 })

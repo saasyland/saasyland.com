@@ -29,7 +29,7 @@ import type { User } from "~/src/modules/user/user.types"
 export const polarOrderUrl = (orderId: Order["select"]["id"]): string =>
   polarDashboardUrl({ path: ["sales", orderId], server: env.POLAR_SERVER })
 
-export const orderLocale = (metadata: unknown): I18n["locale"] => {
+export const orderLocale = (metadata: models.Order["metadata"]): I18n["locale"] => {
   const parsed = orderZodSchemas.orderMetadata.safeParse(metadata)
 
   return parsed.success ? parsed.data.locale : I18N.DEFAULT_LOCALE

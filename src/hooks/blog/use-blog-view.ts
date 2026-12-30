@@ -15,7 +15,7 @@ export const useBlogView = () => {
   const { page = BLOG.ARCHIVE.FIRST_PAGE, ...filters }: NonNullable<typeof search> =
     hydrated && search ? search : { sort: BLOG.SORT.NEWEST }
 
-  const browse = async (next: typeof filters): Promise<void> => {
+  const show = async (next: typeof filters): Promise<void> => {
     if (search) {
       await router.navigate({ replace: true, resetScroll: false, search: next, to: ROUTES.BLOG.INDEX })
       revealArchive()
@@ -30,15 +30,12 @@ export const useBlogView = () => {
     activeFilters: Number(Boolean(filters.tag)) + Number(filters.sort !== BLOG.SORT.NEWEST),
 
     clear: (): void => {
-      void browse({ sort: BLOG.SORT.NEWEST })
+      void show({ sort: BLOG.SORT.NEWEST })
     },
 
     filters,
     isIndex: Boolean(search),
     page,
-
-    show: (next: typeof filters): void => {
-      void browse(next)
-    },
+    show,
   }
 }

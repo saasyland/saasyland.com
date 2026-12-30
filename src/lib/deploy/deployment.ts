@@ -96,7 +96,7 @@ const findAnswerProblems = async ({
   readonly url: URL
 }): Promise<readonly string[]> => {
   if (post) {
-    return post.findProblems({ answer: await response.json(), origin: url.origin })
+    return post.findProblems({ origin: url.origin, response })
   }
 
   return file ? findFileProblems({ liveSiteFile: file, page: response, url }) : []

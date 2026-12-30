@@ -2,12 +2,13 @@ import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Seo } from "~/src/modules/_core/types/seo"
 
 import { present } from "~/src/lib/testing/lib/present"
 
 import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 
-const renderScript = (data: Record<string, unknown>) => {
+const renderScript = (data: Seo["structuredData"]) => {
   const { container } = render(<StructuredData data={data} data-slot="offers" />)
 
   const script = present(container.querySelector("script"))

@@ -6,9 +6,9 @@ import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { SEARCH } from "~/src/modules/_core/constants/search"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 
+import { storeRecentCommands } from "~/src/lib/testing/lib/recent-commands"
 import { renderPage } from "~/src/lib/testing/render/page"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
@@ -76,13 +76,10 @@ describe("the admin console of an editor", () => {
   })
 
   it("offers in the command palette only the pages, actions and recent entries an editor can open", async () => {
-    globalThis.localStorage.setItem(
-      SEARCH.RECENT_COMMANDS.STORAGE_KEY,
-      JSON.stringify([
-        { detail: "", group: "pages", title: "Orders", to: ROUTES.ADMIN.ORDERS.INDEX },
-        { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
-      ]),
-    )
+    storeRecentCommands([
+      { detail: "", group: "pages", title: "Orders", to: ROUTES.ADMIN.ORDERS.INDEX },
+      { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
+    ])
     const { user } = await renderAsEditor(ROUTES.ADMIN.INDEX)
 
     await user.click(screen.getByRole("button", { name: paletteMessages.admin.title }))

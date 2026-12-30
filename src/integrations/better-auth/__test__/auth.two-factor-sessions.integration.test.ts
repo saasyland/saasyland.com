@@ -90,7 +90,7 @@ const sendPassword = ({
   readonly cookie?: string
 }): Promise<Response> => auth.handler(postJson({ body: { email, password }, browser: { cookie }, pathname: SIGN_IN }))
 
-const sendCode = ({ body, cookie }: { readonly body: Record<string, unknown>; readonly cookie: string }): Promise<Response> =>
+const sendCode = ({ body, cookie }: { readonly body: Testing["jsonObject"]; readonly cookie: string }): Promise<Response> =>
   auth.handler(postJson({ body, browser: { cookie }, pathname: VERIFY_TOTP }))
 
 afterEach(async () => {

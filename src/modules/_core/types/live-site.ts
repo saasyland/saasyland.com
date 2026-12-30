@@ -14,7 +14,7 @@ export interface LiveSite {
   }
   post: {
     readonly body: Readonly<Record<string, string>>
-    readonly findProblems: (received: { readonly answer: unknown; readonly origin: string }) => readonly string[]
+    readonly findProblems: (received: { readonly origin: string; readonly response: Response }) => Promise<readonly string[]>
     readonly name: string
   }
 }

@@ -1,5 +1,6 @@
 import type * as zod from "zod"
 
+import type { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import type { LICENSE } from "~/src/modules/license/license.constants"
 import type { license } from "~/src/modules/license/license.schema"
 import type { licenseZodSchemas } from "~/src/modules/license/license.zod"
@@ -29,7 +30,7 @@ export interface License {
   upgradable: License["select"] & License["issuedKey"] & { readonly polarOrderId: NonNullable<License["select"]["polarOrderId"]> }
   upgrade: Pick<License["select"], "tier"> & { readonly origin: License["upgradeOrigin"] }
   upgradeNotice: (typeof LICENSE.UPGRADE_NOTICE)[License["revokedStatus"]]
-  upgradeOffer: Extract<Awaited<ReturnType<typeof getUpgradePrice>>, { upgrade: unknown }>["upgrade"]
+  upgradeOffer: Extract<Awaited<ReturnType<typeof getUpgradePrice>>, { outcome: typeof READ_OUTCOME.READY }>["upgrade"]
   activationMeta: zod.output<typeof licenseZodSchemas.activationMeta>
   activationPlatform: zod.output<typeof licenseZodSchemas.activationPlatform>
   applicationNode: zod.output<typeof licenseZodSchemas.applicationNode>

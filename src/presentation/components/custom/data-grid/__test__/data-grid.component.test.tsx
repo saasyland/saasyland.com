@@ -15,6 +15,7 @@ import type { Testing } from "~/src/modules/_core/types/testing"
 import { downloadFile } from "~/src/lib/files/download"
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { fill } from "~/src/lib/testing/lib/fill"
+import { savedLayout } from "~/src/lib/testing/lib/grid-layout"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { ChosenCount } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/chosen-count"
@@ -28,7 +29,6 @@ import {
   gridMessages,
   headerNames,
   renderGrid,
-  savedLayout,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 vi.mock(import("~/src/lib/files/download"), { spy: true })

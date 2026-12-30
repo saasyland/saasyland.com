@@ -27,7 +27,7 @@ const VerifyEmailPage = (): JSX.Element => (
 
 export const Route = createFileRoute("/auth/verify-email")({
   validateSearch: zod.object({
-    email: searchParamsZodSchemas.text(),
+    email: authZodSchemas.emailParam,
     error: searchParamsZodSchemas.text(),
     token: searchParamsZodSchemas.text(),
     unverified: searchParamsZodSchemas.flag(),
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/auth/verify-email")({
 
     const { token } = search
     if (token) {
-      const email = readUnverifiedJwtPayload({ token, schema: authZodSchemas.emailForm })?.email
+      const email = readUnverifiedJwtPayload({ schema: authZodSchemas.emailForm, token })?.email
       const verified = buildLocation({ search: { email, verified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
       const query = new URLSearchParams({ callbackURL: verified.publicHref, token })
       throw redirect({ href: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`, reloadDocument: true, replace: true })
@@ -52,7 +52,6 @@ export const Route = createFileRoute("/auth/verify-email")({
   },
 
   component: VerifyEmailPage,
-
   head: pageHead,
   pendingComponent: VerifyEmailPending,
   staticData: { namespace: NAMESPACES.PAGES.AUTH.VERIFY_EMAIL },

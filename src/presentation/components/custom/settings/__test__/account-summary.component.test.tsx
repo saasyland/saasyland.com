@@ -8,15 +8,11 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT, GOOGLE_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 
 import { present } from "~/src/lib/testing/lib/present"
 
-import {
-  CREDENTIAL_ACCOUNT,
-  GITHUB_ACCOUNT,
-  GOOGLE_ACCOUNT,
-  renderSettings,
-} from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"

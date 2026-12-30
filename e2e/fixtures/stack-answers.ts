@@ -18,7 +18,7 @@ interface Wanted {
   readonly option?: string
 }
 
-const DEFAULTS: Readonly<Record<string, unknown>> = STACK_DEFAULTS
+const DEFAULTS: Readonly<Record<string, string | readonly string[]>> = STACK_DEFAULTS
 
 const defaultFirst = <Option extends { readonly id: string }>({
   choiceId,

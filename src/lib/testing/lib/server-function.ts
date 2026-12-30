@@ -1,64 +1,60 @@
+import type { createServerFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import { runWithStartContext } from "@tanstack/start-storage-context"
 
-type ServerFunction = ((options: unknown) => Promise<unknown>) & { __executeServer: (options: unknown) => Promise<unknown> }
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
-const BUILDER_METHODS = new Set<string | symbol>(["middleware", "validator"])
+type ServerFunction = ReturnType<ReturnType<typeof createServerFn>["handler"]>
 
 const CLIENT_CALL_MESSAGE =
   "Server functions do not run in component tests. Mock the loader, query or mutation that calls this one and cover the server function in a node test."
 
-const context = () => ({
-  contextAfterGlobalMiddlewares: {},
-  executedRequestMiddlewares: new Set(),
+const inRequest = <Result>(run: () => Result): Result =>
+  runWithStartContext(
+    {
+      contextAfterGlobalMiddlewares: {},
+      executedRequestMiddlewares: new Set(),
 
-  getRouter: () => {
-    throw new Error("This test exercises a server function, not route rendering")
-  },
-
-  handlerType: "serverFn" as const,
-  request: getRequest(),
-  startOptions: {},
-})
-
-const isServerFunction = (value: unknown): value is ServerFunction =>
-  typeof value === "function" && "__executeServer" in value && typeof value.__executeServer === "function"
-
-export const withTestRpc = (builder: unknown): unknown => {
-  if (typeof builder === "function") {
-    return new Proxy(builder, {
-      get(target, property, receiver) {
-        const value: unknown = Reflect.get(target, property, receiver)
-        if (typeof value !== "function") {
-          return value
-        }
-
-        if (property === "handler") {
-          return (handler: unknown) => {
-            const compiled: { serverFunction?: ServerFunction } = {}
-
-            const serverFunction: unknown = Reflect.apply(value, target, [
-              (options: unknown) => runWithStartContext(context(), () => compiled.serverFunction?.__executeServer(options)),
-              handler,
-            ])
-            if (isServerFunction(serverFunction)) {
-              compiled.serverFunction = serverFunction
-
-              return Object.assign((options: unknown) => runWithStartContext(context(), () => serverFunction(options)), serverFunction)
-            }
-
-            return Object.assign(() => Promise.reject(new Error(CLIENT_CALL_MESSAGE)), serverFunction)
-          }
-        }
-
-        if (BUILDER_METHODS.has(property)) {
-          return (...args: unknown[]) => withTestRpc(Reflect.apply(value, target, args))
-        }
-
-        return value
+      getRouter: () => {
+        throw new Error("This test exercises a server function, not route rendering")
       },
-    })
+
+      handlerType: "serverFn",
+      request: getRequest(),
+      startOptions: {},
+    },
+    run,
+  )
+
+const compile = ({ handler, run }: { readonly handler: object; readonly run: object }): ServerFunction => {
+  const compiled = testingZodSchemas.compiledHandler.parse(handler)
+  const server = compiled(() => Promise.reject(new Error(CLIENT_CALL_MESSAGE)), run)
+  if ("window" in globalThis) {
+    return server
   }
 
-  return builder
+  const client = compiled((options) => inRequest(() => server.__executeServer(options)), run)
+
+  return Object.assign((options?: Parameters<ServerFunction>[0]) => inRequest(() => client(options)), client)
+}
+
+const withHandler = <TStep extends { readonly handler: object }>(step: TStep) => {
+  const { handler } = step
+
+  return Object.assign(step, { handler: (run: object) => compile({ handler, run }) })
+}
+
+export const withTestRpc = (builder: ReturnType<typeof createServerFn>) => {
+  const { middleware } = builder
+
+  return Object.assign(builder, {
+    middleware: (...middlewares: Parameters<typeof middleware>) => {
+      const step = middleware(...middlewares)
+      const { validator } = step
+
+      return Object.assign(withHandler(step), {
+        validator: (...options: Parameters<typeof validator>) => withHandler(validator(...options)),
+      })
+    },
+  })
 }

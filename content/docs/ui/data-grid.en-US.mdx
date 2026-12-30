@@ -58,7 +58,6 @@ A column set is a hook in `custom/<feature>/<entity>-columns.tsx`, such as `useO
           header: t("pages.admin.orders.table.headers.status"),
           meta: {
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
@@ -101,7 +100,7 @@ With `query`, the grid pages, sorts, searches and filters on the server. It call
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
   request: {
-    readonly filters: Readonly<Record<string, unknown>>
+    readonly filters: Readonly<Record<string, ColumnFilter["value"]>>
     readonly pageIndex: number
     readonly pageSize: number
     readonly search?: string

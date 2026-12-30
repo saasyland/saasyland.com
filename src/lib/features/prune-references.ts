@@ -141,7 +141,7 @@ const markOf = ({ removed, targets, unprunable }: Prune): Mark => ({
   unprunable: unprunable.size,
 })
 
-const dropAfter = <Item>({ items, size }: { readonly items: Map<Item, unknown> | Set<Item>; readonly size: number }): void => {
+const dropAfter = <Item>({ items, size }: { readonly items: Pick<Set<Item>, "delete" | "keys">; readonly size: number }): void => {
   for (const item of [...items.keys()].slice(size)) {
     items.delete(item)
   }
@@ -675,9 +675,6 @@ const pruneSource = ({
 
 const pathCount = (paths: Paths): number => totalOf({ rows: [...paths.values()], value: (names) => names.size })
 
-const compareProblems = (left: OptionalFeature["pruneProblem"], right: OptionalFeature["pruneProblem"]): number =>
-  firstDifference(left.file.localeCompare(right.file), left.line - right.line, left.column - right.column)
-
 const parse = ({ file, read }: { readonly file: string; readonly read: (file: string) => string }): ParsedFile => {
   const source = read(file)
   const module = analyzeModule({ file, source })
@@ -719,7 +716,7 @@ const pruneManifest = ({
     file,
     problems: pruned.problems.map(({ name, reason }) => ({
       file,
-      ...positionAt({ offset: source.indexOf(`${JSON.stringify(name)}:`), source }),
+      ...positionAt({ offset: source.indexOf(`"${name}":`), source }),
       reason,
     })),
     source: pruned.source,
@@ -766,7 +763,9 @@ export const pruneProject = ({
 
   return {
     deleted: new Set(results.filter((result) => result.deleted).map(({ file }) => file)),
-    problems: [...results, ...manifests].flatMap(({ problems }) => problems).toSorted(compareProblems),
+    problems: [...results, ...manifests]
+      .flatMap(({ problems }) => problems)
+      .toSorted((left, right) => firstDifference(left.file.localeCompare(right.file), left.line - right.line, left.column - right.column)),
     sources: new Map(
       [...results, ...manifests].filter((result) => result.changed && !result.deleted).map(({ file, source }) => [file, source]),
     ),

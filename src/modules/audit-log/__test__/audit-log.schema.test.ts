@@ -41,7 +41,6 @@ describe("audit log schema", () => {
       filters: {},
       pageIndex: 0,
       pageSize: PAGINATION.PAGE_SIZE.DEFAULT,
-
       sorting: [],
     })
     expect(auditLogZodSchemas.getAuditLog.safeParse({ filters: { action: ["ban", "unban"] } }).success).toBe(true)

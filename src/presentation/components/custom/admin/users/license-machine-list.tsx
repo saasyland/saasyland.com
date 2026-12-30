@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import type { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import type { License } from "~/src/modules/license/license.types"
 
 import { useFormat } from "~/src/hooks/intl/use-format"
@@ -9,7 +10,7 @@ import { useFormat } from "~/src/hooks/intl/use-format"
 export const LicenseMachineList = ({
   machines,
 }: {
-  readonly machines: Extract<License["userMachines"], { activations: unknown }>
+  readonly machines: Extract<License["userMachines"], { outcome: typeof READ_OUTCOME.READY }>
 }): JSX.Element => {
   const t = useTranslations()
   const format = useFormat()

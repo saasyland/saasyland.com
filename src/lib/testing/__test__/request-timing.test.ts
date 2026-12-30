@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 
-import { describeSlowRequest, timeD1, timeRequest, timeWait } from "~/src/lib/testing/request-timing"
+import { describeSlowRequest, timeD1Call, timeRequest, timeWait } from "~/src/lib/testing/request-timing"
 
 const NOW = new Date("2026-12-19T00:00:00.000Z")
 const SIGN_IN = "POST /api/auth/sign-in/email"
@@ -19,17 +19,10 @@ const NO_SQL_MS = 0
 const POLAR_MS = 120
 const CODE_MS = 50
 const LONG_SQL_REPEATS = 40
-const FAST_D1_CALLS = 6
-const REPORTED_FAST_SQL = 4
-const REPORTING_D1_CALLS = 4
+const ROWS = [{ id: "lesson" }]
 const SLOWEST_DETAIL = /; slowest [^ ]+ \d+ ms(?: \(SQL \d+ ms\))?: (?<detail>.*); alone$/u
 
 type Report = (line: string) => void
-
-interface D1Result {
-  readonly meta: { readonly duration: number }
-  readonly results: readonly string[]
-}
 
 const advance = (milliseconds: number): void => {
   vi.setSystemTime(Date.now() + milliseconds)
@@ -42,77 +35,16 @@ const waitFor = async <Result>({ milliseconds, result }: { readonly milliseconds
   return result
 }
 
+const readRows = () => waitFor({ milliseconds: D1_FAST_MS, result: ROWS })
+
+const searchRows = () => waitFor({ milliseconds: D1_SLOW_MS, result: ROWS })
+
 const respond = (status: number = HTTP.STATUS.OK): Response => new Response(null, { status })
 
 const slowestDetail = (report: ReturnType<typeof vi.fn<Report>>): string => {
   const [line = ""] = report.mock.lastCall ?? []
 
   return SLOWEST_DETAIL.exec(line)?.groups?.["detail"] ?? ""
-}
-
-const createDatabase = () => {
-  class FakeD1 {
-    public readonly executed: string[]
-
-    public readonly statement: string
-
-    public constructor({ executed, statement }: { readonly executed: string[]; readonly statement: string }) {
-      this.executed = executed
-      this.statement = statement
-    }
-
-    public all(): Promise<D1Result> {
-      return this.execute({ milliseconds: D1_FAST_MS, result: this.result(SQL_FAST_MS), sql: [this.statement] })
-    }
-
-    public batch(statements: readonly FakeD1[]): Promise<readonly D1Result[]> {
-      return this.execute({
-        milliseconds: D1_FAST_MS,
-        result: statements.map((statement) => statement.result(SQL_FAST_MS)),
-        sql: statements.map(({ statement }) => statement),
-      })
-    }
-
-    public exec(query: string): Promise<{ readonly count: number; readonly duration: number }> {
-      return this.execute({ milliseconds: D1_FAST_MS, result: { count: query.length, duration: SQL_FAST_MS }, sql: [query] })
-    }
-
-    public first(): Promise<string> {
-      return this.execute({ milliseconds: D1_FAST_MS, result: this.statement, sql: [this.statement] })
-    }
-
-    public prepare(query: string): FakeD1 {
-      return new FakeD1({ executed: this.executed, statement: query })
-    }
-
-    public raw(): Promise<readonly (readonly string[])[]> {
-      return this.execute({ milliseconds: D1_FAST_MS, result: [[this.statement]], sql: [this.statement] })
-    }
-
-    public result(duration: number): D1Result {
-      return { meta: { duration }, results: [this.statement] }
-    }
-
-    public run(): Promise<D1Result> {
-      return this.execute({ milliseconds: D1_SLOW_MS, result: this.result(SQL_SLOW_MS), sql: [this.statement] })
-    }
-
-    private execute<Result>({
-      milliseconds,
-      result,
-      sql,
-    }: {
-      readonly milliseconds: number
-      readonly result: Result
-      readonly sql: readonly string[]
-    }): Promise<Result> {
-      this.executed.push(...sql)
-
-      return waitFor({ milliseconds, result })
-    }
-  }
-
-  return new FakeD1({ executed: [], statement: "" })
 }
 
 beforeEach(() => {
@@ -287,24 +219,18 @@ describe(timeWait, () => {
   })
 })
 
-describe(timeD1, () => {
-  it("times every call of the binding as a D1 wait named by its SQL, with the SQL time D1 reports, and keeps what each call returns", async () => {
-    const database = createDatabase()
-    timeD1(database)
+describe(timeD1Call, () => {
+  it("times a call as a D1 wait named by its SQL, with the SQL time D1 reports, and keeps what the call returns", async () => {
     const report = vi.fn<Report>()
-    const results: unknown[] = []
+    const results: (typeof ROWS)[] = []
 
     await timeRequest({
       handle: async () => {
-        const statement = database.prepare(USER_SQL)
-        const all = await statement.all()
-        const first = await statement.first()
-        const raw = await statement.raw()
-        const run = await statement.run()
-        const batch = await database.batch([database.prepare(RATE_LIMIT_SQL), statement])
-        const empty = await database.batch([])
-        const exec = await database.exec(RATE_LIMIT_SQL)
-        results.push(all, first, raw, run, batch, empty, exec)
+        results.push(
+          await timeD1Call({ call: readRows, sql: [RATE_LIMIT_SQL], sqlMs: () => [SQL_FAST_MS] }),
+          await timeD1Call({ call: searchRows, sql: [USER_SQL], sqlMs: () => [SQL_SLOW_MS] }),
+          await timeD1Call({ call: readRows, sql: [USER_SQL] }),
+        )
 
         return respond()
       },
@@ -313,40 +239,23 @@ describe(timeD1, () => {
       report,
     })
 
-    const waitsMs = D1_FAST_MS * FAST_D1_CALLS + D1_SLOW_MS
-    const sqlMs = SQL_FAST_MS * REPORTED_FAST_SQL + SQL_SLOW_MS
+    const waitsMs = D1_FAST_MS + D1_SLOW_MS + D1_FAST_MS
 
-    expect(results).toStrictEqual([
-      { meta: { duration: SQL_FAST_MS }, results: [USER_SQL] },
-      USER_SQL,
-      [[USER_SQL]],
-      { meta: { duration: SQL_SLOW_MS }, results: [USER_SQL] },
-      [
-        { meta: { duration: SQL_FAST_MS }, results: [RATE_LIMIT_SQL] },
-        { meta: { duration: SQL_FAST_MS }, results: [USER_SQL] },
-      ],
-      [],
-      { count: RATE_LIMIT_SQL.length, duration: SQL_FAST_MS },
-    ])
-    expect(database.executed).toStrictEqual([USER_SQL, USER_SQL, USER_SQL, USER_SQL, RATE_LIMIT_SQL, USER_SQL, RATE_LIMIT_SQL])
+    expect(results).toStrictEqual([ROWS, ROWS, ROWS])
     expect(report).toHaveBeenCalledExactlyOnceWith(
       `[slow request] ${SIGN_IN} ${HTTP.STATUS.OK} ${waitsMs} ms: ` +
-        `${TESTING.D1_WAIT} ${waitsMs} ms in ${FAST_D1_CALLS + 1} (SQL ${sqlMs} ms in ${REPORTING_D1_CALLS}), outside them 0 ms; ` +
+        `${TESTING.D1_WAIT} ${waitsMs} ms in 3 (SQL ${SQL_FAST_MS + SQL_SLOW_MS} ms in 2), outside them 0 ms; ` +
         `slowest ${TESTING.D1_WAIT} ${D1_SLOW_MS} ms (SQL ${SQL_SLOW_MS} ms): ${USER_SQL}; alone`,
     )
   })
 
   it("names a batch by its first statement and its size, and an empty batch by its size", async () => {
-    const database = createDatabase()
-    timeD1(database)
-    const batches = [[database.prepare(RATE_LIMIT_SQL), database.prepare(USER_SQL)], []]
-    const details = await Array.fromAsync(batches, async (statements) => {
+    const details = await Array.fromAsync([[RATE_LIMIT_SQL, USER_SQL], []], async (sql) => {
       const report = vi.fn<Report>()
 
       await timeRequest({
         handle: async () => {
-          await database.batch(statements)
-          advance(D1_SLOW_MS)
+          await timeD1Call({ call: searchRows, sql })
 
           return respond()
         },

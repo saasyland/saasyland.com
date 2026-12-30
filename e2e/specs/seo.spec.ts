@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { isDeepStrictEqual } from "node:util"
 import { createTranslator } from "use-intl"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -33,6 +34,7 @@ import { securityTxt } from "~/src/lib/build/security-txt"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { toScriptJson } from "~/src/lib/encoding/script-json"
 import { systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { isNoindexRoute, toOpenGraphLocale } from "~/src/lib/seo/seo"
 import { isIndexable, listedPages } from "~/src/lib/seo/sitemap"
 import { isoDate } from "~/src/lib/time/iso-date"
@@ -63,8 +65,8 @@ const VISITORS = [
   { headers: { [HTTP.HEADER.COUNTRY]: TEST_REGIONAL_COUNTRY }, name: "with a regional discount", regional: true },
 ] as const
 
-const readCopy = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): unknown =>
-  JSON.parse(readFileSync(`messages/${locale}/${namespace}.json`, "utf8"))
+const copyFile = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): string =>
+  `messages/${locale}/${namespace}.json`
 
 interface Requester {
   get: (path: string) => Promise<{ status: () => number; text: () => Promise<string> }>
@@ -177,7 +179,7 @@ test("every page of the sitemap names itself, an x-default and the same alternat
 
       return href
     })
-    const strays = hrefs.filter((href) => JSON.stringify(listed.get(href)) !== JSON.stringify(alternates))
+    const strays = hrefs.filter((href) => !isDeepStrictEqual(listed.get(href), alternates))
     const slashed = [url, ...hrefs].filter((href) => new URL(href).pathname !== ROUTES.HOME && href.endsWith("/"))
 
     return {
@@ -276,7 +278,7 @@ test("every prerendered page names its social image, a large Twitter card and it
       twitterImage: [image],
     }
 
-    return JSON.stringify(found) === JSON.stringify(expected) ? [] : [file]
+    return isDeepStrictEqual(found, expected) ? [] : [file]
   })
 
   expect(problems).toStrictEqual([])
@@ -441,14 +443,20 @@ for (const path of SHARED_PAGES) {
 
 for (const locale of I18N.SUPPORTED_LOCALES) {
   const home = localizePathname({ locale, pathname: ROUTES.HOME })
-  const pricing = e2eZodSchemas.pricingCopy.parse(readCopy({ locale, namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING }))
-  const landing = e2eZodSchemas.landingCopy.parse(readCopy({ locale, namespace: NAMESPACES.PAGES.LANDING.INDEX }))
+  const pricing = readJson({
+    path: copyFile({ locale, namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING }),
+    schema: e2eZodSchemas.pricingCopy,
+  })
+  const landing = readJson({ path: copyFile({ locale, namespace: NAMESPACES.PAGES.LANDING.INDEX }), schema: e2eZodSchemas.landingCopy })
   const featureAnswers = globSync(`messages/${locale}/pages.landing.faq.*.json`).flatMap((file) => {
-    const { items } = e2eZodSchemas.featureFaq.parse(JSON.parse(readFileSync(file, "utf8")))
+    const { items } = readJson({ path: file, schema: e2eZodSchemas.featureFaq })
 
     return Object.values(items).filter(({ answer }) => answer)
   })
-  const { consulting } = e2eZodSchemas.consultingCopy.parse(readCopy({ locale, namespace: NAMESPACES.PAGES.LANDING.PRICING.LICENSE }))
+  const { consulting } = readJson({
+    path: copyFile({ locale, namespace: NAMESPACES.PAGES.LANDING.PRICING.LICENSE }),
+    schema: e2eZodSchemas.consultingCopy,
+  })
   const price = (amount: number): string => new Intl.NumberFormat(locale, I18N.FORMATS.number.price).format(amount)
   const offer = createTranslator({ locale, messages: { offer: pricing.regional.offer } }).markup("offer", {
     percent: () => new Intl.NumberFormat(locale, { style: "percent" }).format((REGIONAL_BAND?.basisPoints ?? 0) / PERCENT_BASIS_POINTS),

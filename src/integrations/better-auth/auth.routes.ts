@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query"
-import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
+import { type AnyRouteMatch, type ParsedLocation, type RegisteredRouter, redirect } from "@tanstack/react-router"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -30,14 +30,9 @@ interface AuthPageContext extends AuthRouteContext {
   search: Auth["authSearch"]
 }
 
-interface GuardRouter {
-  readonly invalidate: () => Promise<void>
-  readonly isServer: boolean
-}
-
 interface SessionCacheEvent {
   readonly queryClient: QueryClient
-  readonly router: GuardRouter
+  readonly router: Pick<RegisteredRouter, "invalidate" | "isServer">
 }
 
 type RouteSession = Awaited<ReturnType<typeof getCurrentSession>>
@@ -247,11 +242,7 @@ export const recheckRefusedSession = async ({
   error,
   queryClient,
   router,
-}: {
-  readonly error: unknown
-  readonly queryClient: QueryClient
-  readonly router: GuardRouter
-}): Promise<void> => {
+}: SessionCacheEvent & { readonly error: Error }): Promise<void> => {
   if (router.isServer || !authZodSchemas.refusal.safeParse(error).success) {
     return
   }

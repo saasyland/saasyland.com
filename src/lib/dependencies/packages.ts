@@ -18,26 +18,25 @@ const SEMVER = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<prerelease>-.+)?$
 const MINIMUM_RELEASE_AGE = /^\[install\][^[]*?^minimumReleaseAge = (?<seconds>\d+)$/mu
 const RELEASE_AGE_EXCLUDES = /^minimumReleaseAgeExcludes = (?<names>\[[^\]]*\])$/mu
 
-const parseManifest = (source: string): zod.infer<typeof dependenciesZodSchemas.manifest> => {
-  const manifest: unknown = JSON.parse(source)
-
-  return dependenciesZodSchemas.manifest.parse(manifest)
-}
+const parseManifest = (source: string): zod.infer<typeof dependenciesZodSchemas.manifest> =>
+  dependenciesZodSchemas.manifest.parse(JSON.parse(source))
 
 export const readManifest = (root: string): zod.infer<typeof dependenciesZodSchemas.manifest> =>
   parseManifest(readFileSync(join(root, DEPENDENCIES.FILE.PACKAGE_JSON), "utf8"))
 
 const parseBunLock = (source: string): zod.infer<typeof dependenciesZodSchemas.bunLock> => {
   const errors: ParseError[] = []
-  const value: unknown = parse(source, errors, { allowTrailingComma: true })
-
+  const lock = dependenciesZodSchemas.bunLock.safeParse(parse(source, errors, { allowTrailingComma: true }))
   const [error] = errors
-
   if (error) {
     throw new Error(`${DEPENDENCIES.FILE.BUN_LOCK} is not valid JSONC`)
   }
 
-  return dependenciesZodSchemas.bunLock.parse(value)
+  if (lock.success) {
+    return lock.data
+  }
+
+  throw lock.error
 }
 
 export const lockedPackages = (source: string): string[] => [

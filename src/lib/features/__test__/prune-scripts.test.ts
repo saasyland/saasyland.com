@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { pruneProject } from "~/src/lib/features/prune-references"
 import { pruneScripts, referencesOf, scriptsOf } from "~/src/lib/features/prune-scripts"
 
@@ -9,8 +10,7 @@ const CONFIG = "src/integrations/fumadocs/fumadocs.config.ts"
 const CHECK = "src/lib/checks/check-content.ts"
 const DELETED = new Set([CHECK, CONFIG])
 
-const manifest = (scripts: Readonly<Record<string, string>>): string =>
-  `${JSON.stringify({ name: "site", scripts, type: "module" }, undefined, 2)}\n`
+const manifest = (scripts: Readonly<Record<string, string>>): string => jsonFileText({ name: "site", scripts, type: "module" })
 
 const prunedScripts = ({
   directory = ".",

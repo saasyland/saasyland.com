@@ -121,6 +121,7 @@ bun run test:e2e:ui
 | `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | повідомити про те, чого jsdom не може виміряти                                       |
 | `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | керувати медіазапитами, викликами під час простою та кадрами анімації                |
 | `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | прочитати розмітку стану очікування                                                  |
+| `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | зберегти з об’єкта вигляд таблиці, останні команди або значення в KV                 |
 
 | Браузерний помічник                        | Файл у `e2e/`                                                | Для чого                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -133,6 +134,7 @@ bun run test:e2e:ui
 | `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | затримати запити, щоб побачити стан очікування                                                |
 | `openDevice`                               | `fixtures/devices.ts`                                        | відкрити другий пристрій                                                                      |
 | `boxOf`                                    | `fixtures/box.ts`                                            | виміряти, де розташований елемент                                                             |
+| `pageRecord`                               | `fixtures/page-record.ts`                                    | прочитати значення, яке скрипт записав на сторінці                                            |
 
 Кожен тест, що використовує базовий `test`, також сам падає, коли сторінка порушує свою Content Security Policy, надсилає Permissions-Policy, якої браузер не розпізнає, або записує в журнал помилку перекладу.
 

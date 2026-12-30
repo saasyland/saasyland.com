@@ -53,7 +53,9 @@ const CoursesPage = (): JSX.Element => {
         emptyDescription={t("table.emptyDescription")}
         id={COURSE_GRID_ID}
         label={t("title")}
-        onReorder={({ offset, row }) => move.mutateAsync({ courseId: row.id, offset })}
+        onReorder={async ({ offset, row }) => {
+          await move.mutateAsync({ courseId: row.id, offset })
+        }}
         query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
         search={t("table.search")}
         selectable
@@ -97,7 +99,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
     return {
       metadata: {
-        title: localize({ text: data.course.title, locale }),
+        title: localize({ locale, text: data.course.title }),
       },
     }
   },
@@ -169,15 +171,15 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 `validateSearch` は、`searchParamsZodSchemas`（`src/modules/_core/zod/search-params.ts`）から組み立てる `zod.object` です。ルートファイルに置く Zod スキーマはこれだけです。複数のルートが読むスキーマは、そのテーブルやベンダーの Zod ファイルに置きます。
 
-| ヘルパー                                               | パラメーターがない、または不正な場合の値 | 用途                                   |
-| ------------------------------------------------------ | ---------------------------------------- | -------------------------------------- |
-| `searchParamsZodSchemas.text()`                        | `undefined`                              | トークン、メールアドレス、エラーコード |
-| `searchParamsZodSchemas.flag()`                        | `undefined`                              | 真偽値                                 |
-| `searchParamsZodSchemas.number({ min })`               | `undefined`                              | 整数                                   |
-| `searchParamsZodSchemas.option(options)`               | `undefined`                              | 一覧の値の 1 つ（プランなど）          |
-| `searchParamsZodSchemas.param(schema)`                 | `undefined`                              | パスなど、その他のスキーマ             |
-| `searchParamsZodSchemas.tables()`                      | `undefined`                              | ページにあるデータグリッドの表示       |
-| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                               | タブやビュー                           |
+| ヘルパー                                               | パラメーターがない、または不正な場合の値 | 用途                                       |
+| ------------------------------------------------------ | ---------------------------------------- | ------------------------------------------ |
+| `searchParamsZodSchemas.text()`                        | `undefined`                              | トークン、エラーコード                     |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                              | 真偽値                                     |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                              | 整数                                       |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                              | 一覧の値の 1 つ（プランなど）              |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                              | パスやメールアドレスなど、その他のスキーマ |
+| `searchParamsZodSchemas.tables()`                      | `undefined`                              | ページにあるデータグリッドの表示           |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                               | タブやビュー                               |
 
 テキストがない場合は `undefined` のままなので、ルーターが組み立てる URL にデフォルト値が紛れ込むことはありません。`searchParamsZodSchemas.choice` のパラメーターには `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }` を組み合わせ、URL からデフォルト値を取り除きます。ほかのサイトが訪問者を戻すページは、`/app` と `/app/license` が Polar のチェックアウトのためにしているように、自分のスキーマで `search: { middlewares: [onlyDeclaredSearch(schema)] }` も宣言します。するとルーターは宣言したパラメーターだけでアドレスを組み立て、サーバーはほかのパラメーターを含むアドレスを、それを除いた同じアドレスへリダイレクトします。これはガードやページがそのパラメーターを読む前に行われます。`typeof search["x"] === "string"` のようなチェックを手書きしてはいけません。新しい種類のフィールドが必要になったら、ヘルパーを追加します。パラメーターを必要とする子は、props として受け取るのではなく、ルーターから読み取ります。1 つのルートだけに属する部品は、`ResetPasswordForm` が `getRouteApi(ROUTES.AUTH.RESET_PASSWORD).useSearch()` で `token` を読み取るように、そのルートの ID で読み取ります。複数のルートが表示する部品は、`SettingsTabs` が `tab` を読み取るように、`useSearch({ strict: false })` で読み取り、それぞれのルートかその上のレイアウトがパラメーターを宣言します。`location.search` を改めてパースしてはいけません。同じパラメーターを読み取るページは、読み取るモジュールの `.zod.ts` にある 1 つのスキーマを共有します。`/app/license` と、ライセンス機能が概要ページに追加する部分が `licenseZodSchemas.licenseSearch`（`src/modules/license/license.zod.ts`）を共有しているのがその例です。
 

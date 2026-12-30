@@ -61,11 +61,11 @@ const LessonEditorPage = (): JSX.Element => {
           )
         }
         back={{
-          label: localize({ text: course.title, locale }),
+          label: localize({ locale, text: course.title }),
           link: linkOptions({ params: { courseId }, to: ROUTES.ADMIN.COURSES.COURSE }),
         }}
         description={t("pageDescription")}
-        title={localize({ text: lesson.title, locale })}
+        title={localize({ locale, text: lesson.title })}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <LessonForm key={lesson.id} />
@@ -89,7 +89,7 @@ export const Route = createFileRoute("/admin/courses/$courseId_/lessons/$lessonI
     if (lesson) {
       return {
         metadata: {
-          title: `${localize({ text: lesson.title, locale })} · ${localize({ text: data.course.title, locale })}`,
+          title: `${localize({ locale, text: lesson.title })} · ${localize({ locale, text: data.course.title })}`,
         },
       }
     }

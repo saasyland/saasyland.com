@@ -1,15 +1,9 @@
 import { expect, test } from "~/e2e/fixtures/auth"
+import { boxOf } from "~/e2e/fixtures/box"
 import { openRefundDialog, refundFunctionPath } from "~/e2e/fixtures/refund"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 
 const { refund: copy } = ordersMessages.detail
-
-interface Box {
-  height: number
-  width: number
-  x: number
-  y: number
-}
 
 const CLOSING_ATTRIBUTE = "data-exiting"
 
@@ -31,21 +25,6 @@ const holdTheNextClosingOverlayAtItsFirstFrame = (closingAttribute: string): voi
     }
   })
   observer.observe(document.body, { attributeFilter: [closingAttribute], subtree: true })
-}
-
-const measureBoxes = (target: Element, closingSelector: string): Record<"list" | "target", Box> => {
-  const list = document.querySelector(closingSelector)
-  if (list) {
-    const box = (element: Element): Box => {
-      const { height, width, x, y } = element.getBoundingClientRect()
-
-      return { height, width, x, y }
-    }
-
-    return { list: box(list), target: box(target) }
-  }
-
-  throw new Error("The closing list is gone")
 }
 
 const releaseAnimations = (): void => {
@@ -72,7 +51,7 @@ test("a press on Refund while the reason list is still closing reaches Refund an
   const closing = page.locator(CLOSING)
   await expect(closing).toHaveCount(1)
   await expect(closing).toHaveAttribute("data-placement", BELOW_THE_TRIGGER)
-  const { list, target } = await refund.evaluate(measureBoxes, CLOSING)
+  const [list, target] = await Promise.all([boxOf(closing), boxOf(refund)])
   const press = { x: target.x + target.width / 2, y: target.y + target.height / 2 }
   expect(press.x > list.x && press.x < list.x + list.width && press.y > list.y && press.y < list.y + list.height).toBe(true)
 

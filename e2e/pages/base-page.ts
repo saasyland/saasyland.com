@@ -1,7 +1,10 @@
 import type { BrowserContext, Page, Response, Route } from "@playwright/test"
-import type { AnyRouter } from "@tanstack/react-router"
+import type { RegisteredRouter } from "@tanstack/react-router"
 
 import { PRELOAD } from "~/src/modules/_core/constants/preload"
+
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
+import { pageRecord } from "~/e2e/fixtures/page-record"
 
 export const APP_NAVIGATION_WAIT_UNTIL = "domcontentloaded" as const
 
@@ -12,18 +15,15 @@ export const ROUTER_RECORD = {
 
 const APP_READY_TIMEOUT_MS = 30_000
 
-// React's queue of boundaries to reveal: https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundary.js#L8
-const REACT_REVEAL_QUEUE = "$RB"
-
 export const recordRouter = ({ LOCATION, PRELOADED_PAGES }: typeof ROUTER_RECORD): void => {
-  const created: { router?: AnyRouter } = {}
+  const created: { router?: RegisteredRouter } = {}
   const pages: string[] = []
   Reflect.set(globalThis, PRELOADED_PAGES, pages)
   Object.defineProperty(globalThis, "__TSR_ROUTER__", {
     configurable: true,
     get: () => created.router,
 
-    set: (router: AnyRouter) => {
+    set: (router: RegisteredRouter) => {
       created.router = router
       router.subscribe("onRendered", ({ toLocation }) => {
         Reflect.set(globalThis, LOCATION, toLocation.publicHref)
@@ -52,8 +52,8 @@ export const watchPreloads = async (page: Page) => {
   const preloads = await page.evaluateHandle(() => {
     const { __TSR_ROUTER__: router } = globalThis.window
     if (router) {
-      const started: Promise<unknown>[] = []
       const { loadRouteChunk, preloadRoute } = router
+      const started: (Promise<Awaited<ReturnType<typeof loadRouteChunk>>> | ReturnType<typeof preloadRoute>)[] = []
       router.loadRouteChunk = (route) => {
         const loading = Promise.resolve(loadRouteChunk(route))
         started.push(loading)
@@ -81,7 +81,7 @@ export const watchPreloads = async (page: Page) => {
         await Promise.all(started)
       }),
 
-    pagesSinceOpen: () => page.evaluate((key): unknown => Reflect.get(globalThis, key), ROUTER_RECORD.PRELOADED_PAGES),
+    pagesSinceOpen: () => pageRecord({ key: ROUTER_RECORD.PRELOADED_PAGES, page, schema: e2eZodSchemas.texts }),
   }
 }
 
@@ -169,9 +169,8 @@ export class BasePage {
 
   private async waitForRender(): Promise<void> {
     await this.page.waitForFunction(
-      ({ key, revealQueue }) => {
-        const pending: unknown = Reflect.get(globalThis, revealQueue)
-        const streamEnded = document.readyState !== "loading" && Array.isArray(pending) && pending.length === 0
+      (key) => {
+        const streamEnded = document.readyState !== "loading" && globalThis.$RB?.length === 0
 
         return (
           Reflect.get(globalThis, key) === `${location.pathname}${location.search}${location.hash}` &&
@@ -180,7 +179,7 @@ export class BasePage {
           )
         )
       },
-      { key: ROUTER_RECORD.LOCATION, revealQueue: REACT_REVEAL_QUEUE },
+      ROUTER_RECORD.LOCATION,
       { timeout: APP_READY_TIMEOUT_MS },
     )
   }

@@ -47,7 +47,6 @@ export const useInvitationColumns = (): Table<Invitation["open"]>["columnDef"][]
           header: t("invitations.table.role"),
           meta: {
             export: ({ role }) => t(`filters.role.options.${role}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: AUTH.ROLES.map((value) => ({ label: t(`filters.role.options.${value}`), value })),

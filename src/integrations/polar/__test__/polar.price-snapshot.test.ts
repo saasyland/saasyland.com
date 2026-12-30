@@ -11,6 +11,7 @@ import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Testing } from "~/src/modules/_core/types/testing"
 
+import { cacheValue } from "~/src/lib/testing/lib/cached-value"
 import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/src/lib/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
@@ -46,9 +47,11 @@ const STORED: Polar["priceSnapshot"] = {
   regionalDiscounts: [],
 }
 
+const storeSnapshot = (stored: object): Promise<void> => cacheValue({ key: SNAPSHOT_KEY, value: stored })
+
 describe("the Polar price snapshot", () => {
   it("reads the snapshot the KV namespace holds without asking Polar", async () => {
-    await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
+    await storeSnapshot(STORED)
     revokePolarScope(POLAR.SCOPE.PRODUCTS)
 
     await expect(readPriceSnapshot()).resolves.toStrictEqual(STORED)
@@ -73,7 +76,7 @@ describe("the Polar price snapshot", () => {
   })
 
   it("reads a stored snapshot whose shape no longer matches as a miss, until a refresh replaces it", async () => {
-    await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify({ products: "old" }))
+    await storeSnapshot({ products: "old" })
 
     await expect(readPriceSnapshot()).resolves.toBeUndefined()
 
@@ -148,7 +151,7 @@ describe("the Polar price snapshot", () => {
   })
 
   it("gives the stored snapshot to a reader that needs prices, without asking Polar", async () => {
-    await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
+    await storeSnapshot(STORED)
     revokePolarScope(POLAR.SCOPE.PRODUCTS)
 
     await expect(readOrFetchPriceSnapshot()).resolves.toStrictEqual(STORED)

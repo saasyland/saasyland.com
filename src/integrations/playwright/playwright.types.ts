@@ -4,5 +4,6 @@ import type { playwrightZodSchemas } from "~/src/integrations/playwright/playwri
 
 export interface Playwright {
   listedSuite: zod.infer<typeof playwrightZodSchemas.listedSuite>
+  listing: zod.infer<typeof playwrightZodSchemas.listing>
   suite: zod.infer<typeof playwrightZodSchemas.suite>
 }

@@ -9,5 +9,4 @@ export interface Session {
   insert: typeof session.$inferInsert
   current: Awaited<ReturnType<typeof getCurrentSession>>
   sessionIdInput: zod.input<typeof sessionZodSchemas.sessionIdInput>
-  sessionRefresh: zod.output<typeof sessionZodSchemas.sessionRefresh>
 }

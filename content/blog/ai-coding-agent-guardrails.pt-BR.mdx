@@ -6,7 +6,7 @@ metaDescription: "Guardrails para agentes de IA: que regras vão na CI ou no AGE
 excerpt: "Uma regra que um agente não consegue quebrar vale mais do que uma regra que só foi dita a ele. Este guia mostra quais regras pertencem às verificações e quais às instruções, como transformar uma regra de estilo em uma verificação, quais caminhos precisam da segunda chave de uma pessoa, como definir pronto como códigos de saída, quanto isso custa e o que ainda escapa, com as verificações, os incidentes e os números de CI por trás do saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Quadrados cinza passam por um portão ciano entre dois trilhos e saem brancos, enquanto um quadrado riscado fica retido antes do portão."
 tags:
@@ -87,10 +87,10 @@ faq:
       para a qual ninguém escreveu uma verificação ainda. É para isso que serve a revisão humana.
   - question: Posso usar as verificações do saasyland.com no meu próprio projeto?
     answer: >-
-      {generation, select, available {Sim. As verificações de conteúdo, o plugin de lint, o hook de
+      {generation, select, available {Sim. As verificações de conteúdo, a configuração de lint, o hook de
       commit e o workflow de CI descritos aqui estão no código-fonte público do saasyland.com sob a
       licença MIT, e {initCommand} escreve projetos TanStack Start para o Cloudflare Workers.} other
-      {Sim. As verificações de conteúdo, o plugin de lint, o hook de commit e o workflow de CI
+      {Sim. As verificações de conteúdo, a configuração de lint, o hook de commit e o workflow de CI
       descritos aqui estão no código-fonte público do saasyland.com sob a licença MIT. A geração de
       projetos do SaaSy Land chega em uma versão posterior.}}
 ---
@@ -179,7 +179,7 @@ Três perguntas classificam qualquer regra.
 
 | Regra                                                               | Onde fica                   | Como                                                                                                               |
 | ------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Nada de comentários                                                 | Verificação                 | Uma regra de lint personalizada que lê os comentários da árvore sintática                                          |
+| Nada de comentários                                                 | Verificação                 | Um script que lê os comentários da árvore sintática                                                                |
 | Nada de `any`, de asserções de tipo nem de comentários de supressão | Verificação                 | Flags do compilador e regras de lint, com a desativação inline desligada                                           |
 | Todo texto exibido ao usuário em todos os locales                   | Verificação                 | Um script que compara as chaves de mensagens entre os locales e com as chaves que o código usa                     |
 | Uma entrada do changelog em todo pull request                       | Verificação                 | Um script de CI que procura a entrada com o número do pull request                                                 |
@@ -230,7 +230,7 @@ Quatro lições saíram de uma única tabela, e as quatro valem para qualquer li
 
 **Rode a sondagem de novo depois de cada atualização do linter.** Categorias como `nursery` ganham e perdem regras entre versões. O arquivo de sondagem é um teste da sua configuração e merece rodar na CI como qualquer outro teste; o kit inicial no final tem um.
 
-Fechamos todas as lacunas da tabela no dia seguinte, no #274. `code-style/no-comments` relata todo comentário (desde então com uma exceção, um link de uma linha, descrita mais abaixo), `code-style/no-multiline-ternary` todo ternário que ocupa mais de uma linha e `code-style/no-undefined-fallback` todo `?? undefined`; `typescript/ban-ts-comment` agora rejeita `@ts-expect-error` mesmo com uma descrição, e `typescript/consistent-type-assertions` com `assertionStyle: "never"` rejeita o `as` que amplia o tipo. Ativadas em todo o repositório, as regras encontraram 21 ternários de várias linhas, 17 deles em componentes do shadcn copiados para o repositório, e dois casts com `as`, e o pull request reescreveu cada um deles em vez de abrir uma exceção.
+Fechamos todas as lacunas da tabela no dia seguinte, no #274. Três pequenas regras de lint nossas passaram a relatar todo comentário (desde então com uma exceção, um link de uma linha, descrita mais abaixo), todo ternário que ocupa mais de uma linha e todo `?? undefined`; `typescript/ban-ts-comment` agora rejeita `@ts-expect-error` mesmo com uma descrição, e `typescript/consistent-type-assertions` com `assertionStyle: "never"` rejeita o `as` que amplia o tipo. Ativadas em todo o repositório, as regras encontraram 21 ternários de várias linhas, 17 deles em componentes do shadcn copiados para o repositório, e dois casts com `as`, e o pull request reescreveu cada um deles em vez de abrir uma exceção.
 
 ## Como transformar uma regra de estilo em uma verificação
 
@@ -270,7 +270,7 @@ Corrigir quatro bugs teria deixado o quinto para o próximo agente. O pull reque
 - **Ela foi provada em casos conhecidos:** na `main`, ela apontou exatamente os cinco lugares que a auditoria tinha encontrado, os três que o pull request corrigiu e os dois do #198.
 - **As exceções dela eram código:** as chamadas adiadas eram três listas nomeadas no plugin, e uma entrada nova vinha com um caso de teste, nunca com um comentário de desativação. Quando o #201 foi mesclado, a suíte de testes da própria regra tinha 28 casos válidos e inválidos.
 
-Desde então, apagamos esse plugin. O oxlint agora traz `react/purity`, que recusa o relógio durante a renderização, e outra regra nossa recusa os métodos `toLocale…String` em todo lugar. Uma regra que vem com o linter é código que não precisamos manter. Mesmo assim, nenhuma regra de lint encontra todos os casos: a visão geral do nosso espaço de trabalho mostrava dois tempos diferentes sem nunca ler o relógio, porque o navegador põe a própria hora nos dados que o servidor envia por streaming. Um teste de navegador com o relógio um dia à frente do servidor agora cobre isso.
+Desde então, apagamos esse plugin. O oxlint agora traz `react/purity`, que recusa o relógio durante a renderização, e `no-restricted-properties`, uma regra que o ESLint tem há anos, recusa os métodos `toLocale…String` em todo lugar, menos nos testes. No fim de dezembro, o mesmo tinha acontecido com todas as nossas regras de lint: as que valia a pena manter viraram algumas linhas de configuração de regras que outras pessoas mantêm, como `no-restricted-syntax`, e as demais saíram. Uma regra que vem com o linter é código que não precisamos manter. Mesmo assim, nenhuma regra de lint encontra todos os casos: a visão geral do nosso espaço de trabalho mostrava dois tempos diferentes sem nunca ler o relógio, porque o navegador põe a própria hora nos dados que o servidor envia por streaming. Um teste de navegador com o relógio um dia à frente do servidor agora cobre isso.
 
 ### Exemplo prático: um achado de auditoria vira uma verificação de conteúdo
 
@@ -282,54 +282,28 @@ No dia seguinte, o #220 fez o mesmo com a forma de tratamento. Cada locale se di
 
 ### Exemplo prático: nada de comentários, imposto por um parser
 
-A auditoria acima mostrou que a nossa regra contra comentários só era imposta por acaso. Esta é a regra que fechou a lacuna, escrita com a API de regras do ESLint, que o Oxlint também carrega (“a API de plugins do Oxlint é compatível com o ESLint v9+”); a nossa é `code-style/no-comments` em `src/lib/lint/code-style-plugin.ts`, mostrada como está hoje, com a única exceção que ganhou depois: para o raro comentário que é mesmo necessário, uma única linha com um link para onde está o motivo:
+A auditoria acima mostrou que a nossa regra contra comentários só era imposta por acaso. Uma pequena regra de lint nossa fechou a lacuna, escrita com a API de regras do ESLint, que o Oxlint também carrega (“a API de plugins do Oxlint é compatível com o ESLint v9+”). O script que desde então tomou o lugar dela faz a mesma pergunta sobre cada comentário de um arquivo: é a única exceção que a regra ganhou depois, para o raro comentário que é mesmo necessário, uma única linha com um link para onde está o motivo?
 
-```ts title="src/lib/lint/code-style-plugin.ts"
-export const isLinkComment = ({
-  comment,
-  comments,
-}: {
-  readonly comment: Lint["commentSpan"]
-  readonly comments: readonly Lint["commentSpan"][]
-}): boolean =>
-  comment.line === comment.endLine &&
-  commentMessageId(comment.text) === "comment" &&
-  !TASK_MARKER.test(comment.text) &&
-  LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone({ comment, comments })
+```ts title="src/lib/checks/check-comments.ts"
+const codeProblem = ({ comment, comments }: { readonly comment: SourceComment; readonly comments: readonly SourceComment[] }): string[] => {
+  const { endLine, line, text } = comment
 
-export const noComments = defineRule({
-  create: (context) => ({
-    Program: () => {
-      const comments = context.sourceCode
-        .getAllComments()
-        .filter(({ type }) => type !== SHEBANG)
-        .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
+  if (DIRECTIVE.test(text)) {
+    return [CHECKS.COMMENTS.DIRECTIVE_MESSAGE]
+  }
 
-      for (const comment of comments) {
-        if (!isLinkComment({ comment, comments })) {
-          context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
-        }
-      }
-    },
-  }),
+  const isLink = line === endLine && !TASK_MARKER.test(text) && LINK_COMMENT.test(text.trim())
+  const standsAlone = comments.every((other) => other === comment || other.endLine < line - 1 || other.line > endLine + 1)
 
-  meta: {
-    docs: {
-      description:
-        "Source files carry no comments but a one-line link to where the reason lives: names, the commit message, the pull request and the docs carry the meaning.",
-    },
-    messages: COMMENT_MESSAGES,
-    type: "problem",
-  },
-})
+  return isLink && standsAlone ? [] : [CHECKS.COMMENTS.MESSAGE]
+}
 ```
 
-Nós a rodamos com a nossa configuração existente sobre todos os arquivos que o linter cobre. Ela apontou o comentário de linha com maiúscula, o bloco JSDoc e o comentário em JSX do arquivo de sondagem, deixou em paz um `//` dentro de uma string de URL e dentro de uma expressão regular, e encontrou exatamente um problema no código que o linter cobre: a linha `#!/usr/bin/env bun` no topo de um script. O ESLint documenta por quê: os shebangs “são tratados como comentários” e são retornados por `getAllComments()`. Daí a exceção `SHEBANG`, que é a lição do passo 5 em miniatura: uma verificação que você ainda não rodou em código real tem bugs que você ainda não encontrou.
+Rodamos a primeira versão com a nossa configuração existente sobre todos os arquivos que o linter cobre. Ela apontou o comentário de linha com maiúscula, o bloco JSDoc e o comentário em JSX do arquivo de sondagem, deixou em paz um `//` dentro de uma string de URL e dentro de uma expressão regular, e encontrou exatamente um problema no código que o linter cobre: a linha `#!/usr/bin/env bun` no topo de um script. O ESLint documenta por quê: os shebangs “são tratados como comentários” e são retornados por `getAllComments()`. A regra teve de ignorá-los, o que é a lição do passo 5 em miniatura: uma verificação que você ainda não rodou em código real tem bugs que você ainda não encontrou.
 
 O outro achado importa tanto quanto: fora essa linha, o código analisado pelo linter não tinha nenhum comentário. A revisão tinha sustentado a regra. Também tinha custado a atenção de um revisor para sustentá-la, todas as vezes, e essa é a troca de que este artigo trata.
 
-Uma regra de lint ainda tem dois pontos cegos. Ela não enxerga os arquivos que o linter pula, que para nós são os arquivos de declaração, o projeto dos vídeos e as folhas de estilo, e não consegue relatar um `/* oxlint-disable */` que a cite, porque o linter obedece à diretiva primeiro. Por isso `bun run check:comments` analisa todo arquivo TypeScript, JavaScript, CSS e YAML que o Git rastreia, fora do linter, com o oxc para o código e o PostCSS para os estilos, e falha, antes que o linter rode, em qualquer comentário que não seja um link de uma linha para onde está o motivo ou, em um workflow, a tag de versão depois de uma action fixada em um commit. A primeira execução encontrou mais um: uma linha `/// <reference types>` em um arquivo de declaração, que passou para `types` em `tsconfig.json`.
+Uma regra de lint tem dois pontos cegos. Ela não enxerga os arquivos que o linter pula, que para nós são os arquivos de declaração, o projeto dos vídeos e as folhas de estilo, e não consegue relatar um `/* oxlint-disable */` que a cite, porque o linter obedece à diretiva primeiro. Por isso `bun run check:comments` analisa todo arquivo TypeScript, JavaScript, CSS e YAML que o Git rastreia, fora do linter, com o oxc para o código e o PostCSS para os estilos, e falha, antes que o linter rode, em qualquer comentário que não seja um link de uma linha para onde está o motivo ou, em um workflow, a tag de versão depois de uma action fixada em um commit. A primeira execução encontrou mais um: uma linha `/// <reference types>` em um arquivo de declaração, que passou para `types` em `tsconfig.json`. Os dois rodaram lado a lado por semanas; o script vê tudo o que a regra via, e mais, então a regra saiu.
 
 ### Quando uma regra produz cerimônia, corrija a regra
 
@@ -346,7 +320,7 @@ Algumas mudanças estão erradas de maneiras que passam em todos os testes, porq
 | Identidade e permissões          | Um login que funciona não prova nada sobre expiração, revogação ou papéis                              | `src/integrations/better-auth/`, com as permissões em `auth.access.ts`, e `src/modules/lesson/lesson.access.ts`                     |
 | Contratos de que outros dependem | O software que você não implanta quebra quando eles mudam                                              | `src/modules/license/license.api*.ts` e `src/routes/api/cli.v1.*`, a API de licenças da CLI                                         |
 | Secrets e configuração de deploy | Registrar um secret em log ou enviá-lo funciona perfeitamente                                          | `cloudflare.config.ts`, `.env*` e tudo o que lê um secret                                                                           |
-| Os próprios guardrails           | Um agente que pode editar a verificação consegue passar nela                                           | `.github/workflows/`, `vite.config.ts`, os scripts de verificação e os plugins de lint                                              |
+| Os próprios guardrails           | Um agente que pode editar a verificação consegue passar nela                                           | `.github/workflows/`, `vite.config.ts` e os scripts de verificação                                                                  |
 
 O nosso `AGENTS.md` declara a lista e dá a cada entrada o seu motivo, o que ajuda o agente e o próximo leitor:
 
@@ -358,7 +332,7 @@ O nosso `AGENTS.md` declara a lista e dá a cada entrada o seu motivo, o que aju
 
 ### As verificações também são um caminho de revisão humana
 
-A constatação da METR sobre agentes que editam os testes e o código de pontuação é o motivo de a última linha existir. Um agente a quem se pede para fazer passar uma verificação que falha tem duas opções: corrigir o código ou enfraquecer a verificação. A segunda costuma ser mais curta. Por isso, os arquivos que definem os seus gates, os workflows de CI, a configuração de lint e de tipos, os limites de cobertura e os scripts de verificação, precisam da mesma segunda chave que o seu código de pagamentos. A nossa lista cita `.github/workflows/`, `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, os scripts de verificação em `src/lib/checks/` e os plugins de lint, então uma mudança em qualquer um deles espera o sim de uma pessoa.
+A constatação da METR sobre agentes que editam os testes e o código de pontuação é o motivo de a última linha existir. Um agente a quem se pede para fazer passar uma verificação que falha tem duas opções: corrigir o código ou enfraquecer a verificação. A segunda costuma ser mais curta. Por isso, os arquivos que definem os seus gates, os workflows de CI, a configuração de lint e de tipos, os limites de cobertura e os scripts de verificação, precisam da mesma segunda chave que o seu código de pagamentos. A nossa lista cita `.github/workflows/`, `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, e os scripts de verificação em `src/lib/checks/`, então uma mudança em qualquer um deles espera o sim de uma pessoa.
 
 ### Uma aprovação pertence a um diff, e não à prosa
 
@@ -564,7 +538,7 @@ Guardrails não são de graça, e quem diz que são nunca manteve nenhum.
 
 **Tempo em cada mudança.** A nossa CI levava cerca de 16 minutos e meio do push ao verde em 20 de novembro, a maior parte na suíte de navegador em um único runner. Depois que o #289 dividiu a suíte entre runners em paralelo em 22 de novembro, a execução de um pull request levou naquele dia cerca de 7 a 9 minutos, e a fila de merge a roda mais uma vez antes do merge, a menos que o código seja exatamente o mesmo, mais o que uma execução local levar antes do push. Os shards compram esse tempo com minutos de runner, porque cada um prepara de novo o toolchain e o navegador. Para um repositório público, os próprios minutos de CI não custam nada nos runners padrão do GitHub, que o GitHub documenta como gratuitos para repositórios públicos; um repositório privado paga cada minuto, e a suíte de navegador é para onde esses minutos vão.
 
-**Código para escrever e manter.** As nossas verificações de conteúdo e de tradução, o verificador de build, os nossos plugins de lint e o hook de commit somam mais de mil linhas de TypeScript, com testes próprios. Eles são código como qualquer outro: têm bugs, como mostram o shebang e o “ton” francês, e precisam da mesma revisão.
+**Código para escrever e manter.** As nossas verificações de conteúdo e de tradução, o verificador de build e o hook de commit somam mais de mil linhas de TypeScript, com testes próprios. Eles são código como qualquer outro: têm bugs, como mostram o shebang e o “ton” francês, e precisam da mesma revisão.
 
 **Vermelho que significa “ainda não”.** 34 das 37 execuções do `check` que falharam na nossa amostra vieram de pull requests cuja entrada do changelog ainda não existia, porque a entrada leva o nome de um número que só existe quando o pull request existe. Uma verificação que falha rotineiramente por um motivo esperado ensina todo mundo a ler o vermelho como ruído, que é o hábito mais perigoso que uma equipe com guardrails pode aprender. Se você projetar uma verificação assim, dê a ela um estado que não seja uma falha, ou aceite o custo conscientemente, como temos feito até agora.
 

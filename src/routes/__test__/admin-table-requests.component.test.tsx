@@ -37,13 +37,14 @@ const wrapper = ({ children }: PropsWithChildren) => (
   </QueryClientProvider>
 )
 
-const FILTER_VALUES: Readonly<Record<Table["filter"]["kind"], (options: readonly Table["filterOption"][]) => unknown>> = {
-  [TABLE.FILTER.DATE_RANGE]: () => ({ from: 0, to: 1 }),
-  [TABLE.FILTER.MULTI_SELECT]: (options) => options.map(({ value }) => value),
-  [TABLE.FILTER.NUMBER_RANGE]: () => ({ max: 20, min: 1.5 }),
-  [TABLE.FILTER.SELECT]: ([option]) => option?.value,
-  [TABLE.FILTER.TEXT]: () => "ada",
-}
+const FILTER_VALUES: Readonly<Record<Table["filter"]["kind"], (options: readonly Table["filterOption"][]) => object | string | undefined>> =
+  {
+    [TABLE.FILTER.DATE_RANGE]: () => ({ from: 0, to: 1 }),
+    [TABLE.FILTER.MULTI_SELECT]: (options) => options.map(({ value }) => value),
+    [TABLE.FILTER.NUMBER_RANGE]: () => ({ max: 20, min: 1.5 }),
+    [TABLE.FILTER.SELECT]: ([option]) => option?.value,
+    [TABLE.FILTER.TEXT]: () => "ada",
+  }
 
 const columnsOf = <TData extends Table["row"]>(useColumns: () => Table<TData>["columnDef"][]) => {
   const { result } = renderHook(() => useAppTable({ columns: useColumns(), data: [] }).getAllLeafColumns(), { wrapper })
@@ -58,7 +59,6 @@ const columnsOf = <TData extends Table["row"]>(useColumns: () => Table<TData>["c
 
       return []
     }),
-
     sortings: result.current.filter((column) => column.getCanSort()).map(({ id }) => [{ desc: true, id }]),
   }
 }

@@ -2,6 +2,7 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, globSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import type * as zod from "zod"
 
 import { listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
@@ -38,7 +39,8 @@ const BLOG: ContentRoute = { directory: FUMADOCS.BLOG.DIRECTORY, route: ROUTES.B
 const CONTENT_PAGE = /^(?<slug>.*?)(?:(?:^|\/)index)?\.(?<locale>[a-zA-Z-]+)\.mdx$/u
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 
-const frontmatterOf = (file: string): unknown => frontmatter(readFileSync(file, "utf8")).data
+const frontmatterOf = <TValue>({ file, schema }: { readonly file: string; readonly schema: zod.ZodType<TValue> }): TValue =>
+  schema.parse(frontmatter(readFileSync(file, "utf8")).data)
 
 const pageOf = ({ file, route }: { readonly file: string; readonly route: string }): { locale: I18n["locale"]; pathname: string } => {
   const { locale, slug } = buildZodSchemas.contentPage.parse(CONTENT_PAGE.exec(file)?.groups)
@@ -51,7 +53,7 @@ const missingPages = ({ client, pathnames }: { readonly client: string; readonly
 
 const publishedPathnames = ({ root, route: { directory, route } }: { readonly root: string; readonly route: ContentRoute }): string[] =>
   globSync("**/*.mdx", { cwd: join(root, directory) })
-    .filter((file) => buildZodSchemas.publication.parse(frontmatterOf(join(root, directory, file))).published)
+    .filter((file) => frontmatterOf({ file: join(root, directory, file), schema: buildZodSchemas.publication }).published)
     .map((file) => localizePathname(pageOf({ file, route })))
 
 const verifyPublishedPages = ({ client, root }: BuiltSite): void => {
@@ -98,8 +100,9 @@ const searchedPages = async ({ assets, locale, root }: LocalizedSite): Promise<s
   const [file] = buildZodSchemas
     .oneFile(`Expected one search index for ${locale} in ${relative(root, assets)}, found ${files.length}`)
     .parse(files)
-  const exported: unknown = JSON.parse(readFileSync(join(assets, file), "utf8"))
-  const results = await searchIndex({ index: openSearchIndex(exported), limit: Number.MAX_SAFE_INTEGER, query: "" })
+  const exported = readFileSync(join(assets, file), "utf8")
+  const index = openSearchIndex(exported)
+  const results = await searchIndex({ index, limit: Number.MAX_SAFE_INTEGER, query: "" })
 
   return results.filter(({ type }) => type === FUMADOCS.SEARCH.PAGE_RESULT).map(({ content, url }) => `${url} ${content}`)
 }
@@ -109,7 +112,8 @@ const verifySearchIndex = async (site: LocalizedSite): Promise<void> => {
   const { directory, route } = DOCS
   const searched = await searchedPages(site)
   const written = globSync(`**/*.${locale}.mdx`, { cwd: join(root, directory) }).map(
-    (file) => `${pageOf({ file, route }).pathname} ${buildZodSchemas.title.parse(frontmatterOf(join(root, directory, file))).title}`,
+    (file) =>
+      `${pageOf({ file, route }).pathname} ${frontmatterOf({ file: join(root, directory, file), schema: buildZodSchemas.title }).title}`,
   )
 
   if (searched.toSorted(codeUnitOrder).join("\n") === written.toSorted(codeUnitOrder).join("\n")) {

@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only"
 
-import type { BetterAuthPlugin, GenericEndpointContext, HookEndpointContext } from "better-auth"
+import type { BetterAuthOptions, BetterAuthPlugin, HookEndpointContext } from "better-auth"
 import { createAuthMiddleware, isAPIError } from "better-auth/api"
 import type * as zod from "zod"
 
@@ -21,13 +21,13 @@ const calls =
   (context: HookEndpointContext): boolean =>
     context.path === path
 
-const updatedFields = ({ body, path }: HookEndpointContext): Readonly<Record<string, unknown>> =>
+const updatedFields = ({ body, path }: HookEndpointContext): Partial<zod.output<typeof auditLogZodSchemas.updateUser>["data"]> =>
   path === ROUTES.API.AUTH.ADMIN_UPDATE_USER ? auditLogZodSchemas.updateUser.parse(body).data : {}
 
 const setsBanned =
   (banned: boolean) =>
   (context: HookEndpointContext): boolean =>
-    updatedFields(context)["banned"] === banned
+    updatedFields(context).banned === banned
 
 const setsRole = (context: HookEndpointContext): boolean => Object.hasOwn(updatedFields(context), "role")
 
@@ -70,7 +70,6 @@ const adminAction = ({
       targetId: target(ctx),
     })
   }),
-
   matcher: (context: HookEndpointContext): boolean => succeeded(context) && matches(context),
 })
 
@@ -85,7 +84,6 @@ const stopImpersonating = {
       targetId: user.id,
     })
   }),
-
   matcher: (context: HookEndpointContext): boolean => succeeded(context) && calls(ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING)(context),
 }
 
@@ -98,24 +96,29 @@ const selfDeletion = {
 
     await recordAuditEvent({ action: AUDIT_LOG.ACTION.DELETE, actorId: user.id, country: requestCountry(ctx.headers), targetId: user.id })
   }),
-
   matcher: ({ context, path }: HookEndpointContext): boolean => SELF_DELETION_PATHS.has(path) && Boolean(context.session),
 }
 
-const sessionEnded = async (ended: unknown, context: GenericEndpointContext | null): Promise<void> => {
-  if (context) {
-    const { expiresAt, impersonatedBy, userId } = auditLogZodSchemas.endedSession.parse(ended)
-    const country = requestCountry(context.headers)
+const databaseHooks: BetterAuthOptions["databaseHooks"] = {
+  session: {
+    delete: {
+      after: async (ended, context) => {
+        if (context) {
+          const { expiresAt, impersonatedBy, userId } = auditLogZodSchemas.endedSession.parse(ended)
+          const country = requestCountry(context.headers)
 
-    if (context.path === ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSION) {
-      const actorId = auditLogZodSchemas.withUser.parse(context.context.session).user.id
-      await recordAuditEvent({ action: AUDIT_LOG.ACTION.REVOKE_SESSION, actorId, country, targetId: userId })
-    }
+          if (context.path === ROUTES.API.AUTH.ADMIN_REVOKE_USER_SESSION) {
+            const actorId = auditLogZodSchemas.withUser.parse(context.context.session).user.id
+            await recordAuditEvent({ action: AUDIT_LOG.ACTION.REVOKE_SESSION, actorId, country, targetId: userId })
+          }
 
-    if (impersonatedBy && context.path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING && expiresAt > new Date()) {
-      await recordAuditEvent({ action: AUDIT_LOG.ACTION.STOP_IMPERSONATING, actorId: impersonatedBy, country, targetId: userId })
-    }
-  }
+          if (impersonatedBy && context.path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING && expiresAt > new Date()) {
+            await recordAuditEvent({ action: AUDIT_LOG.ACTION.STOP_IMPERSONATING, actorId: impersonatedBy, country, targetId: userId })
+          }
+        }
+      },
+    },
+  },
 }
 
 export const auditLogPlugin = () =>
@@ -171,5 +174,5 @@ export const auditLogPlugin = () =>
       ],
     },
     id: AUDIT_LOG.PLUGIN_ID,
-    init: () => ({ options: { databaseHooks: { session: { delete: { after: sessionEnded } } } } }),
+    init: () => ({ options: { databaseHooks } }),
   }) satisfies BetterAuthPlugin

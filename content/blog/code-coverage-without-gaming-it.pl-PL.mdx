@@ -6,7 +6,7 @@ metaDescription: "Jak utrzymać pokrycie kodu testami na maksimum bez oszukiwani
 excerpt: "Próg pokrycia, który nie dopuszcza ani jednej nieprzetestowanej linii, łatwo spełnić i łatwo oszukać, a agenci AI znajdują każdy sposób, żeby go obejść. Ten przewodnik pokazuje, jak zamiast tego zamienić każdą nieprzetestowaną linię w decyzję: usunąć gałąź, która nie może się wykonać, przetestować tę, która może, zamknąć furtki i sprawdzić, czy testy cokolwiek sprawdzają, na przykładach z saasyland.com: przebiegach zatrzymanych przez próg, incydentach i próbnych testach mutacyjnych."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-30
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Rzędy szarych kwadratów przekraczają turkusową linię i stają się białe; w jednym rzędzie przekreślony kwadrat zatrzymuje się przed linią, a ten rząd biegnie dalej o jeden kwadrat krótszy, bez luki."
 tags:
@@ -159,7 +159,7 @@ Każde narzędzie do pomiaru pokrycia pozwala wyłączyć kod z raportu komentar
 
 Nasze repozytorium zakazuje komentarzy poza jednym wierszem z linkiem do miejsca, w którym zapisano uzasadnienie, a kontrola komentarzy już wcześniej zgłaszała każdą dyrektywę `oxlint-disable`, `eslint-disable` i `@ts-`, nawet zakończoną linkiem. Pisząc ten wpis, wypróbowaliśmy oczywisty sposób, żeby to obejść, i zadziałał: `// v8 ignore next https://vitest.dev/guide/coverage` to trzy słowa i link, więc przeszedł zarówno regułę lintera, jak i `bun run check:comments`, a Vitest go posłuchał. W pliku próbnym `if` pod tym komentarzem wypadł z raportu, a wartość zastępcza `??` bez komentarza, niżej w tym samym pliku, nadal była zgłaszana jako niepokryta gałąź. Żaden agent jeszcze z tej drogi nie skorzystał. Pull request, który publikuje ten wpis, ją zamyka: wzorzec, który rozpoznaje dyrektywy, wyłapuje teraz komentarze wyłączające z pokrycia w dowolnym miejscu komentarza.
 
-```ts title="src/lib/lint/code-style-plugin.ts"
+```ts title="src/lib/checks/check-comments.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -235,7 +235,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 
 ### Niech kształt, który je ukrywa, nie przechodzi kontroli
 
-Usuwanie gałęzi jedna po drugiej nie powstrzyma następnej. 23 listopada #327 dodał regułę lintera `code-style/no-undefined-branch`, która odrzuca operator trójargumentowy z gałęzią `undefined` albo `null` oraz `return undefined`, czyli kształty, które najczęściej niosą gałąź, której nikt nie potrzebuje. Uruchomiona tego dnia na `main` zgłosiła 210 miejsc w kodzie objętym linterem. Seria pull requestów przeszła przez nie folder po folderze, a każdą poprawkę przeglądano jako zmianę projektu, a nie mechaniczne wyszukaj-i-zamień, aż reguła zaczęła obowiązywać wszędzie. Wiele z tych 210 miejsc wcale nie było nieosiągalnych: przenosiły brakującą wartość przez kilka funkcji, zanim cokolwiek zdecydowało, co ona oznacza, tak jak cena przejścia na wyższy pakiet. Reguła przeniosła tę decyzję tam, gdzie wartość powstaje, czyli tam, gdzie test może ją wytworzyć. 25 listopada #389 usunął ostatnie foldery z listy zaległości reguły i od tej pory obowiązuje ona w całym repozytorium.
+Usuwanie gałęzi jedna po drugiej nie powstrzyma następnej. 23 listopada #327 dodał regułę lintera, która odrzuca operator trójargumentowy z gałęzią `undefined` albo `null` oraz `return undefined`, czyli kształty, które najczęściej niosą gałąź, której nikt nie potrzebuje. Uruchomiona tego dnia na `main` zgłosiła 210 miejsc w kodzie objętym linterem. Seria pull requestów przeszła przez nie folder po folderze, a każdą poprawkę przeglądano jako zmianę projektu, a nie mechaniczne wyszukaj-i-zamień, aż reguła zaczęła obowiązywać wszędzie. Wiele z tych 210 miejsc wcale nie było nieosiągalnych: przenosiły brakującą wartość przez kilka funkcji, zanim cokolwiek zdecydowało, co ona oznacza, tak jak cena przejścia na wyższy pakiet. Reguła przeniosła tę decyzję tam, gdzie wartość powstaje, czyli tam, gdzie test może ją wytworzyć. 25 listopada #389 usunął ostatnie foldery z listy zaległości reguły i od tej pory obowiązuje ona w całym repozytorium.
 
 ### Pokrycie nie znajduje martwego kodu
 

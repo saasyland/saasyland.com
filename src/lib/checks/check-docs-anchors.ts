@@ -77,7 +77,7 @@ export const docsPageOf = ({
 }: {
   href: string
   locale: I18n["locale"]
-  pages: ReadonlyMap<string, unknown>
+  pages: ReadonlyMap<string, ReadonlySet<string>>
 }): string => {
   const path = href.slice(href.indexOf(ROUTES.DOCS.INDEX) + ROUTES.DOCS.INDEX.length, href.indexOf(HASH))
   const candidates = [`${DOCS_FOLDER}${path}.${locale}${MDX}`, `${DOCS_FOLDER}${path}/${INDEX_PAGE}.${locale}${MDX}`]
@@ -87,7 +87,7 @@ export const docsPageOf = ({
 
 const anchorOf = (href: string): string => decodeUri(href.slice(href.indexOf(HASH) + HASH.length))
 
-const siteLinks = ({ file, line, pages, text }: Line & { file: string; pages: ReadonlyMap<string, unknown> }): AnchorLink[] =>
+const siteLinks = ({ file, line, pages, text }: Line & { file: string; pages: ReadonlyMap<string, ReadonlySet<string>> }): AnchorLink[] =>
   [...text.matchAll(SITE_LINK)].map(([href]) => ({
     anchor: anchorOf(href),
     href,
@@ -116,7 +116,7 @@ const repositoryLinks = ({ file, line, text }: Line & { file: string }): AnchorL
   return []
 }
 
-const linksOnLine = (line: Line & { file: string; pages: ReadonlyMap<string, unknown> }): AnchorLink[] => [
+const linksOnLine = (line: Line & { file: string; pages: ReadonlyMap<string, ReadonlySet<string>> }): AnchorLink[] => [
   ...siteLinks(line),
   ...samePageLinks(line),
   ...repositoryLinks(line),
@@ -136,7 +136,7 @@ export const anchorLinksOf = ({
   source,
 }: {
   file: string
-  pages: ReadonlyMap<string, unknown>
+  pages: ReadonlyMap<string, ReadonlySet<string>>
   source: string
 }): AnchorLink[] => linesOf({ file, source }).flatMap((line) => linksOnLine({ ...line, file, pages }))
 

@@ -56,7 +56,7 @@ export interface Seo {
   sitemapPage: Pick<Seo["builtHead"], "alternates" | "canonical"> & {
     readonly modified: string
   }
-  structuredData: Record<string, unknown>
+  structuredData: Readonly<Record<string, boolean | number | object | string | undefined>>
   webPage: {
     readonly about?: readonly Seo["structuredData"][]
     readonly breadcrumb: string

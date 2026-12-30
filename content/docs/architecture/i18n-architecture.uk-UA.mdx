@@ -42,7 +42,7 @@ description: "Як локалі відображаються в URL-адреса
 
 ## Дати, суми та числа
 
-Компонент форматує кожну дату, суму, число та список через `const format = useFormat()` із `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Він побудований на форматувальнику use-intl, який використовує `Intl` браузера та Worker. Інший вигляд, ніж звичний, — це іменований формат із `I18N.FORMATS`, який ніколи не пишуть текстом чи параметрами під час виклику, тож однаковий тип значення виглядає всюди однаково. Дати передаються рядками ISO, від бази даних до сторінки. Код поза React, наприклад стрічка, викликає `formatterFor(locale)`. Правило лінтера `code-style/one-formatter` відхиляє будь-який інший спосіб.
+Компонент форматує кожну дату, суму, число та список через `const format = useFormat()` із `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Він побудований на форматувальнику use-intl, який використовує `Intl` браузера та Worker. Інший вигляд, ніж звичний, — це іменований формат із `I18N.FORMATS`, який ніколи не пишуть текстом чи параметрами під час виклику, тож однаковий тип значення виглядає всюди однаково. Дати передаються рядками ISO, від бази даних до сторінки. Код поза React, наприклад стрічка, викликає `formatterFor(locale)`. Лінтер відхиляє будь-який інший спосіб.
 
 ## Посилання
 

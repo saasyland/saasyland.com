@@ -11,7 +11,7 @@ O `DataGrid` ([Grade de dados](/docs/ui/data-grid)) é construído sobre a confi
 | `table.constants.ts`   | `TABLE`: os tipos de filtro e a função de filtro de cada um, as densidades, os valores de fixação, as colunas próprias da grade, os tamanhos das colunas e o cookie do layout    |
 | `table.types.ts`       | `Table`: as opções da grade, a sua requisição e a sua página de linhas, o layout salvo e os tipos do TanStack Table ligados a `dataGridFeatures`                                 |
 | `table.zod.ts`         | `tableZodSchemas`: o layout salvo, a visualização de uma grade no endereço e os valores dos filtros de texto e de opções                                                         |
-| `table.features.ts`    | `dataGridFeatures`, o registro de `tableFeatures`, com `isNumberInRange` e `isDateInRange`, em que se baseiam os seus dois filtros de intervalo                                  |
+| `table.features.ts`    | `dataGridFeatures`, o registro de `tableFeatures`, com os seus dois filtros de intervalo, `filterFn_numberInRange` e `filterFn_dateInRange`                                      |
 | `table.columns.ts`     | Helpers de coluna: a visibilidade e a fixação padrão a partir de `meta`, o rótulo da coluna, os deslocamentos sticky das colunas fixadas, a reordenação e o valor do CSV         |
 | `table.filters.ts`     | O que o editor de um filtro lê da sua coluna e grava de volta, como `valuesOf`, `dateRangeOf` e `dayRange`                                                                       |
 | `table.hook.ts`        | `useAppTable` e `useTableContext` de `createTableHook`, ligados a `dataGridFeatures` e aos padrões que toda grade compartilha                                                    |

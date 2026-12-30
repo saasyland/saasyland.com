@@ -11,7 +11,7 @@ metaTitle: "TanStack Table в основі DataGrid"
 | `table.constants.ts`   | `TABLE`: види фільтрів і функція фільтра кожного з них, щільності, значення закріплення, власні стовпці сітки, розміри стовпців і файл cookie макета                         |
 | `table.types.ts`       | `Table`: параметри сітки, її запит і сторінка рядків, збережений макет і типи TanStack Table, прив’язані до `dataGridFeatures`                                               |
 | `table.zod.ts`         | `tableZodSchemas`: збережений макет, вигляд сітки в адресі та значення текстових фільтрів і фільтрів із варіантами                                                           |
-| `table.features.ts`    | `dataGridFeatures`, реєстр `tableFeatures`, з `isNumberInRange` та `isDateInRange`, на яких ґрунтуються два його фільтри діапазону                                           |
+| `table.features.ts`    | `dataGridFeatures`, реєстр `tableFeatures`, з двома його фільтрами діапазону, `filterFn_numberInRange` та `filterFn_dateInRange`                                             |
 | `table.columns.ts`     | Допоміжні функції стовпців: типові видимість і закріплення з `meta`, мітка стовпця, sticky-зсуви закріплених стовпців, зміна порядку й значення для CSV                      |
 | `table.filters.ts`     | Те, що редактор фільтра читає зі свого стовпця й записує назад, як-от `valuesOf`, `dateRangeOf` і `dayRange`                                                                 |
 | `table.hook.ts`        | `useAppTable` і `useTableContext` з `createTableHook`, прив’язані до `dataGridFeatures` і типових значень, спільних для кожної сітки                                         |

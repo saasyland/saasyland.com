@@ -66,9 +66,9 @@ const OVERLAY_EVENT = { CONFIRMED: "confirmed", LOADED: "loaded", SUCCESS: "succ
 const OVERLAY_MESSAGE = { LOG: "Polar checkout event:", TYPE: "POLAR_CHECKOUT" } as const
 
 const logOverlayEvents = ({ prefix, type }: { readonly prefix: string; readonly type: string }): void => {
-  globalThis.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
-    if (data instanceof Object && Reflect.get(data, "type") === type) {
-      console.info(`${prefix} ${Reflect.get(data, "event")}`)
+  globalThis.addEventListener("message", ({ data }: MessageEvent<{ readonly event: string; readonly type: string } | null>) => {
+    if (data?.type === type) {
+      console.info(`${prefix} ${data.event}`)
     }
   })
 }
@@ -124,13 +124,7 @@ const usage = ({ tier, used }: { readonly tier: License["select"]["tier"]; reado
 const licenceTier = ({ page, tier }: { readonly page: Page; readonly tier: License["select"]["tier"] }): Locator =>
   page.getByRole("definition").filter({ hasText: new RegExp(`^${TIER_NAMES[tier]}$`, "u") })
 
-const limitReached = ({
-  machinesUsed,
-  tier,
-}: {
-  readonly machinesUsed: number
-  readonly tier: License["select"]["tier"]
-}): Record<string, unknown> => ({
+const limitReached = ({ machinesUsed, tier }: { readonly machinesUsed: number; readonly tier: License["select"]["tier"] }) => ({
   exitCode: EXIT_CODE.NO_PERMISSION,
   output: {
     api: { code: CLI_ERROR.ACTIVATION_LIMIT_REACHED, license: { machineLimit: LICENSE.ACTIVATION_LIMITS[tier], machinesUsed, tier } },

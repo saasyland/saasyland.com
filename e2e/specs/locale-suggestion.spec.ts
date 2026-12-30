@@ -4,10 +4,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { boxOf, topOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { layoutShifts, recordLayoutShifts } from "~/e2e/fixtures/layout-shifts"
+import { pageRecord } from "~/e2e/fixtures/page-record"
 import { expect, test } from "~/e2e/fixtures/test"
 import germanSuggestion from "~/messages/de-DE/locale-suggestion.json" with { type: "json" }
 import navigation from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
@@ -60,7 +62,7 @@ for (const path of [ROUTES.HOME, PATH]) {
     await waitForHydration(header(page))
     await waitPastIdle(page)
 
-    expect(await page.evaluate((key): unknown => Reflect.get(globalThis, key), SUGGESTED_BEFORE_HEADER)).toBe(GERMAN)
+    expect(await pageRecord({ key: SUGGESTED_BEFORE_HEADER, page, schema: e2eZodSchemas.text })).toBe(GERMAN)
     await expect(suggestion(page)).toBeVisible()
     expect(await topOf(suggestion(page))).toBe(0)
     expect(await topOf(header(page))).toBe(BANNER_HEIGHT)

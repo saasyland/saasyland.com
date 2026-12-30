@@ -1,6 +1,6 @@
 ---
 title: "Tableau de bord d’administration"
-description: "La structure de /admin et le tableau de bord : chiffres d’une période choisie comparés à la période précédente, graphiques des revenus et des nouveaux utilisateurs, activité récente, utilisateurs les plus récents, progression des cours, licences par forfait et commandes de licence payées sans licence, tous lus dans D1, et la règle de lint qui tient les données de démonstration hors de l’administration."
+description: "La structure de /admin et le tableau de bord : chiffres d’une période choisie comparés à la période précédente, graphiques des revenus et des nouveaux utilisateurs, activité récente, utilisateurs les plus récents, progression des cours, licences par forfait et commandes de licence payées sans licence, tous lus dans D1."
 metaTitle: "Tableau de bord admin : revenus et licences"
 metaDescription: "Le tableau de bord /admin, lu dans D1 : chiffres comparés à la période précédente, graphiques des revenus et inscriptions, activité récente et licences."
 ---
@@ -138,15 +138,7 @@ La carte liste les <RepositoryFact name="adminPreviewPageSize" /> derniers compt
 
 ## Uniquement des données réelles [#real-data-only]
 
-Chaque chiffre et chaque ligne qu’affiche l’administration sont lus par une fonction serveur protégée par `authorized(...)` : dans D1 par un cas d’usage de module, dans Polar pour les produits et dans les index du blog du build pour la liste du blog. La règle de lint `admin-data/no-literal-data` de `src/lib/lint/admin-data-plugin.ts` y veille : `bun run check` échoue lorsqu’un fichier de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/modules/_core/constants/{analytics,dashboard}.ts` déclare :
-
-- une liste de deux nombres ou plus, c’est-à-dire une série codée en dur ;
-- une liste de deux enregistrements ou plus qui portent un nombre, autre que leur position de tri (`order`) ;
-- une adresse e-mail, une date ISO ou un tracé SVG dessiné à partir de nombres ;
-- une constante dont le nom évoque des données de démonstration, factices, fictives, lorem, simulées ou d’exemple, ou une constante en majuscules dont le nom désigne une valeur provisoire ;
-- un composant qui affiche `StatFigures`, le chiffre d’une statistique du tableau de bord, sans lire de requête avec `useSuspenseQuery` ou `useQuery`, ou une propriété `Value` écrite en ligne au lieu de nommer un composant.
-
-Les tests construisent leurs propres lignes, la règle est donc désactivée pour eux. `src/lib/lint/__test__/admin-data-plugin.test.ts` liste ce qu’elle accepte et ce qu’elle rejette. Un écran dont les données n’ont pas encore de source n’est pas construit avant que la source existe.
+Chaque chiffre et chaque ligne qu’affiche l’administration sont lus par une fonction serveur protégée par `authorized(...)` : dans D1 par un cas d’usage de module, dans Polar pour les produits et dans les index du blog du build pour la liste du blog. Un écran dont les données n’ont pas encore de source n’est pas construit avant que la source existe.
 
 ## Guides associés [#related-guides]
 

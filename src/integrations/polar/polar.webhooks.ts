@@ -11,6 +11,8 @@ import { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { SUBSCRIPTION } from "~/src/modules/subscription/subscription.constants"
 import { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 
+import { attemptAsync } from "~/src/lib/errors/result"
+
 const isOneOf = <Events extends readonly models.WebhookEventType[]>(
   events: Events,
   event: webhooks.WebhookPayload,
@@ -74,16 +76,14 @@ export const POLAR_EVENT_HANDLERS = [
 ] as const satisfies readonly Polar["eventHandler"][]
 
 export const handlePolarEvent = async (event: webhooks.WebhookPayload): Promise<void> => {
-  const results = await Promise.allSettled(
-    POLAR_EVENT_HANDLERS.filter(({ events }: Polar["eventHandler"]) => events.includes(event.type)).map(({ handle }) => handle(event)),
-  )
-  const failures = results.filter((result) => result.status === "rejected")
-  const [failure] = failures
+  const handlers = POLAR_EVENT_HANDLERS.filter(({ events }: Polar["eventHandler"]) => events.includes(event.type))
+  const results = await Promise.all(handlers.map(({ handle }) => attemptAsync(() => handle(event))))
 
-  if (failure) {
-    throw new AggregateError(
-      failures.map(({ reason }): unknown => reason),
-      `${failures.length} of ${results.length} handlers failed on ${event.type}`,
-    )
+  if (results.every(({ ok }) => ok)) {
+    return
   }
+
+  const errors = results.flatMap((result) => (result.ok ? [] : result.error))
+
+  throw new AggregateError(errors, `${errors.length} of ${results.length} handlers failed on ${event.type}`)
 }

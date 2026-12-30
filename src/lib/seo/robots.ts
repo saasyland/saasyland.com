@@ -76,11 +76,10 @@ const toPattern = (path: string): RegExp => {
   return new RegExp(`^${source}${anchored ? END_ANCHOR : ""}`, "u")
 }
 
-const byPrecedence = (first: RobotsRule, second: RobotsRule): number =>
-  firstDifference(second.path.length - first.path.length, Number(second.allow) - Number(first.allow))
-
 export const isAllowedByRobots = ({ pathname, rules }: { readonly pathname: string; readonly rules: readonly RobotsRule[] }): boolean => {
-  const [rule] = rules.filter(({ path }) => toPattern(path).test(pathname)).toSorted(byPrecedence)
+  const [rule] = rules
+    .filter(({ path }) => toPattern(path).test(pathname))
+    .toSorted((first, second) => firstDifference(second.path.length - first.path.length, Number(second.allow) - Number(first.allow)))
 
   return rule?.allow ?? true
 }

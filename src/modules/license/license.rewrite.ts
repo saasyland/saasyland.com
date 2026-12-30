@@ -74,8 +74,7 @@ const FILLS: Readonly<
 }
 
 const withOffers = ({ json, prices }: { readonly json: string; readonly prices: License["tierPrices"] | undefined }): string => {
-  const [decoded] = decodeJson(json)
-  const graph = licenseZodSchemas.structuredData.safeParse(decoded).data
+  const [graph] = decodeJson({ schema: licenseZodSchemas.structuredData, text: json })
 
   if (prices && graph) {
     const priced = <Offer extends object>({ offer, tier }: { readonly offer: Offer; readonly tier: string }): Offer => {

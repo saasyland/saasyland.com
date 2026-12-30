@@ -97,11 +97,12 @@ const entryLinkOf = (key: string): EntryLink => {
   }
 }
 
-const byHref = (first: EntryLink, second: EntryLink): number => first.href.localeCompare(second.href)
+const inHrefOrder = (links: readonly EntryLink[]): EntryLink[] => links.toSorted((first, second) => first.href.localeCompare(second.href))
 
 const releaseHrefOf = (release: string): string => `${APP_GITHUB_URL}/releases/tag/${release}`
 
-const byEntry = (first: { entry: string }, second: { entry: string }): number => first.entry.localeCompare(second.entry)
+const inEntryOrder = <Entry extends { readonly entry: string }>(entries: readonly Entry[]): Entry[] =>
+  entries.toSorted((first, second) => first.entry.localeCompare(second.entry))
 
 const bulletsOf = (key: string): number => entryItems(readFileSync(`${FUMADOCS.CHANGELOG.DIRECTORY}/${key}${ENGLISH_ENTRY}`, "utf8")).length
 
@@ -334,7 +335,7 @@ test("the changelog lists its newest days under their dates, newest first, a fix
       anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })),
     )
   expect(newest).toHaveLength(Math.min(days.length, FUMADOCS.CHANGELOG.DAYS_PER_PAGE))
-  expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet({ item: entryLinkOf(key), key })).toSorted(byHref))
+  expect(inHrefOrder(found)).toStrictEqual(inHrefOrder(shown.flatMap(({ key }) => perBullet({ item: entryLinkOf(key), key }))))
   expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
   const allDays = allDaysLinks(days.map(({ date }) => date))
   await expect(page.getByRole("navigation", { exact: true, name: englishChangelogPage.allDays })).toBeVisible()
@@ -392,7 +393,7 @@ test("every page of the changelog lists its own days, links every bullet to its 
       const expected = entries.flatMap(({ key, release }) =>
         perBullet({ item: { entry: entryLinkOf(key).href, release: release ? releaseHrefOf(release) : "" }, key }),
       )
-      expect((served.links[date] ?? []).toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
+      expect(inEntryOrder(served.links[date] ?? []), date).toStrictEqual(inEntryOrder(expected))
     }
 
     expect(served.pager, path).toStrictEqual({

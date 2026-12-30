@@ -10,6 +10,7 @@ import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import { gitHookProblems, verifyGitHooks } from "~/src/lib/git-hooks/verify-git-hooks"
 import { systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
 const PRE_COMMIT = "pre-commit"
@@ -18,7 +19,7 @@ const EXECUTABLE_MODE = 0o755
 const READ_ONLY_MODE = 0o644
 const MAIN_CHECKOUT_DISPATCHER = "/home/developer/saasyland/.vite-hooks/_"
 
-const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = readJson({ path: "package.json", schema: checksZodSchemas.packageManifest })
 
 const createCheckout = ({ dispatcherHooks }: { dispatcherHooks: readonly string[] }): string => {
   const root = mkdtempSync(join(tmpdir(), "git-hooks-"))

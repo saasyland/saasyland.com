@@ -30,9 +30,7 @@ const WEBKIT = "webkit"
 
 const CANCELLED_LOAD = "cancelled"
 
-const SHOWN_RECORDER = "__e2eReportShown"
-
-const showPageOnceItWaits = (recorder: string): void => {
+const showPageOnceItWaits = (): void => {
   let leaving = false
   globalThis.addEventListener("beforeunload", () => {
     leaving = true
@@ -44,25 +42,18 @@ const showPageOnceItWaits = (recorder: string): void => {
         leaving = false
         queueMicrotask(() => {
           globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }))
-
-          const report: unknown = Reflect.get(globalThis, recorder)
-          if (typeof report === "function") {
-            Reflect.apply(report, globalThis, [])
-          }
+          void globalThis.e2eReportShown()
         })
       }
     },
   })
 }
 
-const WAITING_ERROR_RECORDER = "__e2eReportWaitingError"
-
-const reportWaitingError = ({ recorder, selector }: { readonly recorder: string; readonly selector: string }): void => {
+const reportWaitingError = (selector: string): void => {
   const observer = new MutationObserver(() => {
-    const report: unknown = Reflect.get(globalThis, recorder)
-    if (typeof report === "function" && document.querySelector(`${selector}[aria-busy="true"]`) instanceof Element) {
+    if (document.querySelector(`${selector}[aria-busy="true"]`) instanceof Element) {
       observer.disconnect()
-      Reflect.apply(report, globalThis, [])
+      void globalThis.e2eReportWaitingError()
     }
   })
   observer.observe(document, { attributeFilter: ["aria-busy"], attributes: true, childList: true, subtree: true })
@@ -70,10 +61,10 @@ const reportWaitingError = ({ recorder, selector }: { readonly recorder: string;
 
 const recordWaitingError = async ({ page }: { readonly page: Page }): Promise<{ readonly waited: () => boolean }> => {
   let waited = false
-  await page.exposeFunction(WAITING_ERROR_RECORDER, () => {
+  await page.exposeFunction("e2eReportWaitingError" satisfies keyof typeof globalThis, () => {
     waited = true
   })
-  await page.addInitScript(reportWaitingError, { recorder: WAITING_ERROR_RECORDER, selector: DECIDING_ERROR })
+  await page.addInitScript(reportWaitingError, DECIDING_ERROR)
 
   return { waited: () => waited }
 }
@@ -251,10 +242,10 @@ test.describe("a visitor leaving a page", () => {
   test("goes where they asked when the page finishes loading after they began to leave it", async ({ appPage, page }) => {
     const lessons = recordDocuments({ page, pathname: LESSON })
     const shown = Promise.withResolvers<void>()
-    await page.exposeFunction(SHOWN_RECORDER, () => {
+    await page.exposeFunction("e2eReportShown" satisfies keyof typeof globalThis, () => {
       shown.resolve()
     })
-    await page.addInitScript(showPageOnceItWaits, SHOWN_RECORDER)
+    await page.addInitScript(showPageOnceItWaits)
     const code = Promise.withResolvers<Route>()
     await page.route(LESSON_CODE, (route) => {
       code.resolve(route)

@@ -8,7 +8,7 @@ import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const NOW = new Date("2026-11-22T12:00:00Z")
 
-const MODULE_SCHEMAS = import.meta.glob<Readonly<Record<string, unknown>>>("../../../modules/*/*.schema.ts", { eager: true })
+const MODULE_SCHEMAS = import.meta.glob<Readonly<Record<string, object>>>("../../../modules/*/*.schema.ts", { eager: true })
 
 const UPDATE_TIMES = Object.values(SCHEMAS)
   .filter((entry) => is(entry, SQLiteTable))

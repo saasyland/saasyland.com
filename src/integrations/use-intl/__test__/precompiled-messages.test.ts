@@ -13,7 +13,7 @@ import {
   parse,
 } from "@formatjs/icu-messageformat-parser"
 import { IntlMessageFormat } from "intl-messageformat"
-import { type AbstractIntlMessages, type Messages, _createCache, _createIntlFormatters, createTranslator } from "use-intl"
+import { type Messages, _createCache, _createIntlFormatters, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -22,6 +22,7 @@ import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 
 const MESSAGE_KEY = "message"
 
@@ -63,14 +64,6 @@ interface Argument {
   readonly kind: ArgumentKind
   readonly options: readonly string[]
   readonly ordinal: boolean
-}
-
-const sourceMessages = ({ prefix, tree }: { prefix: string; tree: AbstractIntlMessages | string }): [string, string][] => {
-  if (typeof tree === "string") {
-    return [[prefix, tree]]
-  }
-
-  return Object.entries(tree).flatMap(([key, entry]) => sourceMessages({ prefix: `${prefix}.${key}`, tree: entry }))
 }
 
 const argumentsOf = (elements: readonly MessageFormatElement[]): [string, Argument][] =>
@@ -184,7 +177,7 @@ const parsedMessage = ({ locale, source }: { locale: I18n["locale"]; source: str
   })
 
 const formattedMessages = (locale: I18n["locale"]) =>
-  sourceMessages({ prefix: locale, tree: loadLocaleMessages({ locale }) }).flatMap(([key, source]) => {
+  messageEntries({ [locale]: loadLocaleMessages({ locale }) }).flatMap(([key, source]) => {
     const parsed = parsedMessage({ locale, source })
     const t = createTranslator<Messages>({
       formats: I18N.FORMATS,

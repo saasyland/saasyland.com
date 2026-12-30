@@ -114,8 +114,13 @@ const writeReport = async ({ body, issue, repository }: Report & { readonly body
 
 export const reportIssueTemplate = async (): Promise<void> => {
   const { ACTION, GITHUB_REPOSITORY, ISSUE } = ciZodSchemas.reportIssueTemplateEnvironment.parse(process.env)
-  const answer = await queryRepository({ number: ISSUE, query: ISSUE_QUERY, repository: GITHUB_REPOSITORY })
-  const { issue, issueTypes, triageLabel } = ciZodSchemas.reportIssueTemplateResponse.parse(answer).data.repository
+  const { data } = await queryRepository({
+    number: ISSUE,
+    query: ISSUE_QUERY,
+    repository: GITHUB_REPOSITORY,
+    schema: ciZodSchemas.reportIssueTemplateResponse,
+  })
+  const { issue, issueTypes, triageLabel } = data.repository
   const missing = missingLabels({ action: ACTION, canFormAskForTriage: Boolean(triageLabel), issue })
   const problems = issueProblems({ issue: { ...issue, labels: [...issue.labels, ...missing] }, types: issueTypes })
   const report: Report = { issue, repository: GITHUB_REPOSITORY }

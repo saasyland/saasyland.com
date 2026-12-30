@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterContextProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
+import { RouterContextProvider, createMemoryHistory, createRoute, createRouter, rootRouteId } from "@tanstack/react-router"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -21,6 +21,9 @@ import { RootDocument } from "~/src/presentation/components/custom/document/root
 
 import { ROUTES } from "~/src/routes"
 
+const DEPENDENCY = "/_build/react-DlmbjZJV.js"
+const ENTRY = "/_build/index-NYoZ0-AK.js"
+const MODULE_PRELOAD = /<link rel="modulepreload" href="(?<href>[^"]+)"/gu
 const NONCE = "0123456789abcdef0123456789abcdef"
 
 const createDocumentRouter = () => {
@@ -76,6 +79,24 @@ describe(RootDocument, () => {
     )
 
     expect(themeColors).toStrictEqual(SITE_ICONS.THEME_COLOR_META)
+  })
+
+  it.each([
+    { build: "the development server, whose head TanStack Router renders", hints: [ENTRY, DEPENDENCY], isDevelopment: true },
+    { build: "the build, which hints at its entry script alone", hints: [ENTRY], isDevelopment: false },
+  ])("hints at the scripts of $build", async ({ hints, isDevelopment }) => {
+    vi.stubEnv("DEV", isDevelopment)
+    const router = createDocumentRouter()
+    router.ssr = {
+      manifest: {
+        routes: {
+          [rootRouteId]: { preloads: [ENTRY, DEPENDENCY], scripts: [{ attrs: { async: true, src: ENTRY, type: "module" } }] },
+        },
+      },
+    }
+    const html = await renderDocument(router)
+
+    expect(Array.from(html.matchAll(MODULE_PRELOAD), ({ groups }) => groups?.["href"])).toStrictEqual(hints)
   })
 
   it("gives the theme script the nonce of a page the Worker renders, so the page's policy lets it run", async () => {

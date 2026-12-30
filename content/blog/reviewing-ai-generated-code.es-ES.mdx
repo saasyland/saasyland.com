@@ -6,7 +6,7 @@ metaDescription: "Cómo revisar código generado por IA: evidencia antes que có
 excerpt: "Cuando todas las comprobaciones están en verde, la revisión es donde todavía se detiene un cambio erróneo. Esta guía explica lo que busca quien revisa código escrito por IA y ninguna prueba puede ver, en el orden que antes detecta los fallos, con la investigación sobre cómo los agentes hacen trampas con las pruebas y las pull requests en las que nuestra propia revisión detectó lo que la CI había dejado pasar."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-28
+updated: 2026-12-30
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Tres filas de cuadrados cruzan una línea cian y pasan de gris a blanco; en la fila central falta un cuadrado, del que solo queda el contorno en cian."
 tags:
@@ -190,7 +190,7 @@ El 22 de noviembre pasamos un archivo de sondeo por nuestra configuración de li
 | `licence?.key ?? ""`                                                | No        |                                                                             |
 | Un `catch {}` vacío, o un `catch` que devuelve un valor por defecto | No        |                                                                             |
 
-Cada línea que pasó convierte un valor ausente o mal formado en un comportamiento erróneo sin ningún error. La aserción de no nulo dice que el valor existe. La guarda de tipo dice que un objeto es una `Licence` después de comprobar solo que es un objeto. El esquema personalizado acepta cualquier cosa y la tipa como `Licence`. El valor de reserva de cadena vacía convierte «no hay licencia» en una clave de licencia que es una cadena vacía, que la siguiente función puede enviar tan tranquila a una API. El error silenciado oculta el fallo a la persona que lo habría corregido. Dos de estas líneas ya no pasan: desde diciembre de 2026, `typescript/no-non-null-assertion` rechaza la primera y `code-style/errors-as-results` rechaza todo `try`, incluido el vacío. Las otras tres siguen dependiendo de la revisión; hoy nuestro código de aplicación no tiene ningún esquema personalizado sin comprobación.
+Cada línea que pasó convierte un valor ausente o mal formado en un comportamiento erróneo sin ningún error. La aserción de no nulo dice que el valor existe. La guarda de tipo dice que un objeto es una `Licence` después de comprobar solo que es un objeto. El esquema personalizado acepta cualquier cosa y la tipa como `Licence`. El valor de reserva de cadena vacía convierte «no hay licencia» en una clave de licencia que es una cadena vacía, que la siguiente función puede enviar tan tranquila a una API. El error silenciado oculta el fallo a la persona que lo habría corregido. Dos de estas líneas ya no pasan: desde diciembre de 2026, `typescript/no-non-null-assertion` rechaza la primera y `eslint-js/no-restricted-syntax` rechaza todo `try`, incluido el vacío. Las otras tres siguen dependiendo de la revisión; hoy nuestro código de aplicación no tiene ningún esquema personalizado sin comprobación.
 
 ### Una vía de escape con un buen motivo sigue siendo una vía de escape
 

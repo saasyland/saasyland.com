@@ -64,7 +64,6 @@ const routerIn = (locale: I18n["locale"]) => {
 
   const router = createTestRouter({
     path: pathname,
-
     routeTree: rootRoute.addChildren([
       createRoute({ getParentRoute: () => rootRoute, loader: blogPostLoader, path: ROUTES.BLOG.POST }),
       createRoute({ getParentRoute: () => rootRoute, loader: catchAllLoader, path: "$" }),

@@ -1,6 +1,6 @@
 import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
 
-import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { scriptCall } from "~/src/lib/encoding/script-json"
 
 export const trackPageLeaving = ({ leaveEvent, returnEvent, stayEvents }: typeof PAGE_TRANSITIONS.LEAVING): void => {
   globalThis.pageIsLeaving = false
@@ -29,6 +29,6 @@ export const trackPageLeaving = ({ leaveEvent, returnEvent, stayEvents }: typeof
   }
 }
 
-export const pageLeavingScript = (): string => `(${trackPageLeaving.toString()})(${toScriptJson(PAGE_TRANSITIONS.LEAVING)})`
+export const pageLeavingScript = (): string => scriptCall({ options: PAGE_TRANSITIONS.LEAVING, run: trackPageLeaving })
 
 export const isPageLeaving = (): boolean => globalThis.pageIsLeaving

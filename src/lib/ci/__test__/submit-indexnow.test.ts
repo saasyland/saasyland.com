@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
@@ -40,15 +40,7 @@ const useSite = () => {
   return fetcher
 }
 
-const sitemapFile = (pages?: Readonly<Record<string, string>>): string => {
-  const file = join(createContentDirectory({}), SITEMAP_FILE)
-
-  if (pages) {
-    writeFileSync(file, JSON.stringify(pages))
-  }
-
-  return file
-}
+const sitemapFile = (files: Readonly<Record<string, object>> = {}): string => join(createContentDirectory(files), SITEMAP_FILE)
 
 const submittedUrls = (fetcher: ReturnType<typeof useSite>): string[] =>
   fetcher.mock.calls
@@ -72,7 +64,7 @@ describe(submitChangedPages, () => {
     const output = captureProgramOutput()
     const fetcher = useSite()
 
-    withScriptArguments(["submit", sitemapFile({ [DOCS]: "2026-12-01", [HOME]: "2026-12-10" })])
+    withScriptArguments(["submit", sitemapFile({ [SITEMAP_FILE]: { [DOCS]: "2026-12-01", [HOME]: "2026-12-10" } })])
     await submitChangedPages()
 
     expect(submittedUrls(fetcher)).toStrictEqual([DOCS])
@@ -94,7 +86,7 @@ describe(submitChangedPages, () => {
     const output = captureProgramOutput()
     const fetcher = useSite()
 
-    withScriptArguments(["submit", sitemapFile({ [DOCS]: "2026-12-11", [HOME]: "2026-12-10" })])
+    withScriptArguments(["submit", sitemapFile({ [SITEMAP_FILE]: { [DOCS]: "2026-12-11", [HOME]: "2026-12-10" } })])
     await submitChangedPages()
 
     expect(submittedUrls(fetcher)).toStrictEqual([])

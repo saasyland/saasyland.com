@@ -32,6 +32,7 @@ import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { totalOf } from "~/src/lib/collections/total"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { createFakeExecutable } from "~/src/lib/testing/lib/fake-executable"
+import { stubProgram } from "~/src/lib/testing/lib/scripted-executable"
 
 const INPUT = "recording.mov"
 const BUCKET = "media"
@@ -45,9 +46,7 @@ const PROBE = {
 }
 const PLAYLISTS = [VIDEO.FILES.MASTER_PLAYLIST, "720p/index.m3u8"]
 
-const answering = (output: unknown): string => `process.stdout.write(${JSON.stringify(JSON.stringify(output))})`
-
-const FAILING = "process.exit(1)"
+const FAILING = { status: PROGRAMS.EXIT_CODE.FAILURE }
 
 const frame = async (): Promise<string> => {
   const path = join(createContentDirectory({}), "frame.png")
@@ -58,21 +57,21 @@ const frame = async (): Promise<string> => {
   return path
 }
 
-const encodingFfmpeg = (image: string): string => `const { copyFileSync, mkdirSync, writeFileSync } = require("node:fs")
+const ENCODES = `const { copyFileSync, mkdirSync, writeFileSync } = require("node:fs")
 const target = args.at(-1)
 if (target.endsWith(".png")) {
-  copyFileSync(${JSON.stringify(image)}, target)
+  copyFileSync(values.image, target)
 } else {
   const media = target.replace("/%v/index.m3u8", "")
   mkdirSync(media + "/720p", { recursive: true })
-  for (const playlist of ${JSON.stringify(PLAYLISTS)}) writeFileSync(media + "/" + playlist, "#EXTM3U\\n")
+  for (const playlist of values.playlists) writeFileSync(media + "/" + playlist, "#EXTM3U\\n")
 }`
 
-const useFake = ({ source, variable }: { readonly source: string; readonly variable: string }) => {
-  const fake = createFakeExecutable({ name: variable.toLowerCase(), source })
-  vi.stubEnv(variable, fake.path)
+const useFfmpeg = (image: string) => {
+  const ffmpeg = createFakeExecutable({ name: "ffmpeg", source: ENCODES, values: { image, playlists: PLAYLISTS } })
+  vi.stubEnv(PROGRAMS.VARIABLE.FFMPEG, ffmpeg.path)
 
-  return fake
+  return ffmpeg
 }
 
 const MEDIA = "/media"
@@ -98,20 +97,20 @@ const putArguments = (file: string): string[] => [
 
 describe(planEncoding, () => {
   it("probes the recording and plans its renditions and storyboard", async () => {
-    const ffprobe = useFake({ source: answering(PROBE), variable: PROGRAMS.VARIABLE.FFPROBE })
+    const ffprobe = stubProgram({ answer: { stdout: PROBE }, variable: PROGRAMS.VARIABLE.FFPROBE })
 
     await expect(planEncoding(INPUT)).resolves.toStrictEqual(PLAN)
     expect(ffprobe.calls()).toStrictEqual([probeArguments(INPUT)])
   })
 
   it("asks for FFmpeg when ffprobe cannot read the file, and refuses a file without a video stream", async () => {
-    useFake({ source: FAILING, variable: PROGRAMS.VARIABLE.FFPROBE })
+    stubProgram({ answer: FAILING, variable: PROGRAMS.VARIABLE.FFPROBE })
 
     await expect(planEncoding(INPUT)).rejects.toThrow(
       new UnreadableVideoError(`Could not read ${INPUT}. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`),
     )
 
-    useFake({ source: answering({ format: PROBE.format, streams: [{ codec_type: "audio" }] }), variable: PROGRAMS.VARIABLE.FFPROBE })
+    stubProgram({ answer: { stdout: { format: PROBE.format, streams: [{ codec_type: "audio" }] } }, variable: PROGRAMS.VARIABLE.FFPROBE })
 
     await expect(planEncoding(INPUT)).rejects.toThrow(new UnreadableVideoError(`${INPUT} has no video stream`))
   })
@@ -127,7 +126,7 @@ describe(encodingSummary, () => {
 describe(encodeRecording, () => {
   it("encodes the renditions, a poster from the recording, the storyboard and the captions, and sums their sizes", async () => {
     const image = await frame()
-    const ffmpeg = useFake({ source: encodingFfmpeg(image), variable: PROGRAMS.VARIABLE.FFMPEG })
+    const ffmpeg = useFfmpeg(image)
     const output = createContentDirectory({ "en.vtt": "WEBVTT\n\n" })
     const media = join(output, "media")
 
@@ -159,7 +158,7 @@ describe(encodeRecording, () => {
 
   it("makes the poster from the image it is given instead of a frame", async () => {
     const image = await frame()
-    const ffmpeg = useFake({ source: encodingFfmpeg(image), variable: PROGRAMS.VARIABLE.FFMPEG })
+    const ffmpeg = useFfmpeg(image)
     const output = createContentDirectory({})
 
     const { files } = await encodeRecording({ captions: [], input: INPUT, output, plan: PLAN, poster: image })
@@ -169,7 +168,7 @@ describe(encodeRecording, () => {
   })
 
   it("refuses captions that are not WebVTT files", async () => {
-    useFake({ source: encodingFfmpeg(await frame()), variable: PROGRAMS.VARIABLE.FFMPEG })
+    useFfmpeg(await frame())
     const output = createContentDirectory({ "en.srt": "WEBVTT\n", "en.vtt": "1\n00:00:00,000 --> 00:00:01,000\n" })
     const encode = (file: string) =>
       encodeRecording({
@@ -184,7 +183,7 @@ describe(encodeRecording, () => {
   })
 
   it("names FFmpeg and its arguments when it fails", async () => {
-    useFake({ source: FAILING, variable: PROGRAMS.VARIABLE.FFMPEG })
+    stubProgram({ answer: FAILING, variable: PROGRAMS.VARIABLE.FFMPEG })
     const output = createContentDirectory({})
     const media = join(output, "media")
 
@@ -196,7 +195,7 @@ describe(encodeRecording, () => {
 
 describe(uploadVideoFiles, () => {
   it("puts each file in the bucket under the video's key with its content type, one at a time", async () => {
-    const vp = useFake({ source: "", variable: PROGRAMS.VARIABLE.VP })
+    const vp = stubProgram({ variable: PROGRAMS.VARIABLE.VP })
 
     await upload(PLAYLISTS)
 
@@ -204,7 +203,7 @@ describe(uploadVideoFiles, () => {
   })
 
   it("refuses a file the player would not know how to serve, and names cf when an upload fails", async () => {
-    const vp = useFake({ source: FAILING, variable: PROGRAMS.VARIABLE.VP })
+    const vp = stubProgram({ answer: FAILING, variable: PROGRAMS.VARIABLE.VP })
 
     await expect(upload(["notes.txt"])).rejects.toThrow("Unexpected output file notes.txt")
     expect(vp.calls()).toStrictEqual([])
@@ -214,7 +213,7 @@ describe(uploadVideoFiles, () => {
 
 describe(removeVideoFiles, () => {
   it("deletes each file of the video from the bucket", async () => {
-    const vp = useFake({ source: "", variable: PROGRAMS.VARIABLE.VP })
+    const vp = stubProgram({ variable: PROGRAMS.VARIABLE.VP })
 
     await removeVideoFiles({ bucket: BUCKET, environment: ENVIRONMENT.NAME.PREVIEW, files: [VIDEO.FILES.POSTER], videoId: VIDEO_ID })
 

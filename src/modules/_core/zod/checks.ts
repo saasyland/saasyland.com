@@ -2,13 +2,6 @@ import * as zod from "zod"
 
 import { OPTIONAL_FEATURE } from "~/src/modules/_core/constants/optional-feature"
 
-const yamlChildren = zod.union([
-  zod.array(zod.unknown()),
-  zod.record(zod.string(), zod.unknown()).transform((token) => Object.values(token)),
-])
-
-const yamlComment = zod.object({ offset: zod.number(), source: zod.string(), type: zod.literal("comment") })
-
 const checkOwnSkillsSkillFrontmatter = zod.object({
   description: zod.string().default(""),
   "disable-model-invocation": zod.boolean().default(false),
@@ -24,11 +17,9 @@ const code = zod.object({ code: zod.string() })
 
 const dates = zod.object({ date: zod.string().optional(), updated: zod.string().optional() })
 
-const frontmatter = zod.record(zod.string(), zod.unknown())
+const frontmatter = zod.record(zod.string(), zod.json())
 
 const linkGroups = zod.object({ href: zod.string() })
-
-const messageTree = zod.record(zod.string(), zod.unknown())
 
 const meta = zod.object({ pages: zod.array(zod.string()).default([]) })
 
@@ -65,7 +56,6 @@ export const checksZodSchemas = {
   dates,
   frontmatter,
   linkGroups,
-  messageTree,
   meta,
   name,
   packageManifest,
@@ -76,6 +66,4 @@ export const checksZodSchemas = {
   snapshot,
   snippet,
   title,
-  yamlChildren,
-  yamlComment,
 }

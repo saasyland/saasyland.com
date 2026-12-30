@@ -1,4 +1,4 @@
-import { isModuleNotFoundError } from "@tanstack/router-core"
+import { type ErrorComponentProps, isModuleNotFoundError } from "@tanstack/router-core"
 
 import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
 import { STORAGE } from "~/src/modules/_core/constants/storage"
@@ -27,7 +27,7 @@ export const listenForStaleBuilds = (): (() => void) => {
   }
 }
 
-export const isStaleBuildError = (error: unknown): boolean =>
+export const isStaleBuildError = (error: ErrorComponentProps["error"]): boolean =>
   isModuleNotFoundError(error) || (error instanceof Error && preloadErrors.has(error))
 
 export const whenPageStays = (run: () => void): (() => void) => {

@@ -51,8 +51,8 @@ export const useCustomerColumns = (): Table<Order["customerRow"]>["columnDef"][]
         meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
         size: CUSTOMER_COLUMN_SIZES.signedUpAt,
       }),
-      columnHelper.accessor((row) => row.user?.emailVerified, {
-        cell: ({ row }) => <CustomerVerifiedCell user={row.original.user} />,
+      columnHelper.accessor("user", {
+        cell: ({ getValue }) => <CustomerVerifiedCell user={getValue()} />,
         enableSorting: false,
         header: t("pages.admin.customers.table.headers.emailVerified"),
         id: "emailVerified",

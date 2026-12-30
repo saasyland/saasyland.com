@@ -26,8 +26,6 @@ const RECOVERY_REQUEST = "fetch"
 
 const PAST_THE_CACHE = "reload"
 
-const FETCH_RECORDER = "__e2eRecordFetch"
-
 const RECOVERY_TIMEOUT_MS = (STATIC_FILES.MISSING_FILE_RECOVERY.retries + 2) * STATIC_FILES.MISSING_FILE_RECOVERY.retryDelay
 
 const entryScriptOf = async (request: APIRequestContext): Promise<string> => {
@@ -57,15 +55,11 @@ interface PageFetch {
   readonly url: string
 }
 
-const reportFetches = (recorder: string): void => {
+const reportFetches = (): void => {
   globalThis.fetch = new Proxy(globalThis.fetch, {
-    apply: async (nativeFetch, page, request: Parameters<typeof fetch>) => {
+    apply: async (nativeFetch, _page, request: Parameters<typeof fetch>) => {
       const { cache, url } = new Request(...request)
-
-      const record: unknown = Reflect.get(globalThis, recorder)
-      if (typeof record === "function") {
-        await Reflect.apply(record, page, [url, cache])
-      }
+      await globalThis.e2eRecordFetch(url, cache)
 
       return nativeFetch(...request)
     },
@@ -74,10 +68,10 @@ const reportFetches = (recorder: string): void => {
 
 const recordFetches = async (page: Page): Promise<PageFetch[]> => {
   const fetches: PageFetch[] = []
-  await page.exposeFunction(FETCH_RECORDER, (url: string, cache: string) => {
+  await page.exposeFunction("e2eRecordFetch" satisfies keyof typeof globalThis, (url: string, cache: string) => {
     fetches.push({ cache, url })
   })
-  await page.addInitScript(reportFetches, FETCH_RECORDER)
+  await page.addInitScript(reportFetches)
 
   return fetches
 }

@@ -15,5 +15,5 @@ export const markPage = async (page: Page): Promise<void> => {
 }
 
 export const expectSamePage = async (page: Page): Promise<void> => {
-  expect(await page.evaluate((marker): unknown => Reflect.get(globalThis, marker), PAGE_MARKER)).toBe(true)
+  expect(await page.evaluate((marker) => Reflect.get(globalThis, marker) === true, PAGE_MARKER)).toBe(true)
 }

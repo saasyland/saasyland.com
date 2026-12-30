@@ -42,7 +42,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 
 const DROP_LAST_CHIP_INDEX = -1
 
-const clearComboBoxState = (state: ComboBoxState<unknown>): void => {
+const clearComboBoxState = <TValue,>(state: ComboBoxState<TValue>): void => {
   state.selectionManager.setSelectedKeys(new Set())
   state.setInputValue("")
 }

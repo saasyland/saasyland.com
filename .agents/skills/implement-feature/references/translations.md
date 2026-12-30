@@ -14,7 +14,7 @@ Write or change user-facing strings in every locale, with ICU arguments, one for
 
 - Write the English message first in `messages/en-US/<namespace>.json`, then the same key in every other locale in the same commit. A shared component's copy goes in its own `components.custom.<file>` namespace, never in a page namespace.
 - Call `useTranslations` once per component, with its namespace, and name the result `t`; a component that needs two namespaces calls it without one and uses full keys.
-- Write each key as a plain string and choose between two messages, `isPending ? t("submitting") : t("submit")`, never between two keys inside one call, so the editor shows the text; `code-style/no-conditional-message-key` checks it.
+- Write each key as a plain string and choose between two messages, `isPending ? t("submitting") : t("submit")`, never between two keys inside one call, so the editor shows the text; `eslint-js/no-restricted-syntax` checks it.
 - Write plurals, numbers and dates in ICU syntax inside the message, never by joining strings in code, and declare a numeric argument as one, as in `{count, number}`.
 - Pass counts, prices, file paths and commands as arguments from `REPOSITORY_FACTS`, a constants file or the branding, never typed into a message, so no locale can translate or misquote them.
 - Format dates, numbers, prices and lists with `useFormat` (`src/hooks/intl/use-format.ts`) and a named format from `I18N.FORMATS`; `format.date` without a format prints a date with its time.

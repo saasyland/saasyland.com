@@ -2,20 +2,19 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { BUILD } from "~/src/modules/_core/constants/build"
 import { GIT_HOOKS } from "~/src/modules/_core/constants/git-hooks"
 
 import { generateRepositoryFacts, literalType, repositoryFactsSources } from "~/src/lib/build/generate-repository-facts"
-import { readBrowserTestList } from "~/src/lib/checks/flow-inventory"
+import { listBrowserTests } from "~/src/lib/checks/flow-inventory"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 
 vi.mock(import("~/src/lib/checks/flow-inventory"), async (importOriginal) => ({
   ...(await importOriginal()),
-  readBrowserTestList: vi.fn<() => Promise<string>>(),
+  listBrowserTests: vi.fn<typeof listBrowserTests>(),
 }))
 
 describe(literalType, () => {
@@ -73,29 +72,21 @@ describe(repositoryFactsSources, () => {
 
 describe(generateRepositoryFacts, () => {
   const SPEC = "sign-in.spec.ts"
-  const listing = {
-    errors: [],
-    suites: [
-      {
-        specs: [
-          { file: SPEC, tests: [{ expectedStatus: PLAYWRIGHT.EXPECTED_STATUS.PASSED }], title: "signs in" },
-          { file: SPEC, tests: [{ expectedStatus: PLAYWRIGHT.EXPECTED_STATUS.SKIPPED }], title: "signs in with a passkey" },
-        ],
-        title: SPEC,
-      },
-    ],
-  }
+  const tests = [
+    { skipped: false, spec: SPEC, title: "signs in" },
+    { skipped: true, spec: SPEC, title: "signs in with a passkey" },
+  ]
 
   it("writes the facts, flow, glossary, skills and table modules that the docs import, counting the browser tests Playwright lists", async () => {
     const destination = createContentDirectory({})
-    vi.mocked(readBrowserTestList).mockResolvedValue(JSON.stringify(listing))
+    vi.mocked(listBrowserTests).mockResolvedValue(tests)
 
     await generateRepositoryFacts(destination)
 
     const directory = join(destination, BUILD.REPOSITORY_FACTS_DIRECTORY)
     const facts = readFileSync(join(directory, "facts.ts"), "utf8")
 
-    expect(readBrowserTestList).toHaveBeenCalledOnce()
+    expect(listBrowserTests).toHaveBeenCalledOnce()
     expect(readdirSync(directory).toSorted(codeUnitOrder)).toStrictEqual(["facts.ts", "flows.ts", "glossary.ts", "skills.ts", "tables.ts"])
     expect(facts).toMatch(/^export type Facts = \{ .*readonly "e2eTests": 2;/u)
     expect(readFileSync(join(directory, "tables.ts"), "utf8")).toContain(

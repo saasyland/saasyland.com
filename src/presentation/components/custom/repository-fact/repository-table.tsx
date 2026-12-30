@@ -136,7 +136,7 @@ export const RepositoryTable = ({ columns, grouped = false, name }: RepositoryTa
     return (
       <IntlProvider locale={locale} messages={messages}>
         {groupRows(rows).map((group) => (
-          <defaultMdxComponents.table key={JSON.stringify(group.heading)}>
+          <defaultMdxComponents.table key={group.heading.label}>
             <caption className="caption-top pb-2 text-left font-medium text-fd-foreground">
               <CellValue value={group.heading} />
             </caption>

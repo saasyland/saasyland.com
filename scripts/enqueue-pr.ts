@@ -23,10 +23,11 @@ const gh = (args: readonly string[]): string =>
 export const squashTitle = (title: string): string => decoratedSubject(title.trim())
 
 const wholeJourneys = async (filter: string): Promise<zod.infer<typeof scriptsZodSchemas.journey>[]> => {
-  const listed = await attemptAsync(async () =>
-    scriptsZodSchemas.journeys.parse(
-      await githubApi([`repos/{owner}/{repo}/actions/workflows/journey.yml/runs?${filter}&status=completed&per_page=100`]),
-    ),
+  const listed = await attemptAsync(() =>
+    githubApi({
+      args: [`repos/{owner}/{repo}/actions/workflows/journey.yml/runs?${filter}&status=completed&per_page=100`],
+      schema: scriptsZodSchemas.journeys,
+    }),
   )
 
   if (listed.ok) {

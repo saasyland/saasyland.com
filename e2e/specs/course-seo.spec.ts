@@ -31,7 +31,8 @@ const inPolish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, 
 const inEveryLocale = (pathname: string): string[] =>
   I18N.SUPPORTED_LOCALES.map((locale) => `${APP_URL}${localizePathname({ locale, pathname })}`)
 
-const trailAddresses = (nodes: readonly unknown[]): string[][] => breadcrumbTrails(nodes).map((trail) => trail.map(({ item }) => item))
+const trailAddresses = (nodes: ReturnType<typeof structuredDataNodes>): string[][] =>
+  breadcrumbTrails(nodes).map((trail) => trail.map(({ item }) => item))
 
 test("the course sitemap lists the catalogue, the course and its free lesson in every locale with the day each last changed, and no lesson a visitor may not watch", async ({
   request,

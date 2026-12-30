@@ -22,6 +22,7 @@ import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 import { entryItems, pullRequestOf } from "~/src/lib/build/changelog"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { runProgram } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo/seo"
 import { formOfAddressProblems } from "~/src/lib/translations/forms-of-address"
@@ -82,7 +83,7 @@ const listFiles = (directory: string): string[] =>
 const codeBlocks = (source: string): string[] =>
   [...source.matchAll(CODE_BLOCK_PATTERN)].map(([code]) => code.replaceAll(/^[ \t]*\/\/[^\n]*$/gmu, ""))
 
-const readFrontmatter = (source: string): Record<string, unknown> => {
+const readFrontmatter = (source: string) => {
   const { data, matter } = frontmatter(source)
 
   if (matter.length === 0) {
@@ -104,8 +105,7 @@ const proseParagraphs = (source: string): string[] =>
     .map((paragraph) => paragraph.trim().replaceAll(/\s+/gu, " "))
     .filter((paragraph) => !/^(?:import |export |<)/u.test(paragraph) && isEnglishProse(paragraph))
 
-const packageManifest: unknown = JSON.parse(readFileSync("package.json", "utf8"))
-const packageScripts = new Set(Object.keys(checksZodSchemas.packageManifest.parse(packageManifest).scripts))
+const packageScripts = new Set(Object.keys(readJson({ path: "package.json", schema: checksZodSchemas.packageManifest }).scripts))
 const appHosts = new Set(Object.values(ENVIRONMENT.NAME).flatMap((mode) => appHostsForMode(mode)))
 const inlineCode = (text: string): string[] =>
   [...text.matchAll(INLINE_CODE_PATTERN)].map(({ groups }) => checksZodSchemas.code.parse(groups).code)

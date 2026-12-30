@@ -35,11 +35,9 @@ export const Route = createFileRoute("/_site/_marketing/newsletter/confirm")({
     status: searchParamsZodSchemas.choice({ choices: SEARCH_STATUSES, fallback: SEARCH_DEFAULTS.status }),
     token: searchParamsZodSchemas.param(newsletterSubscriberZodSchemas.tokenInput.shape.token),
   }),
-
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   component: NewsletterConfirmPage,
   errorComponent: NewsletterConfirmError,
-
   head: pageHead,
   pendingComponent: NewsletterPending,
   staticData: { namespace: NAMESPACES.PAGES.NEWSLETTER.CONFIRM },

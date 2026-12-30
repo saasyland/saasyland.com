@@ -55,7 +55,7 @@ export const holdCourseEditorChange = (queryClient: QueryClient) => {
   })
   const saved = new MutationObserver(
     queryClient,
-    courseEditorMutation<void, void>({
+    courseEditorMutation<void, void, void>({
       mutationFn: async () => {
         await promise
         events.push(COURSE_EDITOR_EVENT.CHANGE_SAVED)

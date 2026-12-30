@@ -28,6 +28,7 @@ import {
   expectInvalid,
   expectServiceUnavailable,
   licenseRecords,
+  rawPost,
   rawRequest,
   refuseRecordWrites,
   requestBundle,
@@ -42,10 +43,11 @@ import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 
 import { sha256Hex } from "~/src/lib/crypto/hex"
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { refundPolarOrder, revokePolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
 const UNRELEASED_VERSION = "9.9.9"
-const ARCHIVE_CONTENT = JSON.stringify({ layers: [], schemaVersion: 1, version: CLI_VERSION })
+const ARCHIVE_CONTENT = jsonFileText({ layers: [], schemaVersion: 1, version: CLI_VERSION })
 const ARCHIVE = gzipSync(ARCHIVE_CONTENT)
 const ARCHIVE_DIGEST = await sha256Hex(ARCHIVE_CONTENT)
 const DESCRIBED = { customMetadata: { [LICENSE.BUNDLE.METADATA.SHA256]: ARCHIVE_DIGEST } }
@@ -277,12 +279,9 @@ describe("invalid bundle requests", () => {
   it("names the answer the stack's rules refuse and a version that is not a release, without reading the bucket", async () => {
     const { activationId, key } = await studioBundle()
     const reads = vi.spyOn(env.BUNDLES, "head")
-    const request = rawRequest({
-      init: {
-        body: JSON.stringify({ answers: { ...STACK_DEFAULTS, deployment: DEPLOYMENT.VERCEL }, version: "latest" }),
-        headers: signedHeaders({ key, machine: STUDIO }),
-        method: HTTP_METHOD.POST,
-      },
+    const request = rawPost({
+      body: { answers: { ...STACK_DEFAULTS, deployment: DEPLOYMENT.VERCEL }, version: "latest" },
+      headers: signedHeaders({ key, machine: STUDIO }),
       route: bundleRoute(activationId),
     })
 

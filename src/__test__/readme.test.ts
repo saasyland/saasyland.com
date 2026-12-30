@@ -20,6 +20,7 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import { routePaths } from "~/src/modules/_core/utils/route-paths"
 import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { COURSE } from "~/src/modules/course/course.constants"
@@ -30,22 +31,22 @@ import { USER } from "~/src/modules/user/user.constants"
 import { collectSeededAccounts } from "~/src/lib/build/repository-facts-collector"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { present } from "~/src/lib/testing/lib/present"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 
 import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { ROUTES } from "~/src/routes"
 
-const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
-
 const README_TEXT = readFileSync("README.md", "utf8")
-const MANIFEST = repositoryZodSchemas.packageManifest.parse(readJson("package.json"))
+const MANIFEST = readJson({ path: "package.json", schema: repositoryZodSchemas.packageManifest })
 const SCRIPTS = Object.keys(MANIFEST.scripts)
 const DEPENDENCIES = new Set([...Object.keys(MANIFEST.dependencies), ...Object.keys(MANIFEST.devDependencies)])
 const LINT_CONFIG = readFileSync("vite.config.ts", "utf8")
 const WORKFLOW_FILES = globSync(".github/workflows/*.yml").toSorted(codeUnitOrder)
 const WORKFLOWS = WORKFLOW_FILES.map((path) => readFileSync(path, "utf8"))
-const MESSAGES: unknown = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })
+const MESSAGES = new Map(messageEntries(loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })))
 const TRACKED_NAMES = new Set(
   execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), ["ls-files"], { encoding: "utf8" })
     .split("\n")
@@ -121,20 +122,12 @@ const majorIn = (version: string): string => {
 }
 
 const majorOf = (packageName: string): string =>
-  majorIn(testingZodSchemas.version.parse(readJson(`node_modules/${packageName}/package.json`)).version)
+  majorIn(readJson({ path: `node_modules/${packageName}/package.json`, schema: testingZodSchemas.version }).version)
 
 const greatestDivisor = ({ first, second }: { readonly first: number; readonly second: number }): number =>
   second === 0 ? first : greatestDivisor({ first: second, second: first % second })
 
 const listOf = (items: readonly string[]): string => new Intl.ListFormat("en", { type: "conjunction" }).format(items)
-
-const stringsOf = (value: unknown): string[] => {
-  if (typeof value === "string") {
-    return [value]
-  }
-
-  return typeof value === "object" && value ? Object.values(value).flatMap((nested) => stringsOf(nested)) : []
-}
 
 const RATIO_DIVISOR = greatestDivisor({ first: COURSE.COVER.SIZE.width, second: COURSE.COVER.SIZE.height })
 const WCAG_VERSIONS = [
@@ -145,7 +138,7 @@ const WCAG_VERSIONS = [
   ),
 ]
 const SERVED_PATHS = new Set([
-  ...stringsOf(ROUTES),
+  ...routePaths().values(),
   ...LIVE_SITE_CHECKS.map(({ path }) => path),
   ...STATIC_FILES.IMMUTABLE_PATH_PREFIXES,
   API_BASE_PATH,
@@ -421,15 +414,7 @@ const listedCodes = ({ pattern, readme }: { readonly pattern: RegExp; readonly r
   return [...passage.matchAll(INLINE_CODE)].map(({ groups }) => groups?.["code"] ?? "")
 }
 
-const messageAt = (key: string): string => {
-  let node: unknown = MESSAGES
-
-  for (const segment of key.split(".")) {
-    node = repositoryZodSchemas.messageNode.parse(node)[segment]
-  }
-
-  return testingZodSchemas.text.parse(node).replaceAll(NO_BREAK_SPACE, " ")
-}
+const messageAt = (key: string): string => present(MESSAGES.get(key)).replaceAll(NO_BREAK_SPACE, " ")
 
 const optionLabel = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): string =>
   messageAt(`stack.${choiceId}.options.${optionId}`)
@@ -475,7 +460,7 @@ const STANDALONE_WORKFLOWS = WORKFLOW_FILES.map((path, index) => ({ path, source
 
 const workflowProblems = (readme: string): string[] => {
   const listed = new Map([...readme.matchAll(WORKFLOW_ROW)].map(({ groups }) => [groups?.["path"] ?? "", groups?.["name"] ?? ""]))
-  const unknown = [...listed.keys()]
+  const notStandalone = [...listed.keys()]
     .filter((path) => !STANDALONE_WORKFLOWS.some((workflow) => workflow.path === path))
     .map((path) => `README.md lists ${path}, which does not run on its own`)
 
@@ -489,7 +474,7 @@ const workflowProblems = (readme: string): string[] => {
 
       return listedName === name ? [] : [`README.md calls ${path} "${listedName}", which GitHub shows as "${name}"`]
     }),
-    ...unknown,
+    ...notStandalone,
   ]
 }
 
@@ -660,11 +645,11 @@ describe("README.md", () => {
       "README.md names orders:refund:<environment>, which package.json does not define",
     ])
     expect(
-      ["src/lib/gone.ts", "/admin/payments", "radius/no-rounded", "/de-DE/docs", ".env.development"].flatMap((path) => pathProblem(path)),
+      ["src/lib/gone.ts", "/admin/payments", "react/no-rounded", "/de-DE/docs", ".env.development"].flatMap((path) => pathProblem(path)),
     ).toStrictEqual([
       "README.md names src/lib/gone.ts, which does not exist",
       "README.md names /admin/payments, which the Worker does not serve",
-      "README.md names radius/no-rounded, which vite.config.ts does not configure",
+      "README.md names react/no-rounded, which vite.config.ts does not configure",
     ])
   })
 })

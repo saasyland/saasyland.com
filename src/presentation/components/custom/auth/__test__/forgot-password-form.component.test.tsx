@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from "@testing-library/react"
+import { type MatcherFunction, act, screen, waitFor } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -29,7 +29,7 @@ const submitEmail = async (user: UserEvent): Promise<void> => {
   await user.click(screen.getByRole("button", { name: form.submit }))
 }
 
-const isSentDescription = (_: string, element: Element | null): boolean =>
+const isSentDescription: MatcherFunction = (_, element) =>
   element?.tagName === "P" &&
   matchedText(element.textContent) ===
     matchableText({ message: sent.description, values: { address: (chunks) => chunks, email: EMAIL, hours: 1 } })

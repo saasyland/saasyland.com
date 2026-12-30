@@ -72,7 +72,7 @@ describe(readDependencies, () => {
   it("lists a tool a script runs with bunx at an exact version as a pinned dependency", () => {
     const root = createContentDirectory({
       [DEPENDENCIES.FILE.BUN_LOCK]: '{ "packages": {} }',
-      [DEPENDENCIES.FILE.PACKAGE_JSON]: JSON.stringify({ scripts: { sbom: `bunx --bun ${CDXGEN}@${CDXGEN_VERSION} --type js .` } }),
+      [DEPENDENCIES.FILE.PACKAGE_JSON]: { scripts: { sbom: `bunx --bun ${CDXGEN}@${CDXGEN_VERSION} --type js .` } },
     })
 
     expect(readDependencies(root)).toStrictEqual([{ name: CDXGEN, package: CDXGEN, spec: CDXGEN_VERSION, version: CDXGEN_VERSION }])
@@ -88,6 +88,12 @@ describe(readDependencies, () => {
     const root = createContentDirectory({ [DEPENDENCIES.FILE.BUN_LOCK]: "{ packages: [", [DEPENDENCIES.FILE.PACKAGE_JSON]: "{}" })
 
     expect(() => readDependencies(root)).toThrow(`${DEPENDENCIES.FILE.BUN_LOCK} is not valid JSONC`)
+  })
+
+  it("refuses a bun.lock without the list of packages", () => {
+    const root = createContentDirectory({ [DEPENDENCIES.FILE.BUN_LOCK]: "{}", [DEPENDENCIES.FILE.PACKAGE_JSON]: "{}" })
+
+    expect(() => readDependencies(root)).toThrow("packages")
   })
 })
 

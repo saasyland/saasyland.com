@@ -2,7 +2,7 @@ import type { ESTree } from "vite/rolldown/utils"
 
 import { TEXT } from "~/src/modules/_core/constants/text"
 
-import { isNode } from "~/src/lib/features/module-bindings"
+import { childGroups } from "~/src/lib/features/module-bindings"
 
 interface EditScope {
   readonly source: string
@@ -61,14 +61,6 @@ const isEmptied = ({ node, scope }: { readonly node: ESTree.Node; readonly scope
 
   return isEmptiedPattern({ node: node.type === "Property" ? node.value : node, scope })
 }
-
-const childGroups = (node: ESTree.Node): ESTree.Node[][] =>
-  Object.entries(node).flatMap(([key, value]: [string, unknown]) => {
-    const values: unknown[] = Array.isArray(value) ? value : [value]
-    const nodes = values.filter((child) => isNode(child))
-
-    return key === SPECIFIERS || nodes.length === 0 ? [] : [nodes]
-  })
 
 const lineBreaks = ({ end, scope, start }: { readonly end: number; readonly scope: EditScope; readonly start: number }): number =>
   scope.source.slice(start, end).split(TEXT.LINE_BREAK).length
@@ -185,7 +177,9 @@ const listEdits = ({
 
 export const editsOf = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): Edit[] => [
   ...specifierEdits({ node, scope }),
-  ...childGroups(node).flatMap((items) => listEdits({ holes: node.type === ARRAY_PATTERN, items, scope })),
+  ...childGroups(node)
+    .filter(([key]) => key !== SPECIFIERS)
+    .flatMap(([, items]) => listEdits({ holes: node.type === ARRAY_PATTERN, items, scope })),
 ]
 
 export const applyEdits = ({ edits, source }: { readonly edits: readonly Edit[]; readonly source: string }): string => {

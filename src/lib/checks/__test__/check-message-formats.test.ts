@@ -188,13 +188,10 @@ describe("the translations of a message", () => {
   })
 })
 
-const messageFiles = (messages: Readonly<Record<string, Readonly<Record<string, unknown>>>>): string =>
+const messageFiles = (messages: Readonly<Record<string, object>>): string =>
   createContentDirectory(
     Object.fromEntries(
-      I18N.SUPPORTED_LOCALES.map((locale) => [
-        `messages/${locale}/common.json`,
-        JSON.stringify(messages[locale] ?? { nav: { docs: "Docs" } }),
-      ]),
+      I18N.SUPPORTED_LOCALES.map((locale) => [`messages/${locale}/common.json`, messages[locale] ?? { nav: { docs: "Docs" } }]),
     ),
   )
 

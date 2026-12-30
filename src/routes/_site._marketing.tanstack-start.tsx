@@ -177,7 +177,6 @@ const TanstackStartPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site/_marketing/tanstack-start")({
   component: TanstackStartPage,
-
   head: pageHead,
   pendingComponent: ProductPagePending,
   staticData: { namespace: NAMESPACES.PAGES.TANSTACK_START, sharedNamespaces: [NAMESPACES.STACK.INDEX, NAMESPACES.STACK.REPOSITORY_FACTS] },

@@ -6,6 +6,14 @@ const WEIGHTS = /^[1-9]\d*(?::[1-9]\d*)*$/u
 
 const permissions = zod.record(zod.string(), zod.string())
 
+const inputs = zod.record(zod.string(), zod.union([zod.string(), zod.number(), zod.boolean()]))
+
+const concurrencyGroup = zod.strictObject({
+  "cancel-in-progress": zod.union([zod.string(), zod.boolean()]),
+  group: zod.string(),
+  queue: zod.literal("max").optional(),
+})
+
 const callingJob = zod.looseObject({ permissions: permissions.optional() })
 
 const callingWorkflow = zod.object({ jobs: zod.record(zod.string(), callingJob) })
@@ -14,7 +22,7 @@ const checkoutOptions = zod.object({ options: zod.string() })
 
 const checkoutPath = zod.object({ path: zod.string() })
 
-const checkoutStep = zod.looseObject({ run: zod.string().optional(), with: zod.record(zod.string(), zod.unknown()).optional() })
+const checkoutStep = zod.looseObject({ run: zod.string().optional(), with: inputs.optional() })
 
 const checkoutSteps = zod.looseObject({ steps: zod.array(checkoutStep).default([]) })
 
@@ -23,7 +31,7 @@ const concurrency = zod.object({ settings: zod.string() })
 const createdBug = zod.tuple([zod.array(zod.string()), zod.array(zod.string())])
 
 const credentialsStep = zod.looseObject({
-  env: zod.record(zod.string(), zod.unknown()).optional(),
+  env: inputs.optional(),
   id: zod.string().optional(),
   name: zod.string(),
   run: zod.string().optional(),
@@ -53,7 +61,7 @@ const humanReviewStep = zod.looseObject({
   if: zod.string(),
   run: zod.string().optional(),
   uses: zod.string().optional(),
-  with: zod.record(zod.string(), zod.unknown()).optional(),
+  with: inputs.optional(),
 })
 
 const humanReviewJob = zod.looseObject({
@@ -64,7 +72,7 @@ const humanReviewJob = zod.looseObject({
 
 const humanReviewWorkflow = zod.object({
   jobs: zod.object({ label: humanReviewJob }),
-  on: zod.record(zod.string(), zod.unknown()),
+  on: zod.record(zod.string(), zod.json()),
   permissions: zod.record(zod.string(), zod.string()),
 })
 
@@ -73,7 +81,7 @@ const issueLinksStep = zod.looseObject({
   if: zod.string().optional(),
   run: zod.string().optional(),
   uses: zod.string().optional(),
-  with: zod.record(zod.string(), zod.unknown()).optional(),
+  with: inputs.optional(),
 })
 
 const issueLinksJob = zod.looseObject({
@@ -116,7 +124,7 @@ const nightlyFailureJob = zod.object({ steps: zod.tuple([reportStep]) })
 const runEnd = zod.object({ types: zod.array(zod.string()), workflows: zod.array(zod.string()) })
 
 const nightlyFailureWorkflow = zod.object({
-  concurrency: zod.record(zod.string(), zod.unknown()),
+  concurrency: concurrencyGroup,
   jobs: zod.object({ report: nightlyFailureJob }),
   on: zod.strictObject({ [GITHUB.WORKFLOW_EVENT.MANUAL]: manualStart, workflow_run: runEnd }),
   permissions: zod.record(zod.string(), zod.string()),
@@ -128,7 +136,12 @@ const reusableWorkflow = zod.object({ file: zod.string() })
 
 const scenarioMatrix = zod.object({ scenarios: zod.string() })
 
-const scheduledWorkflow = zod.object({ name: zod.string(), on: zod.looseObject({ [GITHUB.WORKFLOW_EVENT.SCHEDULE]: zod.unknown() }) })
+const scheduledStart = zod.object({ cron: zod.string() })
+
+const scheduledWorkflow = zod.object({
+  name: zod.string(),
+  on: zod.looseObject({ [GITHUB.WORKFLOW_EVENT.SCHEDULE]: zod.array(scheduledStart) }),
+})
 
 const script = zod.object({ script: zod.string() })
 
@@ -141,7 +154,7 @@ const templateStep = zod.looseObject({
   if: zod.string().optional(),
   run: zod.string().optional(),
   uses: zod.string().optional(),
-  with: zod.record(zod.string(), zod.unknown()).optional(),
+  with: inputs.optional(),
 })
 
 const templateJob = zod.looseObject({
@@ -153,9 +166,9 @@ const templateJob = zod.looseObject({
 })
 
 const templateWorkflow = zod.object({
-  concurrency: zod.record(zod.string(), zod.unknown()),
+  concurrency: concurrencyGroup,
   jobs: zod.object({ template: templateJob }),
-  on: zod.record(zod.string(), zod.unknown()),
+  on: zod.record(zod.string(), zod.json()),
   permissions: zod.record(zod.string(), zod.string()),
 })
 

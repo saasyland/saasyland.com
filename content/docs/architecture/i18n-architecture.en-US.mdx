@@ -42,7 +42,7 @@ Translations live in `messages/<locale>/<namespace>.json`. The file name is the 
 
 ## Dates, amounts and numbers
 
-A component formats every date, amount, number and list with `const format = useFormat()` from `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. It is built on use-intl's formatter, which uses the `Intl` of the browser and the Worker. Another look than the usual one is a named format of `I18N.FORMATS`, never written as text or as options at the call, so the same kind of value looks the same everywhere. Dates travel as ISO strings, from the database to the page. Code outside React, such as a feed, calls `formatterFor(locale)`. The lint rule `code-style/one-formatter` refuses any other way.
+A component formats every date, amount, number and list with `const format = useFormat()` from `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. It is built on use-intl's formatter, which uses the `Intl` of the browser and the Worker. Another look than the usual one is a named format of `I18N.FORMATS`, never written as text or as options at the call, so the same kind of value looks the same everywhere. Dates travel as ISO strings, from the database to the page. Code outside React, such as a feed, calls `formatterFor(locale)`. The linter refuses any other way.
 
 ## Links
 

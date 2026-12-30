@@ -220,7 +220,7 @@ describe("business logo card", () => {
   })
 
   it("keeps the upload pending from the press while the image is read and sent, until the logo is stored", async () => {
-    const decoding = Promise.withResolvers()
+    const decoding = Promise.withResolvers<void>()
     const sending = Promise.withResolvers<{ logo: string }>()
     stubImageEncoding({ decoding: decoding.promise })
     mocks.upload.mockReturnValueOnce(sending.promise)
@@ -235,7 +235,7 @@ describe("business logo card", () => {
 
     expect(mocks.upload).not.toHaveBeenCalled()
 
-    decoding.resolve(null)
+    decoding.resolve()
     await waitFor(() => {
       expect(mocks.upload).toHaveBeenCalledOnce()
     })

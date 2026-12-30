@@ -7,7 +7,7 @@ metaDescription: "Jeden sposób na każdy błąd: Result z nazwą w typie, jedna
 
 Kod, który może zawieść, mówi o tym w swoim typie. `attempt`, `attemptAsync` i `attemptExpected` z `src/lib/errors/result.ts` uruchamiają go i zwracają `Result`: `{ ok: true, value }` albo `{ ok: false, error, reason }`. Kompilator udostępnia `value` dopiero po tym, jak kod sprawdzi `ok`, więc żaden wywołujący nie może zapomnieć o błędzie. Błędu, na który nikt w pobliżu nie może zareagować, w ogóle się nie przechwytuje: trafia do jednej granicy błędu swojego punktu wejścia.
 
-W JavaScripcie jedynym sposobem na odebranie rzuconego błędu jest `try`, dlatego `src/lib/errors/result.ts` zawiera dwie instrukcje `try`, a żaden inny kod ich nie potrzebuje. `code-style/errors-as-results` odrzuca `try`, `.catch()` na obietnicy, drugi argument `.then()` i wynik, którego nikt nie czyta, a `code-style/no-switch` odrzuca `switch`. Obie reguły obowiązują w całym repozytorium, także w testach i skryptach. `.catch()` z Zoda przechodzi, bo nadaje schematowi wartość domyślną.
+W JavaScripcie jedynym sposobem na odebranie rzuconego błędu jest `try`, dlatego `src/lib/errors/result.ts` zawiera dwie instrukcje `try`, a żaden inny kod ich nie potrzebuje. `eslint-js/no-restricted-syntax` odrzuca `try`, `.catch()` na obietnicy, wynik, którego nikt nie czyta, i `switch` w całym repozytorium, także w testach i skryptach, a `promise/prefer-catch` drugi argument `.then()`. `.catch()` z Zoda przechodzi w plikach `.zod.ts`, bo nadaje schematowi wartość domyślną.
 
 ## Czego użyć [#which-one]
 

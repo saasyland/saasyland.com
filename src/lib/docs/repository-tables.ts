@@ -52,19 +52,21 @@ export const rowNamespaces = (rows: readonly RepositoryFacts["row"][]): string[]
   ...new Set(rows.flat().flatMap((cell) => (typeof cell === "object" && "namespace" in cell ? [cell.namespace] : []))),
 ]
 
-export const groupRows = (
-  rows: readonly RepositoryFacts["row"][],
-): {
-  readonly heading: RepositoryFacts["cell"]
-  readonly rows: readonly (readonly RepositoryFacts["cell"][])[]
-}[] => {
-  const groups = new Map<string, { readonly heading: RepositoryFacts["cell"]; readonly rows: (readonly RepositoryFacts["cell"][])[] }>()
+interface LabelledRows {
+  readonly heading: RepositoryFacts["cellLabel"]
+  readonly rows: (readonly RepositoryFacts["cell"][])[]
+}
 
-  for (const [heading, ...cells] of rows) {
-    const key = JSON.stringify(heading)
-    const group = groups.get(key) ?? { heading, rows: [] }
+export const groupRows = (rows: readonly RepositoryFacts["row"][]): LabelledRows[] => {
+  const groups = new Map<string, LabelledRows>()
+  const labelledRows = rows.flatMap(([heading, ...cells]) =>
+    typeof heading === "object" && "label" in heading ? [{ cells, heading }] : [],
+  )
+
+  for (const { cells, heading } of labelledRows) {
+    const group = groups.get(heading.label) ?? { heading, rows: [] }
     group.rows.push(cells)
-    groups.set(key, group)
+    groups.set(heading.label, group)
   }
 
   return [...groups.values()]

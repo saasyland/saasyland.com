@@ -9,11 +9,12 @@ import { BLOG } from "~/src/modules/_core/constants/blog"
 import { SEO } from "~/src/modules/_core/constants/seo"
 
 import { indexedPost } from "~/src/routes/__test__/data/blog-notes"
-import { renderBlog, sectionTitled, structuredData } from "~/src/routes/__test__/fixtures/blog"
+import { renderBlog, sectionTitled } from "~/src/routes/__test__/fixtures/blog"
 
 import { authorPhotoSrcSet } from "~/src/lib/blog/author-photo"
 import { authorNode } from "~/src/lib/blog/blog-seo"
 import { buildTitle } from "~/src/lib/seo/seo"
+import { structuredData } from "~/src/lib/testing/lib/structured-data"
 
 import authorsMessages from "~/messages/en-US/pages.authors.json"
 import messages from "~/messages/en-US/pages.blog.json"

@@ -8,7 +8,7 @@ import {
   isTagElement,
   parse,
 } from "@formatjs/icu-messageformat-parser"
-import { readFileSync, readdirSync } from "node:fs"
+import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 import { isDeepStrictEqual } from "node:util"
@@ -17,16 +17,18 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { CHECKS } from "~/src/modules/_core/constants/checks"
-import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
+import { translationsZodSchemas } from "~/src/modules/_core/zod/translations"
 
 import { abbreviationHyphenProblems } from "~/src/lib/checks/abbreviation-hyphens"
 import { numberHyphenProblems } from "~/src/lib/checks/number-hyphens"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { attempt } from "~/src/lib/errors/result"
 import { runProgram } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 import { formOfAddressProblems } from "~/src/lib/translations/forms-of-address"
 import { literalTextOf } from "~/src/lib/translations/glossary-copy"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 import {
   noBreakSpaceProblems,
   numberSpaceProblems,
@@ -44,14 +46,6 @@ const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
 const PATH_PATTERN = /(?<![\w./-])\.?[a-z0-9][\w.@-]*\/[\w.@/-]*/gu
 const COMMAND_PATTERN = /\b(?:bun run|bunx|npx|vp) [\w@][\w:@./-]*[\w/]/gu
 
-const flatten = ({ node, path }: { readonly node: unknown; readonly path: readonly string[] }): [string, string][] => {
-  if (typeof node === "string") {
-    return [[path.join("."), node]]
-  }
-
-  return Object.entries(checksZodSchemas.messageTree.parse(node)).flatMap(([key, value]) => flatten({ node: value, path: [...path, key] }))
-}
-
 const readMessages = ({
   file,
   locale,
@@ -60,11 +54,8 @@ const readMessages = ({
   readonly file: string
   readonly locale: I18n["locale"]
   readonly root: string
-}): [string, string][] => {
-  const path = join(root, MESSAGES_DIR, locale, file)
-
-  return flatten({ node: JSON.parse(readFileSync(path, "utf8")), path: [] })
-}
+}): [string, string][] =>
+  messageEntries(readJson({ path: join(root, MESSAGES_DIR, locale, file), schema: translationsZodSchemas.messages }))
 
 const nestedIn = (node: MessageFormatElement): (readonly MessageFormatElement[])[] => {
   if (isSelectElement(node) || isPluralElement(node)) {

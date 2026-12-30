@@ -15,22 +15,16 @@ import { COMMAND_SEARCHES } from "~/src/hooks/admin/use-command-searches"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { ROUTES } from "~/src/routes"
 
 const NAVIGATION = "navigation"
-const NAVIGATION_MESSAGES = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })[NAVIGATION]
 
-const leafKeys = ({ prefix, value }: { readonly prefix: string; readonly value: unknown }): string[] => {
-  if (typeof value === "object" && value) {
-    return Object.entries(value).flatMap(([key, nested]) => leafKeys({ prefix: `${prefix}.${key}`, value: nested }))
-  }
-
-  return [prefix]
-}
-
-const LABELS = leafKeys({ prefix: NAVIGATION, value: NAVIGATION_MESSAGES })
+const LABELS = messageEntries(loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE }))
+  .map(([key]) => key)
+  .filter((key) => key.startsWith(`${NAVIGATION}.`))
 
 const PATHS = new Set(routePaths().values())
 

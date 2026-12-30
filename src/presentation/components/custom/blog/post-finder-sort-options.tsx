@@ -26,7 +26,7 @@ export const PostFinderSortOptions = (): JSX.Element => {
         disallowEmptySelection
         onSelectionChange={(keys) => {
           for (const sort of BLOG.SORTS.filter((option) => keys.has(option))) {
-            show({ ...filters, sort })
+            void show({ ...filters, sort })
           }
         }}
         orientation="vertical"

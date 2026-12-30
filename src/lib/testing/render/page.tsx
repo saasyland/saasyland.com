@@ -17,6 +17,7 @@ beforeAll(() => {
   // React's document listeners: /docs/testing/writing-tests#whole-pages
   createRoot(document).unmount()
   Element.prototype.scrollTo = noop
+  Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } })
   configure({ asyncUtilTimeout: PAGE_TIMEOUT_MS })
 })
 

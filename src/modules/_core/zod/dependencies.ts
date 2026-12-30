@@ -1,6 +1,6 @@
 import * as zod from "zod"
 
-const lockedPackage = zod.tuple([zod.string()], zod.unknown())
+const lockedPackage = zod.tuple([zod.string()], zod.json())
 
 const bunLock = zod.object({ packages: zod.record(zod.string(), lockedPackage) })
 

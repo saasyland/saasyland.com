@@ -9,7 +9,7 @@ import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { linkTarget } from "~/src/lib/dependencies/skills"
-import { vendorIgnore } from "~/src/lib/dependencies/skills-lock"
+import { readRecordedVersions, vendorIgnore } from "~/src/lib/dependencies/skills-lock"
 
 import { linkSkillsByName, syncSkills } from "~/scripts/sync-skills"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
@@ -125,9 +125,7 @@ describe(syncSkills, () => {
     expect(syncSkills({ own: [], root, run, update: true }).summary).toContain("Restored 1 skills")
     expect(run.mock.calls).toStrictEqual([[SKILLS.CLI_ARGUMENTS.INSTALL], [SKILLS.CLI_ARGUMENTS.UPDATE]])
 
-    const recorded: unknown = JSON.parse(readFileSync(join(root, SKILLS.PACKAGES_FILE), "utf8"))
-
-    expect(recorded).toStrictEqual({ resend: "6.40.0" })
+    expect(readRecordedVersions(root)).toStrictEqual({ resend: "6.40.0" })
   })
 
   it("stops at the first CLI command that fails and records nothing", () => {

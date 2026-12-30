@@ -6,6 +6,8 @@ import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 
+import { toScriptJson } from "~/src/lib/encoding/script-json"
+
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
@@ -61,6 +63,13 @@ const checkoutPage = ({
   readonly refused: boolean
 }): string => {
   const { embed_origin: embedOrigin, success_url: successUrl, total_amount: total } = checkout
+  const values = {
+    embedOrigin,
+    isLoaded: !applying,
+    successUrl,
+    token: POLAR_CUSTOMER_SESSION_TOKEN,
+    tokenParam: POLAR.CUSTOMER_SESSION_TOKEN_PARAM,
+  }
 
   return `<!doctype html>
 <html lang="en">
@@ -77,21 +86,22 @@ const checkoutPage = ({
       <button id="close" type="button">Close</button>
     </main>
     <script>
-      const post = (message) => window.parent.postMessage({ ...message, type: "POLAR_CHECKOUT" }, ${JSON.stringify(embedOrigin)})
+      const values = ${toScriptJson(values)}
+      const post = (message) => window.parent.postMessage({ ...message, type: "POLAR_CHECKOUT" }, values.embedOrigin)
       document.querySelector("#pay").addEventListener("click", () => {
         if (window.parent === window) {
-          const success = new URL(${JSON.stringify(successUrl)})
-          success.searchParams.set(${JSON.stringify(POLAR.CUSTOMER_SESSION_TOKEN_PARAM)}, ${JSON.stringify(POLAR_CUSTOMER_SESSION_TOKEN)})
+          const success = new URL(values.successUrl)
+          success.searchParams.set(values.tokenParam, values.token)
           window.location.assign(success)
           return
         }
         post({ event: "confirmed" })
-        post({ event: "success", redirect: true, successURL: ${JSON.stringify(successUrl)} })
+        post({ event: "success", redirect: true, successURL: values.successUrl })
       })
       document.querySelector("#close").addEventListener("click", () => {
         post({ event: "close" })
       })
-      if (${JSON.stringify(!applying)}) {
+      if (values.isLoaded) {
         post({ event: "loaded" })
       }
     </script>

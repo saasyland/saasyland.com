@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import type { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import type { License } from "~/src/modules/license/license.types"
 
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
@@ -9,7 +10,7 @@ import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/compo
 export const MachinesUsed = ({
   machines,
 }: {
-  readonly machines: Extract<License["currentMachines"], { activations: unknown }>
+  readonly machines: Extract<License["currentMachines"], { outcome: typeof READ_OUTCOME.READY }>
 }): JSX.Element => {
   const t = useTranslations("pages.license.activations")
   const { activations, limitActivations } = machines

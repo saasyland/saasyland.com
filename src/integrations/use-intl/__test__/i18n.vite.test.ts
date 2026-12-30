@@ -56,7 +56,7 @@ describe("the Worker's locale messages", () => {
     const code = localeMessagesModule(locale)
 
     expect(code.match(/^import messages\d+ from /gmu)).toHaveLength(files.length)
-    expect(code).toContain(`import messages0 from ${JSON.stringify(resolve(MESSAGES_DIRECTORY, locale, "auth.errors.json"))}`)
+    expect(code).toContain(`import messages0 from "${resolve(MESSAGES_DIRECTORY, locale, "auth.errors.json")}"`)
     expect(code).toMatch(/^export default \{ "auth\.errors": messages0, /mu)
   })
 
@@ -89,15 +89,16 @@ describe("the precompiled messages", () => {
   })
 
   it("compiles every message and keeps plain text as it is", () => {
-    const code = JSON.stringify({ group: { count: PLURAL_MESSAGE }, plain: PLAIN_MESSAGE })
+    const code = `{"group":{"count":"${PLURAL_MESSAGE}"},"plain":"${PLAIN_MESSAGE}"}`
 
-    expect(precompiled.transform.handler(code, MESSAGE_FILE)).toBe(
-      JSON.stringify({ group: { count: compile(PLURAL_MESSAGE) }, plain: PLAIN_MESSAGE }),
-    )
+    expect(testingZodSchemas.jsonText.parse(precompiled.transform.handler(code, MESSAGE_FILE))).toStrictEqual({
+      group: { count: structuredClone(compile(PLURAL_MESSAGE)) },
+      plain: PLAIN_MESSAGE,
+    })
   })
 
   it("compiles a message into one that formats as the source reads", () => {
-    const compiled = compileMessageFile({ code: JSON.stringify({ count: PLURAL_MESSAGE }) })
+    const compiled = compileMessageFile({ code: `{"count":"${PLURAL_MESSAGE}"}` })
     const messages = testingZodSchemas.record.parse(JSON.parse(compiled))
     const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages })
 
@@ -106,11 +107,11 @@ describe("the precompiled messages", () => {
   })
 
   it.each([
-    ["a number", 1],
-    ["a list", ["text"]],
-    ["null", null],
+    ["a number", "1"],
+    ["a list", '["text"]'],
+    ["null", "null"],
   ])("fails the build on %s where a message belongs, naming the file and the key", async (_kind, value) => {
-    const source = JSON.stringify({ group: { key: value } })
+    const source = `{"group":{"key":${value}}}`
     const messageFile = {
       load: { filter: { id: exactRegex(MESSAGE_FILE) }, handler: () => source },
       name: "message-file",

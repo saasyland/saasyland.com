@@ -47,7 +47,7 @@ export const useNewIssueSending = () => {
       }
     },
 
-    scope: { id: "newsletter-issue" },
+    scope: { id: NEWSLETTER_ISSUE.CREATE_SCOPE_ID },
   })
 
   return { isPending: create.isPending || sending.isPending, send: create.mutate }

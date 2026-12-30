@@ -23,7 +23,7 @@ const lastLine = (stdout: string): string => {
   return output.slice(output.lastIndexOf(TEXT.LINE_BREAK) + 1)
 }
 
-const parsedOutcome = <Outcome>({
+const parsedOutcome = <Outcome extends object>({
   command,
   run,
   schema,
@@ -32,15 +32,14 @@ const parsedOutcome = <Outcome>({
   readonly run: E2e["cliRun"]
   readonly schema: zod.ZodType<Outcome>
 }): Outcome => {
-  const [printed] = decodeJson(lastLine(run.stdout))
-  const outcome = schema.safeParse(printed)
+  const [outcome] = decodeJson({ schema, text: lastLine(run.stdout) })
 
   assert.ok(
-    run.status === PROGRAMS.EXIT_CODE.SUCCESS && outcome.success,
+    run.status === PROGRAMS.EXIT_CODE.SUCCESS && outcome,
     `\`${command.join(" ")}\` exited with ${run.status} and printed:${TEXT.LINE_BREAK}${run.stdout}`,
   )
 
-  return outcome.data
+  return outcome
 }
 
 export const verifyCliJourney = (run: E2e["cliRunner"]): string => {

@@ -39,7 +39,6 @@ const LicencePage = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site/_marketing/licence")({
   component: LicencePage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.LICENCE },

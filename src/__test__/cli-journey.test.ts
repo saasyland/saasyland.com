@@ -9,19 +9,24 @@ import type { E2e } from "~/e2e/e2e.types"
 
 const RELEASE = "0.1.0-beta.6"
 
-const printed = (outcome: Readonly<Record<string, unknown>>): E2e["cliRun"] => ({
-  status: PROGRAMS.EXIT_CODE.SUCCESS,
-  stdout: `${JSON.stringify(outcome)}\n`,
-})
+const printed = ({
+  outcome,
+  status = PROGRAMS.EXIT_CODE.SUCCESS,
+}: {
+  readonly outcome: object
+  readonly status?: number
+}): E2e["cliRun"] => ({ status, stdout: `${JSON.stringify(outcome)}\n` })
 
 const PLANNED = printed({
-  files: [{ path: "package.json" }, { path: "src/routes/index.tsx" }],
-  result: CLI.RESULT.PLANNED,
-  status: CLI.STATUS.SUCCESS,
-  version: RELEASE,
+  outcome: {
+    files: [{ path: "package.json" }, { path: "src/routes/index.tsx" }],
+    result: CLI.RESULT.PLANNED,
+    status: CLI.STATUS.SUCCESS,
+    version: RELEASE,
+  },
 })
 
-const DEACTIVATED = printed({ result: CLI.RESULT.DEACTIVATED, status: CLI.STATUS.SUCCESS })
+const DEACTIVATED = printed({ outcome: { result: CLI.RESULT.DEACTIVATED, status: CLI.STATUS.SUCCESS } })
 
 const runnerOf = ({ deactivate = DEACTIVATED, init }: { readonly deactivate?: E2e["cliRun"]; readonly init: E2e["cliRun"] }) =>
   vi.fn<E2e["cliRunner"]>((args) => (args.includes(CLI.COMMAND.INIT) ? init : deactivate))
@@ -44,12 +49,12 @@ describe(verifyCliJourney, () => {
 
   it.each([
     {
-      init: { status: PROGRAMS.EXIT_CODE.FAILURE, stdout: JSON.stringify({ reason: API_ERROR.LICENSE_REFUNDED }) },
+      init: printed({ outcome: { reason: API_ERROR.LICENSE_REFUNDED }, status: PROGRAMS.EXIT_CODE.FAILURE }),
       when: "init exits with an error",
     },
     { init: { status: PROGRAMS.EXIT_CODE.SUCCESS, stdout: "Created my-app" }, when: "init prints no JSON" },
     {
-      init: printed({ files: [], result: CLI.RESULT.PLANNED, status: CLI.STATUS.SUCCESS, version: RELEASE }),
+      init: printed({ outcome: { files: [], result: CLI.RESULT.PLANNED, status: CLI.STATUS.SUCCESS, version: RELEASE } }),
       when: "init plans no file",
     },
   ])("fails with the command and its output when $when, and still frees the machine", ({ init }) => {
@@ -62,7 +67,7 @@ describe(verifyCliJourney, () => {
   })
 
   it("fails when the machine cannot be freed after a good run", () => {
-    const refused = { status: PROGRAMS.EXIT_CODE.FAILURE, stdout: JSON.stringify({ reason: API_ERROR.ACTIVATION_NOT_FOUND }) }
+    const refused = printed({ outcome: { reason: API_ERROR.ACTIVATION_NOT_FOUND }, status: PROGRAMS.EXIT_CODE.FAILURE })
 
     expect(() => verifyCliJourney(runnerOf({ deactivate: refused, init: PLANNED }))).toThrow(
       `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${PROGRAMS.EXIT_CODE.FAILURE} and printed:\n${refused.stdout}`,

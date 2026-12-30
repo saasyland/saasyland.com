@@ -220,7 +220,7 @@ const admit = async <Endpoint extends Api["endpoint"] & { readonly request: zod.
   rows,
 }: {
   readonly endpoint: Endpoint
-  readonly params: unknown
+  readonly params: Readonly<Record<string, string | undefined>>
   readonly request: Request
   readonly rows: License["select"][]
 }) => {
@@ -257,7 +257,13 @@ const licenseApiHandler =
     readonly endpoint: Endpoint
     readonly operation: (admitted: Awaited<ReturnType<typeof admit<Endpoint>>>) => Promise<Response>
   }) =>
-  async ({ params, request }: { readonly params: unknown; readonly request: Request }): Promise<Response> => {
+  async ({
+    params,
+    request,
+  }: {
+    readonly params: Readonly<Record<string, string | undefined>>
+    readonly request: Request
+  }): Promise<Response> => {
     const answered = await attemptAsync(async () =>
       operation(await admit({ endpoint, params, request, rows: await licencesOfCaller(request) })),
     )
@@ -342,7 +348,6 @@ export const licenseApiHandlers = {
       return activated.ok ? activated.value : serviceUnavailable(API_ENDPOINT.ACTIVATE)
     },
   }),
-
   bundle: licenseApiHandler({
     endpoint: API_ENDPOINT.BUNDLE,
 
@@ -364,7 +369,6 @@ export const licenseApiHandlers = {
       return apiErrorResponse(API_ENDPOINT.BUNDLE, { code: API_ERROR.VERSION_NOT_FOUND, version: body.version })
     },
   }),
-
   deactivate: licenseApiHandler({
     endpoint: API_ENDPOINT.DEACTIVATE,
 
@@ -389,7 +393,6 @@ export const licenseApiHandlers = {
       return apiErrorResponse(API_ENDPOINT.DEACTIVATE, { code: deactivated.reason })
     },
   }),
-
   license: licenseApiHandler({
     endpoint: API_ENDPOINT.LICENSE,
 

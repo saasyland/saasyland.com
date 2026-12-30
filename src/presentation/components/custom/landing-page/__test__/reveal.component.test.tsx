@@ -1,4 +1,5 @@
 import { Profiler, type ProfilerOnRenderCallback, StrictMode } from "react"
+import type { HydrationOptions } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 
 import { render, screen } from "@testing-library/react"
@@ -24,7 +25,7 @@ describe(Reveal, () => {
     expect(screen.getByText("Server content")).toBeVisible()
     expect(screen.getByText("Server content")).not.toHaveAttribute("data-reveal")
 
-    const onRecoverableError = vi.fn<(error: unknown) => void>()
+    const onRecoverableError = vi.fn<NonNullable<HydrationOptions["onRecoverableError"]>>()
     render(content, { container, hydrate: true, onRecoverableError })
 
     expect(screen.getByText("Server content")).toBeVisible()

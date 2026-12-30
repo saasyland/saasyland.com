@@ -37,14 +37,11 @@ metaDescription: "モジュールは 1 つのデータベーステーブルで�
 3. `<table>.types.ts` の**インターフェース**がすべての型に名前を付けます。行はテーブルから、入力は Zod スキーマから、サーバー関数の戻り値はその関数から取ります。
 4. **コンポーネント、フック、サーバー関数**は型をインターフェースから取ります。`Course["listRow"]`、`Pick<User["select"], "email" | "name">`、ほかのコンポーネントに渡す値なら `ComponentProps<typeof Other>` です。
 
-そのため、カラムが変わると、あわせて変更が必要なすべての箇所で `bun run check:types` が失敗します。`readonly status: "draft" | "published"` や `readonly userId: string` のように、この流れの外で手書きした型は流れを断ち切ります。テーブルが変わっても、その行はコンパイルできてしまうからです。この流れは 4 つの lint ルールと 2 つのテストで守っています。
+そのため、カラムが変わると、あわせて変更が必要なすべての箇所で `bun run check:types` が失敗します。`readonly status: "draft" | "published"` や `readonly userId: string` のように、この流れの外で手書きした型は流れを断ち切ります。テーブルが変わっても、その行はコンパイルできてしまうからです。この流れは 1 つの lint ルールと 2 つのテストで守っています。
 
 | ガード                                       | 失敗する条件                                                                                                                       |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `code-style/ids-from-tables`                 | ID を `Course["select"]["id"]` ではなく `string` で型付けしている                                                                  |
-| `code-style/zod-in-zod-files`                | Zod スキーマが `.zod.ts` ファイルの外にある。その場に書くのはルートの `validateSearch` だけ                                        |
-| `code-style/no-single-use-type`              | 名前付きの型を 1 行しか使っていない                                                                                                |
-| `code-style/no-renaming-alias`               | 別の型に 2 つ目の名前を付けるだけの型                                                                                              |
+| `eslint-js/no-restricted-syntax`             | Zod スキーマが `.zod.ts` ファイルの外にある。その場に書くのはルートの `validateSearch` だけ                                        |
 | `src/__test__/module-files.test.ts`          | 2 つ目のエクスポート、別名の付いたスキーマ、型のないスキーマ、検査されていないカラム                                               |
 | `src/__test__/type-and-schema-files.test.ts` | 形の異なる型ファイルまたは Zod ファイルと、決まった場所の外にある型、スキーマ、定数ファイル（`e2e`、`scripts`、`remotion` を含む） |
 

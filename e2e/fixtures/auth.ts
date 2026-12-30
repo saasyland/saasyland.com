@@ -50,10 +50,10 @@ export const signOutThroughTheApi = async ({ origin, request }: ApiSession): Pro
   expect(signedOut.ok()).toBe(true)
 }
 
-export const readSession = async (request: APIRequestContext): Promise<unknown> => {
+export const readSession = async (request: APIRequestContext) => {
   const response = await request.get(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}`)
 
-  return response.json()
+  return e2eZodSchemas.record.nullable().parse(await response.json())
 }
 
 export const signedInUserId = async (page: Page): Promise<string> => e2eZodSchemas.signedUp.parse(await readSession(page.request)).user.id

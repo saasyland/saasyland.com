@@ -6,6 +6,7 @@ import type { CommandPalette } from "~/src/modules/_core/types/command-palette"
 
 import { recentCommandsFrom, rememberRecentCommand, storedRecentCommands } from "~/src/lib/navigation/recent-commands"
 import { present } from "~/src/lib/testing/lib/present"
+import { storeRecentCommands } from "~/src/lib/testing/lib/recent-commands"
 
 import { ROUTES } from "~/src/routes"
 
@@ -34,9 +35,9 @@ describe(storedRecentCommands, () => {
   it("reads the stored text, or an empty list when nothing is stored or the browser refuses the storage", () => {
     expect(storedRecentCommands()).toBe("[]")
 
-    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([commandTo(ROUTES.ADMIN.INDEX)]))
+    storeRecentCommands([commandTo(ROUTES.ADMIN.INDEX)])
 
-    expect(storedRecentCommands()).toBe(JSON.stringify([commandTo(ROUTES.ADMIN.INDEX)]))
+    expect(recentCommandsFrom(storedRecentCommands())).toStrictEqual([commandTo(ROUTES.ADMIN.INDEX)])
 
     vi.stubGlobal(STORAGE.LOCAL, refusedStorage)
 
@@ -46,24 +47,32 @@ describe(storedRecentCommands, () => {
 
 describe(recentCommandsFrom, () => {
   it("keeps the four fields of each command", () => {
-    const stored = JSON.stringify([{ ...commandTo(ROUTES.ADMIN.INDEX), icon: "History" }])
+    storeRecentCommands([{ ...commandTo(ROUTES.ADMIN.INDEX), icon: "History" }])
 
-    expect(recentCommandsFrom(stored)).toStrictEqual([commandTo(ROUTES.ADMIN.INDEX)])
+    expect(recentCommandsFrom(storedRecentCommands())).toStrictEqual([commandTo(ROUTES.ADMIN.INDEX)])
   })
 
-  it("reads nothing from broken JSON, a wrong shape or a list longer than the limit", () => {
-    const tooMany = Array.from({ length: SEARCH.RECENT_COMMANDS.LIMIT + 1 }, (_, index) => commandTo(`/admin/${index}`))
-
+  it("reads nothing from broken JSON", () => {
     expect(recentCommandsFrom("{")).toStrictEqual([])
-    expect(recentCommandsFrom(JSON.stringify([{ title: "No path" }]))).toStrictEqual([])
-    expect(recentCommandsFrom(JSON.stringify(tooMany))).toStrictEqual([])
+  })
+
+  it.each([
+    { commands: [{ title: "No path" }], kind: "a wrong shape" },
+    {
+      commands: Array.from({ length: SEARCH.RECENT_COMMANDS.LIMIT + 1 }, (_, index) => commandTo(`/admin/${index}`)),
+      kind: "a list longer than the limit",
+    },
+  ])("reads nothing from $kind", ({ commands }) => {
+    storeRecentCommands(commands)
+
+    expect(recentCommandsFrom(storedRecentCommands())).toStrictEqual([])
   })
 })
 
 describe(rememberRecentCommand, () => {
   it("puts the command first, drops its older copy and keeps the newest up to the limit", () => {
     const older = Array.from({ length: SEARCH.RECENT_COMMANDS.LIMIT }, (_, index) => commandTo(`/admin/${index}`))
-    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify(older))
+    storeRecentCommands(older)
 
     const repeated = present(older[1]?.to)
     const reordered = [repeated, ...older.map(({ to }) => to).filter((to) => to !== repeated)]

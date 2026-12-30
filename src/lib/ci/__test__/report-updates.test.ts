@@ -11,6 +11,7 @@ import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 import type { Programs } from "~/src/modules/_core/types/programs"
 
 import { changedSkills, findUpdates, issueBody, readUpdates, reportUpdates, syncIssue, writeUpdates } from "~/src/lib/ci/report-updates"
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { present } from "~/src/lib/testing/lib/present"
@@ -162,6 +163,8 @@ const repository = (): string =>
     skills: { [RESEND]: skill({ commit: "063246e", computedHash: "r1" }) },
   })
 
+const UPDATED_LOCK = jsonFileText({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 })
+
 const latestOf = (): Promise<string> => Promise.resolve("6.40.0")
 
 const releaseOf: Dependencies["latestRelease"] = () => ({ commit: "b".repeat(40), version: "v7.0.1" })
@@ -170,10 +173,7 @@ describe(findUpdates, () => {
   it("lists the outdated packages, the skills the update changed and the GitHub Actions with a newer release", async () => {
     const root = repository()
     const updateSkills = (): number => {
-      writeFileSync(
-        join(root, SKILLS.LOCK_FILE),
-        JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
-      )
+      writeFileSync(join(root, SKILLS.LOCK_FILE), UPDATED_LOCK)
 
       return PROGRAMS.EXIT_CODE.SUCCESS
     }
@@ -229,10 +229,7 @@ describe(reportUpdates, () => {
       [
         process.execPath,
         () => {
-          writeFileSync(
-            join(root, SKILLS.LOCK_FILE),
-            JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
-          )
+          writeFileSync(join(root, SKILLS.LOCK_FILE), UPDATED_LOCK)
 
           return { status: PROGRAMS.EXIT_CODE.SUCCESS, stdout: "" }
         },

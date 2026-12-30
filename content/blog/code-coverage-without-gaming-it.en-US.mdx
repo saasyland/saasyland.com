@@ -6,7 +6,7 @@ metaDescription: "Hold code coverage at its maximum without gaming it: delete un
 excerpt: "A coverage gate that allows no untested line is easy to satisfy and easy to fake, and AI agents find every route around it. This guide shows how to make each untested line a decision instead: delete the branch that cannot run, test the one that can, close the escape hatches and check that the tests assert something, with the refusals, incidents and a mutation probe from saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-30
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Rows of grey squares cross a cyan line and come out white; in one row a crossed-out square stops before the line, and that row continues one square shorter, with no gap."
 tags:
@@ -154,7 +154,7 @@ Every coverage tool lets a comment take code out of the report. Vitest documents
 
 Our repository bans comments, except a single line that links to where the reason lives, and the comment check already reported any `oxlint-disable`, `eslint-disable` or `@ts-` directive even when it ends in a link. While writing this post we tried the obvious way around it, and it worked: `// v8 ignore next https://vitest.dev/guide/coverage` is three words and a link, so it passed both the lint rule and `bun run check:comments`, and Vitest obeyed it. In a probe file, the `if` after it dropped out of the report, while a `??` fallback without a hint, further down the same file, was still reported as an uncovered branch. No agent had used the route yet. The pull request that publishes this post closes it: the pattern that recognises directives now matches coverage hints anywhere in a comment.
 
-```ts title="src/lib/lint/code-style-plugin.ts"
+```ts title="src/lib/checks/check-comments.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -230,7 +230,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 
 ### Make the shape that hides them fail
 
-Deleting one branch at a time does not stop the next one. On 23 November, #327 added a lint rule, `code-style/no-undefined-branch`, that fails a ternary with an `undefined` or `null` branch and a `return undefined`, the shapes that most often carry a branch nobody needs. Measured on `main` that day, it reported 210 places in linted code. A series of pull requests went through them folder by folder, each rule removal reviewed as a design change, not a find-and-replace, until the rule held everywhere. Many of the 210 were not unreachable at all: they carried an absent value through several functions before anything decided what it meant, as the upgrade price did. The rule moved that decision to where the value is produced, which is also where a test can produce it. On 25 November, #389 removed the last folders from the rule’s backlog, and it now holds in the whole repository.
+Deleting one branch at a time does not stop the next one. On 23 November, #327 added a lint rule that fails a ternary with an `undefined` or `null` branch and a `return undefined`, the shapes that most often carry a branch nobody needs. Measured on `main` that day, it reported 210 places in linted code. A series of pull requests went through them folder by folder, each rule removal reviewed as a design change, not a find-and-replace, until the rule held everywhere. Many of the 210 were not unreachable at all: they carried an absent value through several functions before anything decided what it meant, as the upgrade price did. The rule moved that decision to where the value is produced, which is also where a test can produce it. On 25 November, #389 removed the last folders from the rule’s backlog, and it now holds in the whole repository.
 
 ### Coverage does not find dead code
 

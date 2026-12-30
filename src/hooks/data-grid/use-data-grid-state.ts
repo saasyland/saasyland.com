@@ -19,7 +19,6 @@ import type { Pagination } from "~/src/modules/_core/types/pagination"
 
 import { useDebouncedCallback } from "~/src/hooks/browser/use-debounced-callback"
 import { useHistoryMove } from "~/src/hooks/browser/use-history-move"
-import { useSearchDraft } from "~/src/hooks/browser/use-search-draft"
 
 export const useDataGridState = <TData extends Table["row"]>({
   columns,
@@ -34,7 +33,7 @@ export const useDataGridState = <TData extends Table["row"]>({
   const { tables } = useSearch({ strict: false })
   const view = useMemo(() => knownView({ columns, id, tables }), [columns, id, tables])
   const { columnFilters, globalFilter = "", pagination = { pageIndex: 0, pageSize }, sorting } = view
-  const { draft, setDraft } = useSearchDraft(globalFilter)
+  const [typed, setTyped] = useState<string>()
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
   const show = (change: Table["view"]): void => {
@@ -52,14 +51,14 @@ export const useDataGridState = <TData extends Table["row"]>({
 
   useHistoryMove(() => {
     searching.cancel()
-    setDraft(undefined)
+    setTyped(undefined)
     setRowSelection({})
   })
 
   return {
     clear: () => {
       searching.cancel()
-      setDraft("")
+      setTyped("")
       show({ columnFilters: [], globalFilter: "" })
     },
 
@@ -84,7 +83,7 @@ export const useDataGridState = <TData extends Table["row"]>({
     onRowSelectionChange: setRowSelection,
 
     onSearch: (text: string) => {
-      setDraft(text)
+      setTyped(text)
       searching.schedule(text)
     },
 
@@ -93,7 +92,7 @@ export const useDataGridState = <TData extends Table["row"]>({
     },
 
     pagination,
-    search: draft,
+    search: typed ?? globalFilter,
     show,
     state: { columnFilters, globalFilter, rowSelection, sorting },
     view,

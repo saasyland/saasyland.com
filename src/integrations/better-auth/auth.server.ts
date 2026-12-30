@@ -62,7 +62,7 @@ import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/sen
 import { sendVerifyEmail } from "~/src/modules/verification/use-cases/send-verify-email"
 
 import { logger } from "~/src/lib/errors/logger"
-import { attemptAsync } from "~/src/lib/errors/result"
+import { attemptAsync, toError } from "~/src/lib/errors/result"
 
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -72,9 +72,9 @@ const emailChanges = new WeakSet<object>()
 const readSignUpCallbackURL = async (request: Request | undefined): Promise<string> => {
   if (request?.body) {
     const isForm = request.headers.get("content-type")?.toLowerCase().includes(HTTP.CONTENT_TYPE.FORM) === true
-    const body: unknown = isForm ? Object.fromEntries(await request.formData()) : await request.json()
+    const { data } = authZodSchemas.signUpCallback.safeParse(isForm ? Object.fromEntries(await request.formData()) : await request.json())
 
-    return authZodSchemas.signUpCallback.safeParse(body).data?.callbackURL ?? pageCallbackURL()
+    return data?.callbackURL ?? pageCallbackURL()
   }
 
   return pageCallbackURL()
@@ -153,8 +153,12 @@ export const auth = betterAuth({
   },
   hooks: { before: enforceInputPolicy },
   logger: {
-    log: (level, message, error: unknown) => {
-      logger[level]({ details: { message: message.split(AUTH.FAILED_QUERY_VALUES, 1).join("") }, error, event: LOG_EVENT.AUTH.LIBRARY })
+    log: (level, message, error) => {
+      logger[level]({
+        details: { message: message.split(AUTH.FAILED_QUERY_VALUES, 1).join("") },
+        ...(Boolean(error) && { error: toError(error) }),
+        event: LOG_EVENT.AUTH.LIBRARY,
+      })
     },
   },
   onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN, throw: true },

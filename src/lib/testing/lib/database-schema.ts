@@ -16,7 +16,13 @@ export const foreignKeysOf = (table: SQLiteTable) =>
     }
   })
 
-export const relationsOf = ({ schema, table }: { readonly schema: Record<string, unknown>; readonly table: string }): string[] => {
+export const relationsOf = ({
+  schema,
+  table,
+}: {
+  readonly schema: Parameters<typeof extractTablesRelationalConfig>[0]
+  readonly table: string
+}): string[] => {
   const { tables } = extractTablesRelationalConfig(schema, createTableRelationsHelpers)
 
   return Object.keys(present(tables[table]).relations).toSorted(codeUnitOrder)

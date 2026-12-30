@@ -1,16 +1,16 @@
-import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
+import { readJson } from "~/src/lib/programs/read-json"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { deployChecks } from "~/scripts/run-deploy-checks"
 
 const DEPLOYED_ENVIRONMENTS = [ENVIRONMENT.NAME.PREVIEW, ENVIRONMENT.NAME.PRODUCTION]
 
-const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = readJson({ path: "package.json", schema: checksZodSchemas.packageManifest })
 
 describe(deployChecks, () => {
   it("runs every package script named <name>:verify:<environment> for that environment and nothing else", () => {

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process"
-import { mkdirSync, readFileSync, symlinkSync } from "node:fs"
+import { mkdirSync, symlinkSync } from "node:fs"
 import { dirname, join } from "node:path"
 import process from "node:process"
 import { describe, expect, it } from "vite-plus/test"
@@ -31,6 +31,7 @@ import {
 } from "~/src/lib/checks/check-docs-references"
 import { codeBlocksOf, trackedFiles } from "~/src/lib/checks/docs-checks"
 import { systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -69,7 +70,7 @@ const problemsOf = ({ file = PAGE, source }: { readonly file?: string; readonly 
 const namesOf = ({ file = PAGE, source }: { readonly file?: string; readonly source: string }): string[] =>
   referencesOf({ file, source }).map(({ kind, name }) => `${kind} ${name}`)
 
-const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = readJson({ path: "package.json", schema: checksZodSchemas.packageManifest })
 
 describe(referencesOf, () => {
   it("reads the paths, scripts and constants of inline code, with each one's line", () => {
@@ -301,17 +302,15 @@ describe("ignore probes", () => {
 
 describe(docsReferenceProblems, () => {
   it("reads the tracked prose of a repository against its tracked files, scripts, code and own packages", () => {
-    const root = createTrackedDirectory(
-      Object.fromEntries([
-        [".gitignore", "/node_modules/\n"],
-        ["README.md", "Run `bun run check` and read `src/lib/seo/seo.ts` and `PACKAGE_CONSTANT`.\n"],
-        [`node_modules/@${APP_GITHUB_OWNER}/stack/index.d.ts`, "export declare const PACKAGE_CONSTANT = 1\n"],
-        [`node_modules/@${APP_GITHUB_OWNER}/stack/package.json`, "{}"],
-        ["package.json", JSON.stringify({ scripts: { check: "bun run lint" } })],
-        [PAGE, "`src/lib/old.ts` `bun run lint` `CODE_CONSTANT` `GONE_CONSTANT`\n"],
-        ["src/lib/seo/seo.ts", "export const CODE_CONSTANT = 1\n"],
-      ]),
-    )
+    const root = createTrackedDirectory({
+      ".gitignore": "/node_modules/\n",
+      [PAGE]: "`src/lib/old.ts` `bun run lint` `CODE_CONSTANT` `GONE_CONSTANT`\n",
+      "README.md": "Run `bun run check` and read `src/lib/seo/seo.ts` and `PACKAGE_CONSTANT`.\n",
+      [`node_modules/@${APP_GITHUB_OWNER}/stack/index.d.ts`]: "export declare const PACKAGE_CONSTANT = 1\n",
+      [`node_modules/@${APP_GITHUB_OWNER}/stack/package.json`]: "{}",
+      "package.json": { scripts: { check: "bun run lint" } },
+      "src/lib/seo/seo.ts": "export const CODE_CONSTANT = 1\n",
+    })
 
     expect(trackedFiles(root)).toStrictEqual([".gitignore", "README.md", PAGE, "package.json", "src/lib/seo/seo.ts"])
     expect(docsReferenceProblems(root)).toStrictEqual([
@@ -325,7 +324,7 @@ describe(docsReferenceProblems, () => {
     const link = ".claude/skills/fix-bug"
     const root = createTrackedDirectory({
       ".agents/skills/fix-bug/SKILL.md": "Run `bun run check`.\n",
-      "package.json": JSON.stringify({ scripts: { check: "bun run lint" } }),
+      "package.json": { scripts: { check: "bun run lint" } },
     })
     mkdirSync(dirname(join(root, link)), { recursive: true })
     symlinkSync("../../.agents/skills/fix-bug", join(root, link))
@@ -338,9 +337,7 @@ describe(docsReferenceProblems, () => {
   it("prints the problems and fails, as the check of a repository", () => {
     const output = captureProgramOutput()
 
-    checkDocsReferences(
-      createTrackedDirectory({ [PAGE]: "`src/lib/old.ts`\n", "package.json": JSON.stringify({ scripts: {} }), "src/lib/seo/seo.ts": "" }),
-    )
+    checkDocsReferences(createTrackedDirectory({ [PAGE]: "`src/lib/old.ts`\n", "package.json": { scripts: {} }, "src/lib/seo/seo.ts": "" }))
 
     expect(output.stderr()).toBe(`${PAGE}:1 names the path src/lib/old.ts, which the repository does not have\n`)
     expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
@@ -352,7 +349,7 @@ describe(docsReferenceProblems, () => {
     checkDocsReferences(
       createTrackedDirectory({
         [PAGE]: "`src/lib/seo/seo.ts`\n",
-        "package.json": JSON.stringify({ scripts: {} }),
+        "package.json": { scripts: {} },
         "src/lib/seo/seo.ts": "",
       }),
     )

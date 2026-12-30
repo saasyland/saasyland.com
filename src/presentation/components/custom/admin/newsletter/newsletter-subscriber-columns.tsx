@@ -43,7 +43,6 @@ export const useNewsletterSubscriberColumns = (): Table<NewsletterSubscriber["li
           header: t("pages.admin.newsletter.subscribers.table.status"),
           meta: {
             export: ({ status }) => t(`pages.admin.newsletter.subscribers.status.${status}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: NEWSLETTER_SUBSCRIBER.STATUSES.map((value) => ({
@@ -83,7 +82,6 @@ export const useNewsletterSubscriberColumns = (): Table<NewsletterSubscriber["li
           header: t("pages.admin.newsletter.subscribers.table.source"),
           meta: {
             export: ({ source }) => t(`pages.admin.newsletter.subscribers.source.${source}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: NEWSLETTER_SUBSCRIBER.SOURCES.map((value) => ({

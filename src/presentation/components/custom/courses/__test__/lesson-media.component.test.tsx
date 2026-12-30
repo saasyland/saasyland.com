@@ -1,4 +1,4 @@
-import { type ReactNode, useSyncExternalStore } from "react"
+import { type ComponentProps, type ReactNode, useSyncExternalStore } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"
@@ -33,7 +33,7 @@ import messages from "~/messages/en-US/pages.courses.json"
 import { ROUTES } from "~/src/routes"
 
 const player = vi.hoisted(() => ({ play: vi.fn<() => Promise<void>>(), seek: vi.fn<(seconds: number) => Promise<void>>() }))
-const playerProps = vi.hoisted(() => new Map<"props", { readonly poster: unknown; readonly title: unknown }>())
+const playerProps = vi.hoisted(() => new Map<"props", Pick<ComponentProps<typeof VideoPlayer>, "poster" | "title">>())
 const container = vi.hoisted(() => new Map<"element", HTMLElement>())
 const cues = vi.hoisted(() => new Map<"active" | "all", MediaTextCue[]>())
 const cueListeners = vi.hoisted(() => new Set<() => void>())

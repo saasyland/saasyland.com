@@ -11,19 +11,14 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT, GOOGLE_ACCOUNT, SETTINGS_DATE } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
-import {
-  CREDENTIAL_ACCOUNT,
-  GITHUB_ACCOUNT,
-  GOOGLE_ACCOUNT,
-  SETTINGS_DATE,
-  renderSettings,
-} from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { ConnectedAccountsCard } from "~/src/presentation/components/custom/settings/connected-accounts-card"
 
 import authErrorsMessages from "~/messages/en-US/auth.errors.json"

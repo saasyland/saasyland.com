@@ -39,7 +39,6 @@ const SignUpPage = (): JSX.Element => {
 export const Route = createFileRoute("/auth/sign-up")({
   beforeLoad: redirectIfSignedIn,
   component: SignUpPage,
-
   head: pageHead,
   pendingComponent: SignUpPending,
   staticData: { namespace: NAMESPACES.PAGES.AUTH.SIGN_UP },

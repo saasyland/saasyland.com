@@ -4,17 +4,15 @@ import type { Result } from "~/src/modules/_core/types/result"
 
 const FAILED = "failed"
 
-const failureOf = (thrown: unknown): Extract<Result<never>, { readonly ok: false }> => ({
-  error: thrown instanceof Error ? thrown : new Error(String(thrown), { cause: thrown }),
-  ok: false,
-  reason: FAILED,
-})
+export const toError = (thrown: unknown): Error => (thrown instanceof Error ? thrown : new Error(String(thrown), { cause: thrown }))
+
+const failureOf = (error: Error): Extract<Result<never>, { readonly ok: false }> => ({ error, ok: false, reason: FAILED })
 
 export const attempt = <TValue>(run: () => TValue): Result<TValue> => {
   try {
     return { ok: true, value: run() }
   } catch (error) {
-    return failureOf(error)
+    return failureOf(toError(error))
   }
 }
 
@@ -26,7 +24,7 @@ export const attemptAsync = async <TValue>(run: () => Promise<TValue>): Promise<
       throw error
     }
 
-    return failureOf(error)
+    return failureOf(toError(error))
   }
 }
 

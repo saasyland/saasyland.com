@@ -84,6 +84,17 @@ describe("authentication pages", () => {
     expect(screen.getByRole("link", { name: link })).toHaveAttribute("href", `${to}${search}`)
   })
 
+  it.each([
+    { address: "person@example.com", filled: "person@example.com", page: ROUTES.AUTH.SIGN_IN },
+    { address: "person@example.com", filled: "person@example.com", page: ROUTES.AUTH.FORGOT_PASSWORD },
+    { address: "person@", filled: "", page: ROUTES.AUTH.SIGN_IN },
+    { address: "person@", filled: "", page: ROUTES.AUTH.FORGOT_PASSWORD },
+  ])('opens $page from a link that carries $address with "$filled" in the email field', async ({ address, filled, page }) => {
+    await renderPage({ path: `${page}?${new URLSearchParams({ email: address })}` })
+
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue(filled)
+  })
+
   it.each([ROUTES.AUTH.SIGN_IN, ROUTES.AUTH.CALLBACK, ROUTES.AUTH.TWO_FACTOR_SETUP])(
     "sends a signed-in customer from %s to their workspace",
     async (path) => {

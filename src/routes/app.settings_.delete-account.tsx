@@ -11,7 +11,7 @@ import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/app-delete-account-pending"
 import { AccountDeletionConfirmation } from "~/src/presentation/components/custom/settings/account-deletion-confirmation"
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-notices"
 
 const DeleteAccountPage = (): JSX.Element => {
   const t = useTranslations("pages.app.delete-account")

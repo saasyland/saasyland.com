@@ -8,8 +8,8 @@ import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { HTTP } from "~/src/modules/_core/constants/http"
-import type { VendorCall } from "~/src/modules/_core/types/vendor-call"
 import type { VendorDouble } from "~/src/modules/_core/types/vendor-double"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { totalOf } from "~/src/lib/collections/total"
@@ -42,7 +42,7 @@ const boundStatement = ({ query, values }: { readonly query: string; readonly va
   bind: (...parameters: SQLInputValue[]) => bindWithinD1Limit({ parameters, query }),
 
   execute() {
-    return { meta: {}, results: database.prepare(query).all(...values), success: true }
+    return { meta: { duration: 0 }, results: database.prepare(query).all(...values), success: true }
   },
 
   first(column?: string) {
@@ -66,14 +66,16 @@ const boundStatement = ({ query, values }: { readonly query: string; readonly va
     return Promise.try(() => {
       const result = database.prepare(query).run(...values)
 
-      return { meta: { changes: result.changes, last_row_id: result.lastInsertRowid }, results: [], success: true }
+      return { meta: { changes: result.changes, duration: 0, last_row_id: result.lastInsertRowid }, results: [], success: true }
     })
   },
 })
 
 const cache = new Map<string, string>()
 const analyticsDataPoints: AnalyticsEngineDataPoint[] = []
-const pendingTasks = new Set<Promise<unknown>>()
+const pendingTasks = new Set<BackgroundTask>()
+
+type BackgroundTask = Promise<object | null | void>
 
 interface StoredObject {
   readonly body: Uint8Array<ArrayBuffer>
@@ -288,20 +290,18 @@ export const env = {
       return Promise.resolve()
     },
 
-    get: ((key: string, options?: KVNamespaceGetOptions<"json">) => {
+    get: (...[key, options]: [key: string, options?: KVNamespaceGetOptions<"json">]) => {
       if (!cache.has(key)) {
         return Promise.resolve(null)
       }
 
       const value = cache.get(key) ?? ""
       if (options) {
-        const parsed: unknown = JSON.parse(value)
-
-        return Promise.resolve(parsed)
+        return Promise.resolve(testingZodSchemas.jsonText.parse(value))
       }
 
       return Promise.resolve(value)
-    }) satisfies VendorCall<KVNamespace, "get", [key: string, options: KVNamespaceGetOptions<"json">]>,
+    },
 
     put: ((key, value) => {
       if (typeof value === "string") {
@@ -332,18 +332,25 @@ export const env = {
       return Promise.reject(committed.error)
     },
 
+    exec: (query: string) =>
+      Promise.try(() => {
+        database.exec(query)
+
+        return { count: 1, duration: 0 }
+      }),
+
     prepare: (query: string) => boundStatement({ query, values: [] }),
   },
   ...Object.fromEntries([...buckets].map(([binding, objects]) => [binding, createBucket(objects)] as const)),
 }
 
-const followTask = async (promise: Promise<unknown>): Promise<void> => {
+const followTask = async (promise: BackgroundTask): Promise<void> => {
   pendingTasks.add(promise)
   await Promise.allSettled([promise])
   pendingTasks.delete(promise)
 }
 
-export const waitUntil = (promise: Promise<unknown>): void => {
+export const waitUntil = (promise: BackgroundTask): void => {
   void followTask(promise)
 }
 

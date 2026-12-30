@@ -1,3 +1,4 @@
+import type { ValidationErrorMap } from "@tanstack/react-form"
 import type * as zod from "zod"
 
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
@@ -8,7 +9,7 @@ import type { localizedTextZodSchemas } from "~/src/modules/_core/zod/localized-
 export interface LocalizedText {
   editableListItem: zod.input<typeof localizedTextZodSchemas.editableListItem>
   formErrors: {
-    readonly errorMap: { readonly onChange?: unknown }
+    readonly errorMap: Pick<ValidationErrorMap, "onChange">
     readonly fieldMeta: Readonly<Partial<Record<string, { readonly isBlurred: boolean }>>>
   }
   formValue: Partial<Record<I18n["locale"], string | readonly LocalizedText["editableListItem"][]>>

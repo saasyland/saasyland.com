@@ -22,7 +22,7 @@ export const PostArchiveEmpty = (): JSX.Element => {
       <Button
         className={cn(ctaVariants({ variant: "secondary" }), "cursor-pointer")}
         onPress={() => {
-          show(omit({ keys: ["q", "tag"], object: filters }))
+          void show(omit({ keys: ["q", "tag"], object: filters }))
         }}
       >
         {t("showAll")}

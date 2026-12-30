@@ -1,6 +1,6 @@
 import { KEYBOARD_PLATFORM } from "~/src/modules/_core/constants/keyboard-platform"
 
-import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { scriptCall } from "~/src/lib/encoding/script-json"
 
 interface KeyboardPlatformMarkOptions {
   readonly applePattern: string
@@ -20,4 +20,4 @@ export const markKeyboardPlatform = ({ applePattern, attribute, platforms }: Key
   document.documentElement.setAttribute(attribute, new RegExp(applePattern, "u").test(platform) ? platforms.APPLE : platforms.OTHER)
 }
 
-export const keyboardPlatformScript = (): string => `(${markKeyboardPlatform.toString()})(${toScriptJson(KEYBOARD_PLATFORM_MARK)})`
+export const keyboardPlatformScript = (): string => scriptCall({ options: KEYBOARD_PLATFORM_MARK, run: markKeyboardPlatform })

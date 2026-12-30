@@ -36,7 +36,7 @@ const resetResend = (): void => {
   idempotentRequests.clear()
 }
 
-type Refusal = Exclude<ErrorResponse, { used_by: unknown }>
+type Refusal = Exclude<ErrorResponse, { name: "resource_in_use" }>
 
 const refuseDelivery = ({
   message,
@@ -58,13 +58,7 @@ interface Delivery {
       }
 }
 
-const deliver = async ({
-  parse,
-  request,
-}: {
-  readonly parse: (body: unknown) => zod.ZodSafeParseResult<Delivery>
-  readonly request: Request
-}) => {
+const deliver = async ({ request, schema }: { readonly request: Request; readonly schema: zod.ZodType<Delivery> }) => {
   const idempotencyKey = request.headers.get("Idempotency-Key")
   if (!resendDoubleZodSchemas.idempotencyKey.safeParse(idempotencyKey).success) {
     return refuseDelivery({
@@ -76,7 +70,7 @@ const deliver = async ({
 
   const body = await request.text()
 
-  const delivery = parse(JSON.parse(body))
+  const delivery = schema.safeParse(JSON.parse(body))
   if (!delivery.success) {
     return refuseDelivery({
       message: zod.prettifyError(delivery.error),
@@ -159,7 +153,7 @@ export const resendApi = {
     const route =
       path === BATCH_PATH && request.headers.get("x-batch-validation") === PERMISSIVE ? permissiveBatchDelivery : ROUTES.get(path)
     if (request.method === HTTP.METHOD.POST && route) {
-      return deliver({ parse: (body) => route.safeParse(body), request })
+      return deliver({ request, schema: route })
     }
 
     return refuseDelivery({

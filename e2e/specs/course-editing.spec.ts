@@ -11,6 +11,8 @@ import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
+import { readJson } from "~/src/lib/programs/read-json"
+
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_COURSE, TEST_WORKBOOK } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
@@ -524,7 +526,7 @@ test.describe("the file of a course", () => {
       expect(download.suggestedFilename()).toMatch(new RegExp(`^${course.slug}-\\d{4}-\\d{2}-\\d{2}\\.json$`, "u"))
       const file = test.info().outputPath(download.suggestedFilename())
       await download.saveAs(file)
-      const one = courseZodSchemas.courseDocument.parse(JSON.parse(await readFile(file, "utf8")))
+      const one = readJson({ path: file, schema: courseZodSchemas.courseDocument })
       expect(one.courses.map(({ slug }) => slug)).toStrictEqual([course.slug])
 
       return file

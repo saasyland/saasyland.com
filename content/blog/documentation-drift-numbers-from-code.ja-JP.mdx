@@ -124,7 +124,7 @@ saasyland.com のランディングページは、かつて、そこにあるす
 生成スクリプト自体は 100 行ほどです。ファクトと、ドキュメントだけが表示する表のグループごとに、保持する値そのものを型に持つモジュールを書き出します。そのため、生成スクリプトがもう書き出さないファクトを読むページは型チェックで失敗し、モジュールがなければ既定値を表示するのではなくビルドが失敗します。
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
-export const literalType = (value: unknown): string => {
+export const literalType = (value: zod.infer<typeof buildZodSchemas.exportedValue>): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }

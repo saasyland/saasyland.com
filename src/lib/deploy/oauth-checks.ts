@@ -15,8 +15,8 @@ const AUTHORIZE_PARAM = {
 
 const findSignInProblems =
   ({ id, name }: OAuthProvider) =>
-  ({ answer, origin }: { readonly answer: unknown; readonly origin: string }): readonly string[] => {
-    const signIn = liveSiteZodSchemas.signInResponse.safeParse(answer)
+  async ({ origin, response }: { readonly origin: string; readonly response: Response }): Promise<readonly string[]> => {
+    const signIn = liveSiteZodSchemas.signInResponse.safeParse(await response.json())
     if (signIn.success) {
       const { authorizeOrigin, clientIdFormat } = AUTH.OAUTH.CLIENTS[id]
       const authorize = new URL(signIn.data.url)

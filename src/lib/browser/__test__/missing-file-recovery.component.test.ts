@@ -5,6 +5,7 @@ import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { leavePage, startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leaving"
 import { missingFileRecoveryScript, recoverMissingFiles } from "~/src/lib/browser/missing-file-recovery"
+import { scriptCall } from "~/src/lib/encoding/script-json"
 import { present } from "~/src/lib/testing/lib/present"
 
 const absolute = (path: string): string => new URL(path, document.baseURI).href
@@ -371,7 +372,7 @@ describe(missingFileRecoveryScript, () => {
     const script = missingFileRecoveryScript()
     const { scripts, stylesheets } = STATIC_FILES.MISSING_FILE_RECOVERY
 
-    expect(script).toBe(`(${recoverMissingFiles.toString()})(${JSON.stringify(STATIC_FILES.MISSING_FILE_RECOVERY)})`)
+    expect(script).toBe(scriptCall({ options: STATIC_FILES.MISSING_FILE_RECOVERY, run: recoverMissingFiles }))
     expect(scripts).toContain(`^="${STATIC_FILES.PATH_PREFIX.BUILD}"]`)
     expect(stylesheets).toContain(`^="${STATIC_FILES.PATH_PREFIX.BUILD}"]`)
     expect(script).not.toMatch(/<\/script|__vite|import\(/u)

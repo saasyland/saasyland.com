@@ -11,6 +11,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import type { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
 import type { importCoursesMutation } from "~/src/modules/course/use-cases/import-courses"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -33,7 +34,7 @@ vi.mock(import("~/src/modules/course/use-cases/import-courses"), () => ({
 }))
 
 const DOCUMENT: Course["courseDocument"] = { courses: [], format: COURSE.DOCUMENT.FORMAT, version: COURSE.DOCUMENT.VERSION }
-const FILE_TEXT = JSON.stringify(DOCUMENT)
+const FILE_TEXT = jsonFileText(DOCUMENT)
 const EXPORTED = /^courses-\d{4}-\d{2}-\d{2}\.json$/u
 const { transfer } = labels
 
@@ -139,7 +140,7 @@ describe("exporting courses", () => {
 
     expect(exportCourses.mock.calls[0]?.[0]).toStrictEqual({})
     expect(name).toMatch(EXPORTED)
-    await expect(blobs[0]?.text()).resolves.toBe(`${JSON.stringify(DOCUMENT, undefined, 2)}\n`)
+    await expect(blobs[0]?.text()).resolves.toBe(FILE_TEXT)
     expect(toast.success).toHaveBeenCalledWith(formattedText({ message: transfer.exported, values: { fileName: present(name) } }))
 
     await waitFor(() => {

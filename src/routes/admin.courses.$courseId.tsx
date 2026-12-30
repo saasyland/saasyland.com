@@ -55,7 +55,7 @@ const CourseEditorPage = (): JSX.Element => {
           </>
         }
         description={t("description")}
-        title={localize({ text: course.title, locale: getCurrentLocale() })}
+        title={localize({ locale: getCurrentLocale(), text: course.title })}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_1fr]">
         <div className="flex flex-col gap-6">
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
     return {
       metadata: {
-        title: localize({ text: data.course.title, locale }),
+        title: localize({ locale, text: data.course.title }),
       },
     }
   },

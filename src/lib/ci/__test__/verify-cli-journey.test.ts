@@ -45,18 +45,18 @@ const useNpx = (init: string) => {
   const seen = join(createContentDirectory({ [SEEN_FILE]: "" }), SEEN_FILE)
   const env = createFakeExecutable({
     name: PROGRAMS.SYSTEM.ENV,
-    source: `require("node:fs").appendFileSync(${JSON.stringify(seen)}, JSON.stringify({ cwd: process.cwd(), home: process.env.HOME, key: process.env.${CLI_VARIABLE.LICENSE_KEY}, xdg: process.env.XDG_CONFIG_HOME }) + "\\n")
-if (args.includes(${JSON.stringify(CLI.COMMAND.INIT)})) {
+    source: `require("node:fs").appendFileSync(values.seen, JSON.stringify({ cwd: process.cwd(), home: process.env.HOME, key: process.env.${CLI_VARIABLE.LICENSE_KEY}, xdg: process.env.XDG_CONFIG_HOME }) + "\\n")
+if (args.includes(values.init)) {
   ${init}
 }
-process.stdout.write(${JSON.stringify(DEACTIVATED_OUTPUT)})`,
+process.stdout.write(values.deactivated)`,
+    values: { deactivated: DEACTIVATED_OUTPUT, init: CLI.COMMAND.INIT, planned: PLANNED_OUTPUT, seen },
   })
   vi.mocked(systemExecutable).mockReturnValue(env.path)
 
   return {
     ...env,
-
-    seen: () => testingZodSchemas.journeyRuns.parse(readJsonLines(seen)),
+    seen: () => readJsonLines({ path: seen, schema: testingZodSchemas.journeyRuns }),
   }
 }
 
@@ -69,7 +69,7 @@ describe(verifyPublishedCli, () => {
     withScriptArguments([ENVIRONMENT.NAME.PRODUCTION])
     vi.stubEnv(CLI_VARIABLE.LICENSE_KEY, LICENSE_KEY)
     const output = captureProgramOutput()
-    const npx = useNpx(`process.stdout.write(${JSON.stringify(PLANNED_OUTPUT)})\nprocess.exit(0)`)
+    const npx = useNpx("process.stdout.write(values.planned)\nprocess.exit(0)")
 
     verifyPublishedCli()
 

@@ -15,7 +15,7 @@ const idempotencyKey = zod.string().nonempty().max(IDEMPOTENCY_KEY_MAX_LENGTH).n
 
 const resendAddress = zod.email()
 
-const batchItems = zod.array(zod.unknown()).min(1).max(RESEND.BATCH_LIMIT)
+const batchItems = zod.array(zod.json()).min(1).max(RESEND.BATCH_LIMIT)
 
 const sender = zod.string().refine((value) => {
   const groups = SENDER.exec(value)?.groups

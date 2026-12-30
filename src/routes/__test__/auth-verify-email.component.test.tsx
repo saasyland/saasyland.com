@@ -41,7 +41,7 @@ describe("the link that confirms an address", () => {
   })
 
   it("carries the address its token names and the return path, so an expired link can offer a new one", async () => {
-    const payload = btoa(JSON.stringify({ email: EMAIL })).replaceAll("=", "")
+    const payload = btoa(`{"email":"${EMAIL}"}`).replaceAll("=", "")
     const confirmation = await confirmationOf(`token=header.${payload}.signature&redirect=%2Fapp`)
 
     expect(confirmation.searchParams.get("callbackURL")).toBe(`${PAGE}?email=person%40example.com&verified=true&redirect=%2Fapp`)
@@ -70,6 +70,7 @@ describe("the page that asks to confirm an address", () => {
       search: "email=4&error=false&token=%7B%7D&verified=false",
       values: { email: undefined, error: undefined, token: undefined, verified: false },
     },
+    { search: "email=person%40&verified=true", values: { email: undefined, verified: true } },
     { search: "email=person%40example.com&error=expired&verified=true", values: { email: EMAIL, error: "expired", verified: true } },
   ])("takes from its address only values it can use: $search", async ({ search, values }) => {
     const router = await openPage({ path: `${PAGE}?${search}` })

@@ -58,7 +58,6 @@ Un conjunto de columnas es un hook en `custom/<feature>/<entity>-columns.tsx`, c
           header: t("pages.admin.orders.table.headers.status"),
           meta: {
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
@@ -101,7 +100,7 @@ Con `query`, la cuadrícula pagina, ordena, busca y filtra en el servidor. Llama
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
   request: {
-    readonly filters: Readonly<Record<string, unknown>>
+    readonly filters: Readonly<Record<string, ColumnFilter["value"]>>
     readonly pageIndex: number
     readonly pageSize: number
     readonly search?: string

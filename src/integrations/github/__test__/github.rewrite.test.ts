@@ -9,6 +9,7 @@ import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
 import type { VendorDouble } from "~/src/modules/_core/types/vendor-double"
 
+import { cacheValue } from "~/src/lib/testing/lib/cached-value"
 import { runElementHandler } from "~/src/lib/testing/lib/run-element-handler"
 
 const CACHE_KEY = "github:saasyland/saasyland.com:stars"
@@ -81,7 +82,7 @@ describe(rewriteStarCount, () => {
   ] as const)(
     "writes the cached count into every star slot, formatted for $locale, and stamps it on the body",
     async ({ locale, shown }) => {
-      await env.CACHE.put(CACHE_KEY, JSON.stringify({ count: STARS }))
+      await cacheValue({ key: CACHE_KEY, value: { count: STARS } })
 
       const { content, stamp } = await rewritten(locale)
 

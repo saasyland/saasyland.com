@@ -27,7 +27,6 @@ Add the key to the same file in every locale with the same structure. `bun run c
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },

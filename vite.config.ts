@@ -1,18 +1,14 @@
 import { resolve } from "node:path"
 import { type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
-import { WORKERS } from "./src/integrations/cloudflare-workers/workers.constants.ts"
 import { shouldPrerender } from "./src/integrations/cloudflare-workers/workers.prerender.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
 import { SONARQUBE } from "./src/integrations/sonarqube/sonarqube.constants.ts"
 import { tailwindcssVitePlugins } from "./src/integrations/tailwindcss/tailwindcss.vite.ts"
 import { i18nVitePlugins } from "./src/integrations/use-intl/i18n.vite.ts"
-import { ZOD } from "./src/integrations/zod/zod.constants.ts"
 import { isWorkspaceRoute } from "./src/lib/account/workspace-routes.ts"
 import { entryChunkOf } from "./src/lib/build/entry-chunk.vite.ts"
-import { EFFECT_IMPORTS } from "./src/lib/lint/effect-systems.ts"
 import { ENVIRONMENT } from "./src/modules/_core/constants/environment.ts"
-import { FORMAT_OPTIONS } from "./src/modules/_core/constants/format-options.ts"
 import { LOCAL_SERVER } from "./src/modules/_core/constants/local-server.ts"
 import { STATIC_FILES } from "./src/modules/_core/constants/static-files.ts"
 
@@ -142,67 +138,26 @@ const ignorePatterns = [
 ]
 
 const fmt = {
-  ...FORMAT_OPTIONS,
+  endOfLine: "lf",
   ignorePatterns,
+  printWidth: 140,
   semi: false,
   sortImports: {
     customGroups: [
-      {
-        elementNamePattern: ["@tanstack/react-start/server-only"],
-        groupName: "server-only",
-      },
-      {
-        elementNamePattern: ["cloudflare:workers"],
-        groupName: "cloudflare",
-      },
-      {
-        elementNamePattern: ["~/src/presentation/components/shadcn/**"],
-        groupName: "components-shadcn",
-      },
-      {
-        elementNamePattern: ["~/src/presentation/components/custom/**"],
-        groupName: "components-custom",
-      },
-      {
-        elementNamePattern: ["~/src/presentation/components/**"],
-        groupName: "components-other",
-      },
-      {
-        elementNamePattern: ["~/src/presentation/branding/**"],
-        groupName: "branding",
-      },
-      {
-        elementNamePattern: ["~/src/hooks/**"],
-        groupName: "hooks",
-      },
-      {
-        elementNamePattern: ["~/src/integrations/**"],
-        groupName: "integrations",
-      },
-      {
-        elementNamePattern: ["~/src/lib/**"],
-        groupName: "lib",
-      },
-      {
-        elementNamePattern: ["~/src/modules/**"],
-        groupName: "modules",
-      },
-      {
-        elementNamePattern: ["~/src/providers/**"],
-        groupName: "providers",
-      },
-      {
-        elementNamePattern: ["react", "react/**", "react-dom", "react-dom/**"],
-        groupName: "react",
-      },
-      {
-        elementNamePattern: ["~/src/routes/**"],
-        groupName: "routes",
-      },
-      {
-        elementNamePattern: ["~/src/presentation/styles/**"],
-        groupName: "styles",
-      },
+      { elementNamePattern: ["@tanstack/react-start/server-only"], groupName: "server-only" },
+      { elementNamePattern: ["cloudflare:workers"], groupName: "cloudflare" },
+      { elementNamePattern: ["~/src/presentation/components/shadcn/**"], groupName: "components-shadcn" },
+      { elementNamePattern: ["~/src/presentation/components/custom/**"], groupName: "components-custom" },
+      { elementNamePattern: ["~/src/presentation/components/**"], groupName: "components-other" },
+      { elementNamePattern: ["~/src/presentation/branding/**"], groupName: "branding" },
+      { elementNamePattern: ["~/src/hooks/**"], groupName: "hooks" },
+      { elementNamePattern: ["~/src/integrations/**"], groupName: "integrations" },
+      { elementNamePattern: ["~/src/lib/**"], groupName: "lib" },
+      { elementNamePattern: ["~/src/modules/**"], groupName: "modules" },
+      { elementNamePattern: ["~/src/providers/**"], groupName: "providers" },
+      { elementNamePattern: ["react", "react/**", "react-dom", "react-dom/**"], groupName: "react" },
+      { elementNamePattern: ["~/src/routes/**"], groupName: "routes" },
+      { elementNamePattern: ["~/src/presentation/styles/**"], groupName: "styles" },
     ],
     groups: [
       "server-only",
@@ -234,10 +189,135 @@ const fmt = {
   tabWidth: 2,
 } satisfies UserConfig["fmt"]
 
-const FORWARD_REF_IMPORT = {
-  importNames: ["forwardRef"],
-  message: "React 19 passes ref to a component as a prop, so take ref from the props instead of wrapping the component in forwardRef.",
-  name: "react",
+const FORMAT_MESSAGE =
+  "Format it with useFormat() and a named format of I18N.FORMATS, so every page writes a value the same way in each language."
+
+const RESTRICTED_IMPORTS = {
+  EFFECT: {
+    importNames: ["useEffect", "useInsertionEffect", "useLayoutEffect"],
+    message: "Keep an effect in a src/hooks/use-*.ts hook named after the external system it keeps in sync, and call that hook here.",
+    name: "react",
+  },
+  FORMATTER: { importNames: ["createFormatter"], message: FORMAT_MESSAGE, name: "use-intl" },
+  FORMATTER_HOOK: { importNames: ["useFormatter"], message: FORMAT_MESSAGE, name: "use-intl/react" },
+  FORWARD_REF: {
+    importNames: ["forwardRef"],
+    message: "React 19 passes ref to a component as a prop, so take ref from the props instead of wrapping the component in forwardRef.",
+    name: "react",
+  },
+}
+
+const anyOf = (...selectors: readonly string[]) => `:matches(${selectors.join(", ")})`
+
+const inText = (pattern: string) => anyOf(`Literal[value=/${pattern}/]`, `TemplateElement[value.raw=/${pattern}/]`)
+
+const inClasses = (utility: string) => inText(String.raw`(?:^|[\s:])!?${utility}`)
+
+const BARE_ROUNDED = inClasses(String.raw`rounded!?(?=\s|$)`)
+const FORMAT_CALL = "CallExpression:matches([callee.object.name=/^format/], [callee.object.callee.name='formatterFor'])"
+const FUNCTION = anyOf("ArrowFunctionExpression", "FunctionExpression")
+const HAND_WRITTEN_FORMAT = anyOf("Literal", "ObjectExpression:not(:has(> SpreadElement))")
+const LEAVING = "BlockStatement:has(> :matches(ReturnStatement, ThrowStatement):last-child)"
+const GUARD = `IfStatement[alternate=null]:has(> ${LEAVING})`
+const NEGATED = anyOf("UnaryExpression[operator='!']", "BinaryExpression[operator='!=='][right.value!=0]")
+const REVERSIBLE = anyOf(NEGATED, "BinaryExpression[operator='==='][right.value=0]", "LogicalExpression[operator!='??']")
+const NEGATIVE_TEST = anyOf(NEGATED, `LogicalExpression[operator!='??']:has(${NEGATED}):not(:has(LogicalExpression > :not(${REVERSIBLE})))`)
+
+const RESTRICTED_SYNTAX = {
+  CATCH: {
+    message: "Call it through attempt or attemptAsync of src/lib/errors/result.ts, which return the failure.",
+    selector: "CallExpression[callee.property.name='catch']",
+  },
+  FORMAT: {
+    message: FORMAT_MESSAGE,
+    selector: anyOf(
+      `${FORMAT_CALL}[callee.property.name=/^(dateTime|list|number)$/] > ${HAND_WRITTEN_FORMAT}:nth-child(2)`,
+      `${FORMAT_CALL}[callee.property.name=/^(currency|date)$/] > ObjectExpression > Property[key.name='format'] > ${HAND_WRITTEN_FORMAT}`,
+    ),
+  },
+  INERT: {
+    message: "Use aria-hidden and take the part out of the tab order: inert makes the browser restyle the whole page.",
+    selector: anyOf(
+      "JSXAttribute[name.name='inert']",
+      "AssignmentExpression > MemberExpression[property.name='inert']",
+      "CallExpression[callee.property.name=/^(set|toggle)Attribute$/] > Literal[value='inert']",
+    ),
+  },
+  MESSAGE_KEY: {
+    message: 'Write each key out, x ? t("a") : t("b"), so a search and the editor find the text.',
+    selector:
+      ":matches(CallExpression[callee.name=/^t([A-Z]|$)/], CallExpression[callee.object.name=/^t([A-Z]|$)/]) > :matches(ConditionalExpression, TemplateLiteral:has(> ConditionalExpression)):first-child",
+  },
+  NAMED_ARGUMENTS: {
+    message: "Take one object from two parameters up, so a call names each value and cannot swap two of them.",
+    selector: `${anyOf(
+      "FunctionDeclaration",
+      `VariableDeclarator[id.typeAnnotation=null] > ${FUNCTION}`,
+      `VariableDeclarator[id.typeAnnotation=null] > ObjectExpression > Property > ${FUNCTION}`,
+      `VariableDeclarator[id.typeAnnotation=null] > TSAsExpression > ObjectExpression > Property > ${FUNCTION}`,
+      `:matches(ClassDeclaration, ClassExpression)[superClass=null]:not([implements.length>0]) > ClassBody > MethodDefinition[kind='method'] > ${FUNCTION}`,
+    )}[params.length>1]:not([returnType.typeAnnotation.type='TSTypePredicate'])`,
+  },
+  OFF_SCALE: {
+    message: "Use a step of the type scale or the radius scale in src/presentation/styles/globals.css.",
+    selector: anyOf(
+      inClasses(String.raw`rounded(?=-)(?!(?:-(?:[se]{2}|[tb][lr]|[setrbl]))?-(?:full|lg|md|none|sm|\[inherit\])!?(?:\s|$))`),
+      inClasses(String.raw`text-(?:2?xs!?(?=\s|$)|\[(?:length:|[.\d]|calc|clamp|max|min)|\(length:)`),
+      inClasses(String.raw`\[(?:border(?:-[a-z]+)*-radius:|font-size:|--[\w-]*radius:(?!var\(--radius(?:-(?:sm|md|lg))?\)\]))`),
+      `:matches(JSXAttribute[name.name='className'], CallExpression[callee.name=/^(cn|cva)$/], VariableDeclarator[id.name=/CLASS/]) ${BARE_ROUNDED}`,
+    ),
+  },
+  POSITIVE_FIRST: {
+    message: "Ask for what the function needs, do its work in that block, and put the fallback after it.",
+    selector: `${anyOf(
+      `:matches(:function > BlockStatement, ${LEAVING}) > ${GUARD}:matches(:nth-last-child(2), :not(:last-child):not(!IfStatement:has(> ${NEGATIVE_TEST}) ~ ${GUARD}))`,
+      ":function > BlockStatement > IfStatement[alternate=null]:last-child:not(:has(> BlockStatement:has(> ReturnStatement)))",
+    )} > ${NEGATIVE_TEST}`,
+  },
+  STARTING_STYLE: {
+    message:
+      "Give the same element the value the movement ends on, such as translate-y-0: WebKit does not start the transition without it.",
+    selector: inText(String.raw`starting:-?(translate|scale|rotate)-(?<!(?:^|\s)-?\1-.*)(?!.*\s-?\1-)`),
+  },
+  SWITCH: {
+    message: "Look the value up in an object typed as a Record of every case, or return early.",
+    selector: "SwitchStatement",
+  },
+  TRANSITION_TRANSFORM: {
+    message: "Name the property the utility sets, translate, scale or rotate: a transition of transform does not animate it.",
+    selector: inText(String.raw`^(?!.*(?:^|\s)transform-).*transition-\[[^\]]*transform`),
+  },
+  TRY: {
+    message: "Call it through attempt or attemptAsync of src/lib/errors/result.ts, which return the failure.",
+    selector: "TryStatement",
+  },
+  UNDEFINED: {
+    message: "Ask for what is there, and let a value that is absent stay absent.",
+    selector:
+      ":matches(BinaryExpression, ConditionalExpression, LogicalExpression, ReturnStatement) > :matches(Identifier[name='undefined'], Literal[value='undefined']), BinaryExpression[operator=/^[!=]==?$/] > Literal[value='']",
+  },
+  UNREAD_RESULT: {
+    message: "Read the Result: its failure is lost here. Write void before the call when nothing depends on it.",
+    selector: ":matches(ExpressionStatement, ExpressionStatement > AwaitExpression) > CallExpression[callee.name=/^attempt/]",
+  },
+  ZOD_SCHEMA: {
+    message:
+      "Keep the schema in the module's .zod.ts file and import it from there. Only a route's validateSearch is written in place, with import * as zod.",
+    selector: anyOf(
+      `${anyOf(
+        "CallExpression:matches([callee.object.name='zod'], [callee.object.object.name='zod'])",
+        "CallExpression[callee.property.name=/^(extend|omit|pick|safeExtend)$/]:matches([callee.object.name=/Schemas?$/], [callee.object.object.name=/Schemas?$/])",
+      )}:not([callee.property.name=/Error$|^config$/]):not(Property[key.name='validateSearch'] CallExpression)`,
+      "ImportDeclaration[source.value='zod'] > :matches(ImportSpecifier, ImportDefaultSpecifier, ImportNamespaceSpecifier:not([local.name='zod']))",
+    ),
+  },
+}
+
+const restrictedSyntax = (...allowed: (keyof typeof RESTRICTED_SYNTAX)[]) => {
+  const exceptions = new Set<string>(allowed)
+  const restrictions = Object.entries(RESTRICTED_SYNTAX).filter(([name]) => !exceptions.has(name))
+
+  return ["error", ...restrictions.map(([, restriction]) => restriction)] satisfies ["error", ...object[]]
 }
 
 const TEST_FILES = ["src/**/*.test.{ts,tsx}", "src/**/__test__/**", "src/lib/testing/**"]
@@ -249,16 +329,15 @@ const NODE_FILES = [
   ...TEST_FILES,
   "*.config.ts",
   "e2e/**",
-  "src/**/*.vite.ts",
+  "src/**/*.{config,vite}.ts",
   "src/integrations/{drizzle-orm/drizzle.migrations,fumadocs/fumadocs.changelog,fumadocs/fumadocs.indexes,tailwindcss/tailwindcss.compile,takumi/takumi.fonts}.ts",
-  "src/integrations/tailwindcss/tailwindcss.{design,lint-plugin}.ts",
-  "src/lib/{dependencies,deploy,features,lint,local,programs,readme,testing,translations}/**",
+  "src/lib/{dependencies,deploy,features,local,programs,readme,translations}/**",
   "src/modules/video/video.pipeline.ts",
 ]
 
 const RELATIVE_IMPORT_FILES = [
   "src/**/*.vite.ts",
-  "src/integrations/{cloudflare-analytics-engine/analytics-engine.constants,fumadocs/fumadocs.changelog,fumadocs/fumadocs.changelog-page,fumadocs/fumadocs.constants,fumadocs/fumadocs.zod,github/github.constants,sonarqube/sonarqube.constants,tailwindcss/tailwindcss.lint-plugin,use-intl/i18n.constants}.ts",
+  "src/integrations/{cloudflare-analytics-engine/analytics-engine.constants,fumadocs/fumadocs.changelog,fumadocs/fumadocs.changelog-page,fumadocs/fumadocs.constants,fumadocs/fumadocs.zod,github/github.constants,sonarqube/sonarqube.constants,use-intl/i18n.constants}.ts",
   "src/integrations/cloudflare-workers/workers.{constants,prerender}.ts",
   "src/lib/{account/workspace-routes,build/changelog,programs/executables}.ts",
   "src/modules/_core/constants/environment.ts",
@@ -281,12 +360,7 @@ const lint = {
     "@tanstack/eslint-plugin-query",
     "@tanstack/eslint-plugin-router",
     "eslint-plugin-sonarjs",
-    "./src/lib/lint/admin-data-plugin.ts",
-    "./src/lib/lint/code-style-plugin.ts",
-    "./src/lib/lint/performance-plugin.ts",
-    "./src/lib/lint/radius-plugin.ts",
-    "./src/integrations/tailwindcss/tailwindcss.lint-plugin.ts",
-    "./src/lib/lint/type-plugin.ts",
+    { name: "eslint-js", specifier: "oxlint-plugin-eslint" },
   ],
   options: {
     respectEslintDisableDirectives: false,
@@ -295,49 +369,12 @@ const lint = {
   },
   overrides: [
     {
-      files: ["src/**"],
-      rules: {
-        "performance/no-inert": "error",
-        "performance/starting-end-value": "error",
-        "performance/transition-names-property": "error",
-        "radius/no-off-scale": "error",
-        "tailwind/canonical-classes": "error",
-        "tailwind/no-conflicting-classes": "error",
-        "type/mono-for-code": "error",
-        "type/no-off-scale": "error",
-      },
-    },
-    {
-      files: [
-        "src/modules/_core/constants/{analytics,dashboard}.ts",
-        "src/presentation/components/custom/admin/**",
-        "src/routes/admin*.tsx",
-      ],
-      rules: { "admin-data/no-literal-data": "error" },
-    },
-    {
-      files: ["src/presentation/**"],
-      rules: { "code-style/dom-only-refs": "error" },
-    },
-    {
-      files: ["e2e/**", "scripts/**", "src/**"],
-      rules: { "code-style/one-formatter": "error", "code-style/zod-in-zod-files": "error" },
-    },
-    {
-      files: ["src/**/__test__/**"],
-      rules: { "code-style/asserts-in-tests": "error" },
-    },
-    {
       files: TEST_FILES,
       plugins: ["vitest"],
       rules: {
-        "admin-data/no-literal-data": "off",
         "new-cap": ["error", { capIsNewExceptions: ["GET", "POST"] }],
-        "no-magic-numbers": "off",
-        "no-restricted-imports": ["error", { paths: [FORWARD_REF_IMPORT] }],
+        "no-restricted-imports": ["error", { paths: [RESTRICTED_IMPORTS.FORWARD_REF] }],
         "react/jsx-no-literals": "off",
-        "react/only-export-components": "off",
-        "unicorn/no-null": "off",
         "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
         "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*", "assert", "assertType"] }],
         "vitest/max-expects": ["error", { max: 15 }],
@@ -348,7 +385,6 @@ const lint = {
         "vitest/prefer-lowercase-title": ["error", { ignore: ["describe"] }],
         "vitest/prefer-to-be-falsy": "off",
         "vitest/prefer-to-be-truthy": "off",
-        "vitest/require-hook": ["error", { allowedFunctionCalls: ["ruleTester.run"] }],
         "vitest/require-test-timeout": "off",
         "vitest/require-top-level-describe": "off",
         "vitest/valid-expect": ["error", { maxArgs: 2 }],
@@ -356,13 +392,24 @@ const lint = {
       },
     },
     {
+      files: [...TEST_FILES, "e2e/**"],
+      rules: {
+        "no-magic-numbers": "off",
+        "unicorn/no-null": "off",
+      },
+    },
+    {
+      files: [...TEST_FILES, "e2e/**", "src/lib/time/timezone.ts"],
+      rules: {
+        "no-restricted-properties": "off",
+      },
+    },
+    {
       files: ["e2e/**"],
       rules: {
         "no-await-in-loop": "off",
         "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
-        "no-magic-numbers": "off",
         "unicorn/consistent-function-scoping": "off",
-        "unicorn/no-null": "off",
         "unicorn/prefer-dom-node-text-content": "off",
         "unicorn/prefer-number-coercion": "off",
       },
@@ -375,7 +422,7 @@ const lint = {
       },
     },
     {
-      files: [...TEST_FILES, "scripts/**", "src/integrations/tailwindcss/tailwindcss.lint-plugin.ts", "src/lib/{build,checks,ci}/**"],
+      files: [...TEST_FILES, "scripts/**", "src/lib/{build,checks,ci}/**"],
       rules: {
         "node/no-top-level-await": "off",
       },
@@ -393,15 +440,7 @@ const lint = {
       },
     },
     {
-      files: [
-        "*.config.ts",
-        "e2e/{global-setup,playwright.config}.ts",
-        "src/integrations/{drizzle-orm/drizzle,fumadocs/fumadocs,tailwindcss/tailwindcss.cn}.config.ts",
-        "src/integrations/tailwindcss/tailwindcss.lint-plugin.ts",
-        "src/lib/lint/*-plugin.ts",
-        "src/lib/testing/worker.ts",
-        "src/server.ts",
-      ],
+      files: ["**/*.config.ts", "e2e/global-setup.ts", "src/lib/testing/worker.ts", "src/server.ts"],
       rules: {
         "import/no-default-export": "off",
       },
@@ -413,7 +452,8 @@ const lint = {
       },
     },
     {
-      files: ["src/{hooks,presentation}/**"],
+      excludeFiles: TEST_FILES,
+      files: ["src/hooks/**", "src/presentation/components/**"],
       rules: {
         "typescript/consistent-return": "off",
       },
@@ -421,19 +461,22 @@ const lint = {
     {
       files: ["src/hooks/**"],
       rules: {
-        "no-restricted-imports": ["error", { paths: [FORWARD_REF_IMPORT] }],
+        "no-restricted-imports": [
+          "error",
+          { paths: [RESTRICTED_IMPORTS.FORMATTER, RESTRICTED_IMPORTS.FORMATTER_HOOK, RESTRICTED_IMPORTS.FORWARD_REF] },
+        ],
       },
     },
     {
-      files: ["src/presentation/components/custom/settings/__test__/fixtures.tsx", "src/routes/*.{ts,tsx}"],
+      files: ["src/hooks/intl/use-format.ts", "src/integrations/use-intl/i18n.format.ts"],
+      rules: {
+        "no-restricted-imports": ["error", { paths: [RESTRICTED_IMPORTS.EFFECT, RESTRICTED_IMPORTS.FORWARD_REF] }],
+      },
+    },
+    {
+      files: ["src/presentation/components/custom/settings/__test__/fixtures.tsx", "src/routes/*.tsx"],
       rules: {
         "sort-keys": "off",
-      },
-    },
-    {
-      files: ["src/routes/*.tsx"],
-      rules: {
-        "react/only-export-components": "off",
       },
     },
     {
@@ -444,32 +487,24 @@ const lint = {
       },
     },
     {
-      files: ["src/presentation/emails/**"],
+      files: ["**/*.zod.ts", "src/modules/_core/zod/**"],
       rules: {
-        "code-style/no-pass-through-props": "off",
+        "eslint-js/no-restricted-syntax": restrictedSyntax("CATCH", "ZOD_SCHEMA"),
       },
     },
     {
-      files: ["src/lib/lint/__test__/performance-plugin.test.ts"],
+      files: ["src/lib/errors/result.ts"],
       rules: {
-        "performance/starting-end-value": "off",
-        "performance/transition-names-property": "off",
-      },
-    },
-    {
-      files: ["src/lib/lint/{radius-plugin,__test__/radius-plugin.test}.ts"],
-      rules: {
-        "radius/no-off-scale": "off",
+        "eslint-js/no-restricted-syntax": restrictedSyntax("TRY"),
       },
     },
     {
       files: [
         "src/integrations/tailwindcss/__test__/tailwindcss.utils.test.ts",
-        "src/lib/lint/{type-plugin,__test__/type-plugin.test}.ts",
         "src/presentation/components/custom/social-cards/{page-card,site-card,social-card-frame}.tsx",
       ],
       rules: {
-        "type/no-off-scale": "off",
+        "eslint-js/no-restricted-syntax": restrictedSyntax("OFF_SCALE"),
       },
     },
     {
@@ -488,12 +523,6 @@ const lint = {
       files: ["src/lib/browser/write-cookie.ts"],
       rules: {
         "unicorn/no-document-cookie": "off",
-      },
-    },
-    {
-      files: ["src/lib/errors/result.ts"],
-      rules: {
-        "code-style/errors-as-results": "off",
       },
     },
     {
@@ -524,25 +553,13 @@ const lint = {
     "@tanstack/router/no-unselected-router-state": "error",
     "@tanstack/router/prefer-structural-sharing": "error",
     "@tanstack/router/route-param-names": "error",
-    "code-style/always-a-promise": "error",
-    "code-style/effect-external-system": "error",
-    "code-style/errors-as-results": "error",
-    "code-style/ids-from-tables": "error",
-    "code-style/named-arguments": "error",
-    "code-style/no-absence-comparison": "error",
-    "code-style/no-comments": "error",
-    "code-style/no-conditional-message-key": "error",
-    "code-style/no-hand-typed-dom-props": "error",
-    "code-style/no-multiline-ternary": "error",
-    "code-style/no-pass-through-props": "error",
-    "code-style/no-renaming-alias": "error",
-    "code-style/no-single-use-type": "error",
-    "code-style/no-switch": "error",
-    "code-style/no-undefined-branch": "error",
-    "code-style/no-undefined-fallback": "error",
-    "code-style/positive-first": "error",
-    "code-style/statement-spacing": "error",
-    "code-style/zod-namespace-import": "error",
+    "eslint-js/multiline-ternary": ["error", "never"],
+    "eslint-js/no-restricted-syntax": restrictedSyntax(),
+    "eslint-js/padding-line-between-statements": [
+      "error",
+      { blankLine: "always", next: "return", prev: "*" },
+      { blankLine: "always", next: "*", prev: ["do", "for", "if", "while"] },
+    ],
     "id-length": ["error", { exceptions: ["_", "m", "t"], properties: "never" }],
     "import/consistent-type-specifier-style": ["error", "prefer-top-level-if-only-type-imports"],
     "import/exports-last": "off",
@@ -575,7 +592,16 @@ const lint = {
     "max-lines-per-function": ["error", { max: 150 }],
     "max-statements": ["error", { max: 20 }],
     "no-magic-numbers": ["error", { ignore: [0, 1] }],
-    "no-restricted-imports": ["error", { paths: [EFFECT_IMPORTS, FORWARD_REF_IMPORT] }],
+    "no-restricted-imports": ["error", { paths: Object.values(RESTRICTED_IMPORTS) }],
+    "no-restricted-properties": [
+      "error",
+      ...["DateTimeFormat", "ListFormat", "NumberFormat", "RelativeTimeFormat"].map((property) => ({
+        message: FORMAT_MESSAGE,
+        object: "Intl",
+        property,
+      })),
+      ...["toLocaleDateString", "toLocaleString", "toLocaleTimeString"].map((property) => ({ message: FORMAT_MESSAGE, property })),
+    ],
     "no-ternary": "off",
     "no-undefined": "off",
     "no-underscore-dangle": ["error", { allow: ["_splat", "__executeServer"] }],
@@ -596,8 +622,7 @@ const lint = {
     "react/only-export-components": [
       "error",
       {
-        allowExportNames: ["ACCOUNT_DELETION_NOTICES", "DASHBOARD_STATS", "LANDING_SECTIONS"],
-        customHOCs: ["createLink", "lazyRouteComponent"],
+        customHOCs: ["createFileRoute", "createLink", "createRootRouteWithContext", "lazyRouteComponent"],
       },
     ],
     "react/react-in-jsx-scope": "off",
@@ -624,6 +649,7 @@ const lint = {
     "typescript/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
     "typescript/strict-boolean-expressions": ["error", { allowNullableString: true, allowNumber: false, allowString: false }],
     "unicorn/import-style": ["error", { styles: { "node:path": { named: true } } }],
+    "unicorn/no-null": ["error", { checkStrictEquality: true }],
     "unicorn/no-useless-undefined": ["error", { checkArguments: false }],
   },
 } satisfies UserConfig["lint"]
@@ -637,7 +663,7 @@ export default defineConfig(({ mode }) => ({
           output: {
             codeSplitting: {
               groups: [
-                { name: "zod", test: ZOD.CONFIG_FILE },
+                { name: "zod", test: /[\\/]src[\\/]integrations[\\/]zod[\\/]zod\.config\.ts$/u },
                 { includeDependenciesRecursively: false, name: entryChunkOf },
               ],
             },
@@ -649,7 +675,7 @@ export default defineConfig(({ mode }) => ({
       build: {
         rolldownOptions: {
           output: {
-            codeSplitting: { groups: mode === ENVIRONMENT.NAME.TEST ? [{ name: "application", test: WORKERS.SERVER_ENTRY_FILE }] : [] },
+            codeSplitting: { groups: mode === ENVIRONMENT.NAME.TEST ? [{ name: "application", test: /[\\/]src[\\/]server\.ts$/u }] : [] },
           },
         },
         sourcemap: false,

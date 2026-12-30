@@ -37,14 +37,11 @@ Um valor é descrito uma vez, na tabela, e todo o resto é tirado dali:
 3. **A interface** em `<table>.types.ts` dá nome a todo tipo: as linhas, a partir da tabela; as entradas, a partir dos schemas Zod; e o que uma função de servidor retorna, a partir dessa função.
 4. **Componentes, hooks e funções de servidor** tiram os tipos da interface: `Course["listRow"]`, `Pick<User["select"], "email" | "name">` ou `ComponentProps<typeof Other>` para um valor que passam a outro componente.
 
-Assim, quando uma coluna muda, `bun run check:types` falha em todo lugar que precisa mudar junto. Um tipo escrito à mão ao lado dessa cadeia, como `readonly status: "draft" | "published"` ou `readonly userId: string`, a quebra: a tabela pode mudar e essa linha continua compilando. Quatro regras de lint e dois testes sustentam a cadeia:
+Assim, quando uma coluna muda, `bun run check:types` falha em todo lugar que precisa mudar junto. Um tipo escrito à mão ao lado dessa cadeia, como `readonly status: "draft" | "published"` ou `readonly userId: string`, a quebra: a tabela pode mudar e essa linha continua compilando. Uma regra de lint e dois testes sustentam a cadeia:
 
 | Proteção                                     | Falha com                                                                                                                                                             |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `code-style/ids-from-tables`                 | Um ID tipado como `string` em vez de `Course["select"]["id"]`                                                                                                         |
-| `code-style/zod-in-zod-files`                | Um schema Zod fora de um arquivo `.zod.ts`; só o `validateSearch` de uma rota é escrito no próprio lugar                                                              |
-| `code-style/no-single-use-type`              | Um tipo nomeado que uma única linha usa                                                                                                                               |
-| `code-style/no-renaming-alias`               | Um tipo que só dá um segundo nome a outro                                                                                                                             |
+| `eslint-js/no-restricted-syntax`             | Um schema Zod fora de um arquivo `.zod.ts`; só o `validateSearch` de uma rota é escrito no próprio lugar                                                              |
 | `src/__test__/module-files.test.ts`          | Um segundo export, um schema com um segundo nome, um schema sem o tipo dele, uma coluna sem verificação                                                               |
 | `src/__test__/type-and-schema-files.test.ts` | Qualquer arquivo de tipos ou arquivo Zod com outra forma, e qualquer tipo, schema ou arquivo de constantes fora do seu lugar, também em `e2e`, `scripts` e `remotion` |
 

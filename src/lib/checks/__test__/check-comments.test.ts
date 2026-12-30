@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
@@ -7,7 +7,7 @@ import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import { checkComments, commentProblems, commentsOf, sourceFiles } from "~/src/lib/checks/check-comments"
-import { COMMENT_MESSAGES } from "~/src/lib/lint/code-style-plugin"
+import { readJson } from "~/src/lib/programs/read-json"
 import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -18,7 +18,7 @@ const COMPONENT = "src/presentation/components/custom/probe.tsx"
 const WORKFLOW = ".github/workflows/probe.yml"
 const SHA = "0123456789abcdef0123456789abcdef01234567"
 
-const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = readJson({ path: "package.json", schema: checksZodSchemas.packageManifest })
 
 describe(commentsOf, () => {
   it("reads every comment of a TypeScript file with its line and column", () => {
@@ -85,12 +85,12 @@ describe(commentsOf, () => {
 
 describe(commentProblems, () => {
   it("names the file, the line and the fix of each comment", () => {
-    expect(commentProblems({ path: SPEC, source: "const first = 1 // Why\n" })).toStrictEqual([`${SPEC}:1:17: ${COMMENT_MESSAGES.comment}`])
+    expect(commentProblems({ path: SPEC, source: "const first = 1 // Why\n" })).toStrictEqual([`${SPEC}:1:17: ${CHECKS.COMMENTS.MESSAGE}`])
   })
 
   it("reports the directive that the linter honours before any rule sees it", () => {
-    expect(commentProblems({ path: COMPONENT, source: "/* oxlint-disable code-style/no-comments */\nconst first = 1\n" })).toStrictEqual([
-      `${COMPONENT}:1:1: ${COMMENT_MESSAGES.directive}`,
+    expect(commentProblems({ path: COMPONENT, source: "/* oxlint-disable no-console */\nconst first = 1\n" })).toStrictEqual([
+      `${COMPONENT}:1:1: ${CHECKS.COMMENTS.DIRECTIVE_MESSAGE}`,
     ])
   })
 
@@ -132,19 +132,19 @@ describe(commentProblems, () => {
     ["commented-out code with a link", '// fetch("https://saasyland.com/docs")\nconst first = 1\n', [1]],
     ["a TODO with a link", "// TODO: https://github.com/saasyland/saasyland.com/issues/1\nconst first = 1\n", [1]],
   ])("reports %s", (_case, source, lines) => {
-    expect(commentProblems({ path: SPEC, source })).toStrictEqual(lines.map((line) => `${SPEC}:${line}:1: ${COMMENT_MESSAGES.comment}`))
+    expect(commentProblems({ path: SPEC, source })).toStrictEqual(lines.map((line) => `${SPEC}:${line}:1: ${CHECKS.COMMENTS.MESSAGE}`))
   })
 
   it("reports a coverage ignore hint, which takes code out of the coverage report, even when it ends in a link", () => {
     expect(commentProblems({ path: SPEC, source: "// v8 ignore next https://vitest.dev/guide/coverage\nconst first = 1\n" })).toStrictEqual(
-      [`${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`],
+      [`${SPEC}:1:1: ${CHECKS.COMMENTS.DIRECTIVE_MESSAGE}`],
     )
   })
 
   it("reports a directive even when it ends in a link", () => {
     expect(
       commentProblems({ path: SPEC, source: "// oxlint-disable-next-line https://saasyland.com/docs\nconst first = 1\n" }),
-    ).toStrictEqual([`${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`])
+    ).toStrictEqual([`${SPEC}:1:1: ${CHECKS.COMMENTS.DIRECTIVE_MESSAGE}`])
   })
 
   it("accepts the version tag after an action pinned to a commit", () => {
@@ -212,7 +212,7 @@ describe(checkComments, () => {
     rmSync(join(root, WORKFLOW))
     checkComments(root)
 
-    expect(output.stderr()).toBe(`${COMPONENT}:1:1: ${COMMENT_MESSAGES.comment}\n${SPEC}:1:17: ${COMMENT_MESSAGES.comment}\n`)
+    expect(output.stderr()).toBe(`${COMPONENT}:1:1: ${CHECKS.COMMENTS.MESSAGE}\n${SPEC}:1:17: ${CHECKS.COMMENTS.MESSAGE}\n`)
     expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 

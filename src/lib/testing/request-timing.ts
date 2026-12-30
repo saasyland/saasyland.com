@@ -1,12 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 
 import { TESTING } from "~/src/modules/_core/constants/testing"
-import type { Testing } from "~/src/modules/_core/types/testing"
-import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { totalOf } from "~/src/lib/collections/total"
 import { attemptAsync } from "~/src/lib/errors/result"
-import { wrapD1 } from "~/src/lib/testing/d1-calls"
 
 interface Wait {
   readonly detail: string
@@ -26,8 +23,6 @@ const requests = new AsyncLocalStorage<TimedRequest>()
 const inFlight = new Set<TimedRequest>()
 
 const shorten = (text: string): string => text.replaceAll(/\s+/gu, " ").trim().slice(0, TESTING.WAIT_DETAIL_CHARACTERS)
-
-const sqlMsOf = (result: unknown): readonly number[] => testingZodSchemas.sqlMs.safeParse(result).data ?? []
 
 const msOf = (waits: readonly Wait[]): number => totalOf({ rows: waits, value: ({ ms }) => ms })
 
@@ -74,19 +69,19 @@ export const describeSlowRequest = ({
 export const timeWait = async <Result>({
   detail,
   label,
-  reportedSqlMs = () => [],
+  sqlMs = () => [],
   wait,
 }: {
   readonly detail: string
   readonly label: string
-  readonly reportedSqlMs?: (result: Result) => readonly number[]
+  readonly sqlMs?: (result: Result) => readonly number[]
   readonly wait: () => Promise<Result>
 }): Promise<Result> => {
   const request = requests.getStore()
   const started = Date.now()
   const waited = await attemptAsync(wait)
-  const sqlMs = waited.ok ? reportedSqlMs(waited.value) : []
-  request?.waits.push({ detail: shorten(detail), label, ms: Date.now() - started, sqlMs })
+  const reported = waited.ok ? sqlMs(waited.value) : []
+  request?.waits.push({ detail: shorten(detail), label, ms: Date.now() - started, sqlMs: reported })
 
   if (waited.ok) {
     return waited.value
@@ -130,9 +125,12 @@ const describeSql = (sql: readonly string[]): string => {
   return sql.length === 1 ? first : `${first} (batch of ${sql.length})`
 }
 
-export const timeD1 = (database: Testing["d1Binding"]): void => {
-  wrapD1({
-    database,
-    wrap: ({ call, sql }) => timeWait({ detail: describeSql(sql), label: TESTING.D1_WAIT, reportedSqlMs: sqlMsOf, wait: call }),
-  })
-}
+export const timeD1Call = <Result>({
+  call,
+  sql,
+  sqlMs = () => [],
+}: {
+  readonly call: () => Promise<Result>
+  readonly sql: readonly string[]
+  readonly sqlMs?: (result: Result) => readonly number[]
+}): Promise<Result> => timeWait({ detail: describeSql(sql), label: TESTING.D1_WAIT, sqlMs, wait: call })

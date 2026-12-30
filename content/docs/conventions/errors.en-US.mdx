@@ -6,7 +6,7 @@ metaDescription: "One way to handle every failure: a Result whose type names it,
 
 Code that can fail says so in its type. `attempt`, `attemptAsync` and `attemptExpected` from `src/lib/errors/result.ts` run it and return a `Result`: `{ ok: true, value }`, or `{ ok: false, error, reason }`. The compiler gives `value` out only after the code has checked `ok`, so no caller can forget the failure. A failure that nobody nearby can act on is not caught at all: it rises to the one boundary of its entry point.
 
-JavaScript has no other way to receive a thrown error than `try`, so `src/lib/errors/result.ts` holds two `try` statements, and no other code needs one. `code-style/errors-as-results` fails a `try`, a promise's `.catch()`, a second argument of `.then()` and a result that nobody reads, and `code-style/no-switch` fails a `switch`, in the whole repository, the tests and the scripts included. Zod's `.catch()` passes, because it gives a schema a default value.
+JavaScript has no other way to receive a thrown error than `try`, so `src/lib/errors/result.ts` holds two `try` statements, and no other code needs one. `eslint-js/no-restricted-syntax` fails a `try`, a promise's `.catch()`, a result that nobody reads and a `switch`, in the whole repository, the tests and the scripts included, and `promise/prefer-catch` a second argument of `.then()`. Zod's `.catch()` passes in the `.zod.ts` files, because it gives a schema a default value.
 
 ## Which one to use [#which-one]
 

@@ -1,14 +1,12 @@
 import type { JSX } from "react"
 
-import { Asset, useRouter } from "@tanstack/react-router"
-
-import { useHeadTags } from "~/src/hooks/browser/use-head-tags"
+import { Asset, useRouter, useTags } from "@tanstack/react-router"
 
 import { stripDependencyPreloads } from "~/src/lib/seo/module-preloads"
 
 export const DocumentHead = (): JSX.Element[] => {
   const router = useRouter()
-  const tags = useHeadTags()
+  const tags = useTags()
 
   return stripDependencyPreloads({ manifest: router.ssr?.manifest, tags }).map((tag) => (
     <Asset {...tag} {...router.options.ssr} key={`tsr-meta-${JSON.stringify(tag)}`} />

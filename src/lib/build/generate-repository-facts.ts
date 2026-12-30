@@ -1,10 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
+import type { UserConfig } from "vite-plus"
+import type * as zod from "zod"
 
 import { BUILD } from "~/src/modules/_core/constants/build"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { GIT_HOOKS } from "~/src/modules/_core/constants/git-hooks"
+import { buildZodSchemas } from "~/src/modules/_core/zod/build"
 
 import {
   collectCliApiTables,
@@ -21,7 +24,7 @@ import {
   collectWorkerTables,
   readCheckSteps,
 } from "~/src/lib/build/repository-facts-collector"
-import { parseBrowserTests, readBrowserTestList } from "~/src/lib/checks/flow-inventory"
+import { listBrowserTests } from "~/src/lib/checks/flow-inventory"
 import { toScriptJson } from "~/src/lib/encoding/script-json"
 import { runProgramAsync } from "~/src/lib/programs/executables"
 
@@ -29,7 +32,7 @@ import viteConfig from "~/vite.config"
 
 const PARSED_MODULES: ReadonlySet<string> = new Set(["flows", "glossary", "skills"])
 
-export const literalType = (value: unknown): string => {
+export const literalType = (value: zod.infer<typeof buildZodSchemas.exportedValue>): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }
@@ -52,7 +55,7 @@ const valueSource = ({ json, parsed }: { readonly json: string; readonly parsed:
 }
 
 export const repositoryFactsSources = (
-  modules: Readonly<Record<string, Readonly<Record<string, unknown>>>>,
+  modules: Readonly<Record<string, Readonly<Record<string, object>>>>,
 ): [file: string, source: string][] =>
   Object.entries(modules).map(([name, exports]) => [
     join(BUILD.REPOSITORY_FACTS_DIRECTORY, `${name}.ts`),
@@ -61,16 +64,16 @@ export const repositoryFactsSources = (
         const json = JSON.stringify(value)
         const typeName = `${exportName.charAt(0).toUpperCase()}${exportName.slice(1)}`
 
-        return `export type ${typeName} = ${literalType(JSON.parse(json))}\nexport const ${exportName}: ${typeName} = ${valueSource({ json, parsed: PARSED_MODULES.has(name) })}\n`
+        return `export type ${typeName} = ${literalType(buildZodSchemas.exportedValue.parse(JSON.parse(json)))}\nexport const ${exportName}: ${typeName} = ${valueSource({ json, parsed: PARSED_MODULES.has(name) })}\n`
       })
       .join(""),
   ])
 
-const collectRepositoryModules = async (config: unknown) => {
+const collectRepositoryModules = async (config: UserConfig) => {
   const factsOf = collectRepositoryFacts(config)
 
   return {
-    facts: { facts: factsOf(parseBrowserTests(await readBrowserTestList())) },
+    facts: { facts: factsOf(await listBrowserTests()) },
     flows: { flowTables: collectFlowTables() },
     glossary: collectGlossaryTables(),
     skills: { skillFiles: collectSkillFiles(process.cwd()) },

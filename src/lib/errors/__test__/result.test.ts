@@ -5,7 +5,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { Result } from "~/src/modules/_core/types/result"
 
-import { attempt, attemptAsync, attemptExpected } from "~/src/lib/errors/result"
+import { attempt, attemptAsync, attemptExpected, type toError } from "~/src/lib/errors/result"
 
 import { ROUTES } from "~/src/routes"
 
@@ -19,7 +19,7 @@ const NOT_AN_ERROR = "a plain text"
 
 const refused = (reason: Refusal): Error => new Error(`The service answered: ${reason}`)
 
-const throws = (thrown: unknown) =>
+const throws = (thrown: Parameters<typeof toError>[0]) =>
   vi.fn<() => never>().mockImplementation(() => {
     throw thrown
   })
@@ -40,7 +40,7 @@ const labelOfReservation = async (run: () => Promise<number>) => {
 
 describe(attempt, () => {
   it("returns the value of code that works, an absent one included", () => {
-    expect(attempt((): unknown => JSON.parse("[1]"))).toStrictEqual({ ok: true, value: [1] })
+    expect(attempt(() => [1])).toStrictEqual({ ok: true, value: [1] })
     expect(attempt(() => new Map<string, string>().get(FAILED))).toStrictEqual({ ok: true, value: undefined })
   })
 

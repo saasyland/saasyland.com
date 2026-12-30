@@ -16,6 +16,7 @@ import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachm
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
@@ -27,8 +28,8 @@ const exportCourses = (input: Course["exportCourses"] = {}) => executeMutation({
 const check = (document: string) =>
   executeMutation({ options: importCoursesMutation, variables: { document, dryRun: true, removeMissing: false } })
 
-const documentOf = ({ courses, header = {} }: { readonly courses: unknown[]; readonly header?: Record<string, unknown> }): string =>
-  JSON.stringify({ courses, format: COURSE.DOCUMENT.FORMAT, version: COURSE.DOCUMENT.VERSION, ...header })
+const documentOf = ({ courses, header = {} }: { readonly courses: readonly object[]; readonly header?: object }): string =>
+  jsonFileText({ courses, format: COURSE.DOCUMENT.FORMAT, version: COURSE.DOCUMENT.VERSION, ...header })
 
 const IMPORTED_LESSON = {
   access: LESSON.ACCESS.PAID,

@@ -15,15 +15,6 @@ import { fetchFromProviders, resetProviderDoubles, takeProviderRefusals } from "
 
 const intlErrors: string[] = []
 
-const recordIntlErrors = (logged: unknown): void => {
-  intlErrors.push(
-    ...[logged]
-      .flat()
-      .filter((entry) => entry instanceof IntlError)
-      .map(String),
-  )
-}
-
 const expectNoProviderRefusals = (): void => {
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
 }
@@ -35,7 +26,14 @@ const expectNoIntlErrors = (): void => {
 beforeAll(() => {
   // Browsers' DOMException is an Error: https://webidl.spec.whatwg.org/#js-DOMException-specialness
   Object.setPrototypeOf(DOMException.prototype, Error.prototype)
-  subscribe("console.error", recordIntlErrors)
+  subscribe("console.error", (logged) => {
+    intlErrors.push(
+      ...[logged]
+        .flat()
+        .filter((entry) => entry instanceof IntlError)
+        .map(String),
+    )
+  })
 
   expect.extend(matchers)
 })
@@ -71,7 +69,7 @@ vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   return {
     ...actual,
     createServerFn: new Proxy(actual.createServerFn, {
-      apply: (target, thisArg, args: unknown[]) => withTestRpc(Reflect.apply(target, thisArg, args)),
+      apply: (createServerFn, _self, options: Parameters<typeof actual.createServerFn>) => withTestRpc(createServerFn(...options)),
     }),
     getGlobalStartContext: vi.fn<typeof actual.getGlobalStartContext>(),
   }

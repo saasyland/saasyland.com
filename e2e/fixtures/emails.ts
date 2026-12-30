@@ -1,6 +1,5 @@
 import type { APIRequestContext } from "@playwright/test"
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import type * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -10,6 +9,8 @@ import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { USER } from "~/src/modules/user/user.constants"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
+
+import { readJson } from "~/src/lib/programs/read-json"
 
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { expect } from "~/e2e/fixtures/test"
@@ -45,7 +46,7 @@ const emailsFor = async ({
 
 const subjectOf = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): string => {
   const file = new URL(`../../messages/${locale}/${namespace}.json`, import.meta.url)
-  const { subject } = e2eZodSchemas.subject.parse(JSON.parse(readFileSync(file, "utf8")))
+  const { subject } = readJson({ path: file, schema: e2eZodSchemas.subject })
 
   return subject
 }

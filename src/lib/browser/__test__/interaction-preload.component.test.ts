@@ -7,13 +7,16 @@ import { becomeIdle, cancelIdle, requestIdle, stubIdleCallback } from "~/src/lib
 
 const [FIRST_INTERACTION, SECOND_INTERACTION] = PRELOAD.INTERACTION_EVENTS
 
-const stops: (() => void)[] = []
+const waits: AbortController[] = []
 
 const schedule = (preload: () => void): (() => void) => {
-  const stop = preloadAfterInteraction(preload)
-  stops.push(stop)
+  const waiting = new AbortController()
+  waits.push(waiting)
+  preloadAfterInteraction({ preload, signal: waiting.signal })
 
-  return stop
+  return () => {
+    waiting.abort()
+  }
 }
 
 const setReadyState = (state: DocumentReadyState): void => {
@@ -34,8 +37,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  for (const stop of stops.splice(0)) {
-    stop()
+  for (const waiting of waits.splice(0)) {
+    waiting.abort()
   }
 })
 

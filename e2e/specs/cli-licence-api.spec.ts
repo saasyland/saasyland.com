@@ -245,14 +245,14 @@ test.describe("CLI licence API refusals", () => {
 
   test("refuses requests over the limit for one address or one key with rateLimited and a Retry-After", async ({ origin, request }) => {
     const address = ownAddress()
-    const unknown = {
+    const refused = {
       credentials: {
         key: `SAASYLAND-${crypto.randomUUID()}`,
         machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()]),
       },
       origin,
     }
-    const fromOneAddress = () => fetch(fromAddress({ address, request: apiRequest(API_ENDPOINT.LICENSE, {}, unknown) }))
+    const fromOneAddress = () => fetch(fromAddress({ address, request: apiRequest(API_ENDPOINT.LICENSE, {}, refused) }))
 
     const allowed = await repeat({
       send: async () => readApiResponse(API_ENDPOINT.LICENSE, await fromOneAddress()),

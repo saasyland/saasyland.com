@@ -59,7 +59,7 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 
 いくつかのルールはテストとして書かれており、`bun run test` がほかのテストと一緒に実行します。場所は `src/__test__/` ですが、`workers.config.test.ts` だけは、それが読むコードの隣の `src/integrations/cloudflare-workers/` にあります。
 
-- `import-paths.test.ts` は、`~/` エイリアスが解決される前に Vite、`cf` CLI、Node、oxlint が読み込むファイルがそのエイリアスでインポートしている、またはそれ以外のファイルが相対パスでインポートしている場合に失敗します。
+- `import-paths.test.ts` は、`~/` エイリアスが解決される前に Vite、`cf` CLI、Node が読み込むファイルがそのエイリアスでインポートしている、またはそれ以外のファイルが相対パスでインポートしている場合に失敗します。
 - `source-layout.test.ts` は、ファイルが間違った場所にある場合に失敗します。トピックのフォルダーではなく `src/lib` の直下にあるファイル、自分のパートのフォルダーの外にあるフック、1 つのフォルダーに混在する `.ts` と `.tsx` のファイル、1 つのファイルにある 2 つのコンポーネント、本番サイトが一部しか実行しないトピック、`src/lib` からエクスポートされた定数や定数ファイル以外に書かれた定数、アルファベット順になっていない定数、ベンダー名を持つ `src/lib` のファイル、`*.entries.ts` のバレル、`src/routes.ts` やナビゲーションのファイルに許されないインポートです（[コードの置き場所](/docs/conventions/files-and-naming#where-code-goes)）。
 - `constants-files.test.ts` は、定数ファイルがファイル名にちなんだ 1 つのオブジェクト以外をエクスポートする場合や、そのオブジェクトの横に、ほかのどの項目も使わないグループを書いた場合に失敗します（[定数](/docs/conventions/modules#constants)）。
 - `type-and-schema-files.test.ts` は、`.types.ts` ファイルがファイル名にちなんだ 1 つのインターフェース以外をエクスポートする場合や、`.zod.ts` ファイルがスキーマの 1 つのオブジェクト以外をエクスポートする場合、型、スキーマ、定数ファイルが[決まった場所](/docs/conventions/files-and-naming#constants-types-and-schemas)の外にある場合に失敗します（[モジュールのインターフェース](/docs/conventions/modules#the-module-interface)）。
@@ -70,8 +70,8 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `workflows.test.ts` は、アクションがリリースのコミットにタグ付きで固定されていない、変更履歴の日付を決めるチェックアウトが履歴の一部しかクローンしない、または呼び出されたワークフローが呼び出し元の与える以上の権限を求めている場合に失敗します。
 - `readme.test.ts` は、README が、コードの定義していない値、スクリプト、リストを記載している場合に失敗します。
 - `unit-fact-cases.test.ts` は、ドイツ語、ポーランド語、ウクライナ語のいずれかのページで、単位付きの `<RepositoryFact>` が、フォーマッターが出力できない格を取る前置詞の後にある場合に失敗します。
-- `tsconfig.test.ts` は、Git が追跡している TypeScript ファイルが型チェックの対象から漏れている場合、`remotion/` の外に 2 つ目の `tsconfig.json` が現れた場合、strict 系のオプションが外された場合、そして `verbatimModuleSyntax` が追加された場合（サーバーのコードがクライアントのバンドルに入ってしまいます）に失敗します。2 つのオプションは意図してこの設定にしています。`skipLibCheck` は有効のままです。無効にすると、パッケージに同梱された型の中のエラーが報告され、このリポジトリでは直せないためです。`isolatedDeclarations` は無効のままです。このオプションはすべてのエクスポートに明示的な型を要求しますが、ここでは多くの型を意図してテーブルから推論しているためです。
-- `tailwind-classes.test.ts` は、スタイルシートの `@apply` ルール、MDX ページの `className`、ランディングページの動画（`remotion/src/`）の文字列が `tailwind/canonical-classes` または `tailwind/no-conflicting-classes` に違反している場合に失敗します。リンターはこれらのファイルを読まないためです。
+- `tsconfig.test.ts` は、Git が追跡している TypeScript ファイルが型チェックの対象から漏れている場合、`remotion/` の外に 2 つ目の `tsconfig.json` が現れた場合、どちらかのプログラムの strict 系のオプションが外された場合、そして `verbatimModuleSyntax` が追加された場合（サーバーのコードがクライアントのバンドルに入ってしまいます）に失敗します。2 つのオプションは意図してこの設定にしています。`skipLibCheck` は有効のままです。無効にすると、パッケージに同梱された型の中のエラーが報告され、このリポジトリでは直せないためです。`isolatedDeclarations` は無効のままです。このオプションはすべてのエクスポートに明示的な型を要求しますが、ここでは多くの型を意図してテーブルから推論しているためです。
+- `tailwind-classes.test.ts` は、スタイルシートの `@apply` ルール、MDX ページの `className`、サイトのコードやランディングページの動画（`remotion/src/`）の文字列に、Tailwind が別の形で書くクラス（`p-0.75` を `p-[3px]` と書くなど）や、同じ条件で同じ CSS プロパティを設定する 2 つのクラスが含まれる場合に失敗します。
 - `playwright-config.test.ts` は、リトライでのみ成功したブラウザーテストが、CI で実行を失敗させない場合に失敗します。
 - `directory-structure.test.ts` と `root-files.test.ts` は、[ディレクトリ構成](/docs/architecture/directory-structure)のページに、同じ階層のほかのフォルダーは載っているのに載っていないフォルダーがある、またはリポジトリ直下のファイルが載っていない場合に失敗します。
 - `integration-folders.test.ts` は、[インテグレーションのフォルダー](/docs/architecture/integrations-layer)のページに `src/integrations` のフォルダーやその中のファイルが載っていない場合に失敗します。
@@ -83,6 +83,7 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `closing-overlays.test.ts` は、オーバーレイが閉じている途中でもクリックを受け取る場合に失敗します。
 - `dialog-locators.test.ts` は、ブラウザーテストがダイアログを名前なしで探している場合に失敗します。閉じている途中の別のダイアログにも一致してしまうからです。
 - `database-mocks.test.ts` は、テストがメモリ内の D1 で文を実行せずに、データベースをモックに置き換えている場合に失敗します。
+- `lint-rules.test.ts` は、`lint-rules.samples.json` のサンプルにリンターを実行し、[制限しているパターン](/docs/testing/lint-and-format#restricted-patterns)が通ってしまう場合や、正しい書き方が拒否される場合に失敗します。
 - `lint-exceptions.test.ts` は、`vite.config.ts` が無効にしている lint ルールの理由がいずれかのロケールの[Lint とフォーマット](/docs/testing/lint-and-format#lint-exceptions)にない場合や、再び有効になったルールが表に残っている場合に失敗します。
 - `module-scope-intl.test.ts` は、エントリーモジュールの読み込みで `Intl` オブジェクトが作られる場合に失敗し、`pending-imports.test.ts` は、ルートのスケルトンがフォーム、テーブル、チャート、スキーマなど、ページが読み込み後にしか必要としないコードを読み込む場合に失敗します。
 - `package-json.test.ts` は、`package.json` のマップがコードユニット順でない場合や、`check` の React Doctor のステップが外されたり緩められたりした場合に失敗します。

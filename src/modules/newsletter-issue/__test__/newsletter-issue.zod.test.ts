@@ -7,7 +7,7 @@ import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsle
 
 const POLISH = I18N.SUPPORTED_LOCALE.PL_PL
 
-const issuesOf = (texts: unknown) =>
+const issuesOf = (texts: object) =>
   newsletterIssueZodSchemas.issueTexts.safeParse(texts).error?.issues.map(({ message, path }) => ({ message, path })) ?? []
 
 describe("newsletter issue texts", () => {

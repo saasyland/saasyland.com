@@ -6,7 +6,7 @@ metaDescription: "Leitplanken für KI-Agenten: welche Regeln in die CI und welch
 excerpt: "Eine Regel, die ein Agent nicht brechen kann, schlägt eine Regel, die man ihm sagt. Dieser Leitfaden zeigt, welche Regeln in Prüfungen gehören und welche in Anweisungen, wie aus einer Stilregel eine Prüfung wird, welche Pfade den zweiten Schlüssel einer Person brauchen, wie du „fertig“ als Exit-Codes definierst, was das kostet und was es weiterhin übersieht, mit den Prüfungen, Vorfällen und CI-Zahlen hinter saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Graue Quadrate passieren zwischen zwei Schienen eine cyanfarbene Schranke und kommen weiß heraus; ein durchgestrichenes Quadrat bleibt vor der Schranke stehen."
 tags:
@@ -91,10 +91,10 @@ faq:
       Review da.
   - question: Kann ich die Prüfungen von saasyland.com in meinem eigenen Projekt verwenden?
     answer: >-
-      {generation, select, available {Ja. Die Inhaltsprüfungen, das Lint-Plugin, der Commit-Hook und
+      {generation, select, available {Ja. Die Inhaltsprüfungen, die Lint-Konfiguration, der Commit-Hook und
       der CI-Workflow, die hier beschrieben sind, stehen im öffentlichen Quellcode von saasyland.com
       unter der MIT-Lizenz, und {initCommand} schreibt TanStack-Start-Projekte für Cloudflare
-      Workers.} other {Ja. Die Inhaltsprüfungen, das Lint-Plugin, der Commit-Hook und der
+      Workers.} other {Ja. Die Inhaltsprüfungen, die Lint-Konfiguration, der Commit-Hook und der
       CI-Workflow, die hier beschrieben sind, stehen im öffentlichen Quellcode von saasyland.com unter
       der MIT-Lizenz. Die Projektgenerierung von SaaSy Land kommt mit einer späteren Version.}}
 ---
@@ -183,7 +183,7 @@ Drei Fragen sortieren jede Regel.
 
 | Regel                                                            | Wohin sie gehört     | Wie                                                                                                                     |
 | ---------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Keine Kommentare                                                 | Prüfung              | Eine eigene Lint-Regel, die die Kommentare aus dem Syntaxbaum liest                                                     |
+| Keine Kommentare                                                 | Prüfung              | Ein Skript, das die Kommentare aus dem Syntaxbaum liest                                                                 |
 | Kein `any`, keine Typ-Assertions, keine Unterdrückungskommentare | Prüfung              | Compiler-Flags und Lint-Regeln, mit abgeschaltetem Inline-Deaktivieren                                                  |
 | Jeder Text, den Nutzer sehen, in jeder Locale                    | Prüfung              | Ein Skript, das die Nachrichtenschlüssel zwischen den Locales und mit den Schlüsseln vergleicht, die der Code verwendet |
 | Ein Changelog-Eintrag in jedem Pull-Request                      | Prüfung              | Ein CI-Skript, das nach dem Eintrag sucht, der nach dem Pull-Request benannt ist                                        |
@@ -234,7 +234,7 @@ Aus einer einzigen Tabelle ergaben sich vier Lehren, und alle vier gelten für j
 
 **Führe die Probe nach jedem Upgrade des Linters erneut aus.** Kategorien wie `nursery` gewinnen und verlieren zwischen Releases Regeln. Die Probedatei ist ein Test deiner Konfiguration und verdient es, wie jeder andere Test in der CI zu laufen; das Starterkit am Ende enthält einen.
 
-Am nächsten Tag haben wir in #274 jede Lücke der Tabelle geschlossen. `code-style/no-comments` meldet jeden Kommentar (seitdem mit einer Ausnahme, einem einzeiligen Link, siehe unten), `code-style/no-multiline-ternary` jeden ternären Ausdruck über mehrere Zeilen und `code-style/no-undefined-fallback` jedes `?? undefined`; `typescript/ban-ts-comment` weist `@ts-expect-error` jetzt auch mit einer Beschreibung zurück, und `typescript/consistent-type-assertions` mit `assertionStyle: "never"` weist das erweiternde `as` zurück. Im gesamten Repository eingeschaltet, fanden die Regeln 21 mehrzeilige ternäre Ausdrücke, 17 davon in ins Repository übernommenen shadcn-Komponenten, und zwei `as`-Casts, und der Pull-Request hat jeden davon umgeschrieben, statt ihn auszunehmen.
+Am nächsten Tag haben wir in #274 jede Lücke der Tabelle geschlossen. Drei kleine eigene Lint-Regeln meldeten jeden Kommentar (seitdem mit einer Ausnahme, einem einzeiligen Link, siehe unten), jeden ternären Ausdruck über mehrere Zeilen und jedes `?? undefined`; `typescript/ban-ts-comment` weist `@ts-expect-error` jetzt auch mit einer Beschreibung zurück, und `typescript/consistent-type-assertions` mit `assertionStyle: "never"` weist das erweiternde `as` zurück. Im gesamten Repository eingeschaltet, fanden die Regeln 21 mehrzeilige ternäre Ausdrücke, 17 davon in ins Repository übernommenen shadcn-Komponenten, und zwei `as`-Casts, und der Pull-Request hat jeden davon umgeschrieben, statt ihn auszunehmen.
 
 ## Wie aus einer Stilregel eine Prüfung wird
 
@@ -274,7 +274,7 @@ Vier Bugs zu beheben hätte den fünften dem nächsten Agenten überlassen. Pull
 - **Sie wurde an bekannten Fällen bewiesen:** Auf `main` meldete sie genau die fünf Stellen, die das Audit gefunden hatte, die drei, die sie behob, und die zwei aus #198.
 - **Ihre Ausnahmen waren Code:** Die verzögerten Aufrufe waren drei benannte Listen im Plugin, und ein neuer Eintrag kam mit einem Testfall, niemals mit einem Disable-Kommentar. Als #201 gemergt wurde, hatte die eigene Testsuite der Regel 28 gültige und ungültige Fälle.
 
-Inzwischen haben wir dieses Plugin gelöscht. oxlint bringt jetzt `react/purity` mit, das die Uhr während des Renderns ablehnt, und eine andere Regel von uns lehnt die Methoden `toLocale…String` überall ab. Eine Regel, die der Linter mitbringt, ist Code, den wir nicht pflegen müssen. Keine Lint-Regel findet aber jeden Fall: Die Übersicht unseres Kundenbereichs gab zwei verschiedene Zeiten aus, obwohl sie die Uhr nie las, weil der Browser gestreamte Daten mit seiner eigenen Zeit versieht. Das deckt jetzt ein Browser-Test ab, dessen Uhr der des Servers einen Tag voraus ist.
+Inzwischen haben wir dieses Plugin gelöscht. oxlint bringt jetzt `react/purity` mit, das die Uhr während des Renderns ablehnt, und `no-restricted-properties`, eine Regel, die ESLint seit Jahren hat, lehnt die Methoden `toLocale…String` überall außer in den Tests ab. Bis Ende Dezember war es allen unseren Lint-Regeln so ergangen: Die, die sich zu behalten lohnten, wurden zu ein paar Zeilen Konfiguration für Regeln, die andere pflegen, etwa `no-restricted-syntax`, und der Rest fiel weg. Eine Regel, die der Linter mitbringt, ist Code, den wir nicht pflegen müssen. Keine Lint-Regel findet aber jeden Fall: Die Übersicht unseres Kundenbereichs gab zwei verschiedene Zeiten aus, obwohl sie die Uhr nie las, weil der Browser gestreamte Daten mit seiner eigenen Zeit versieht. Das deckt jetzt ein Browser-Test ab, dessen Uhr der des Servers einen Tag voraus ist.
 
 ### Praxisbeispiel: Aus einem Audit-Befund wird eine Inhaltsprüfung
 
@@ -286,54 +286,28 @@ Am nächsten Tag tat #220 dasselbe für die Anrede. Jede Locale spricht den Lese
 
 ### Praxisbeispiel: keine Kommentare, durchgesetzt von einem Parser
 
-Das Audit oben hat gezeigt, dass unsere Regel gegen Kommentare nur zufällig durchgesetzt wurde. Das hier ist die Regel, die die Lücke geschlossen hat, geschrieben gegen die Regel-API von ESLint, die auch Oxlint lädt (laut Oxlint ist seine Plugin-API mit ESLint ab v9 kompatibel, „Oxlint’s plugin API is compatible with ESLint v9+“); unsere ist `code-style/no-comments` in `src/lib/lint/code-style-plugin.ts`, hier in ihrer heutigen Form, mit der einen Ausnahme, die sie später bekommen hat: Für den seltenen Kommentar, der wirklich nötig ist, darf eine einzelne Zeile auf die Stelle verlinken, an der die Begründung steht:
+Das Audit oben hat gezeigt, dass unsere Regel gegen Kommentare nur zufällig durchgesetzt wurde. Eine kleine eigene Lint-Regel hat die Lücke geschlossen, geschrieben gegen die Regel-API von ESLint, die auch Oxlint lädt (laut Oxlint ist seine Plugin-API mit ESLint ab v9 kompatibel, „Oxlint’s plugin API is compatible with ESLint v9+“). Das Skript, das inzwischen an ihre Stelle getreten ist, stellt zu jedem Kommentar in einer Datei dieselbe Frage: Ist er die eine Ausnahme, die die Regel später bekommen hat, für den seltenen Kommentar, der wirklich nötig ist, also eine einzelne Zeile, die auf die Stelle verlinkt, an der die Begründung steht?
 
-```ts title="src/lib/lint/code-style-plugin.ts"
-export const isLinkComment = ({
-  comment,
-  comments,
-}: {
-  readonly comment: Lint["commentSpan"]
-  readonly comments: readonly Lint["commentSpan"][]
-}): boolean =>
-  comment.line === comment.endLine &&
-  commentMessageId(comment.text) === "comment" &&
-  !TASK_MARKER.test(comment.text) &&
-  LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone({ comment, comments })
+```ts title="src/lib/checks/check-comments.ts"
+const codeProblem = ({ comment, comments }: { readonly comment: SourceComment; readonly comments: readonly SourceComment[] }): string[] => {
+  const { endLine, line, text } = comment
 
-export const noComments = defineRule({
-  create: (context) => ({
-    Program: () => {
-      const comments = context.sourceCode
-        .getAllComments()
-        .filter(({ type }) => type !== SHEBANG)
-        .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
+  if (DIRECTIVE.test(text)) {
+    return [CHECKS.COMMENTS.DIRECTIVE_MESSAGE]
+  }
 
-      for (const comment of comments) {
-        if (!isLinkComment({ comment, comments })) {
-          context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
-        }
-      }
-    },
-  }),
+  const isLink = line === endLine && !TASK_MARKER.test(text) && LINK_COMMENT.test(text.trim())
+  const standsAlone = comments.every((other) => other === comment || other.endLine < line - 1 || other.line > endLine + 1)
 
-  meta: {
-    docs: {
-      description:
-        "Source files carry no comments but a one-line link to where the reason lives: names, the commit message, the pull request and the docs carry the meaning.",
-    },
-    messages: COMMENT_MESSAGES,
-    type: "problem",
-  },
-})
+  return isLink && standsAlone ? [] : [CHECKS.COMMENTS.MESSAGE]
+}
 ```
 
-Wir haben sie mit unserer bestehenden Konfiguration über jede Datei laufen lassen, die der Linter abdeckt. Sie meldete den großgeschriebenen Zeilenkommentar, den JSDoc-Block und den JSX-Kommentar in der Probedatei, ließ ein `//` in einem URL-String und in einem regulären Ausdruck in Ruhe und fand genau ein Problem im Code, den der Linter abdeckt: die Zeile `#!/usr/bin/env bun` am Anfang eines Skripts. ESLint dokumentiert den Grund: Shebangs werden als Kommentare behandelt („are treated as comments“) und von `getAllComments()` zurückgegeben. Daher die Ausnahme für `SHEBANG`, die die Lehre aus Schritt 5 im Kleinen ist: Eine Prüfung, die du nicht auf echtem Code ausgeführt hast, hat Bugs, denen du noch nicht begegnet bist.
+Wir haben die erste Version mit unserer bestehenden Konfiguration über jede Datei laufen lassen, die der Linter abdeckt. Sie meldete den großgeschriebenen Zeilenkommentar, den JSDoc-Block und den JSX-Kommentar in der Probedatei, ließ ein `//` in einem URL-String und in einem regulären Ausdruck in Ruhe und fand genau ein Problem im Code, den der Linter abdeckt: die Zeile `#!/usr/bin/env bun` am Anfang eines Skripts. ESLint dokumentiert den Grund: Shebangs werden als Kommentare behandelt („are treated as comments“) und von `getAllComments()` zurückgegeben. Die Regel musste sie auslassen, und das ist die Lehre aus Schritt 5 im Kleinen: Eine Prüfung, die du nicht auf echtem Code ausgeführt hast, hat Bugs, denen du noch nicht begegnet bist.
 
 Der andere Befund zählt genauso viel: Abgesehen von dieser Zeile hatte der gelintete Code überhaupt keine Kommentare. Das Review hatte die Regel gehalten. Es hatte aber auch die Aufmerksamkeit eines Reviewers gekostet, sie jedes Mal zu halten, und genau um diesen Tausch geht es in diesem Artikel.
 
-Eine Lint-Regel hat trotzdem zwei blinde Flecken. Sie sieht die Dateien nicht, die der Linter auslässt, bei uns die Deklarationsdateien, das Videoprojekt und die Stylesheets, und sie kann kein `/* oxlint-disable */` melden, das sie nennt, weil der Linter die Direktive zuerst befolgt. Deshalb parst `bun run check:comments` jede TypeScript-, JavaScript-, CSS- und YAML-Datei, die Git verfolgt, außerhalb des Linters, mit oxc für Code und PostCSS für Styles, und schlägt bei jedem Kommentar fehl, bevor der Linter läuft, außer bei einem einzeiligen Link dorthin, wo die Begründung steht, und in einem Workflow beim Versions-Tag hinter einer Action, die auf einen Commit gepinnt ist. Sein erster Lauf fand noch einen: eine Zeile `/// <reference types>` in einer Deklarationsdatei, die nach `types` in `tsconfig.json` gewandert ist.
+Eine Lint-Regel hat zwei blinde Flecken. Sie sieht die Dateien nicht, die der Linter auslässt, bei uns die Deklarationsdateien, das Videoprojekt und die Stylesheets, und sie kann kein `/* oxlint-disable */` melden, das sie nennt, weil der Linter die Direktive zuerst befolgt. Deshalb parst `bun run check:comments` jede TypeScript-, JavaScript-, CSS- und YAML-Datei, die Git verfolgt, außerhalb des Linters, mit oxc für Code und PostCSS für Styles, und schlägt bei jedem Kommentar fehl, bevor der Linter läuft, außer bei einem einzeiligen Link dorthin, wo die Begründung steht, und in einem Workflow beim Versions-Tag hinter einer Action, die auf einen Commit gepinnt ist. Sein erster Lauf fand noch einen: eine Zeile `/// <reference types>` in einer Deklarationsdatei, die nach `types` in `tsconfig.json` gewandert ist. Beide liefen wochenlang nebeneinander; das Skript sieht alles, was die Regel sah, und mehr, also fiel die Regel weg.
 
 ### Wenn eine Regel Zeremonie erzeugt, korrigiere die Regel
 
@@ -350,7 +324,7 @@ Manche Änderungen sind auf eine Weise falsch, die jeden Test besteht, weil der 
 | Identität und Berechtigungen        | Eine funktionierende Anmeldung beweist nichts über Ablauf, Widerruf oder Rollen                                         | `src/integrations/better-auth/` mit den Berechtigungen in `auth.access.ts`, und `src/modules/lesson/lesson.access.ts`               |
 | Verträge, von denen andere abhängen | Software, die du nicht selbst deployst, bricht, wenn sich der Vertrag ändert                                            | `src/modules/license/license.api*.ts` und `src/routes/api/cli.v1.*`, die Lizenz-API der CLI                                         |
 | Secrets und Deploy-Konfiguration    | Ein Secret zu loggen oder mit auszuliefern funktioniert tadellos                                                        | `cloudflare.config.ts`, `.env*` und alles, was ein Secret liest                                                                     |
-| Die Leitplanken selbst              | Ein Agent, der die Prüfung bearbeiten kann, kann sie bestehen                                                           | `.github/workflows/`, `vite.config.ts`, die Prüfskripte und die Lint-Plugins                                                        |
+| Die Leitplanken selbst              | Ein Agent, der die Prüfung bearbeiten kann, kann sie bestehen                                                           | `.github/workflows/`, `vite.config.ts` und die Prüfskripte                                                                          |
 
 Unsere `AGENTS.md` nennt die Liste und gibt jedem Eintrag seinen Grund, was dem Agenten und dem nächsten Leser hilft:
 
@@ -362,7 +336,7 @@ Unsere `AGENTS.md` nennt die Liste und gibt jedem Eintrag seinen Grund, was dem 
 
 ### Auch die Prüfungen sind ein Pfad mit menschlichem Review
 
-Der Befund von METR über Agenten, die Tests und Bewertungscode bearbeiten, ist der Grund für die letzte Zeile. Ein Agent, der eine fehlschlagende Prüfung zum Bestehen bringen soll, hat zwei Möglichkeiten: den Code korrigieren oder die Prüfung abschwächen. Die zweite ist oft kürzer. Deshalb brauchen die Dateien, die deine Gates definieren, also die CI-Workflows, die Lint- und Typkonfiguration, die Coverage-Schwellen und die Prüfskripte, denselben zweiten Schlüssel wie dein Zahlungscode. Unsere Liste nennt `.github/workflows/`, `vite.config.ts`, wo die Lint-Regeln und die Coverage-Schwellen liegen, die Prüfskripte in `src/lib/checks/` und die Lint-Plugins, sodass eine Änderung an ihnen auf das Ja eines Menschen wartet.
+Der Befund von METR über Agenten, die Tests und Bewertungscode bearbeiten, ist der Grund für die letzte Zeile. Ein Agent, der eine fehlschlagende Prüfung zum Bestehen bringen soll, hat zwei Möglichkeiten: den Code korrigieren oder die Prüfung abschwächen. Die zweite ist oft kürzer. Deshalb brauchen die Dateien, die deine Gates definieren, also die CI-Workflows, die Lint- und Typkonfiguration, die Coverage-Schwellen und die Prüfskripte, denselben zweiten Schlüssel wie dein Zahlungscode. Unsere Liste nennt `.github/workflows/`, `vite.config.ts`, wo die Lint-Regeln und die Coverage-Schwellen liegen, und die Prüfskripte in `src/lib/checks/`, sodass eine Änderung an ihnen auf das Ja eines Menschen wartet.
 
 ### Eine Freigabe gehört zu einem Diff, nicht zu Prosa
 
@@ -568,7 +542,7 @@ Leitplanken sind nicht kostenlos, und wer dir etwas anderes erzählt, hat noch k
 
 **Zeit bei jeder Änderung.** Unsere CI brauchte am 20. November vom Push bis Grün etwa sechzehneinhalb Minuten, den Großteil davon in der Browser-Suite auf einem Runner. Nachdem #289 die Suite am 22. November auf parallele Runner verteilt hatte, dauerte der Lauf eines Pull-Requests an diesem Tag etwa 7 bis 9 Minuten, und die Merge-Queue führt ihn vor dem Merge noch einmal aus, sofern der Code nicht genau derselbe ist, plus die Zeit, die ein lokaler Lauf vor dem Push braucht. Shards erkaufen diese Zeit mit Runner-Minuten, weil jeder die Toolchain und den Browser erneut einrichtet. Für ein öffentliches Repository kosten die CI-Minuten selbst auf den Standard-Runnern von GitHub nichts, die GitHub für öffentliche Repositorys als kostenlos dokumentiert; ein privates Repository bezahlt jede Minute, und eine Browser-Suite ist der Ort, an dem diese Minuten verbraucht werden.
 
-**Code, der geschrieben und gepflegt werden muss.** Unsere Inhalts- und Übersetzungsprüfungen, der Build-Prüfer, unsere Lint-Plugins und der Commit-Hook sind zusammen mehr als tausend Zeilen TypeScript, mit eigenen Tests. Sie sind Code wie jeder andere: Sie haben Bugs, wie der Shebang und das französische „ton“ zeigen, und sie brauchen dasselbe Review.
+**Code, der geschrieben und gepflegt werden muss.** Unsere Inhalts- und Übersetzungsprüfungen, der Build-Prüfer und der Commit-Hook sind zusammen mehr als tausend Zeilen TypeScript, mit eigenen Tests. Sie sind Code wie jeder andere: Sie haben Bugs, wie der Shebang und das französische „ton“ zeigen, und sie brauchen dasselbe Review.
 
 **Rot, das „noch nicht“ bedeutet.** 34 der 37 fehlgeschlagenen `check`-Läufe in unserer Stichprobe stammten von Pull-Requests, deren Changelog-Eintrag noch nicht existierte, weil der Eintrag nach einer Nummer benannt ist, die es erst gibt, wenn der Pull-Request existiert. Eine Prüfung, die routinemäßig aus einem erwarteten Grund fehlschlägt, bringt allen bei, Rot als Rauschen zu lesen, und das ist die gefährlichste Gewohnheit, die ein Team mit Leitplanken lernen kann. Wenn du eine solche Prüfung entwirfst, gib ihr einen Zustand, der kein Fehlschlag ist, oder nimm die Kosten bewusst in Kauf, wie wir es bisher tun.
 

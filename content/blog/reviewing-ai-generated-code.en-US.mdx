@@ -6,7 +6,7 @@ metaDescription: "How to review AI-generated code: evidence before code, workaro
 excerpt: "When every check is green, the review is where a wrong change still gets stopped. This guide covers what a reviewer of AI-written code looks for that no test can see, in the order that fails fastest, with the research on how agents game tests and the pull requests where our own review caught what CI passed."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-28
+updated: 2026-12-30
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white; one square in the middle row is missing, outlined in cyan."
 tags:
@@ -184,7 +184,7 @@ On 22 November we ran a probe file through our lint configuration, which turns w
 | `licence?.key ?? ""`                                              | No       |                                                                               |
 | An empty `catch {}`, or a `catch` that returns a default value    | No       |                                                                               |
 
-Every line that passed turns a missing or malformed value into wrong behaviour without an error. The non-null assertion says the value exists. The type guard says an object is a `Licence` after checking only that it is an object. The custom schema accepts anything and types it as a `Licence`. The empty-string fallback turns "no licence" into a licence key that is an empty string, which the next function may happily send to an API. The swallowed error hides the failure from the person who would have fixed it. Two of these lines no longer pass: since December 2026, `typescript/no-non-null-assertion` rejects the first, and `code-style/errors-as-results` rejects every `try`, the empty one included. The other three still depend on review; our application code has no custom schema without a check today.
+Every line that passed turns a missing or malformed value into wrong behaviour without an error. The non-null assertion says the value exists. The type guard says an object is a `Licence` after checking only that it is an object. The custom schema accepts anything and types it as a `Licence`. The empty-string fallback turns "no licence" into a licence key that is an empty string, which the next function may happily send to an API. The swallowed error hides the failure from the person who would have fixed it. Two of these lines no longer pass: since December 2026, `typescript/no-non-null-assertion` rejects the first, and `eslint-js/no-restricted-syntax` rejects every `try`, the empty one included. The other three still depend on review; our application code has no custom schema without a check today.
 
 ### An escape with a good reason is still an escape
 

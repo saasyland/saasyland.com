@@ -1,6 +1,6 @@
 import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
-import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { scriptCall } from "~/src/lib/encoding/script-json"
 
 export const recoverMissingFiles = ({
   keyPrefix,
@@ -71,5 +71,4 @@ export const recoverMissingFiles = ({
   }
 }
 
-export const missingFileRecoveryScript = (): string =>
-  `(${recoverMissingFiles.toString()})(${toScriptJson(STATIC_FILES.MISSING_FILE_RECOVERY)})`
+export const missingFileRecoveryScript = (): string => scriptCall({ options: STATIC_FILES.MISSING_FILE_RECOVERY, run: recoverMissingFiles })

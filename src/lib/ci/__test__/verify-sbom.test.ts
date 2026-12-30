@@ -28,25 +28,18 @@ describe(missingDependencies, () => {
 
     expect(missingDependencies({ dependencies: [REACT, ROUTER], sbom })).toStrictEqual([ROUTER])
   })
-
-  it("refuses a file that is not a CycloneDX SBOM of npm packages", () => {
-    expect(() => missingDependencies({ dependencies: [], sbom: { bomFormat: "SPDX", components: [] } })).toThrow(zod.ZodError)
-    expect(() =>
-      missingDependencies({ dependencies: [], sbom: { bomFormat: SBOM.FORMAT, components: [component("pkg:pypi/requests@2.0.0")] } }),
-    ).toThrow(zod.ZodError)
-  })
 })
 
 const CUSTOM_SBOM = "custom.cdx.json"
 
 const project = (): string =>
   createContentDirectory({
-    [CUSTOM_SBOM]: JSON.stringify({ bomFormat: SBOM.FORMAT, components: [component("pkg:npm/react@19.3.1")] }),
-    [DEPENDENCIES.FILE.PACKAGE_JSON]: JSON.stringify({ dependencies: { [REACT]: "19.3.1", [ROUTER]: "^1.170.46" }, devDependencies: {} }),
-    [SBOM.FILE]: JSON.stringify({
+    [CUSTOM_SBOM]: { bomFormat: SBOM.FORMAT, components: [component("pkg:npm/react@19.3.1")] },
+    [DEPENDENCIES.FILE.PACKAGE_JSON]: { dependencies: { [REACT]: "19.3.1", [ROUTER]: "^1.170.46" }, devDependencies: {} },
+    [SBOM.FILE]: {
       bomFormat: SBOM.FORMAT,
       components: [component("pkg:npm/react@19.3.1"), component("pkg:npm/%40tanstack/react-router@1.170.46")],
-    }),
+    },
   })
 
 describe(verifySbom, () => {
@@ -68,6 +61,19 @@ describe(verifySbom, () => {
 
     expect(output.stderr()).toBe(`${CUSTOM_SBOM} does not list the production dependencies ${ROUTER}.\n`)
     expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
+  })
+
+  it.each([
+    { bomFormat: "SPDX", components: [] },
+    { bomFormat: SBOM.FORMAT, components: [component("pkg:pypi/requests@2.0.0")] },
+  ])("refuses a file that is not a CycloneDX SBOM of npm packages: $bomFormat, $components.length components", (sbom) => {
+    const root = createContentDirectory({ [SBOM.FILE]: sbom })
+
+    withScriptArguments([])
+
+    expect(() => {
+      verifySbom(root)
+    }).toThrow(zod.ZodError)
   })
 
   it("reads a file given by its absolute path", () => {

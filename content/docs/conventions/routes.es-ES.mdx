@@ -53,7 +53,9 @@ const CoursesPage = (): JSX.Element => {
         emptyDescription={t("table.emptyDescription")}
         id={COURSE_GRID_ID}
         label={t("title")}
-        onReorder={({ offset, row }) => move.mutateAsync({ courseId: row.id, offset })}
+        onReorder={async ({ offset, row }) => {
+          await move.mutateAsync({ courseId: row.id, offset })
+        }}
         query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
         search={t("table.search")}
         selectable
@@ -97,7 +99,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
     return {
       metadata: {
-        title: localize({ text: data.course.title, locale }),
+        title: localize({ locale, text: data.course.title }),
       },
     }
   },
@@ -169,15 +171,15 @@ Nunca escribas en línea un array o un objeto de datos dentro de `createFileRout
 
 `validateSearch` es un `zod.object` construido con `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). Es el único esquema Zod que está en el archivo de ruta; un esquema que leen varias rutas está en el archivo Zod de su tabla o de su proveedor:
 
-| Helper                                                 | Valor cuando el parámetro falta o está mal formado | Uso                                                 |
-| ------------------------------------------------------ | -------------------------------------------------- | --------------------------------------------------- |
-| `searchParamsZodSchemas.text()`                        | `undefined`                                        | Tokens, correos electrónicos, códigos de error      |
-| `searchParamsZodSchemas.flag()`                        | `undefined`                                        | Booleanos                                           |
-| `searchParamsZodSchemas.number({ min })`               | `undefined`                                        | Un número entero                                    |
-| `searchParamsZodSchemas.option(options)`               | `undefined`                                        | Un valor de una lista, como un nivel                |
-| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                        | Cualquier otro esquema, como una ruta               |
-| `searchParamsZodSchemas.tables()`                      | `undefined`                                        | Las vistas de las cuadrículas de datos de la página |
-| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                         | Una pestaña o una vista                             |
+| Helper                                                 | Valor cuando el parámetro falta o está mal formado | Uso                                                           |
+| ------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------- |
+| `searchParamsZodSchemas.text()`                        | `undefined`                                        | Tokens, códigos de error                                      |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                                        | Booleanos                                                     |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                                        | Un número entero                                              |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                                        | Un valor de una lista, como un nivel                          |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                        | Cualquier otro esquema, como una ruta o un correo electrónico |
+| `searchParamsZodSchemas.tables()`                      | `undefined`                                        | Las vistas de las cuadrículas de datos de la página           |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                         | Una pestaña o una vista                                       |
 
 Un texto ausente se queda en `undefined`, así que un valor por defecto nunca se cuela en una URL que construye el router. Un parámetro `searchParamsZodSchemas.choice` va acompañado de `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }`, que elimina el valor por defecto de la URL. Una página a la que otro sitio devuelve a los visitantes declara además `search: { middlewares: [onlyDeclaredSearch(schema)] }` con su propio esquema, como hacen `/app` y `/app/license` para el pago de Polar: el router construye entonces su dirección solo con los parámetros declarados, y el servidor redirige una dirección que lleva cualquier otro parámetro a la misma dirección sin él, antes de que una comprobación o la página lo lean. Nunca escribas a mano comprobaciones `typeof search["x"] === "string"`; añade un helper cuando haga falta un nuevo tipo de campo. Un hijo que necesita un parámetro lo lee del router en lugar de recibirlo como prop. Una parte de una sola ruta lo lee con el id de esa ruta, como `ResetPasswordForm` lee `token` con `getRouteApi(ROUTES.AUTH.RESET_PASSWORD).useSearch()`. Una parte que muestran varias rutas lo lee con `useSearch({ strict: false })`, como `SettingsTabs` lee `tab`, y cada una de esas rutas, o el layout que está por encima, declara el parámetro. Nunca parsees `location.search` por segunda vez. Las páginas que leen los mismos parámetros comparten un esquema en el `.zod.ts` del módulo que leen, como hacen `/app/license` y la parte del resumen que aporta la funcionalidad de licencias con `licenseZodSchemas.licenseSearch` (`src/modules/license/license.zod.ts`).
 

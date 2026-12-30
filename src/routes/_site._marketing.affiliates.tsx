@@ -72,7 +72,6 @@ const AffiliatesPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/_site/_marketing/affiliates")({
   component: AffiliatesPage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.AFFILIATES },

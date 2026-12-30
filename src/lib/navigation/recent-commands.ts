@@ -16,7 +16,7 @@ export const storedRecentCommands = (): string =>
   })
 
 export const recentCommandsFrom = (stored: string): readonly CommandPalette["recentCommand"][] =>
-  decodeJson(stored).flatMap((value) => commandPaletteZodSchemas.recent.safeParse(value).data ?? [])
+  decodeJson({ schema: commandPaletteZodSchemas.recent, text: stored }).flat()
 
 export const rememberRecentCommand = ({ detail, group, title, to }: CommandPalette["recentCommand"]): boolean => {
   const kept = recentCommandsFrom(storedRecentCommands()).filter((command) => command.to !== to)

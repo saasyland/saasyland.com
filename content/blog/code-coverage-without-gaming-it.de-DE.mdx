@@ -6,7 +6,7 @@ metaDescription: "Codeabdeckung am Maximum halten, ohne zu tricksen: unerreichba
 excerpt: "Ein Coverage-Gate, das keine ungetestete Zeile zulässt, ist leicht zu erfüllen und leicht zu fälschen, und KI-Agenten finden jeden Weg darum herum. Dieser Leitfaden zeigt, wie jede ungetestete Zeile stattdessen zu einer Entscheidung wird: die Verzweigung löschen, die nicht laufen kann, die testen, die laufen kann, die Hintertüren schließen und sicherstellen, dass die Tests etwas prüfen, mit den Zurückweisungen, Vorfällen und einer Mutationsprobe von saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-30
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Reihen grauer Quadrate überqueren eine cyanfarbene Linie und kommen weiß heraus; in einer Reihe bleibt ein durchgestrichenes Quadrat vor der Linie stehen, und diese Reihe geht ein Quadrat kürzer weiter, ohne Lücke."
 tags:
@@ -163,7 +163,7 @@ Jedes Coverage-Werkzeug lässt einen Kommentar Code aus dem Bericht nehmen. Vite
 
 Unser Repository verbietet Kommentare bis auf eine einzelne Zeile, die auf die Stelle verlinkt, an der die Begründung steht, und die Kommentarprüfung meldete schon jedes `oxlint-disable`, `eslint-disable` und jede `@ts-`-Direktive, auch wenn sie mit einem Link endet. Beim Schreiben dieses Beitrags haben wir den naheliegenden Weg darum herum ausprobiert, und er funktionierte: `// v8 ignore next https://vitest.dev/guide/coverage` besteht aus drei Wörtern und einem Link, also bestand er sowohl die Lint-Regel als auch `bun run check:comments`, und Vitest befolgte ihn. In einer Probedatei fiel das `if` danach aus dem Bericht, während ein `??`-Fallback ohne Hinweis weiter unten in derselben Datei weiterhin als nicht abgedeckte Verzweigung gemeldet wurde. Noch kein Agent hatte diesen Weg genutzt. Der Pull-Request, der diesen Beitrag veröffentlicht, schließt ihn: Das Muster, das Direktiven erkennt, findet Coverage-Hinweise jetzt an jeder Stelle eines Kommentars.
 
-```ts title="src/lib/lint/code-style-plugin.ts"
+```ts title="src/lib/checks/check-comments.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -239,7 +239,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 
 ### Lass die Form scheitern, die sie versteckt
 
-Eine Verzweigung nach der anderen zu löschen hält die nächste nicht auf. Am 23. November fügte #327 eine Lint-Regel hinzu, `code-style/no-undefined-branch`, die einen ternären Ausdruck mit einem `undefined`- oder `null`-Zweig und ein `return undefined` scheitern lässt, also die Formen, die am häufigsten eine Verzweigung tragen, die niemand braucht. An diesem Tag auf `main` gemessen, meldete sie 210 Stellen im gelinteten Code. Eine Reihe von Pull-Requests arbeitete sie Ordner für Ordner ab, und jede Entfernung wurde als Designänderung reviewt, nicht als Suchen und Ersetzen, bis die Regel überall hielt. Viele der 210 waren gar nicht unerreichbar: Sie trugen einen fehlenden Wert durch mehrere Funktionen, bevor irgendetwas entschied, was er bedeutet, wie es der Upgrade-Preis getan hatte. Die Regel verlegte diese Entscheidung dorthin, wo der Wert entsteht, und dort kann ihn auch ein Test erzeugen. Am 25. November nahm #389 die letzten Ordner von der Liste, die die Regel noch ausließ, und sie gilt jetzt im ganzen Repository.
+Eine Verzweigung nach der anderen zu löschen hält die nächste nicht auf. Am 23. November fügte #327 eine Lint-Regel hinzu, die einen ternären Ausdruck mit einem `undefined`- oder `null`-Zweig und ein `return undefined` scheitern lässt, also die Formen, die am häufigsten eine Verzweigung tragen, die niemand braucht. An diesem Tag auf `main` gemessen, meldete sie 210 Stellen im gelinteten Code. Eine Reihe von Pull-Requests arbeitete sie Ordner für Ordner ab, und jede Entfernung wurde als Designänderung reviewt, nicht als Suchen und Ersetzen, bis die Regel überall hielt. Viele der 210 waren gar nicht unerreichbar: Sie trugen einen fehlenden Wert durch mehrere Funktionen, bevor irgendetwas entschied, was er bedeutet, wie es der Upgrade-Preis getan hatte. Die Regel verlegte diese Entscheidung dorthin, wo der Wert entsteht, und dort kann ihn auch ein Test erzeugen. Am 25. November nahm #389 die letzten Ordner von der Liste, die die Regel noch ausließ, und sie gilt jetzt im ganzen Repository.
 
 ### Coverage findet keinen toten Code
 

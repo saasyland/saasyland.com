@@ -6,7 +6,7 @@ metaDescription: "Qué archivos leen Claude Code, Codex, Copilot y Cursor, qué 
 excerpt: "Un archivo de instrucciones es el único texto que lee cada sesión de un agente. Esta guía empieza por qué archivo lee cada agente de programación y explica después qué poner en él y qué trasladar a comprobaciones, cómo escribir reglas que un agente cumpla, la definición de terminado, las rutas que necesitan a una persona y cómo mantener el archivo corto y exacto, con la historia de nuestro propio AGENTS.md y una plantilla para copiar."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-25
+updated: 2026-12-30
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinco filas de cuadrados grises de distinta longitud, como las líneas de un archivo corto, cruzan una línea cian y terminan cada una en dos cuadrados blancos; una fila está tachada antes de la línea, y el último cuadrado blanco lleva un marco cian."
 tags:
@@ -157,10 +157,10 @@ Nuestro `AGENTS.md` tiene una sección llamada «Reglas sin excepciones» (Rules
 
 | Regla                                                                                 | La sostiene                                                                                                                                                 | Tipo                     |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 1. Ningún comentario salvo un enlace de una línea                                     | `code-style/no-comments` y `bun run check:comments`                                                                                                         | Comprobación             |
+| 1. Ningún comentario salvo un enlace de una línea                                     | `bun run check:comments`                                                                                                                                    | Comprobación             |
 | 2. Sin comentarios de desactivación, casts con `as` ni `any`                          | `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` y `typescript/no-explicit-any`; una directiva de desactivación es un comentario        | Comprobación             |
-| 3. Sin ternarios de varias líneas; clases condicionales con `cn`                      | `code-style/no-multiline-ternary`; la sintaxis de objeto de `cn`, en la revisión                                                                            | Sobre todo, comprobación |
-| 4. Sin `?? undefined`, y `null` solo donde lo define una API                          | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` y `unicorn/no-null`                                                                    | Comprobación             |
+| 3. Sin ternarios de varias líneas; clases condicionales con `cn`                      | `eslint-js/multiline-ternary`; la sintaxis de objeto de `cn`, en la revisión                                                                                | Sobre todo, comprobación |
+| 4. Sin `?? undefined`, y `null` solo donde lo define una API                          | `eslint-js/no-restricted-syntax` y `unicorn/no-null`                                                                                                        | Comprobación             |
 | 5. Valores del dominio y longitudes como constantes con nombre                        | `no-magic-numbers` para los números; los valores de cadena repetidos, en la revisión                                                                        | En parte                 |
 | 6. Las funciones de servidor validan, tipan y autorizan su entrada                    | `src/__test__/module-tables.test.ts` lee la llamada a `authorized(...)` de cada caso de uso para la documentación; si uno puede ser público, en la revisión | En parte                 |
 | 7. El patrón de formularios de shadcn y el único `DataGrid`                           | El componente de tabla antiguo se borró, así que solo existe uno; el patrón de formularios, en la revisión                                                  | En parte                 |

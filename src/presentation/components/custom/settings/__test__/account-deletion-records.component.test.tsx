@@ -9,7 +9,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { present } from "~/src/lib/testing/lib/present"
 import { renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-notices"
 import { AccountDeletionRecords } from "~/src/presentation/components/custom/settings/account-deletion-records"
 
 import recordsMessages from "~/messages/en-US/components.custom.account-deletion-records.json"

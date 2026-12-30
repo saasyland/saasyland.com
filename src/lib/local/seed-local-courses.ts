@@ -17,7 +17,7 @@ const COVER_EXTENSION = "webp"
 export const seedLocalCurriculum = async (file: string = COURSE.CURRICULUM_FILE): Promise<string> => {
   const read = readCourseDocument(await readFile(file, "utf8"))
   if (read.outcome === COURSE.IMPORT.INVALID) {
-    throw new Error(`${file} is not a course file this version can import: ${JSON.stringify(read.problems)}`)
+    throw new Error(`${file} is not a course file this version can import`, { cause: read.problems })
   }
 
   const plan = await planCourseImport({ document: read.document, removeMissing: false })

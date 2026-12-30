@@ -6,6 +6,7 @@ import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
 import type { Translations } from "~/src/modules/_core/types/translations"
 
 import { headingEndingProblems, unpunctuatedEndingProblems } from "~/src/lib/translations/heading-punctuation"
+import { messageEntries } from "~/src/lib/translations/message-entries"
 
 const ROUTES_DIRECTORY = "src/routes/"
 const MARKETING_ROOT = /^src\/(?:router\.ts|routes\/_site\._marketing\.)/u
@@ -122,16 +123,6 @@ export const renderedKeys = ({
 const endsSentence = ({ key, kind, role }: Translations["renderedKey"]): boolean =>
   kind === TRANSLATIONS.PAGE_KIND.MARKETING && role === TRANSLATIONS.RENDER_ROLE.HEADING && !key.endsWith(NAME)
 
-const messageAt = ({ key, messages }: { readonly key: string; readonly messages: AbstractIntlMessages }): string => {
-  let value: AbstractIntlMessages | string = messages
-
-  for (const segment of key.split(TRANSLATIONS.KEY_SEPARATOR)) {
-    value = typeof value === "string" ? value : (value[segment] ?? "")
-  }
-
-  return typeof value === "string" ? value : ""
-}
-
 export const headingPunctuationProblems = ({
   keys,
   messages,
@@ -148,12 +139,14 @@ export const headingPunctuationProblems = ({
   const places = Map.groupBy(checks, (check) => `${check.key} ${check.endsSentence}`)
   const unique = [...places.values()].flatMap((sharing) => sharing.slice(0, 1))
 
-  return [...messages].flatMap(([locale, localeMessages]) =>
-    unique.flatMap((check) => {
-      const value = messageAt({ key: check.key, messages: localeMessages })
+  return [...messages].flatMap(([locale, localeMessages]) => {
+    const texts = new Map(messageEntries(localeMessages))
+
+    return unique.flatMap((check) => {
+      const value = texts.get(check.key) ?? ""
       const problems = check.endsSentence ? headingEndingProblems({ locale, value }) : unpunctuatedEndingProblems({ locale, value })
 
       return problems.map((problem) => `  ${locale}/${check.key} (${check.where}): ${problem}`)
-    }),
-  )
+    })
+  })
 }

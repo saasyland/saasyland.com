@@ -13,7 +13,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
 import { selectTriggerNamed } from "~/src/lib/testing/lib/select-trigger-name"
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 import { LocaleGlobe } from "~/src/presentation/components/custom/locale/locale-globe"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"

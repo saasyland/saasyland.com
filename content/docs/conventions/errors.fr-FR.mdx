@@ -6,7 +6,7 @@ metaDescription: "Une seule façon de traiter chaque échec : un Result qui le 
 
 Le code qui peut échouer le dit dans son type. `attempt`, `attemptAsync` et `attemptExpected` de `src/lib/errors/result.ts` l’exécutent et renvoient un `Result` : `{ ok: true, value }`, ou `{ ok: false, error, reason }`. Le compilateur ne livre `value` qu’après que le code a vérifié `ok`, si bien qu’aucun appelant ne peut oublier l’échec. Un échec sur lequel personne à proximité ne peut agir n’est pas intercepté du tout : il remonte jusqu’à l’unique frontière de son point d’entrée.
 
-JavaScript n’a pas d’autre moyen que `try` pour recevoir une erreur levée : `src/lib/errors/result.ts` contient donc deux instructions `try`, et aucun autre code n’en a besoin. `code-style/errors-as-results` fait échouer un `try`, le `.catch()` d’une promesse, un second argument de `.then()` et un résultat que personne ne lit, et `code-style/no-switch` fait échouer un `switch`. Les deux règles s’appliquent à tout le dépôt, tests et scripts compris. Le `.catch()` de Zod est accepté, car il donne à un schéma une valeur par défaut.
+JavaScript n’a pas d’autre moyen que `try` pour recevoir une erreur levée : `src/lib/errors/result.ts` contient donc deux instructions `try`, et aucun autre code n’en a besoin. `eslint-js/no-restricted-syntax` fait échouer un `try`, le `.catch()` d’une promesse, un résultat que personne ne lit et un `switch`, dans tout le dépôt, tests et scripts compris, et `promise/prefer-catch` un second argument de `.then()`. Le `.catch()` de Zod est accepté dans les fichiers `.zod.ts`, car il donne à un schéma une valeur par défaut.
 
 ## Lequel utiliser [#which-one]
 

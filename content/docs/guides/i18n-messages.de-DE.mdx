@@ -27,7 +27,6 @@ Den Schlüssel in jeder Locale mit derselben Struktur zur selben Datei hinzufüg
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
-
   head: pageHead,
   pendingComponent: LegalPending,
   staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },

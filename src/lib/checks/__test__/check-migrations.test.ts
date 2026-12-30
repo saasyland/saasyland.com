@@ -12,8 +12,8 @@ import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
 const CREATE_NOTE = "CREATE TABLE `note` (`id` text PRIMARY KEY NOT NULL, `title` text);"
 const DROP_TITLE = "ALTER TABLE `note` DROP COLUMN `title`;"
-const NOTE = JSON.stringify({ tables: { note: { columns: { id: {}, title: {} } } } })
-const NOTE_WITHOUT_TITLE = JSON.stringify({ tables: { note: { columns: { id: {} } } } })
+const NOTE = { tables: { note: { columns: { id: {}, title: {} } } } }
+const NOTE_WITHOUT_TITLE = { tables: { note: { columns: { id: {} } } } }
 
 describe(findMigrationProblems, () => {
   it.each([

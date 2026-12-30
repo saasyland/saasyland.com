@@ -47,7 +47,7 @@ const signUpWithTier = (tier: string): URL => {
 
 const PREVIEW_HOST = "preview.saasyland.com"
 
-const fieldsOf = (blobs: readonly unknown[] | undefined) =>
+const fieldsOf = (blobs: AnalyticsEngineDataPoint["blobs"]) =>
   Object.fromEntries(ANALYTICS_ENGINE.COLUMNS.map((column, index) => [column, blobs?.[index]]))
 
 const fieldsOfHost = (host: string) => ({

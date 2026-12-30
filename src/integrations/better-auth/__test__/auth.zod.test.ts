@@ -27,6 +27,8 @@ describe("callback path schema", () => {
   })
 })
 
+const PROVIDER_EMAIL = "sales&support@example.com"
+
 describe("email schema component", () => {
   it("accepts valid email", () => {
     expect(authZodSchemas.email.safeParse("user@example.com").success).toBe(true)
@@ -34,6 +36,12 @@ describe("email schema component", () => {
 
   it("rejects invalid email", () => {
     expect(authZodSchemas.email.safeParse("not-an-email").success).toBe(false)
+  })
+
+  it("reads every address an account can hold, also one from Google or GitHub that the forms refuse", () => {
+    expect(authZodSchemas.email.safeParse(PROVIDER_EMAIL).success).toBe(false)
+    expect(authZodSchemas.accountEmail.safeParse(PROVIDER_EMAIL).success).toBe(true)
+    expect(authZodSchemas.accountEmail.safeParse("not-an-email").success).toBe(false)
   })
 })
 

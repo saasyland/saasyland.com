@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only"
 
-import type { models } from "@polar-sh/sdk/2026-10"
+import type { models, webhooks } from "@polar-sh/sdk/2026-10"
 import { eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -197,7 +197,6 @@ export const licenseWebhookHandlers = {
   },
 
   onDisputeCreated: applyDisputeOutcome,
-
   onDisputeUpdated: applyDisputeOutcome,
 
   onOrderPaid: async ({ data }: { readonly data: models.Order }): Promise<void> => {
@@ -217,4 +216,8 @@ export const licenseWebhookHandlers = {
       }
     }
   },
-} satisfies Record<keyof typeof LICENSE.WEBHOOK_EVENTS, unknown>
+} satisfies {
+  readonly [Name in keyof typeof LICENSE.WEBHOOK_EVENTS]: (
+    event: Extract<webhooks.WebhookPayload, { type: (typeof LICENSE.WEBHOOK_EVENTS)[Name] }>,
+  ) => Promise<void>
+}

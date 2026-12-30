@@ -6,8 +6,6 @@ import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { HTTP } from "~/src/modules/_core/constants/http"
-
 import { present } from "~/src/lib/testing/lib/present"
 import { renderPage } from "~/src/lib/testing/render/page"
 
@@ -33,6 +31,3 @@ export const rowsOf = (title: string): string[] =>
   sectionTitled(title)
     .queryAllByRole("heading", { level: 3 })
     .map((heading) => heading.textContent)
-
-export const structuredData = (): unknown =>
-  JSON.parse(present(document.querySelector(`script[type="${HTTP.CONTENT_TYPE.LD_JSON}"]`)?.textContent))

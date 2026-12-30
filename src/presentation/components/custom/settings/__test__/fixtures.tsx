@@ -8,34 +8,22 @@ import { IntlProvider } from "use-intl/react"
 import { vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import type { Testing } from "~/src/modules/_core/types/testing"
-import type { Account } from "~/src/modules/account/account.types"
+import { CREDENTIAL_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { TestProviders, createTestRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter } from "~/src/lib/testing/render/render"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 import { ROUTES } from "~/src/routes"
 
-export const SETTINGS_DATE = new Date("2026-09-20T12:00:00Z")
-
 const settingsMessages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
-
-const linkedAccount = (providerId: string): Account["linked"] => ({
-  createdAt: SETTINGS_DATE,
-  id: `${providerId}-account`,
-  providerId,
-})
-
-export const CREDENTIAL_ACCOUNT = linkedAccount(AUTH.PROVIDER.CREDENTIAL)
-export const GITHUB_ACCOUNT = linkedAccount(AUTH.PROVIDER.GITHUB)
-export const GOOGLE_ACCOUNT = linkedAccount(AUTH.PROVIDER.GOOGLE)
 
 const settingsRouter = (path: string) => {
   const rootRoute = createRootRoute()

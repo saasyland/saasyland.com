@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs"
+import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import process from "node:process"
 import type * as zod from "zod"
@@ -19,7 +19,9 @@ import {
   readMinimumReleaseAge,
 } from "~/src/lib/dependencies/packages"
 import { readSkillsLock } from "~/src/lib/dependencies/skills-lock"
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { runCommand, runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 
 const SHORT_COMMIT_LENGTH = 7
 const UNKNOWN_COMMIT = "unknown"
@@ -155,10 +157,10 @@ export const findUpdates = async ({
 }
 
 export const writeUpdates = ({ path, updates }: { readonly path: string; readonly updates: Ci["updates"] }): void => {
-  writeFileSync(path, JSON.stringify(updates))
+  writeFileSync(path, jsonFileText(updates))
 }
 
-export const readUpdates = (path: string): Ci["updates"] => ciZodSchemas.updates.parse(JSON.parse(readFileSync(path, "utf8")))
+export const readUpdates = (path: string): Ci["updates"] => readJson({ path, schema: ciZodSchemas.updates })
 
 export const reportUpdates = async (root = process.cwd()): Promise<void> => {
   const [mode, path] = ciZodSchemas.reportUpdatesArguments.parse(scriptArguments())

@@ -1,4 +1,5 @@
 import { join } from "node:path"
+import { vi } from "vite-plus/test"
 
 import type { Testing } from "~/src/modules/_core/types/testing"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
@@ -21,21 +22,35 @@ export const createScriptedExecutable = ({
   const fake = createFakeExecutable({
     name,
     source: String.raw`const fs = require("node:fs")
-const answer = ${JSON.stringify(answers)}.find((candidate) => candidate.args.every((arg, index) => args[index] === arg))
+const answer = values.answers.find((candidate) => candidate.args.every((arg, index) => args[index] === arg))
 if (!answer) {
   process.stderr.write("unexpected call: " + args.join(" "))
   process.exit(${UNEXPECTED_CALL_STATUS})
 }
 if (answer.readsInput) {
-  fs.appendFileSync(${JSON.stringify(inputs)}, JSON.stringify(fs.readFileSync(0, "utf8")) + "\n")
+  fs.appendFileSync(values.inputs, JSON.stringify(fs.readFileSync(0, "utf8")) + "\n")
 }
-process.stdout.write(answer.stdout ?? "")
-process.exit(answer.status ?? 0)`,
+const { status = 0, stdout = "" } = answer
+process.stdout.write(typeof stdout === "string" ? stdout : JSON.stringify(stdout))
+process.exit(status)`,
+    values: { answers, inputs },
   })
 
   return {
     ...fake,
-
-    inputs: () => testingZodSchemas.texts.parse(readJsonLines(inputs)),
+    inputs: () => readJsonLines({ path: inputs, schema: testingZodSchemas.texts }),
   }
+}
+
+export const stubProgram = ({
+  answer = {},
+  variable,
+}: {
+  readonly answer?: Omit<Testing["scriptedAnswer"], "args">
+  readonly variable: string
+}): Testing["scriptedExecutable"] => {
+  const program = createScriptedExecutable({ answers: [{ ...answer, args: [] }], name: variable.toLowerCase() })
+  vi.stubEnv(variable, program.path)
+
+  return program
 }

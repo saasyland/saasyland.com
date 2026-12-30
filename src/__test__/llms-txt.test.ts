@@ -10,6 +10,7 @@ import { BLOG } from "~/src/modules/_core/constants/blog"
 import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { cliGeneratedAnswers } from "~/src/lib/cli/cli"
+import { readJson } from "~/src/lib/programs/read-json"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -31,11 +32,11 @@ const GENERATED_CHOICES = [
   CHOICE_GROUP.EXTRAS,
 ]
 
-const stackNames = repositoryZodSchemas.stackNames.parse(JSON.parse(readFileSync("messages/en-US/stack.json", "utf8")))
+const stackNames = readJson({ path: "messages/en-US/stack.json", schema: repositoryZodSchemas.stackNames })
 
-const docsSections = repositoryZodSchemas.docsMeta
-  .parse(JSON.parse(readFileSync("content/docs/meta.en-US.json", "utf8")))
-  .pages.filter((page) => page !== "index")
+const docsSections = readJson({ path: "content/docs/meta.en-US.json", schema: repositoryZodSchemas.docsMeta }).pages.filter(
+  (page) => page !== "index",
+)
 
 const posts = globSync(`content/blog/*${ENGLISH_POST}`).map((path) => ({
   data: fumadocsZodSchemas.blog.parse(frontmatter(readFileSync(path, "utf8")).data),

@@ -1,6 +1,6 @@
 import type { JSX, PropsWithChildren } from "react"
 
-import { ScriptOnce, Scripts, useRouter } from "@tanstack/react-router"
+import { HeadContent, ScriptOnce, Scripts, useRouter } from "@tanstack/react-router"
 import { ThemeScript } from "@wrksz/themes/script"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
@@ -37,7 +37,7 @@ export const RootDocument = ({ children }: PropsWithChildren): JSX.Element => {
         <ScriptOnce>{import.meta.env.SSR ? keyboardPlatformScript() : ""}</ScriptOnce>
         <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage={STORAGE.COOKIE} storageKey={THEME.COOKIE_NAME} />
         <style id={REACT_ARIA.PRESS_STYLE.ID}>{`@layer ${REACT_ARIA.PRESS_STYLE.LAYER}{${REACT_ARIA.PRESS_STYLE.RULE}}`}</style>
-        <DocumentHead />
+        {import.meta.env.DEV ? <HeadContent /> : <DocumentHead />}
         {SITE_ICONS.THEME_COLOR_META.map(({ content, media, name }) => (
           <meta content={content} key={media} media={media} name={name} />
         ))}

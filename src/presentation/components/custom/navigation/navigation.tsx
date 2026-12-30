@@ -6,7 +6,6 @@ import { useTranslations } from "use-intl/react"
 
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
-import { useHeaderPreload } from "~/src/hooks/site/use-header-preload"
 import { useSectionLink } from "~/src/hooks/site/use-section-link"
 import { useSiteNavigation } from "~/src/hooks/site/use-site-navigation"
 
@@ -32,7 +31,6 @@ export const Navigation = (): JSX.Element => {
   const contentId = useMatches({
     select: (matches) => matches.map(({ staticData }) => staticData.contentId).findLast(Boolean) ?? ELEMENT_IDS.SITE_CONTENT,
   })
-  useHeaderPreload(header)
 
   return (
     <>

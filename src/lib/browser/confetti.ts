@@ -11,7 +11,7 @@ const BURSTS = [
   { particleRatio: 0.1, spread: 120, startVelocity: 45 },
 ]
 
-export const triggerConfetti = (): void => {
+export const triggerConfetti = (): (() => void) => {
   for (const { particleRatio, ...options } of BURSTS) {
     void confetti({
       disableForReducedMotion: true,
@@ -19,5 +19,9 @@ export const triggerConfetti = (): void => {
       particleCount: Math.floor(BASE_PARTICLE_COUNT * particleRatio),
       ...options,
     })
+  }
+
+  return () => {
+    confetti.reset()
   }
 }

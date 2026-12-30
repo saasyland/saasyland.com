@@ -21,7 +21,6 @@ export const HUMAN_REVIEW = {
     "scripts/verify-*.ts",
     "src/lib/git-hooks/",
     "src/lib/agent-hooks/",
-    "src/lib/lint/",
     "src/integrations/sonarqube/",
     "src/integrations/tailwindcss/",
     "src/modules/_core/*/agent-hooks.ts",

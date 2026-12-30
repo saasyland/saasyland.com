@@ -2,7 +2,7 @@ import { API_ERROR, CI_REPOSITORY_VARIABLE } from "@saasyland/stack/api"
 import { CLI_NAME, CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE } from "@saasyland/stack/cli"
 import { spawn } from "node:child_process"
 import { once } from "node:events"
-import { mkdir, readFile, readdir, stat } from "node:fs/promises"
+import { mkdir, readdir, stat } from "node:fs/promises"
 import { join, sep } from "node:path"
 import process from "node:process"
 import type * as zod from "zod"
@@ -15,6 +15,7 @@ import { programsZodSchemas } from "~/src/modules/_core/zod/programs"
 
 import { attempt } from "~/src/lib/errors/result"
 import { systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 
 import type { E2e } from "~/e2e/e2e.types"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
@@ -79,7 +80,7 @@ const readStoredCredentials = async (file: string): Promise<StoredCredentials> =
   const stats = await stat(file)
 
   return {
-    credentials: e2eZodSchemas.credentials.parse(JSON.parse(await readFile(file, "utf8"))),
+    credentials: readJson({ path: file, schema: e2eZodSchemas.credentials }),
     mode: stats.mode % PERMISSION_MODES,
   }
 }

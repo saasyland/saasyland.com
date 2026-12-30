@@ -596,14 +596,14 @@ test.describe("the password reset", () => {
     request,
   }) => {
     const known = await signedOutAccount({ authPage, label: "known-reset", page, request })
-    const unknown = `unknown-reset.${crypto.randomUUID()}@example.test`
+    const unregistered = `unregistered-reset.${crypto.randomUUID()}@example.test`
 
-    const unknownAnswer = await askForResetLink({ authPage, email: unknown, page })
+    const unregisteredAnswer = await askForResetLink({ authPage, email: unregistered, page })
     const knownAnswer = await askForResetLink({ authPage, email: known, page })
 
-    expect(unknownAnswer).toBe(knownAnswer)
+    expect(unregisteredAnswer).toBe(knownAnswer)
     await expectResetPasswordEmail({ recipient: known, request })
-    await expectNoEmail({ recipient: unknown, request })
+    await expectNoEmail({ recipient: unregistered, request })
   })
 
   test("forgot-password page renders email field", async ({ authPage }) => {

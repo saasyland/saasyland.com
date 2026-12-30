@@ -16,7 +16,7 @@ import { pageHead } from "~/src/lib/seo/page-head"
 
 import { NewsletterCard } from "~/src/presentation/components/custom/newsletter/newsletter-card"
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-notices"
 import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
 import { ConnectedAccountsCard } from "~/src/presentation/components/custom/settings/connected-accounts-card"
 import { DeleteAccountCard } from "~/src/presentation/components/custom/settings/delete-account-card"

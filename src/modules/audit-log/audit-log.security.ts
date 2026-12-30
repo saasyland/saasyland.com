@@ -59,9 +59,10 @@ const ADMIN_WRITE_PATHS = new Set<string | undefined>([
 
 const REFUSAL_STATUSES = new Set<number>([HTTP.STATUS.FORBIDDEN, HTTP.STATUS.UNAUTHORIZED])
 
-const failed = (returned: unknown): boolean => isAPIError(returned) && returned.statusCode >= HTTP.STATUS.BAD_REQUEST
+const failed = (returned: HookEndpointContext["context"]["returned"]): boolean =>
+  isAPIError(returned) && returned.statusCode >= HTTP.STATUS.BAD_REQUEST
 
-const redirectsWithError = (returned: unknown): boolean =>
+const redirectsWithError = (returned: HookEndpointContext["context"]["returned"]): boolean =>
   isAPIError(returned) && auditLogZodSchemas.errorRedirect.safeParse(new Headers(returned.headers).get("location")).success
 
 const signInOutcome = ({ newSession, returned }: HookEndpointContext["context"]): SecurityOutcome => {
@@ -76,7 +77,7 @@ const signInOutcome = ({ newSession, returned }: HookEndpointContext["context"])
   return AUDIT_LOG.SECURITY_OUTCOME.CHALLENGED
 }
 
-const signInMethod = ({ params, path }: Pick<HookEndpointContext, "path"> & { readonly params: unknown }): string => {
+const signInMethod = ({ params, path }: Pick<HookEndpointContext, "path"> & { readonly params: HookEndpointContext["params"] }): string => {
   if (path === ROUTES.API.AUTH.SIGN_IN_EMAIL) {
     return AUDIT_LOG.SIGN_IN_METHOD.EMAIL
   }
@@ -105,7 +106,7 @@ const signIn = {
     path === ROUTES.API.AUTH.SIGN_IN_EMAIL || path === ROUTES.API.AUTH.CALLBACK_PROVIDER || TWO_FACTOR_PATHS.has(path),
 }
 
-const adminOutcome = (returned: unknown): SecurityOutcome => {
+const adminOutcome = (returned: HookEndpointContext["context"]["returned"]): SecurityOutcome => {
   if (isAPIError(returned) && REFUSAL_STATUSES.has(returned.statusCode)) {
     return AUDIT_LOG.SECURITY_OUTCOME.REFUSED
   }
@@ -128,7 +129,6 @@ const adminAction = {
 
     return Promise.resolve()
   }),
-
   matcher: ({ path }: HookEndpointContext): boolean => ADMIN_WRITE_PATHS.has(path),
 }
 

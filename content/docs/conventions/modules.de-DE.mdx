@@ -37,14 +37,11 @@ Ein Wert wird einmal beschrieben, in der Tabelle, und alles andere wird von dort
 3. **Das Interface** in `<table>.types.ts` benennt jeden Typ: die Zeilen aus der Tabelle, die Eingaben aus den Zod-Schemas und das, was eine Serverfunktion zurückgibt, aus dieser Funktion.
 4. **Komponenten, Hooks und Serverfunktionen** nehmen ihre Typen aus dem Interface: `Course["listRow"]`, `Pick<User["select"], "email" | "name">` oder `ComponentProps<typeof Other>` für einen Wert, den sie an eine andere Komponente weitergeben.
 
-Ändert sich eine Spalte, schlägt `bun run check:types` also an jeder Stelle fehl, die sich mit ändern muss. Ein von Hand geschriebener Typ neben dieser Kette, etwa `readonly status: "draft" | "published"` oder `readonly userId: string`, zerbricht sie: Die Tabelle kann sich ändern, und diese Zeile kompiliert weiterhin. Vier Lint-Regeln und zwei Tests sichern die Kette:
+Ändert sich eine Spalte, schlägt `bun run check:types` also an jeder Stelle fehl, die sich mit ändern muss. Ein von Hand geschriebener Typ neben dieser Kette, etwa `readonly status: "draft" | "published"` oder `readonly userId: string`, zerbricht sie: Die Tabelle kann sich ändern, und diese Zeile kompiliert weiterhin. Eine Lint-Regel und zwei Tests sichern die Kette:
 
 | Absicherung                                  | Schlägt fehl bei                                                                                                                                                   |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `code-style/ids-from-tables`                 | Einer ID, die als `string` statt als `Course["select"]["id"]` typisiert ist                                                                                        |
-| `code-style/zod-in-zod-files`                | Einem Zod-Schema außerhalb einer `.zod.ts`-Datei; nur das `validateSearch` einer Route wird an Ort und Stelle geschrieben                                          |
-| `code-style/no-single-use-type`              | Einem benannten Typ, den eine einzige Zeile verwendet                                                                                                              |
-| `code-style/no-renaming-alias`               | Einem Typ, der einem anderen nur einen zweiten Namen gibt                                                                                                          |
+| `eslint-js/no-restricted-syntax`             | Einem Zod-Schema außerhalb einer `.zod.ts`-Datei; nur das `validateSearch` einer Route wird an Ort und Stelle geschrieben                                          |
 | `src/__test__/module-files.test.ts`          | Einem zweiten Export, einem Schema unter einem zweiten Namen, einem Schema ohne seinen Typ, einer ungeprüften Spalte                                               |
 | `src/__test__/type-and-schema-files.test.ts` | Jeder Typdatei oder Zod-Datei mit anderer Form und jedem Typ, jedem Schema und jeder Konstantendatei an einem anderen Ort, auch in `e2e`, `scripts` und `remotion` |
 

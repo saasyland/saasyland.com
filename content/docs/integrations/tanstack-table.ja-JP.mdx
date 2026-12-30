@@ -11,7 +11,7 @@ metaTitle: "DataGrid を支える TanStack Table"
 | `table.constants.ts`   | `TABLE`。絞り込みの種類とそれぞれの絞り込み関数、密度、固定の値、グリッド自身のカラム、カラムのサイズ、レイアウトの Cookie                                                        |
 | `table.types.ts`       | `Table`。グリッドのオプション、リクエストと 1 ページ分の行、保存されたレイアウト、`dataGridFeatures` に結び付けた TanStack Table の型                                             |
 | `table.zod.ts`         | `tableZodSchemas`。保存されたレイアウト、アドレスにあるグリッドの表示、テキストと選択肢の絞り込みの値                                                                             |
-| `table.features.ts`    | `tableFeatures` のレジストリである `dataGridFeatures` と、2 つの範囲の絞り込みの基になる `isNumberInRange` と `isDateInRange`                                                     |
+| `table.features.ts`    | `tableFeatures` のレジストリである `dataGridFeatures` と、その 2 つの範囲フィルター `filterFn_numberInRange` と `filterFn_dateInRange`                                            |
 | `table.columns.ts`     | カラムのヘルパー。`meta` からの既定の表示状態と固定、カラムのラベル、固定したカラムの sticky オフセット、並べ替え、CSV の値                                                       |
 | `table.filters.ts`     | 絞り込みのエディターがカラムから読み取り、書き戻す値。`valuesOf`、`dateRangeOf`、`dayRange` など                                                                                  |
 | `table.hook.ts`        | `createTableHook` が返す `useAppTable` と `useTableContext`。`dataGridFeatures` と、すべてのグリッドが共有する既定値に結び付けられています                                        |

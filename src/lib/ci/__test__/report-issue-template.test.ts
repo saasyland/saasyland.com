@@ -71,7 +71,7 @@ const runReport = async ({
     triageLabel: null,
   }
   const gh = createScriptedExecutable({
-    answers: [{ args: ["api", "graphql"], stdout: JSON.stringify({ data: { repository } }) }, { args: ["api"] }, { args: ["issue"] }],
+    answers: [{ args: ["api", "graphql"], stdout: { data: { repository } } }, { args: ["api"] }, { args: ["issue"] }],
     name: PROGRAMS.SYSTEM.GH,
   })
 
@@ -102,10 +102,10 @@ describe(missingLabels, () => {
   })
 
   it("adds nothing to an issue that has its labels or follows no template", () => {
-    const unknown = { ...visitor, body: "" }
+    const withoutTemplate = { ...visitor, body: "" }
 
     expect(missingLabels({ action: TEMPLATE_SECTIONS.OPENED_ACTION, canFormAskForTriage: true, issue: epic })).toStrictEqual([])
-    expect(missingLabels({ action: TEMPLATE_SECTIONS.OPENED_ACTION, canFormAskForTriage: false, issue: unknown })).toStrictEqual([])
+    expect(missingLabels({ action: TEMPLATE_SECTIONS.OPENED_ACTION, canFormAskForTriage: false, issue: withoutTemplate })).toStrictEqual([])
   })
 })
 

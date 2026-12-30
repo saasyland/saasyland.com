@@ -42,7 +42,7 @@ Tłumaczenia znajdują się w `messages/<locale>/<namespace>.json`. Nazwa pliku 
 
 ## Daty, kwoty i liczby
 
-Komponent formatuje każdą datę, kwotę, liczbę i listę przez `const format = useFormat()` z `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Opiera się to na formaterze use-intl, który korzysta z `Intl` przeglądarki i Workera. Inny wygląd niż zwykły to nazwany format z `I18N.FORMATS`, nigdy zapisany jako tekst ani jako opcje w wywołaniu, więc ten sam rodzaj wartości wygląda tak samo wszędzie. Daty podróżują jako napisy ISO, od bazy danych po stronę. Kod poza Reactem, na przykład kanał RSS, wywołuje `formatterFor(locale)`. Reguła lintera `code-style/one-formatter` odrzuca każdy inny sposób.
+Komponent formatuje każdą datę, kwotę, liczbę i listę przez `const format = useFormat()` z `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Opiera się to na formaterze use-intl, który korzysta z `Intl` przeglądarki i Workera. Inny wygląd niż zwykły to nazwany format z `I18N.FORMATS`, nigdy zapisany jako tekst ani jako opcje w wywołaniu, więc ten sam rodzaj wartości wygląda tak samo wszędzie. Daty podróżują jako napisy ISO, od bazy danych po stronę. Kod poza Reactem, na przykład kanał RSS, wywołuje `formatterFor(locale)`. Linter odrzuca każdy inny sposób.
 
 ## Linki
 

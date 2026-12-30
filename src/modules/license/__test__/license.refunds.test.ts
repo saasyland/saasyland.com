@@ -106,9 +106,7 @@ describe("refund eligibility", () => {
   })
 
   it("treats a purchase whose date was never recorded as long expired", () => {
-    const unknown = new Date(0)
-
-    expect(refundEligibility({ ...UNUSED, now: MIDWAY, purchaseCreatedAt: unknown, withdrawalConsentAt: null })).toStrictEqual({
+    expect(refundEligibility({ ...UNUSED, now: MIDWAY, purchaseCreatedAt: new Date(0), withdrawalConsentAt: null })).toStrictEqual({
       endedAt: new Date(REFUND_TERMS.WITHDRAWAL_DAYS * TIME.MILLISECONDS_PER_DAY),
       kind: LICENSE.REFUND_ELIGIBILITY.EXPIRED,
     })

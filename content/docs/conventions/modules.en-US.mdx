@@ -36,14 +36,11 @@ A value is described once, in the table, and everything else is taken from there
 3. **The interface** in `<table>.types.ts` names every type: the rows from the table, the inputs from the Zod schemas, and what a server function returns from that function.
 4. **Components, hooks and server functions** take their types from the interface: `Course["listRow"]`, `Pick<User["select"], "email" | "name">`, or `ComponentProps<typeof Other>` for a value they hand to another component.
 
-So when a column changes, `bun run check:types` fails in every place that has to change with it. A type written by hand beside this chain, such as `readonly status: "draft" | "published"` or `readonly userId: string`, breaks it: the table can change and that line still compiles. Four lint rules and two tests hold the chain:
+So when a column changes, `bun run check:types` fails in every place that has to change with it. A type written by hand beside this chain, such as `readonly status: "draft" | "published"` or `readonly userId: string`, breaks it: the table can change and that line still compiles. A lint rule and two tests hold the chain:
 
 | Guard                                        | Fails on                                                                                                                                        |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `code-style/ids-from-tables`                 | An ID typed `string` instead of `Course["select"]["id"]`                                                                                        |
-| `code-style/zod-in-zod-files`                | A Zod schema outside a `.zod.ts` file; only a route's `validateSearch` is written in place                                                      |
-| `code-style/no-single-use-type`              | A named type that a single line uses                                                                                                            |
-| `code-style/no-renaming-alias`               | A type that only gives another type a second name                                                                                               |
+| `eslint-js/no-restricted-syntax`             | A Zod schema outside a `.zod.ts` file; only a route's `validateSearch` is written in place                                                      |
 | `src/__test__/module-files.test.ts`          | A second export, a schema under a second name, a schema without its type, an unchecked column                                                   |
 | `src/__test__/type-and-schema-files.test.ts` | Any types file or Zod file with another shape, and any type, schema or constants file outside its place, in `e2e`, `scripts` and `remotion` too |
 

@@ -6,7 +6,7 @@ metaDescription: "Revisar código gerado por IA: evidências antes do código, p
 excerpt: "Quando todas as verificações estão verdes, é na revisão que uma mudança errada ainda pode ser barrada. Este guia mostra o que quem revisa código escrito por IA procura e nenhum teste consegue ver, na ordem que falha mais rápido, com as pesquisas sobre como os agentes burlam os testes e os pull requests em que a nossa própria revisão pegou o que a CI tinha deixado passar."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-28
+updated: 2026-12-30
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Três fileiras de quadrados cruzam uma linha ciano e passam de cinza a branco; na fileira do meio falta um quadrado, cujo contorno aparece em ciano."
 tags:
@@ -186,7 +186,7 @@ Em 22 de novembro, passamos um arquivo de sondagem pela nossa configuração de 
 | `licence?.key ?? ""`                                              | Não       |                                                                             |
 | Um `catch {}` vazio, ou um `catch` que retorna um valor padrão    | Não       |                                                                             |
 
-Cada linha que passou transforma um valor ausente ou malformado em comportamento errado, sem nenhum erro. A asserção de não nulo diz que o valor existe. O type guard diz que um objeto é uma `Licence` depois de verificar só que ele é um objeto. O schema personalizado aceita qualquer coisa e a tipa como uma `Licence`. O fallback de string vazia transforma “nenhuma licença” em uma chave de licença que é uma string vazia, que a próxima função pode enviar alegremente a uma API. O erro engolido esconde a falha de quem a teria corrigido. Duas dessas linhas não passam mais: desde dezembro de 2026, o `typescript/no-non-null-assertion` rejeita a primeira e o `code-style/errors-as-results` rejeita todo `try`, inclusive o vazio. As outras três ainda dependem da revisão; hoje o nosso código de aplicação não tem nenhum schema personalizado sem verificação.
+Cada linha que passou transforma um valor ausente ou malformado em comportamento errado, sem nenhum erro. A asserção de não nulo diz que o valor existe. O type guard diz que um objeto é uma `Licence` depois de verificar só que ele é um objeto. O schema personalizado aceita qualquer coisa e a tipa como uma `Licence`. O fallback de string vazia transforma “nenhuma licença” em uma chave de licença que é uma string vazia, que a próxima função pode enviar alegremente a uma API. O erro engolido esconde a falha de quem a teria corrigido. Duas dessas linhas não passam mais: desde dezembro de 2026, o `typescript/no-non-null-assertion` rejeita a primeira e o `eslint-js/no-restricted-syntax` rejeita todo `try`, inclusive o vazio. As outras três ainda dependem da revisão; hoje o nosso código de aplicação não tem nenhum schema personalizado sem verificação.
 
 ### Um escape com um bom motivo continua sendo um escape
 

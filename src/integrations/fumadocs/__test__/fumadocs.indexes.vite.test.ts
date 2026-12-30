@@ -13,6 +13,7 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { listenLocally } from "~/src/lib/testing/lib/local-http-server"
 
@@ -31,13 +32,13 @@ const BLOG_ENTRY = "blog.js"
 const COVER = "/images/blog/cover.webp"
 const COVER_COPY = /-(?<width>\d+)-[\da-f]+\.webp$/u
 const BUILDS_FILE = "builds.log"
-const BUILT = "built\n"
+const BUILT = "built;"
 
 const BUILDER = `import { appendFileSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 export const createContentIndexes = async ({ dated, root }) => {
-  appendFileSync(join(root, "${BUILDS_FILE}"), ${JSON.stringify(BUILT)})
+  appendFileSync(join(root, "${BUILDS_FILE}"), "${BUILT}")
 
   return {
     blog: async ({ coverSrcSet, locale }) => [
@@ -56,7 +57,7 @@ const project = (): string =>
     [BLOG_ENTRY]: `export { loadBlogIndex } from "${MODULE}"\n`,
     [DOCS_PAGE]: "# Docs\n",
     [ENTRY]: `import { SEARCH_INDEXES } from "${SEARCH_MODULE}"\nconsole.log(SEARCH_INDEXES)\n`,
-    [LOCALES_FILE]: JSON.stringify(LOCALES),
+    [LOCALES_FILE]: LOCALES,
     "src/integrations/fumadocs/fumadocs.indexes.ts": BUILDER,
   })
 
@@ -143,7 +144,7 @@ describe("the docs search in development", () => {
       [I18N.SUPPORTED_LOCALE.DE_DE]: `${SEARCH_ROUTE}${I18N.SUPPORTED_LOCALE.DE_DE}.json`,
     })
     await expect(request(`${SEARCH_ROUTE}${I18N.SUPPORTED_LOCALE.EN_US}.json`)).resolves.toStrictEqual({
-      body: JSON.stringify({ dated: false, locale: I18N.SUPPORTED_LOCALE.EN_US }),
+      body: `{"dated":false,"locale":"${I18N.SUPPORTED_LOCALE.EN_US}"}`,
       status: HTTP.STATUS.OK,
       type: HTTP.CONTENT_TYPE.JSON,
     })
@@ -163,7 +164,7 @@ describe("the docs search in development", () => {
     await expect(pluginContainer.load(`\0${MODULE}`)).resolves.not.toContain(ADDED_LOCALE)
     expect(pluginContainer.watchFiles).toStrictEqual(new Set([join(root, DOCS_PAGE), join(root, LOCALES_FILE)]))
 
-    writeFileSync(join(root, LOCALES_FILE), JSON.stringify([...LOCALES, ADDED_LOCALE]))
+    writeFileSync(join(root, LOCALES_FILE), jsonFileText([...LOCALES, ADDED_LOCALE]))
     await server.pluginContainer.watchChange(join(root, ENTRY), { event: "update" })
 
     await expect(pluginContainer.load(`\0${MODULE}`)).resolves.not.toContain(ADDED_LOCALE)
@@ -185,9 +186,7 @@ describe("the docs search in a production build", () => {
       cwd: join(root, OUT_DIR.CLIENT),
     })
 
-    expect(readFileSync(join(root, OUT_DIR.CLIENT, searchIndex), "utf8")).toBe(
-      JSON.stringify({ dated: true, locale: I18N.SUPPORTED_LOCALE.EN_US }),
-    )
+    expect(readFileSync(join(root, OUT_DIR.CLIENT, searchIndex), "utf8")).toBe(`{"dated":true,"locale":"${I18N.SUPPORTED_LOCALE.EN_US}"}`)
     expect(globSync(`${OUT_DIR.SERVER}/**/*.json`, { cwd: root })).toStrictEqual([])
 
     const bundles = globSync(`{${OUT_DIR.CLIENT},${OUT_DIR.SERVER}}/**/*.{js,mjs}`, { cwd: root })

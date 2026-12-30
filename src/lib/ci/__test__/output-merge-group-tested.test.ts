@@ -42,28 +42,34 @@ const answersOf = ({
   readonly groupTree?: string
   readonly uploadConclusion?: string
 }): Testing["scriptedAnswer"][] => [
-  { args: REFERENCE_CALL, stdout: JSON.stringify({ object: { sha: HEAD } }) },
-  { args: GROUP_CALL, stdout: JSON.stringify({ parents: [{ sha: BASE }], tree: { sha: groupTree } }) },
-  { args: HEAD_CALL, stdout: JSON.stringify({ parents: [{ sha: BASE }], tree: { sha: TREE } }) },
+  { args: REFERENCE_CALL, stdout: { object: { sha: HEAD } } },
+  { args: GROUP_CALL, stdout: { parents: [{ sha: BASE }], tree: { sha: groupTree } } },
+  { args: HEAD_CALL, stdout: { parents: [{ sha: BASE }], tree: { sha: TREE } } },
   { args: COMPARE_CALL, stdout: String(behindBy) },
-  { args: RULES_CALL, stdout: JSON.stringify(BRANCH_RULES) },
+  { args: RULES_CALL, stdout: BRANCH_RULES },
   {
     args: CHECK_RUNS_CALL,
-    stdout: JSON.stringify({
+    stdout: {
       check_runs: [
         ...PASSED_CHECK_RUNS.filter(({ name }) => name !== REQUIRED_CHECK.UPLOAD),
         { conclusion: uploadConclusion, name: REQUIRED_CHECK.UPLOAD },
       ],
-    }),
+    },
   },
 ]
 
-const runWithAnswers = async (answers: readonly Testing["scriptedAnswer"][]): Promise<string[][]> => {
+const prepareGh = (answers: readonly Testing["scriptedAnswer"][]): Testing["scriptedExecutable"] => {
   const gh = createScriptedExecutable({ answers, name: PROGRAMS.SYSTEM.GH })
 
   vi.mocked(systemExecutable).mockReturnValue(gh.path)
   vi.stubEnv("GITHUB_REPOSITORY", REPOSITORY)
   withScriptArguments([GROUP, BRANCH])
+
+  return gh
+}
+
+const runWithAnswers = async (answers: readonly Testing["scriptedAnswer"][]): Promise<string[][]> => {
+  const gh = prepareGh(answers)
   await outputMergeGroupTested()
 
   return gh.calls()
@@ -99,7 +105,10 @@ describe(outputMergeGroupTested, () => {
   ])("outputs that the group is not tested when $reason, without reading the checks", async ({ queue }) => {
     const output = captureProgramOutput()
 
-    await expect(runWithAnswers(answersOf(queue))).resolves.toStrictEqual([REFERENCE_CALL, GROUP_CALL, HEAD_CALL, COMPARE_CALL])
+    const calls = await runWithAnswers(answersOf(queue))
+
+    expect(calls).toHaveLength(4)
+    expect(new Set(calls)).toStrictEqual(new Set([REFERENCE_CALL, GROUP_CALL, HEAD_CALL, COMPARE_CALL]))
     expect(output.stdout()).toBe("tested=false\n")
     expect(output.stderr()).toBe(`The queue changed the code that pull request #${PULL_REQUEST} tested, so every check runs again.\n`)
   })
@@ -116,7 +125,13 @@ describe(outputMergeGroupTested, () => {
   it("fails without an output when GitHub does not answer, so the workflow runs every check", async () => {
     const output = captureProgramOutput()
 
-    await expect(runWithAnswers([{ args: REFERENCE_CALL, status: 1 }])).rejects.toThrow("gh api failed")
+    const gh = prepareGh([{ args: REFERENCE_CALL, status: 1 }])
+
+    await expect(outputMergeGroupTested()).rejects.toThrow("gh api failed")
     expect(output.stdout()).toBe("")
+
+    await vi.waitFor(() => {
+      expect(new Set(gh.calls())).toStrictEqual(new Set([REFERENCE_CALL, GROUP_CALL]))
+    })
   })
 })

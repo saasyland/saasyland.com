@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs"
+import { globSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { DOCS_ICONS, docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
@@ -6,11 +6,10 @@ import { DOCS_ICONS, docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { readJson } from "~/src/lib/programs/read-json"
 
 const META_ICONS = new Set(
-  globSync("content/docs/**/meta.*.json").flatMap(
-    (file) => testingZodSchemas.docsMeta.parse(JSON.parse(readFileSync(file, "utf8"))).icon ?? [],
-  ),
+  globSync("content/docs/**/meta.*.json").flatMap((file) => readJson({ path: file, schema: testingZodSchemas.docsMeta }).icon ?? []),
 )
 
 describe("docs icons", () => {

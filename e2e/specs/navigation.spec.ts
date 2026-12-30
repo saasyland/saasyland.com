@@ -19,6 +19,7 @@ import { boxOf, topOf } from "~/e2e/fixtures/box"
 import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
 import { paintFrames } from "~/e2e/fixtures/frames"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { pageRecord } from "~/e2e/fixtures/page-record"
 import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
 import { FRAME_VIEWPORTS, tokenWidth } from "~/e2e/fixtures/site-frame"
 import { expect, test } from "~/e2e/fixtures/test"
@@ -165,7 +166,7 @@ const recordHeaderFrames = async (page: Page): Promise<void> => {
 const recordedHeaderFrames = async (page: Page): Promise<HeaderFrame[]> => {
   await paintFrames({ count: 2, page })
 
-  return e2eZodSchemas.headerFrames.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), HEADER_FRAMES))
+  return pageRecord({ key: HEADER_FRAMES, page, schema: e2eZodSchemas.headerFrames })
 }
 
 test.describe("server rendering and client navigation", () => {
@@ -308,7 +309,7 @@ test.describe("the site header's place", () => {
 
       const frames = await recordedHeaderFrames(page)
       const [first] = frames
-      const placeOf = (frame?: HeaderFrame): string => JSON.stringify([frame?.header, frame?.navigation])
+      const placeOf = (frame?: HeaderFrame) => ({ header: frame?.header, navigation: frame?.navigation })
       const at = `${viewport.width} px`
       expect(
         frames.some(({ docs }) => docs),
@@ -317,9 +318,9 @@ test.describe("the site header's place", () => {
       expect([...new Set(frames.map(({ path }) => path))], at).toStrictEqual([ROUTES.HOME, ROUTES.DOCS.INDEX, ROUTES.BLOG.INDEX])
       expect(first?.navigation, at).toHaveLength(4)
       expect(
-        frames.filter((frame) => placeOf(frame) !== placeOf(first)),
+        frames.map((frame) => placeOf(frame)),
         at,
-      ).toStrictEqual([])
+      ).toStrictEqual(frames.map(() => placeOf(first)))
     }
   })
 })

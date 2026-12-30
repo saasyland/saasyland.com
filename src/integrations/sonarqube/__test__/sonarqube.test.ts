@@ -34,7 +34,7 @@ const issuesOnPage = (file: string) => ({
   paging: { total: SONARQUBE.PAGE_SIZE + 1 },
 })
 
-const respondWith = (answers: Readonly<Record<string, unknown>>) => {
+const respondWith = (answers: Readonly<Record<string, object>>) => {
   const fetcher = vi.fn<(url: string) => Promise<Response>>((url) => {
     const { pathname, searchParams } = new URL(url)
     const path = pathname.slice(new URL(`${SONARQUBE.API_URL}/`).pathname.length)

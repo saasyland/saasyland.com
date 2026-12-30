@@ -44,7 +44,6 @@ export const useNewsletterIssueColumns = (): Table<NewsletterIssue["listRow"]>["
           header: t("table.status"),
           meta: {
             export: ({ status }) => t(`status.${status}`),
-
             filter: {
               kind: TABLE.FILTER.MULTI_SELECT,
               options: NEWSLETTER_ISSUE.STATUSES.map((value) => ({ label: t(`status.${value}`), value })),

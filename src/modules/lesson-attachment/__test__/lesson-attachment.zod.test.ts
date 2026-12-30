@@ -13,7 +13,7 @@ import { ROUTES } from "~/src/routes"
 const LESSON_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c001"
 const TITLE = { [I18N.SUPPORTED_LOCALE.EN_US]: "Slides" }
 
-const firstMessage = ({ error }: zod.ZodSafeParseResult<unknown>) => error?.issues[0]?.message
+const firstMessage = ({ error }: zod.ZodSafeParseResult<object>) => error?.issues[0]?.message
 
 describe("link attachments", () => {
   it.each([ROUTES.DOCS.INDEX, ROUTES.DOCS.GETTING_STARTED, "/docs/features/courses#data-model", "https://github.com/saasyland/cli"])(

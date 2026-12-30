@@ -42,7 +42,7 @@ Las traducciones viven en `messages/<locale>/<namespace>.json`. El nombre del ar
 
 ## Fechas, importes y números
 
-Un componente formatea toda fecha, importe, número y lista con `const format = useFormat()` de `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Se apoya en el formateador de use-intl, que usa el `Intl` del navegador y del Worker. Un aspecto distinto del habitual es un formato con nombre de `I18N.FORMATS`, que nunca se escribe como texto ni como opciones en la llamada, así que el mismo tipo de valor se ve igual en todas partes. Las fechas viajan como cadenas ISO, desde la base de datos hasta la página. El código fuera de React, como un feed, llama a `formatterFor(locale)`. La regla de lint `code-style/one-formatter` rechaza cualquier otra forma.
+Un componente formatea toda fecha, importe, número y lista con `const format = useFormat()` de `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Se apoya en el formateador de use-intl, que usa el `Intl` del navegador y del Worker. Un aspecto distinto del habitual es un formato con nombre de `I18N.FORMATS`, que nunca se escribe como texto ni como opciones en la llamada, así que el mismo tipo de valor se ve igual en todas partes. Las fechas viajan como cadenas ISO, desde la base de datos hasta la página. El código fuera de React, como un feed, llama a `formatterFor(locale)`. El linter rechaza cualquier otra forma.
 
 ## Enlaces
 

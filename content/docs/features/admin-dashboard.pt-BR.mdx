@@ -1,6 +1,6 @@
 ---
 title: "Painel administrativo"
-description: "A estrutura de /admin e o painel: indicadores de um período escolhido comparados ao período anterior, gráficos de receita e de novos usuários, atividade recente, os usuários mais recentes, progresso dos cursos, licenças por pacote e pedidos de licença pagos sem licença, tudo lido do D1, e a regra de lint que mantém os dados de demonstração fora do painel administrativo."
+description: "A estrutura de /admin e o painel: indicadores de um período escolhido comparados ao período anterior, gráficos de receita e de novos usuários, atividade recente, os usuários mais recentes, progresso dos cursos, licenças por pacote e pedidos de licença pagos sem licença, tudo lido do D1."
 metaTitle: "Painel admin: receita, usuários e licenças"
 metaDescription: "A estrutura de /admin e o painel: indicadores frente ao período anterior, gráficos de receita e cadastros, atividade recente e licenças, tudo lido do D1."
 ---
@@ -138,15 +138,7 @@ O card lista as <RepositoryFact name="adminPreviewPageSize" /> contas criadas po
 
 ## Somente dados reais [#real-data-only]
 
-Todo número e toda linha que o painel administrativo mostra são lidos por uma função de servidor protegida por `authorized(...)`: do D1 por um caso de uso de módulo, do Polar para os produtos e dos índices do blog do build para a lista do blog. A regra de lint `admin-data/no-literal-data` em `src/lib/lint/admin-data-plugin.ts` garante que continue assim: `bun run check` falha quando um arquivo em `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/modules/_core/constants/{analytics,dashboard}.ts` declara
-
-- uma lista de dois ou mais números, que é uma série fixa no código;
-- uma lista de dois ou mais registros que trazem um número que não seja a sua posição de ordenação (`order`);
-- um endereço de e-mail, uma data ISO ou um caminho SVG desenhado a partir de números;
-- uma constante cujo nome indica dados de demonstração, fictícios, falsos, lorem, mock ou de amostra (demo, dummy, fake, lorem, mock, sample), ou uma constante em maiúsculas que nomeia um placeholder;
-- um componente que renderiza `StatFigures`, o número de uma estatística do painel, sem ler nenhuma query com `useSuspenseQuery` ou `useQuery`, ou uma propriedade `Value` escrita inline em vez de nomear um componente.
-
-Os testes montam as suas próprias linhas, então a regra fica desativada para eles. `src/lib/lint/__test__/admin-data-plugin.test.ts` lista o que ela aceita e o que ela rejeita. Uma tela cujos dados ainda não têm fonte não é construída até que a fonte exista.
+Todo número e toda linha que o painel administrativo mostra são lidos por uma função de servidor protegida por `authorized(...)`: do D1 por um caso de uso de módulo, do Polar para os produtos e dos índices do blog do build para a lista do blog. Uma tela cujos dados ainda não têm fonte não é construída até que a fonte exista.
 
 ## Guias relacionados [#related-guides]
 

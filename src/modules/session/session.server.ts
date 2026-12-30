@@ -5,17 +5,21 @@ import type { Workers } from "~/src/integrations/cloudflare-workers/workers.type
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { sessionZodSchemas } from "~/src/modules/session/session.zod"
+import type { Session } from "~/src/modules/session/session.types"
 
 import { readCookie } from "~/src/lib/http/cookie"
 
-export const capSessionExpiry = <Data extends object>({ data, session }: { readonly data: Data; readonly session: unknown }): Data => {
-  const refresh = sessionZodSchemas.sessionRefresh.safeParse({ data, session })
+export const capSessionExpiry = <Data extends { readonly expiresAt?: Date }>({
+  data,
+  session,
+}: {
+  readonly data: Data
+  readonly session: Pick<Session["select"], "createdAt"> | undefined
+}): Data => {
+  if (data.expiresAt && session) {
+    const end = new Date(session.createdAt.getTime() + SESSION.LIFETIME.ABSOLUTE_SECONDS * TIME.MILLISECONDS_PER_SECOND)
 
-  if (refresh.success) {
-    const end = new Date(refresh.data.session.createdAt.getTime() + SESSION.LIFETIME.ABSOLUTE_SECONDS * TIME.MILLISECONDS_PER_SECOND)
-
-    return refresh.data.data.expiresAt > end ? { ...data, expiresAt: end } : data
+    return data.expiresAt > end ? { ...data, expiresAt: end } : data
   }
 
   return data

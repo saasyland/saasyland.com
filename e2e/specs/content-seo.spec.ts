@@ -16,6 +16,7 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { readPageHead } from "~/src/lib/build/page-head"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { readJson } from "~/src/lib/programs/read-json"
 import { blogFeedPath } from "~/src/lib/seo/feed"
 import { isoDate } from "~/src/lib/time/iso-date"
 
@@ -157,7 +158,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
 const BREADCRUMB_PAGE = `${ROUTES.DOCS.INDEX}/testing/unit-tests`
 const BREADCRUMB_LOCALES = [I18N.DEFAULT_LOCALE, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.JA_JP] as const
 
-const titleOf = (file: string): string => e2eZodSchemas.title.parse(JSON.parse(readFileSync(file, "utf8"))).title
+const titleOf = (file: string): string => readJson({ path: file, schema: e2eZodSchemas.title }).title
 
 for (const locale of BREADCRUMB_LOCALES) {
   const path = localizePathname({ locale, pathname: BREADCRUMB_PAGE })

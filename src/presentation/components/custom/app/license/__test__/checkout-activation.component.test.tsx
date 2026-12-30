@@ -27,7 +27,8 @@ const { activation } = pagesLicenseMessages
 const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
 const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ isPending: boolean; key?: string }>>())
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-const triggerConfettiMock = vi.hoisted(() => vi.fn<() => void>())
+const stopConfettiMock = vi.hoisted(() => vi.fn<() => void>())
+const triggerConfettiMock = vi.hoisted(() => vi.fn<() => () => void>())
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -89,7 +90,8 @@ const renderActivation = ({
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: undefined }, { updatedAt: serverReadAt })
   queryClient.setQueryData(currentLicenseKeyQuery.queryKey, { isPending: false })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-  renderWithRouter({
+
+  return renderWithRouter({
     queryClient,
     router: createTestRouter({ path: `/app?${new URLSearchParams({ checkoutId: CHECKOUT_ID, ...search }).toString()}` }),
     ui: (
@@ -114,7 +116,8 @@ beforeEach(() => {
   currentLicenseMock.mockReset().mockResolvedValue({ license: undefined })
   licenseKeyMock.mockReset().mockResolvedValue({ isPending: true })
   sessionRequest.mockReset().mockResolvedValue(session)
-  triggerConfettiMock.mockReset()
+  stopConfettiMock.mockReset()
+  triggerConfettiMock.mockReset().mockReturnValue(stopConfettiMock)
 })
 
 afterEach(() => {
@@ -152,6 +155,20 @@ describe("checkout activation", () => {
     await advance(LICENSE.ACTIVATION_TIMEOUT_MS)
 
     expect(currentLicenseMock).toHaveBeenCalledTimes(polls)
+    expect(triggerConfettiMock).toHaveBeenCalledOnce()
+  })
+
+  it("stops the confetti when the buyer leaves the page", async () => {
+    currentLicenseMock.mockResolvedValue({ license: grantedLicense })
+    const { unmount } = renderActivation()
+    await advance(LICENSE.POLL_MS.ACTIVATION)
+
+    expect(triggerConfettiMock).toHaveBeenCalledOnce()
+    expect(stopConfettiMock).not.toHaveBeenCalled()
+
+    unmount()
+
+    expect(stopConfettiMock).toHaveBeenCalledOnce()
     expect(triggerConfettiMock).toHaveBeenCalledOnce()
   })
 

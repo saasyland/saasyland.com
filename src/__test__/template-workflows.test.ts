@@ -73,7 +73,7 @@ const validateCredentials = ({
 const workflowOf = (file: string): zod.infer<typeof workflowsZodSchemas.templateWorkflow> =>
   workflowsZodSchemas.templateWorkflow.parse(parse(readFileSync(file, "utf8")))
 
-const checkoutOptionsOf = (file: string): unknown[] =>
+const checkoutOptionsOf = (file: string) =>
   workflowOf(file)
     .jobs.template.steps.filter(({ uses = "" }) => uses.startsWith(CHECKOUT_ACTION))
     .map((step) => step.with)

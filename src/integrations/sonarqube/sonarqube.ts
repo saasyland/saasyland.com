@@ -1,3 +1,5 @@
+import type * as zod from "zod"
+
 import { SONARQUBE } from "~/src/integrations/sonarqube/sonarqube.constants"
 import type { Sonarqube } from "~/src/integrations/sonarqube/sonarqube.types"
 import { sonarqubeZodSchemas } from "~/src/integrations/sonarqube/sonarqube.zod"
@@ -11,17 +13,19 @@ interface SonarQubeFinding {
   readonly rule: string
 }
 
-const requestSonarQube = async ({
+const requestSonarQube = async <TAnswer>({
   parameters,
   path,
+  schema,
 }: {
   readonly parameters: Sonarqube["parameters"]
   readonly path: string
-}): Promise<unknown> => {
+  readonly schema: zod.ZodType<TAnswer>
+}): Promise<TAnswer> => {
   const response = await fetch(`${SONARQUBE.API_URL}/${path}?${new URLSearchParams(parameters).toString()}`)
 
   if (response.ok) {
-    return response.json()
+    return schema.parse(await response.json())
   }
 
   throw new Error(`SonarQube Cloud answered ${response.status} to ${path}`)
@@ -36,13 +40,13 @@ const readPages = async ({
   readonly page?: number
   readonly parameters: Sonarqube["parameters"]
   readonly path: string
-  readonly schema: typeof sonarqubeZodSchemas.hotspots | typeof sonarqubeZodSchemas.issues
+  readonly schema: zod.ZodType<{ readonly findings: readonly SonarQubeFinding[]; readonly total: number }>
 }): Promise<readonly SonarQubeFinding[]> => {
-  const answer = await requestSonarQube({
+  const { findings, total } = await requestSonarQube({
     parameters: { ...parameters, p: String(page), ps: String(SONARQUBE.PAGE_SIZE) },
     path,
+    schema,
   })
-  const { findings, total } = schema.parse(answer)
 
   if (page * SONARQUBE.PAGE_SIZE >= total) {
     return findings
@@ -70,17 +74,17 @@ const readSonarQubeFindings = async (scope: Sonarqube["parameters"]): Promise<re
 
 const readQualityGates = async ({ commit, ref }: Pick<Sonarqube["target"], "commit" | "ref">): Promise<readonly string[]> => {
   const parameters = { project: SONARQUBE.PROJECT_KEY }
-  const [branches, pullRequests] = await Promise.all([
-    requestSonarQube({ parameters, path: "project_branches/list" }),
-    requestSonarQube({ parameters, path: "project_pull_requests/list" }),
+  const [{ branches }, { pullRequests }] = await Promise.all([
+    requestSonarQube({ parameters, path: "project_branches/list", schema: sonarqubeZodSchemas.branches }),
+    requestSonarQube({ parameters, path: "project_pull_requests/list", schema: sonarqubeZodSchemas.pullRequests }),
   ])
   const analyses = [
-    ...sonarqubeZodSchemas.branches.parse(branches).branches.map((branch) => ({
+    ...branches.map((branch) => ({
       commit: branch.commit.sha,
       gate: branch.status.qualityGateStatus,
       ref: `refs/heads/${branch.name}`,
     })),
-    ...sonarqubeZodSchemas.pullRequests.parse(pullRequests).pullRequests.map((pullRequest) => ({
+    ...pullRequests.map((pullRequest) => ({
       commit: pullRequest.commit.sha,
       gate: pullRequest.status.qualityGateStatus,
       ref: `refs/pull/${pullRequest.key}/head`,

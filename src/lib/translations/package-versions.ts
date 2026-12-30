@@ -1,3 +1,4 @@
+import { formatterFor } from "~/src/integrations/use-intl/i18n.format"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
@@ -14,8 +15,7 @@ const DOT_GROUPED_NUMBER = /^\p{N}{1,3}(?:\.\p{N}{3}){2,}$/u
 const GROUPED_SAMPLE = 1_000_000
 const DOT = "."
 
-const groupsDigitsWithDot = (locale: I18n["locale"]): boolean =>
-  new Intl.NumberFormat(locale).formatToParts(GROUPED_SAMPLE).some(({ type, value }) => type === "group" && value === DOT)
+const groupsDigitsWithDot = (locale: I18n["locale"]): boolean => formatterFor(locale).number(GROUPED_SAMPLE).includes(DOT)
 
 const blank = ({ mark, pattern, text }: { readonly mark: string; readonly pattern: RegExp; readonly text: string }): string =>
   text.replaceAll(pattern, (found) => mark.repeat(found.length))

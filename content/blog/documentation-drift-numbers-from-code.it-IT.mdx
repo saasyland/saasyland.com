@@ -155,7 +155,7 @@ Noi facciamo lo stesso un passo prima: `src/lib/build/generate-repository-facts.
 Il generatore in sé è un centinaio di righe. Scrive ogni gruppo, i dati e le tabelle che stampa solo la documentazione, come un modulo il cui tipo è il valore esatto che contiene, così una pagina che legge un dato che il generatore non scrive più non supera il controllo dei tipi, e un modulo mancante fa fallire la build invece di stampare un valore predefinito:
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
-export const literalType = (value: unknown): string => {
+export const literalType = (value: zod.infer<typeof buildZodSchemas.exportedValue>): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }

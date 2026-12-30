@@ -1,5 +1,7 @@
 import * as zod from "zod"
 
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+
 import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
 import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
@@ -19,7 +21,7 @@ const getAuditLog = paginationZodSchemas.gridRequest.extend({
   sorting: paginationZodSchemas.sorting(AUDIT_LOG.SORT_COLUMNS),
 })
 
-const account = zod.object({ email: zod.string(), name: zod.string() } satisfies ColumnFields<typeof user>)
+const account = zod.object({ email: authZodSchemas.accountEmail, name: zod.string() } satisfies ColumnFields<typeof user>)
 
 const callbackParams = zod.object({ id: zod.string() } satisfies ColumnFields<typeof user>)
 
@@ -37,7 +39,7 @@ const target = zod.object({ userId: zod.string() })
 
 const ban = zod.object({ banReason: zod.string().optional() } satisfies ColumnFields<typeof user>)
 
-const updateUser = target.extend({ data: zod.record(zod.string(), zod.unknown()) })
+const updateUser = target.extend({ data: zod.looseObject({ banned: zod.boolean().optional() } satisfies ColumnFields<typeof user>) })
 
 const updatedBan = zod.object({ data: ban })
 

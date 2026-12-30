@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
+
+import { readJson } from "~/src/lib/programs/read-json"
 
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
@@ -46,7 +46,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
 
     await test.step("read every legal document in this language", async () => {
       for (const slug of legalPages) {
-        const messages = e2eZodSchemas.title.parse(JSON.parse(readFileSync(`messages/${locale}/pages.legal.${slug}.json`, "utf8")))
+        const messages = readJson({ path: `messages/${locale}/pages.legal.${slug}.json`, schema: e2eZodSchemas.title })
         await page.locator(`footer a[href="${prefix}/${slug}"]`).click()
         await expect(page).toHaveURL(new RegExp(`${prefix}/${slug}$`, "u"))
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.title)

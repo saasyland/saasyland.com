@@ -1,11 +1,5 @@
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
-import { watchScrollDirection } from "~/src/lib/browser/scroll-direction"
+import { isPageScrollingUp, watchScrollDirection } from "~/src/lib/browser/scroll-direction"
 
-export const useIsScrollingUp = (): boolean => {
-  const [isScrollingUp, setIsScrollingUp] = useState(false)
-
-  useEffect(() => watchScrollDirection(setIsScrollingUp), [])
-
-  return isScrollingUp
-}
+export const useIsScrollingUp = (): boolean => useSyncExternalStore(watchScrollDirection, isPageScrollingUp, () => false)

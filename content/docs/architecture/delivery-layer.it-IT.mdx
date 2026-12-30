@@ -31,6 +31,7 @@ Gli ID di `createFileRoute("…")` sono stringhe letterali gestite dal generator
 - il precaricamento su intent e un `defaultPreloadStaleTime` di <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, così è TanStack Query, non il router, a decidere se una pagina precaricata o rivisitata recupera ancora qualcosa (vedi [Cache e SSR](/docs/architecture/caching-and-ssr) e [Prestazioni](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - un `rewrite` che rimuove il prefisso del locale dagli URL in entrata e lo aggiunge di nuovo ai link generati
 - l’integrazione SSR delle query tramite `setupRouterSsrQueryIntegration`
+- i precaricamenti in `PAGE_PRELOADS`, che caricano le prossime pagine appena un visitatore ha interagito con la pagina sullo schermo (vedi [Prestazioni](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 
 ## Dopo un deploy [#after-a-deploy]
 

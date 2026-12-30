@@ -4,9 +4,8 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
-
-import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 
 import { pageHead } from "~/src/lib/seo/page-head"
 
@@ -33,10 +32,9 @@ const ForgotPasswordPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/auth/forgot-password")({
   validateSearch: zod.object({
-    email: searchParamsZodSchemas.text(),
+    email: authZodSchemas.emailParam,
   }),
   component: ForgotPasswordPage,
-
   head: pageHead,
   pendingComponent: ForgotPasswordPending,
   staticData: { namespace: NAMESPACES.PAGES.AUTH.FORGOT_PASSWORD },

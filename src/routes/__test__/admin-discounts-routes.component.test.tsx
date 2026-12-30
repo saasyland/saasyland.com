@@ -15,7 +15,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
-import { exportedLines } from "~/src/routes/__test__/fixtures/admin-grid"
+import { bodyRows, exportedLines } from "~/src/routes/__test__/fixtures/admin-grid"
 
 import { downloadFile } from "~/src/lib/files/download"
 import { fill } from "~/src/lib/testing/lib/fill"
@@ -27,6 +27,7 @@ import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/ren
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminDiscountsPending } from "~/src/presentation/components/custom/admin/products/admin-discounts-pending"
 
+import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import discountsMessages from "~/messages/en-US/pages.admin.discounts.json"
 import { ROUTES } from "~/src/routes"
@@ -35,6 +36,7 @@ import { routeTree } from "~/src/routeTree.gen"
 vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { actions, form, table } = discountsMessages
+const { column } = gridMessages
 const removal = discountsMessages.delete
 
 const SPRING: Polar["discountCode"] = {
@@ -152,6 +154,17 @@ describe("admin discount codes", () => {
 
     expect(screen.getByText(table.empty)).toBeVisible()
     expect(screen.getByText(table.emptyDescription)).toBeVisible()
+  })
+
+  it("sorts the codes by their text", async () => {
+    const { user } = await renderDiscounts()
+
+    await user.click(screen.getByRole("button", { name: matchableText({ message: column.menu, values: { column: table.headers.code } }) }))
+    await user.click(await screen.findByRole("menuitem", { name: column.sortDescending }))
+
+    await waitFor(() => {
+      expect(bodyRows()).toStrictEqual([rowOf("WINTER"), rowOf("TEAM"), rowOf("SPRING")])
+    })
   })
 
   it("exports the codes as the table shows them", async () => {

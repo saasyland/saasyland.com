@@ -13,7 +13,8 @@ import { SESSION } from "~/src/modules/session/session.constants"
 
 import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 
-import { TestProviders, createTestRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter } from "~/src/lib/testing/render/render"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"

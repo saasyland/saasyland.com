@@ -1,6 +1,7 @@
 import { API_BASE_PATH, API_ENDPOINT, API_ERROR_STATUS, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
 import { existsSync, globSync, readFileSync, readdirSync } from "node:fs"
 import { posix } from "node:path"
+import type { UserConfig } from "vite-plus"
 
 import { bucketName, databaseName, readWorker, resourceIds } from "~/src/integrations/cloudflare-workers/workers.config"
 import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants"
@@ -8,6 +9,7 @@ import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
 import { SONARQUBE } from "~/src/integrations/sonarqube/sonarqube.constants"
 
 import { AGENT_FILES } from "~/src/modules/_core/constants/agent-files"
+import { CHECKS } from "~/src/modules/_core/constants/checks"
 import { CLI } from "~/src/modules/_core/constants/cli"
 import { COUNTRIES } from "~/src/modules/_core/constants/country"
 import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
@@ -35,10 +37,11 @@ import { USER } from "~/src/modules/user/user.constants"
 
 import { testLabel } from "~/src/lib/checks/flow-inventory"
 import { countWords } from "~/src/lib/checks/word-count"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { readMinimumReleaseAge } from "~/src/lib/dependencies/packages"
 import { playwrightImage } from "~/src/lib/dependencies/playwright-image"
 import { readSkillsLock } from "~/src/lib/dependencies/skills-lock"
-import { LINK_COMMENT_WORDS } from "~/src/lib/lint/code-style-plugin"
+import { readJson } from "~/src/lib/programs/read-json"
 import { neverTermText, polishGlossary } from "~/src/lib/translations/glossary-terms"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
@@ -89,10 +92,8 @@ const SCRIPT_STEP_SEPARATOR = " && "
 const BUN_RUN_PREFIX = /^bun run /u
 const countFiles = (pattern: string): number => globSync(pattern).length
 
-const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
-
 const versionOf = (packageName: string): string =>
-  buildZodSchemas.version.parse(readJson(`node_modules/${packageName}/package.json`)).version
+  readJson({ path: `node_modules/${packageName}/package.json`, schema: buildZodSchemas.version }).version
 
 const majorVersionOf = (packageName: string): number => {
   const [major] = versionOf(packageName).split(".")
@@ -101,16 +102,15 @@ const majorVersionOf = (packageName: string): number => {
 }
 
 const readCliNodeEngine = (): string =>
-  buildZodSchemas.engines.parse(readJson(`node_modules/${CLI.CONTRACT_PACKAGE}/package.json`)).engines.node
+  readJson({ path: `node_modules/${CLI.CONTRACT_PACKAGE}/package.json`, schema: buildZodSchemas.engines }).engines.node
 
 export const readCheckSteps = (): readonly string[] =>
-  buildZodSchemas.checkScript
-    .parse(readJson("package.json"))
+  readJson({ path: "package.json", schema: buildZodSchemas.checkScript })
     .scripts.check.split(SCRIPT_STEP_SEPARATOR)
     .map((step) => step.replace(BUN_RUN_PREFIX, ""))
 
 const readBunVersion = (): string => {
-  const { packageManager } = buildZodSchemas.rootPackage.parse(readJson("package.json"))
+  const { packageManager } = readJson({ path: "package.json", schema: buildZodSchemas.rootPackage })
 
   return buildZodSchemas.version.parse(BUN_PACKAGE_MANAGER.exec(packageManager)?.groups).version
 }
@@ -157,9 +157,6 @@ const readSmallText = () => {
     ),
   )
 }
-
-const findTimedProject = (projects: readonly unknown[]) =>
-  buildZodSchemas.timedProject.parse(projects.find((project) => buildZodSchemas.projectWithTimeout.safeParse(project).success))
 
 const SERVED_API_ENDPOINTS = LICENSE.API.ENDPOINTS.map((name) => API_ENDPOINT[name])
 
@@ -297,30 +294,28 @@ const permissionsOf = (check: string): string[] =>
     return [...actions.matchAll(QUOTED_ACTION)].map((action) => `${resource}.${buildZodSchemas.quotedAction.parse(action.groups).action}`)
   })
 
-const compareText = (first: string, second: string): number => first.localeCompare(second)
-
 export const collectModuleTables = ({
   root = MODULES_PATH,
   serverFunctionSources = SERVER_FUNCTION_SOURCES,
 }: { readonly root?: string; readonly serverFunctionSources?: readonly string[] } = {}) => {
   const modules = readdirSync(root)
     .filter((module) => existsSync(posix.join(root, module, `${module}.schema.ts`)))
-    .toSorted(compareText)
+    .toSorted(codeUnitOrder)
   const useCases = modules.flatMap((module) =>
     globSync(posix.join(root, module, "use-cases", "*.ts"))
-      .toSorted(compareText)
+      .toSorted(codeUnitOrder)
       .map((path) => readUseCase({ module, path })),
   )
   const serverFunctions = globSync([...serverFunctionSources])
-    .toSorted(compareText)
+    .toSorted(codeUnitOrder)
     .flatMap((path) => readServerFunctions(path))
   const callable = [...useCases, ...serverFunctions]
   const useCasesByModule = Map.groupBy(useCases, ({ module }) => module)
   const checked = callable.flatMap(({ checks, name }) => checks.map((check) => ({ check, name })))
-  const useCasesByCheck = [...Map.groupBy(checked, ({ check }) => check)].toSorted(([first], [second]) => compareText(first, second))
+  const useCasesByCheck = [...Map.groupBy(checked, ({ check }) => check)].toSorted(([first], [second]) => codeUnitOrder(first, second))
 
   return {
-    checkedPermissions: [...new Set(useCasesByCheck.flatMap(([check]) => permissionsOf(check)))].toSorted(compareText),
+    checkedPermissions: [...new Set(useCasesByCheck.flatMap(([check]) => permissionsOf(check)))].toSorted(codeUnitOrder),
     modules: modules.map(
       (module) =>
         [
@@ -338,11 +333,11 @@ export const collectModuleTables = ({
   }
 }
 
-export const readPublishedCourses = (path: string): number =>
-  buildZodSchemas.curriculum.parse(JSON.parse(readFileSync(path, "utf8"))).courses.length
+export const readPublishedCourses = (path: string): number => readJson({ path, schema: buildZodSchemas.curriculum }).courses.length
 
-export const collectRepositoryFacts = (config: unknown) => {
+export const collectRepositoryFacts = (config: UserConfig) => {
   const { fmt, lint, test } = buildZodSchemas.config.parse(config)
+  const timedProject = buildZodSchemas.timedProject.parse(test.projects.find((project) => "testTimeout" in project.test))
   const e2eSpecsPath = posix.join(PLAYWRIGHT_CONFIG_DIRECTORY, buildZodSchemas.playwright.parse(playwrightConfig).testDir)
   const [, maxLines] = lint.rules["max-lines"]
   const [, maxLinesPerFunction] = lint.rules["max-lines-per-function"]
@@ -386,9 +381,9 @@ export const collectRepositoryFacts = (config: unknown) => {
     flowsMissing: flowsWith(FLOW_STATUS.MISSING),
     flowsToBuild: flowsWith(FLOW_STATUS.TO_BUILD),
     i18nCheckCommand: I18N_CHECK_COMMAND,
-    integrationTestTimeoutSeconds: findTimedProject(test.projects).test.testTimeout / TIME.MILLISECONDS_PER_SECOND,
+    integrationTestTimeoutSeconds: timedProject.test.testTimeout / TIME.MILLISECONDS_PER_SECOND,
     journeySchedule: readSchedule(JOURNEY_WORKFLOW),
-    linkCommentWords: LINK_COMMENT_WORDS,
+    linkCommentWords: CHECKS.COMMENTS.LINK_WORDS,
     localAdminEmail: USER.LOCAL_ADMIN.EMAIL,
     localAdminPassword: USER.LOCAL_ADMIN.DEFAULT_PASSWORD,
     maxLines: maxLines.max,
@@ -435,13 +430,13 @@ export const collectRepositoryFacts = (config: unknown) => {
   })
 }
 
-export const collectCoverageScope = (config: unknown) => {
+export const collectCoverageScope = (config: UserConfig) => {
   const { test } = buildZodSchemas.config.parse(config)
 
   return {
     exclude: test.coverage.exclude,
     include: test.coverage.include,
-    projects: test.projects.map((project) => buildZodSchemas.namedProject.parse(project).test.name),
+    projects: test.projects.map((project) => project.test.name),
   }
 }
 

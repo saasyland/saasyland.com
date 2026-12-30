@@ -1,69 +1,26 @@
-import { describe, expect, it } from "vite-plus/test"
+import { env } from "cloudflare:workers"
+
+import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 
-import { failTables, failingTableMessage, withFailingTable } from "~/src/lib/testing/failing-tables"
+import { wrapD1 } from "~/src/lib/testing/d1-calls"
+import { failTable, failingTableMessage, withFailingTable } from "~/src/lib/testing/failing-tables"
 
 import { APP_URL } from "~/src/presentation/branding"
 
-const FAILING_TABLE = "newsletter_subscriber"
-const SUBSCRIBER_SQL = `select count(*) from "${FAILING_TABLE}" where "created_at" >= ?`
-const SIMILAR_TABLE_SQL = `select "id" from "${FAILING_TABLE}_archive"`
-const USER_SQL = 'select "id" from "user" where "email" = ?'
+const FAILING_TABLE = "lesson"
+const LESSON_SQL = `select "id" from "${FAILING_TABLE}" where "created_at" >= ?`
+const SIMILAR_TABLE_SQL = `select "id" from "${FAILING_TABLE}_attachment"`
+const COUNT_SQL = 'select count(*) as "users" from "user"'
 
-const createDatabase = () => {
-  class FakeD1 {
-    public readonly executed: string[]
+const executed: string[] = []
 
-    public readonly statement: string
+const record = <Result>({ call, sql }: { readonly call: () => Promise<Result>; readonly sql: readonly string[] }): Promise<Result> => {
+  executed.push(...sql)
 
-    public constructor({ executed, statement }: { readonly executed: string[]; readonly statement: string }) {
-      this.executed = executed
-      this.statement = statement
-    }
-
-    public all(): Promise<{ readonly results: readonly string[] }> {
-      return this.execute({ result: { results: [this.statement] }, sql: [this.statement] })
-    }
-
-    public batch(statements: readonly FakeD1[]): Promise<readonly string[]> {
-      const sql = statements.map(({ statement }) => statement)
-
-      return this.execute({ result: sql, sql })
-    }
-
-    public exec(query: string): Promise<{ readonly count: number }> {
-      return this.execute({ result: { count: query.length }, sql: [query] })
-    }
-
-    public first(): Promise<string> {
-      return this.execute({ result: this.statement, sql: [this.statement] })
-    }
-
-    public prepare(query: string): FakeD1 {
-      return new FakeD1({ executed: this.executed, statement: query })
-    }
-
-    public raw(): Promise<readonly (readonly string[])[]> {
-      return this.execute({ result: [[this.statement]], sql: [this.statement] })
-    }
-
-    public run(): Promise<{ readonly success: boolean }> {
-      return this.execute({ result: { success: true }, sql: [this.statement] })
-    }
-
-    private execute<Result>({ result, sql }: { readonly result: Result; readonly sql: readonly string[] }): Promise<Result> {
-      this.executed.push(...sql)
-
-      return Promise.resolve(result)
-    }
-  }
-
-  const database = new FakeD1({ executed: [], statement: "" })
-  failTables(database)
-
-  return database
+  return call()
 }
 
 const ANSWER = "answer"
@@ -75,19 +32,28 @@ const requestFailing = (table: string): Request => new Request(APP_URL, { header
 const answer = (): Response =>
   new Response(ANSWER, { headers: { [RESPONSE_HEADER.name]: RESPONSE_HEADER.value }, status: HTTP.STATUS.CREATED })
 
-describe(failTables, () => {
+beforeAll(() => {
+  wrapD1({ database: env.DB, wrap: record })
+  wrapD1({ database: env.DB, wrap: failTable })
+})
+
+beforeEach(() => {
+  executed.length = 0
+})
+
+describe(failTable, () => {
   it("fails every D1 call on the table that the request's header names and marks the answer with that table", async () => {
-    const database = createDatabase()
-    const statement = database.prepare(SUBSCRIBER_SQL)
+    const statement = env.DB.prepare(LESSON_SQL)
     const calls = [
-      (): Promise<unknown> => statement.all(),
-      (): Promise<unknown> => statement.first(),
-      (): Promise<unknown> => statement.raw(),
-      (): Promise<unknown> => statement.run(),
-      (): Promise<unknown> => database.batch([database.prepare(USER_SQL), statement]),
-      (): Promise<unknown> => database.exec(SUBSCRIBER_SQL),
+      () => statement.all(),
+      () => statement.first(),
+      () => statement.raw(),
+      () => statement.run(),
+      () => statement.bind(0).all(),
+      () => env.DB.batch([env.DB.prepare(COUNT_SQL), statement]),
+      () => env.DB.exec(LESSON_SQL),
     ]
-    const settled: PromiseSettledResult<unknown>[] = []
+    const settled: PromiseSettledResult<object | null>[] = []
 
     const response = await withFailingTable({
       handle: async () => {
@@ -100,7 +66,7 @@ describe(failTables, () => {
     })
 
     expect(settled).toStrictEqual(calls.map(() => ({ reason: new Error(failingTableMessage(FAILING_TABLE)), status: "rejected" })))
-    expect(database.executed).toStrictEqual([])
+    expect(executed).toStrictEqual([])
     expect(response.status).toBe(HTTP.STATUS.CREATED)
     expect(response.headers.get(RESPONSE_HEADER.name)).toBe(RESPONSE_HEADER.value)
     expect(response.headers.get(TESTING.FAILED_TABLE_HEADER)).toBe(FAILING_TABLE)
@@ -108,17 +74,12 @@ describe(failTables, () => {
   })
 
   it("runs the calls on other tables, including one whose name starts with the failing table's, and leaves the answer unmarked", async () => {
-    const database = createDatabase()
     const unmarked = answer()
-    const results: unknown[] = []
+    const results: (object | null)[] = []
 
     const response = await withFailingTable({
       handle: async () => {
-        results.push(
-          await database.prepare(USER_SQL).first(),
-          await database.prepare(SIMILAR_TABLE_SQL).all(),
-          await database.batch([database.prepare(USER_SQL)]),
-        )
+        results.push(await env.DB.prepare(COUNT_SQL).first(), await env.DB.prepare(SIMILAR_TABLE_SQL).raw())
 
         return unmarked
       },
@@ -126,17 +87,15 @@ describe(failTables, () => {
       request: requestFailing(FAILING_TABLE),
     })
 
-    expect(results).toStrictEqual([USER_SQL, { results: [SIMILAR_TABLE_SQL] }, [USER_SQL]])
-    expect(database.executed).toStrictEqual([USER_SQL, SIMILAR_TABLE_SQL, USER_SQL])
+    expect(results).toMatchObject([{ users: 0 }, []])
+    expect(executed).toStrictEqual([COUNT_SQL, SIMILAR_TABLE_SQL])
     expect(response).toBe(unmarked)
     expect(response.headers.has(TESTING.FAILED_TABLE_HEADER)).toBe(false)
   })
 
   it("runs every call in a request without the header, in one whose header is empty and outside any request", async () => {
-    const database = createDatabase()
-    const results: unknown[] = []
     const read = async (): Promise<Response> => {
-      results.push(await database.prepare(SUBSCRIBER_SQL).first())
+      await env.DB.prepare(LESSON_SQL).bind(0).first()
 
       return answer()
     }
@@ -144,10 +103,10 @@ describe(failTables, () => {
     const responses = [
       await withFailingTable({ handle: read, request: new Request(APP_URL) }),
       await withFailingTable({ handle: read, request: requestFailing("") }),
+      await read(),
     ]
-    results.push(await database.prepare(SUBSCRIBER_SQL).first())
 
-    expect(results).toStrictEqual([SUBSCRIBER_SQL, SUBSCRIBER_SQL, SUBSCRIBER_SQL])
-    expect(responses.map(({ headers }) => headers.has(TESTING.FAILED_TABLE_HEADER))).toStrictEqual([false, false])
+    expect(executed).toStrictEqual([LESSON_SQL, LESSON_SQL, LESSON_SQL])
+    expect(responses.map(({ headers }) => headers.has(TESTING.FAILED_TABLE_HEADER))).toStrictEqual([false, false, false])
   })
 })

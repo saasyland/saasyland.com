@@ -10,8 +10,6 @@ const blogDate = zod.union([zod.iso.date(), zod.date()])
 
 const blogFaq = zod.array(zod.object({ answer: zod.string(), question: zod.string() }))
 
-const image = zod.object({ url: zod.string().regex(FUMADOCS.POST_IMAGE) })
-
 const blog = pageSchema
   .extend({
     author: zod.enum(BLOG.AUTHOR),
@@ -35,14 +33,6 @@ const blog = pageSchema
     error: "image needs an imageAlt that describes the cover",
     path: ["imageAlt"],
   })
-
-const blogMdxElement = zod.object({
-  attributes: zod.array(zod.unknown()),
-  name: zod
-    .string()
-    .nullable()
-    .transform((name) => name ?? ""),
-})
 
 const breadcrumbs = zod.array(zod.object({ name: zod.string(), url: zod.string() }))
 
@@ -88,8 +78,6 @@ const exportedIndex = zod.looseObject({
 
 const isoDate = zod.union([zod.string(), zod.date().transform((date) => date.toISOString())])
 
-const line = zod.object({ line: zod.number() })
-
 const localeIndexKind = zod.enum([FUMADOCS.DOCS.INDEX, FUMADOCS.DOCS.PAGES, FUMADOCS.BLOG.INDEX])
 
 const page = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES) })
@@ -115,25 +103,17 @@ const textAttribute = zod.object({ type: zod.literal("mdxJsxAttribute"), value: 
 
 const toc = zod.array(zod.object({ depth: zod.number(), title: zod.string(), url: zod.string() }))
 
-const treeNode = zod.object({
-  children: zod.array(zod.unknown()).default([]),
-  position: zod.object({ start: line }),
-  type: zod.string(),
-})
-
 const pageId = zod.string()
 
 const results = zod.array(result)
 
 export const fumadocsZodSchemas = {
   blog,
-  blogMdxElement,
   breadcrumbs,
   changelogElement,
   dataAttribute,
   docs,
   exportedIndex,
-  image,
   isoDate,
   localeIndexKind,
   page,
@@ -143,5 +123,4 @@ export const fumadocsZodSchemas = {
   section,
   textAttribute,
   toc,
-  treeNode,
 }

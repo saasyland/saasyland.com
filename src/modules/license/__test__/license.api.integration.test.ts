@@ -50,6 +50,7 @@ import {
   expectServiceUnavailable,
   getLicense,
   licenseRecords,
+  rawPost,
   rawRequest,
   refuseRecordWrites,
   signedHeaders,
@@ -78,12 +79,9 @@ const LATER = new Date(NOW.getTime() + TIME.MILLISECONDS_PER_SECOND)
 const keyLimitAddress = (request: number): string => `198.51.100.${request % KEY_LIMIT_ADDRESSES}`
 
 const activationFrom = ({ address, key }: { readonly address: string; readonly key: string }): Request =>
-  rawRequest({
-    init: {
-      body: JSON.stringify(STUDIO_ACTIVATION.body),
-      headers: { ...signedHeaders({ key, machine: STUDIO }), [HTTP.HEADER.IP_ADDRESS]: address },
-      method: HTTP_METHOD.POST,
-    },
+  rawPost({
+    body: STUDIO_ACTIVATION.body,
+    headers: { ...signedHeaders({ key, machine: STUDIO }), [HTTP.HEADER.IP_ADDRESS]: address },
     route: API_ROUTE.ACTIVATIONS,
   })
 
@@ -514,14 +512,7 @@ describe("invalid requests", () => {
     const { key } = await buy()
     const polarRequests = vi.spyOn(globalThis, "fetch")
     const body = { ...STUDIO_ACTIVATION.body, kind: "laptop", label: "x".repeat(API_LIMIT.LABEL_MAX_LENGTH + 1) }
-    const request = rawRequest({
-      init: {
-        body: JSON.stringify(body),
-        headers: signedHeaders({ key, machine: STUDIO }),
-        method: HTTP_METHOD.POST,
-      },
-      route: API_ROUTE.ACTIVATIONS,
-    })
+    const request = rawPost({ body, headers: signedHeaders({ key, machine: STUDIO }), route: API_ROUTE.ACTIVATIONS })
 
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 

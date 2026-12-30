@@ -37,14 +37,11 @@ Un valor se describe una sola vez, en la tabla, y todo lo demás se toma de ahí
 3. **La interfaz** de `<table>.types.ts` da nombre a cada tipo: las filas, a partir de la tabla; las entradas, a partir de los esquemas Zod, y lo que devuelve una función de servidor, a partir de esa función.
 4. **Los componentes, los hooks y las funciones de servidor** toman sus tipos de la interfaz: `Course["listRow"]`, `Pick<User["select"], "email" | "name">` o `ComponentProps<typeof Other>` para un valor que pasan a otro componente.
 
-Así, cuando cambia una columna, `bun run check:types` falla en todos los sitios que tienen que cambiar con ella. Un tipo escrito a mano al margen de esta cadena, como `readonly status: "draft" | "published"` o `readonly userId: string`, la rompe: la tabla puede cambiar y esa línea sigue compilando. Cuatro reglas de lint y dos pruebas sostienen la cadena:
+Así, cuando cambia una columna, `bun run check:types` falla en todos los sitios que tienen que cambiar con ella. Un tipo escrito a mano al margen de esta cadena, como `readonly status: "draft" | "published"` o `readonly userId: string`, la rompe: la tabla puede cambiar y esa línea sigue compilando. Una regla de lint y dos pruebas sostienen la cadena:
 
 | Control                                      | Falla ante                                                                                                                                                             |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `code-style/ids-from-tables`                 | Un ID tipado como `string` en lugar de `Course["select"]["id"]`                                                                                                        |
-| `code-style/zod-in-zod-files`                | Un esquema Zod fuera de un archivo `.zod.ts`; solo el `validateSearch` de una ruta se escribe en el sitio                                                              |
-| `code-style/no-single-use-type`              | Un tipo con nombre que usa una sola línea                                                                                                                              |
-| `code-style/no-renaming-alias`               | Un tipo que solo da un segundo nombre a otro                                                                                                                           |
+| `eslint-js/no-restricted-syntax`             | Un esquema Zod fuera de un archivo `.zod.ts`; solo el `validateSearch` de una ruta se escribe en el sitio                                                              |
 | `src/__test__/module-files.test.ts`          | Un segundo export, un esquema con un segundo nombre, un esquema sin su tipo, una columna sin comprobar                                                                 |
 | `src/__test__/type-and-schema-files.test.ts` | Cualquier archivo de tipos o archivo Zod con otra forma, y cualquier tipo, esquema o archivo de constantes fuera de su lugar, también en `e2e`, `scripts` y `remotion` |
 

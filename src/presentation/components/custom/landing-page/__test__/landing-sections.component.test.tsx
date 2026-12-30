@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
-import { LANDING_SECTIONS } from "~/src/presentation/components/custom/landing-page/landing-sections"
+import { LANDING_SECTIONS } from "~/src/presentation/components/custom/landing-page/landing-section-registry"
 
 import LANDING_PAGE from "~/content/pages/landing.json"
 

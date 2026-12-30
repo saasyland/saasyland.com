@@ -25,24 +25,18 @@ import {
 
 import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-export const isNumberInRange = (
-  value: unknown,
-  { max = Number.POSITIVE_INFINITY, min = Number.NEGATIVE_INFINITY }: Table["numberRange"],
-): boolean => typeof value === "number" && value >= min && value <= max
-
-export const isDateInRange = (
-  value: unknown,
-  { from = Number.NEGATIVE_INFINITY, to = Number.POSITIVE_INFINITY }: Table["dateRange"],
-): boolean => value instanceof Date && value.getTime() >= from && value.getTime() <= to
-
 const filterFn_numberInRange = constructFilterFn({
   autoRemove: ({ max, min }: Table["numberRange"]) => !Number.isFinite(min) && !Number.isFinite(max),
-  filter: isNumberInRange,
+
+  filter: (value: number | undefined, { max = Number.POSITIVE_INFINITY, min = Number.NEGATIVE_INFINITY }: Table["numberRange"]) =>
+    typeof value === "number" && value >= min && value <= max,
 })
 
 const filterFn_dateInRange = constructFilterFn({
   autoRemove: ({ from, to }: Table["dateRange"]) => !Number.isFinite(from) && !Number.isFinite(to),
-  filter: isDateInRange,
+
+  filter: (value: Date | undefined, { from = Number.NEGATIVE_INFINITY, to = Number.POSITIVE_INFINITY }: Table["dateRange"]) =>
+    value instanceof Date && value.getTime() >= from && value.getTime() <= to,
 })
 
 const prerequisiteFeatures = { columnFilteringFeature, columnSizingFeature, rowPaginationFeature, rowSortingFeature }

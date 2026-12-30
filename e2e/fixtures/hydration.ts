@@ -9,17 +9,15 @@ export const waitForHydration = async (element: Locator): Promise<void> => {
     .poll(
       () =>
         element.evaluate((root, prefix) => {
-          const reactValue = ({ key, node }: { readonly key: string; readonly node: Element }): unknown =>
-            Reflect.get(node, Object.keys(node).find((name) => name.startsWith(key)) ?? "")
           const nodes = [root, ...root.querySelectorAll("*")]
-          const rawHtmlOwners = nodes.filter((node) => {
-            const props = reactValue({ key: prefix.PROPS, node })
-
-            return props instanceof Object && "dangerouslySetInnerHTML" in props
-          })
+          const rawHtmlOwners = nodes.filter((node) =>
+            Object.entries(node).some(
+              ([key, props]) => key.startsWith(prefix.PROPS) && props instanceof Object && "dangerouslySetInnerHTML" in props,
+            ),
+          )
 
           return nodes.every(
-            (node) => Boolean(reactValue({ key: prefix.FIBER, node })) || rawHtmlOwners.some((owner) => owner.contains(node)),
+            (node) => Object.keys(node).some((key) => key.startsWith(prefix.FIBER)) || rawHtmlOwners.some((owner) => owner.contains(node)),
           )
         }, REACT_KEY_PREFIX),
       { timeout: HYDRATION_TIMEOUT_MS },

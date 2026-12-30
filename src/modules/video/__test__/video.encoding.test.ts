@@ -26,19 +26,18 @@ const valueAfter = ({ args, flag }: { readonly args: readonly string[]; readonly
 
 describe(parseProbe, () => {
   it("reads duration, size and whether there is sound", () => {
-    const output = JSON.stringify({
-      format: { duration: "754.0205" },
-      streams: [{ codec_type: "video", height: 1080, width: 1920 }, { codec_type: "audio" }],
-    })
+    const output =
+      '{ "format": { "duration": "754.0205" }, "streams": [{ "codec_type": "video", "height": 1080, "width": 1920 }, { "codec_type": "audio" }] }'
 
     expect(parseProbe(output)).toStrictEqual({ durationMs: 754_021, hasAudio: true, height: 1080, width: 1920 })
   })
 
   it("accepts silent recordings and refuses files without a picture", () => {
-    expect(
-      parseProbe(JSON.stringify({ format: { duration: "2" }, streams: [{ codec_type: "video", height: 90, width: 160 }] })).hasAudio,
-    ).toBe(false)
-    expect(() => parseProbe(JSON.stringify({ format: { duration: "2" }, streams: [{ codec_type: "audio" }] }))).toThrow(zod.ZodError)
+    const silent = '{ "format": { "duration": "2" }, "streams": [{ "codec_type": "video", "height": 90, "width": 160 }] }'
+    const audioOnly = '{ "format": { "duration": "2" }, "streams": [{ "codec_type": "audio" }] }'
+
+    expect(parseProbe(silent).hasAudio).toBe(false)
+    expect(() => parseProbe(audioOnly)).toThrow(zod.ZodError)
   })
 
   it("asks ffprobe for only the fields it reads", () => {

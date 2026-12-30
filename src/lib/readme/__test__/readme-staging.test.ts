@@ -67,7 +67,7 @@ describe("README staging", () => {
     expect(wholeGridCookies(BASE_URL)).toContainEqual({
       name: `${TABLE.COOKIE.PREFIX}${grid}`,
       url: BASE_URL,
-      value: encodeURIComponent(JSON.stringify({ columnVisibility: { [hidden]: false } })),
+      value: encodeURIComponent(`{"columnVisibility":{"${hidden}":false}}`),
     })
   })
 })

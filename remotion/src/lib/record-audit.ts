@@ -5,7 +5,7 @@ const LOCALES_PATH = "src/integrations/use-intl/i18n.constants.ts"
 const LISTED_LOCALES = 3
 
 const listedLocales = I18N.SUPPORTED_LOCALES.slice(0, LISTED_LOCALES)
-  .map((locale) => JSON.stringify(locale))
+  .map((locale) => `"${locale}"`)
   .join(", ")
 
 export const auditsOf = (values: LandingVideos["values"]) =>

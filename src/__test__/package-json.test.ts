@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs"
+import { existsSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
@@ -6,13 +6,14 @@ import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { readJson } from "~/src/lib/programs/read-json"
 
 const UNORDERED_MAPS = ["dependencies", "devDependencies", "engines", "overrides", "patchedDependencies"] as const
 
 const VP_CHECK = "vp check"
 const REACT_CHECK = "check:react"
 
-const manifest = testingZodSchemas.record.parse(JSON.parse(readFileSync(DEPENDENCIES.FILE.PACKAGE_JSON, "utf8")))
+const manifest = readJson({ path: DEPENDENCIES.FILE.PACKAGE_JSON, schema: testingZodSchemas.record })
 
 describe("package.json", () => {
   it.each(UNORDERED_MAPS)("keeps the keys of %s in code-unit order", (key) => {

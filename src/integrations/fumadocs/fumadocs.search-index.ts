@@ -4,9 +4,9 @@ import { create, getByID, load, search } from "zbsearch"
 import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 
-export const openSearchIndex = (exported: unknown) => {
+export const openSearchIndex = (exported: string) => {
   const index = create({ schema: { content: "string", page_id: "string" } })
-  load(index, fumadocsZodSchemas.exportedIndex.parse(exported))
+  load(index, fumadocsZodSchemas.exportedIndex.parse(JSON.parse(exported)))
 
   return index
 }

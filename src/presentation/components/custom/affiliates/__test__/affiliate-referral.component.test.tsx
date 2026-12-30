@@ -17,7 +17,8 @@ import type { Feature } from "~/src/modules/_core/types/feature"
 import { Route as RootRoute } from "~/src/routes/__root"
 
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 import { AffiliateReferral } from "~/src/presentation/components/custom/affiliates/affiliate-referral"
 

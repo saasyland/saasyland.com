@@ -9,11 +9,12 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { GITHUB_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import type { requestAccountDeletionMutation } from "~/src/modules/user/use-cases/request-account-deletion"
 import { USER } from "~/src/modules/user/user.constants"
 
-import { GITHUB_ACCOUNT, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-notices"
 import { DeleteAccountCard } from "~/src/presentation/components/custom/settings/delete-account-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"

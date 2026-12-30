@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { paintFrame, stubAnimationFrame } from "~/src/lib/testing/lib/animation-frame"
+import { savedLayout, storeLayout, storedLayout } from "~/src/lib/testing/lib/grid-layout"
 
 import {
   closePopover,
@@ -10,9 +11,6 @@ import {
   gridMessages,
   headerNames,
   renderGrid,
-  savedLayout,
-  storeLayout,
-  storedLayout,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 const { column, toolbar } = gridMessages

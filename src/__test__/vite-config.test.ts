@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs"
 import type { PluginOption } from "vite-plus"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -8,12 +7,9 @@ import { TAILWINDCSS } from "~/src/integrations/tailwindcss/tailwindcss.constant
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
-import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
 import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { entryChunkOf } from "~/src/lib/build/entry-chunk.vite"
-import { analyzeModule } from "~/src/lib/features/module-bindings"
-import { EFFECT_IMPORTS, EFFECT_SYSTEMS } from "~/src/lib/lint/effect-systems"
 
 import { ROUTES } from "~/src/routes"
 import viteConfig, { VITE_PLUGINS } from "~/vite.config"
@@ -37,21 +33,6 @@ const namesOf = async (option: PluginOption): Promise<string[]> => {
   }
 
   return typeof plugin === "object" && plugin ? [plugin.name] : []
-}
-
-const importsEffect = (file: string): boolean => {
-  if (existsSync(file)) {
-    const { bindings } = analyzeModule({ file, source: readFileSync(file, "utf8") })
-
-    return bindings.some(
-      (binding) =>
-        binding.kind === SYNTAX_TREE.BINDING_KIND.IMPORT &&
-        binding.source === EFFECT_IMPORTS.name &&
-        EFFECT_IMPORTS.importNames.some((name) => binding.path.includes(name)),
-    )
-  }
-
-  return false
 }
 
 const VITE_PLUS_PLUGIN_PREFIX = "vite-plus:"
@@ -145,13 +126,14 @@ describe("the Vite plugins", () => {
 
     await loadedPlugins(ENVIRONMENT.NAME.PRODUCTION)
 
-    const anyFunction: unknown = expect.any(Function)
+    const [options] = repositoryZodSchemas.splitOptions.parse(tanstackStart.mock.lastCall)
+    const { splitBehavior } = options.router.codeSplittingOptions
 
     expect(tanstackStart).toHaveBeenLastCalledWith({
       importProtection: { client: { specifiers: [/^drizzle-orm(?:\/|$)/u] } },
       prerender: { autoStaticPathsDiscovery: true, crawlLinks: true, enabled: true, filter: shouldPrerender },
       router: {
-        codeSplittingOptions: { splitBehavior: anyFunction },
+        codeSplittingOptions: { splitBehavior },
         routeFileIgnorePattern: "__test__",
         routeTreeFileHeader: [],
       },
@@ -231,13 +213,5 @@ describe("the lint rules", () => {
     const { lint } = repositoryZodSchemas.lintCategories.parse(viteConfig({ command: "build", mode: ENVIRONMENT.NAME.TEST }))
 
     expect(lint.categories).toStrictEqual(Object.fromEntries(OXLINT_CATEGORIES.map((category) => [category, "error"])))
-  })
-
-  it("lists in EFFECT_SYSTEMS only a file that still imports an effect, so a removed hook leaves no system behind", () => {
-    expect(
-      Object.keys(EFFECT_SYSTEMS)
-        .filter((file) => !importsEffect(file))
-        .map((file) => `remove ${file} from EFFECT_SYSTEMS`),
-    ).toStrictEqual([])
   })
 })

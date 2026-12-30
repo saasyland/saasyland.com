@@ -58,7 +58,6 @@ export const useUserColumns = (): Table<User["select"]>["columnDef"][] => {
         header: t("pages.admin.users.table.headers.role"),
         meta: {
           export: ({ role }) => (isRole(role) ? t(`pages.admin.users.filters.role.options.${role}`) : role),
-
           filter: {
             kind: TABLE.FILTER.MULTI_SELECT,
             options: AUTH.ROLES.map((value) => ({ label: t(`pages.admin.users.filters.role.options.${value}`), value })),
@@ -72,7 +71,6 @@ export const useUserColumns = (): Table<User["select"]>["columnDef"][] => {
         id: "status",
         meta: {
           export: (row) => t(`components.custom.user-status-badge.${getUserStatus(row)}`),
-
           filter: {
             kind: TABLE.FILTER.MULTI_SELECT,
             options: USER.STATUSES.map((value) => ({ label: t(`components.custom.user-status-badge.${value}`), value })),

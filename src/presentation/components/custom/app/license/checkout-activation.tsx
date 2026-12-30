@@ -12,7 +12,8 @@ import { hasReachedTier } from "~/src/modules/license/license.utils"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { useDeadline } from "~/src/hooks/browser/use-deadline"
-import { useCelebration } from "~/src/hooks/license/use-celebration"
+
+import { triggerConfetti } from "~/src/lib/browser/confetti"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
@@ -47,11 +48,9 @@ export const CheckoutActivation = (): JSX.Element => {
     refetchInterval: ({ state }) => (hasReachedTier(state.data?.license, tier) || hasTimedOut ? false : LICENSE.POLL_MS.ACTIVATION),
   })
 
-  useCelebration(hasReachedTier(data.license, tier))
-
   if (hasReachedTier(data.license, tier)) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6" ref={triggerConfetti}>
         <CheckoutActivationPanel
           body={t("pages.license.activation.active.body", { tier: t(`components.custom.pricing.tiers.${data.license.tier}.name`) })}
           icon={<CircleCheck className="size-4.5" strokeWidth={2.25} />}

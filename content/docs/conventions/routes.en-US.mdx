@@ -53,7 +53,9 @@ const CoursesPage = (): JSX.Element => {
         emptyDescription={t("table.emptyDescription")}
         id={COURSE_GRID_ID}
         label={t("title")}
-        onReorder={({ offset, row }) => move.mutateAsync({ courseId: row.id, offset })}
+        onReorder={async ({ offset, row }) => {
+          await move.mutateAsync({ courseId: row.id, offset })
+        }}
         query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
         search={t("table.search")}
         selectable
@@ -97,7 +99,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
     return {
       metadata: {
-        title: localize({ text: data.course.title, locale }),
+        title: localize({ locale, text: data.course.title }),
       },
     }
   },
@@ -169,15 +171,15 @@ Never inline an array or object of data inside `createFileRoute`; declare it as 
 
 `validateSearch` is a `zod.object` built from `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). It is the one Zod schema that stands in the route file; a schema that several routes read is in the Zod file of its table or vendor:
 
-| Helper                                                 | Value when the param is missing or malformed | Use                                 |
-| ------------------------------------------------------ | -------------------------------------------- | ----------------------------------- |
-| `searchParamsZodSchemas.text()`                        | `undefined`                                  | Tokens, emails, error codes         |
-| `searchParamsZodSchemas.flag()`                        | `undefined`                                  | Booleans                            |
-| `searchParamsZodSchemas.number({ min })`               | `undefined`                                  | A whole number                      |
-| `searchParamsZodSchemas.option(options)`               | `undefined`                                  | One value of a list, such as a tier |
-| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                  | Any other schema, such as a path    |
-| `searchParamsZodSchemas.tables()`                      | `undefined`                                  | The views of the page's data grids  |
-| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                   | A tab or a view                     |
+| Helper                                                 | Value when the param is missing or malformed | Use                                          |
+| ------------------------------------------------------ | -------------------------------------------- | -------------------------------------------- |
+| `searchParamsZodSchemas.text()`                        | `undefined`                                  | Tokens, error codes                          |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                                  | Booleans                                     |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                                  | A whole number                               |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                                  | One value of a list, such as a tier          |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                  | Any other schema, such as a path or an email |
+| `searchParamsZodSchemas.tables()`                      | `undefined`                                  | The views of the page's data grids           |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                   | A tab or a view                              |
 
 Absent text stays `undefined`, so a default never leaks into a URL the router builds. A `searchParamsZodSchemas.choice` param is paired with `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }`, which removes the default from the URL. A page another site sends visitors back to also declares `search: { middlewares: [onlyDeclaredSearch(schema)] }` with its own schema, as `/app` and `/app/license` do for Polar's checkout: the router then builds its address with only the declared params, and the server redirects an address that carries any other param to the same address without it, before a guard or the page reads it. Never hand-write `typeof search["x"] === "string"` checks; add a helper when a new kind of field is needed. A child that needs a param reads it from the router instead of taking it as a prop. A part of one route reads it with that route's id, as `ResetPasswordForm` reads `token` with `getRouteApi(ROUTES.AUTH.RESET_PASSWORD).useSearch()`. A part that several routes show reads it with `useSearch({ strict: false })`, as `SettingsTabs` reads `tab`, and each of those routes, or the layout above it, declares the param. Never parse `location.search` a second time. Pages that read the same params share one schema in the `.zod.ts` of the module they read, as `/app/license` and the licence feature's part of the overview do with `licenseZodSchemas.licenseSearch` (`src/modules/license/license.zod.ts`).
 

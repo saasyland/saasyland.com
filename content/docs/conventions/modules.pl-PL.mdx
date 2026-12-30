@@ -37,14 +37,11 @@ Wartość opisuje się raz, w tabeli, a wszystko inne bierze się stamtąd:
 3. **Interfejs** w `<table>.types.ts` nazywa każdy typ: wiersze z tabeli, dane wejściowe ze schematów Zod, a to, co zwraca funkcja serwerowa, z tej funkcji.
 4. **Komponenty, hooki i funkcje serwerowe** biorą typy z interfejsu: `Course["listRow"]`, `Pick<User["select"], "email" | "name">` albo `ComponentProps<typeof Other>` dla wartości, którą przekazują innemu komponentowi.
 
-Dzięki temu po zmianie kolumny `bun run check:types` kończy się błędem w każdym miejscu, które musi zmienić się razem z nią. Typ zapisany ręcznie obok tego łańcucha, taki jak `readonly status: "draft" | "published"` albo `readonly userId: string`, przerywa go: tabela może się zmienić, a ten wiersz nadal się skompiluje. Łańcucha pilnują cztery reguły lintera i dwa testy:
+Dzięki temu po zmianie kolumny `bun run check:types` kończy się błędem w każdym miejscu, które musi zmienić się razem z nią. Typ zapisany ręcznie obok tego łańcucha, taki jak `readonly status: "draft" | "published"` albo `readonly userId: string`, przerywa go: tabela może się zmienić, a ten wiersz nadal się skompiluje. Łańcucha pilnują reguła lintera i dwa testy:
 
 | Zabezpieczenie                               | Kończy się błędem, gdy                                                                                                                             |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `code-style/ids-from-tables`                 | ID ma typ `string` zamiast `Course["select"]["id"]`                                                                                                |
-| `code-style/zod-in-zod-files`                | Schemat Zod stoi poza plikiem `.zod.ts`; na miejscu pisze się tylko `validateSearch` trasy                                                         |
-| `code-style/no-single-use-type`              | Nazwanego typu używa tylko jeden wiersz                                                                                                            |
-| `code-style/no-renaming-alias`               | Typ tylko nadaje innemu drugą nazwę                                                                                                                |
+| `eslint-js/no-restricted-syntax`             | Schemat Zod stoi poza plikiem `.zod.ts`; na miejscu pisze się tylko `validateSearch` trasy                                                         |
 | `src/__test__/module-files.test.ts`          | Drugi eksport, schemat pod drugą nazwą, schemat bez swojego typu, niesprawdzona kolumna                                                            |
 | `src/__test__/type-and-schema-files.test.ts` | Dowolny plik typów albo plik Zod ma inną postać lub typ, schemat albo plik stałych jest poza swoim miejscem, także w `e2e`, `scripts` i `remotion` |
 

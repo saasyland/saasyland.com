@@ -6,7 +6,7 @@ metaDescription: "Mantenha a cobertura de código no máximo sem burlar a métri
 excerpt: "Um gate de cobertura que não permite nenhuma linha sem teste é fácil de satisfazer e fácil de falsificar, e os agentes de IA encontram todos os caminhos para contorná-lo. Este guia mostra como fazer de cada linha sem teste uma decisão: apagar a ramificação que não pode rodar, testar a que pode, fechar as válvulas de escape e conferir se os testes de fato verificam alguma coisa, com as recusas, os incidentes e uma sondagem de mutação do saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-30
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Fileiras de quadrados cinza cruzam uma linha ciano e saem brancos; em uma fileira, um quadrado riscado para antes da linha, e essa fileira continua com um quadrado a menos, sem nenhuma lacuna."
 tags:
@@ -159,7 +159,7 @@ Toda ferramenta de cobertura deixa um comentário tirar código do relatório. O
 
 O nosso repositório proíbe comentários, exceto uma única linha com um link para onde está o motivo, e a verificação de comentários já apontava qualquer diretiva `oxlint-disable`, `eslint-disable` ou `@ts-`, mesmo quando ela terminava em um link. Enquanto escrevíamos este post, tentamos o jeito óbvio de contornar isso, e funcionou: `// v8 ignore next https://vitest.dev/guide/coverage` são três palavras e um link, então passou tanto pela regra de lint quanto por `bun run check:comments`, e o Vitest obedeceu. Em um arquivo de sondagem, o `if` logo depois dele sumiu do relatório, enquanto um fallback com `??` sem comentário de ignore, mais abaixo no mesmo arquivo, continuou aparecendo como ramificação descoberta. Nenhum agente tinha usado esse caminho ainda. O pull request que publica este post o fecha: o padrão que reconhece as diretivas agora encontra os comentários de ignore da cobertura em qualquer lugar de um comentário.
 
-```ts title="src/lib/lint/code-style-plugin.ts"
+```ts title="src/lib/checks/check-comments.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -235,7 +235,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 
 ### Faça falhar a forma que as esconde
 
-Apagar uma ramificação de cada vez não impede a próxima. Em 23 de novembro, o #327 adicionou uma regra de lint, `code-style/no-undefined-branch`, que reprova um ternário com uma ramificação `undefined` ou `null` e um `return undefined`, as formas que mais costumam carregar uma ramificação de que ninguém precisa. Medida na `main` naquele dia, ela apontou 210 lugares no código coberto pelo lint. Uma série de pull requests passou por eles pasta por pasta, revisando cada remoção como uma mudança de design, e não como um localizar e substituir, até que a regra valesse em todo lugar. Muitos dos 210 nem eram inalcançáveis: carregavam um valor ausente por várias funções antes que algo decidisse o que ele significava, como fazia o preço do upgrade. A regra levou essa decisão para onde o valor é produzido, que também é onde um teste consegue produzi-lo. Em 25 de novembro, o #389 tirou as últimas pastas do backlog da regra, e agora ela vale no repositório inteiro.
+Apagar uma ramificação de cada vez não impede a próxima. Em 23 de novembro, o #327 adicionou uma regra de lint que reprova um ternário com uma ramificação `undefined` ou `null` e um `return undefined`, as formas que mais costumam carregar uma ramificação de que ninguém precisa. Medida na `main` naquele dia, ela apontou 210 lugares no código coberto pelo lint. Uma série de pull requests passou por eles pasta por pasta, revisando cada remoção como uma mudança de design, e não como um localizar e substituir, até que a regra valesse em todo lugar. Muitos dos 210 nem eram inalcançáveis: carregavam um valor ausente por várias funções antes que algo decidisse o que ele significava, como fazia o preço do upgrade. A regra levou essa decisão para onde o valor é produzido, que também é onde um teste consegue produzi-lo. Em 25 de novembro, o #389 tirou as últimas pastas do backlog da regra, e agora ela vale no repositório inteiro.
 
 ### A cobertura não encontra código morto
 

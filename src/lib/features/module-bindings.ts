@@ -6,6 +6,8 @@ import type { SyntaxTree } from "~/src/modules/_core/types/syntax-tree"
 
 type Pattern = ESTree.BindingPattern | ESTree.BindingProperty | ESTree.BindingRestElement | ESTree.ParamPattern
 
+type FieldValue<TNode> = TNode extends ESTree.Node ? TNode[keyof TNode] : never
+
 type Tracked = SyntaxTree["declared"] & {
   readonly references: ESTree.Node[]
 }
@@ -100,14 +102,14 @@ const BINDING_KEYS: Readonly<Partial<Record<ESTree.Node["type"], string>>> = {
   VariableDeclarator: "id",
 }
 
-export const isNode = (value: unknown): value is ESTree.Node => value instanceof Object && "type" in value && typeof value.type === "string"
+export const childGroups = (node: ESTree.Node): [key: string, children: ESTree.Node[]][] =>
+  Object.entries<FieldValue<ESTree.Node>>({ ...node }).map(([key, value]) => [
+    key,
+    [value].flat().filter((child) => child instanceof Object && "type" in child),
+  ])
 
 export const childNodes = (node: ESTree.Node): [string, ESTree.Node][] =>
-  Object.entries(node).flatMap(([key, value]: [string, unknown]) => {
-    const values: unknown[] = Array.isArray(value) ? value : [value]
-
-    return values.filter((child) => isNode(child)).map((child): [string, ESTree.Node] => [key, child])
-  })
+  childGroups(node).flatMap(([key, children]) => children.map((child): [string, ESTree.Node] => [key, child]))
 
 export const isIntrinsicElement = (name: string): boolean => LOWERCASE_START.test(name) || name.includes("-")
 

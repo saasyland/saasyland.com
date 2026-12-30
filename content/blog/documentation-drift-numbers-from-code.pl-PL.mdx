@@ -154,7 +154,7 @@ Robimy to samo o krok wcześniej: `src/lib/build/generate-repository-facts.ts` d
 Sam generator ma około stu wierszy. Każdą grupę, fakty i tabele, które wyświetla tylko dokumentacja, zapisuje jako moduł, którego typem jest dokładna wartość, jaką zawiera, więc strona, która czyta fakt, którego generator już nie zapisuje, nie przechodzi sprawdzania typów, a brakujący moduł przerywa build, zamiast wyświetlić wartość domyślną:
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
-export const literalType = (value: unknown): string => {
+export const literalType = (value: zod.infer<typeof buildZodSchemas.exportedValue>): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
   }

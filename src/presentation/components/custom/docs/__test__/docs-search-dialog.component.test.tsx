@@ -28,8 +28,8 @@ import polishFumadocs from "~/messages/pl-PL/fumadocs.json"
 vi.mock(import("virtual:docs-search"), () => import("~/src/lib/testing/mocks/docs-search"))
 
 const CONTENT = {
-  [`${FUMADOCS.DOCS.DIRECTORY}/meta.en-US.json`]: JSON.stringify({ pages: ["install"], title: "Documentation" }),
-  [`${FUMADOCS.DOCS.DIRECTORY}/meta.pl-PL.json`]: JSON.stringify({ pages: ["install"], title: "Dokumentacja" }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/meta.en-US.json`]: { pages: ["install"], title: "Documentation" },
+  [`${FUMADOCS.DOCS.DIRECTORY}/meta.pl-PL.json`]: { pages: ["install"], title: "Dokumentacja" },
   [`${FUMADOCS.DOCS.DIRECTORY}/install.en-US.mdx`]: mdx({
     body: "## Clone\n\nClone the starter and install dependencies.\n",
     frontmatter: { title: "Install" },

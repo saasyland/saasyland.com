@@ -6,7 +6,7 @@ metaDescription: "Ein Weg für jeden Fehler: ein Result, dessen Typ ihn benennt,
 
 Code, der fehlschlagen kann, sagt das in seinem Typ. `attempt`, `attemptAsync` und `attemptExpected` aus `src/lib/errors/result.ts` führen ihn aus und geben ein `Result` zurück: `{ ok: true, value }` oder `{ ok: false, error, reason }`. Der Compiler gibt `value` erst heraus, nachdem der Code `ok` geprüft hat, also kann kein Aufrufer den Fehler vergessen. Ein Fehler, auf den in der Nähe niemand reagieren kann, wird gar nicht abgefangen: Er steigt zu der einen Fehlergrenze seines Einstiegspunkts.
 
-JavaScript kennt keinen anderen Weg als `try`, um einen geworfenen Fehler zu empfangen, deshalb enthält `src/lib/errors/result.ts` zwei `try`-Anweisungen, und kein anderer Code braucht eine. `code-style/errors-as-results` lässt ein `try`, das `.catch()` eines Promise, ein zweites Argument von `.then()` und ein Ergebnis, das niemand liest, scheitern, und `code-style/no-switch` ein `switch`. Beide Regeln gelten im gesamten Repository, die Tests und die Skripte eingeschlossen. Das `.catch()` von Zod ist erlaubt, weil es einem Schema einen Standardwert gibt.
+JavaScript kennt keinen anderen Weg als `try`, um einen geworfenen Fehler zu empfangen, deshalb enthält `src/lib/errors/result.ts` zwei `try`-Anweisungen, und kein anderer Code braucht eine. `eslint-js/no-restricted-syntax` lässt ein `try`, das `.catch()` eines Promise, ein Ergebnis, das niemand liest, und ein `switch` scheitern, im gesamten Repository, die Tests und die Skripte eingeschlossen, und `promise/prefer-catch` ein zweites Argument von `.then()`. Das `.catch()` von Zod ist in den `.zod.ts`-Dateien erlaubt, weil es einem Schema einen Standardwert gibt.
 
 ## Was du wann verwendest [#which-one]
 

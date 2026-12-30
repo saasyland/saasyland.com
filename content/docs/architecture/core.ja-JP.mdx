@@ -44,7 +44,6 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | `constants/feature-catalogue.ts`   | `FEATURE_CATALOGUE`: 機能ページのグループと項目。それぞれにステータスとソースがあります                                                                                                                                                  |
 | `constants/file-size.ts`           | `FILE_SIZE`: ファイルサイズの単位 `BYTES_PER_KILOBYTE`、`BYTES_PER_MEGABYTE`、`BYTES_PER_GIGABYTE`、`BYTES_PER_MEBIBYTE`                                                                                                                 |
 | `constants/fonts.ts`               | `FONTS`: `public/fonts` にあるフォントファイル `FILES` と、各言語のページがプリロードするフォント `LOCALE_FONTS`                                                                                                                         |
-| `constants/format-options.ts`      | `vite.config.ts` と記事エディターのフォーマッターが読む oxfmt の行幅と改行コード `FORMAT_OPTIONS`                                                                                                                                        |
 | `constants/forms-of-address.ts`    | `FORMS_OF_ADDRESS`: 各言語での読者への呼びかけ方と、そのテキストでは使わないもう一方の呼びかけの語                                                                                                                                       |
 | `constants/german-glossary.ts`     | `GERMAN_GLOSSARY`: ドイツ語の用語集。英語のまま残す名前、用語、言い回しを収めます                                                                                                                                                        |
 | `constants/git-hooks.ts`           | `GIT_HOOKS`: コミットの種類ごとの絵文字、ブランチ名の形式、Git フックのフォルダー                                                                                                                                                        |
@@ -142,7 +141,6 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | `types/http.ts`                 | `Http`: Cookie と、オプション付きで書き込む Cookie                                                                                           |
 | `types/issue-templates.ts`      | `IssueTemplates`: 1 つの Issue フォーム                                                                                                      |
 | `types/landing-videos.ts`       | `LandingVideos`: 動画の名前、props、テキスト                                                                                                 |
-| `types/lint.ts`                 | `Lint`: プロジェクトの lint ルールが読むコメント、CSS クラス、関数                                                                           |
 | `types/live-site.ts`            | `LiveSite`: 公開中のサイトのチェック 1 件、ページ内で探すファイル、送信する POST リクエスト                                                  |
 | `types/locale.ts`               | `Locale`: カタログのコードと文字方向                                                                                                         |
 | `types/localized-text.ts`       | `LocalizedText`: ロケールごとのテキストまたは一覧。JSON カラムに保存される形です                                                             |
@@ -172,7 +170,6 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | `types/time-series.ts`          | `TimeSeries`: 範囲、期間、区間、点と、それらが作る系列                                                                                       |
 | `types/timezone.ts`             | `Timezone`: タイムゾーンの名前                                                                                                               |
 | `types/translations.ts`         | `Translations`: 用語集とその用語、コンポーネントが表示するメッセージ、テキストのチェックが報告する問題                                       |
-| `types/vendor-call.ts`          | `VendorCall`: ベンダーのパッケージの関数 1 つと、テストが読む引数                                                                            |
 | `types/vendor-double.ts`        | `VendorDouble`: テストダブルが置き換える、ベンダーのパッケージのメンバー                                                                     |
 
 ## Zod スキーマ
@@ -190,6 +187,7 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | `zod/fields.ts`           | `fieldsZodSchemas`: `id`、`locale`、`slug`、`countryCode`、`dateRange`、`laterPage`、`requiredFile` など、多くのスキーマで共有するフィールド                                                                          |
 | `zod/git-hooks.ts`        | `gitHooksZodSchemas`: ブランチ名と Issue への参照                                                                                                                                                                     |
 | `zod/github-double.ts`    | `githubDoubleZodSchemas`: GitHub のテストダブルが受け付けるリクエスト                                                                                                                                                 |
+| `zod/json.ts`             | `jsonZodSchemas`: 別のスキーマの中にある JSON テキスト。`text()` が読み取る                                                                                                                                           |
 | `zod/landing.ts`          | `landingZodSchemas`: エディターがプレビューに送るランディングページの下書き                                                                                                                                           |
 | `zod/live-site.ts`        | `liveSiteZodSchemas`: 公開中のサイトのチェックが読む、サインインのエンドポイントの応答                                                                                                                                |
 | `zod/localized-text.ts`   | `localizedTextZodSchemas`: `en-US` が必須で、1 テキストあたり最大 <RepositoryFact name="localizedTextMaxLength" /> 文字のローカライズされたテキスト、ローカライズされた一覧、そしてエディターで入力する両者のフォーム |

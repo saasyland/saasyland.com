@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempDisposableSync, readFileSync, writeFileSync } from "node:fs"
+import { copyFileSync, mkdirSync, mkdtempDisposableSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import process from "node:process"
@@ -21,7 +21,9 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { collectRepositoryFacts } from "~/src/lib/build/repository-facts-collector"
 import { listBrowserTests } from "~/src/lib/checks/flow-inventory"
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { packageExecutable, runCommand, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 import { scriptsZodSchemas } from "~/scripts/scripts.zod"
@@ -92,7 +94,7 @@ const run = ({
 }
 
 const tourCourse = (locale: I18n["locale"]): LandingVideos["props"]["course"] => {
-  const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE.CURRICULUM_FILE, "utf8")))
+  const document = readJson({ path: COURSE.CURRICULUM_FILE, schema: courseZodSchemas.courseDocument })
   const course = document.courses.find(({ slug }) => slug === LANDING_VIDEOS.TOUR_COURSE)
 
   if (course) {
@@ -132,7 +134,7 @@ const repositoryFacts = async (): Promise<RepositoryFacts> =>
 
 const writeProps = ({ directory, props }: { readonly directory: string; readonly props: LandingVideos["props"] }): string => {
   const path = join(directory, `${props.locale}.json`)
-  writeFileSync(path, JSON.stringify(props))
+  writeFileSync(path, jsonFileText(props))
 
   return path
 }

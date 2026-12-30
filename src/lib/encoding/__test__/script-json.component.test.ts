@@ -3,7 +3,7 @@ import { parseSync } from "vite/rolldown/utils"
 
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
-import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { scriptCall, toScriptJson } from "~/src/lib/encoding/script-json"
 
 const HOSTILE_VALUES = [
   "</script><script>globalThis.injected = true</script>",
@@ -15,6 +15,10 @@ const HOSTILE_VALUES = [
 
 const ASSIGNMENT = "globalThis.value = "
 const LITERAL_TYPES = ["ArrayExpression", "Literal", "ObjectExpression"]
+
+const writeTitle = ({ title }: { readonly title: string }): void => {
+  document.title = title
+}
 
 describe(toScriptJson, () => {
   it.each(HOSTILE_VALUES)("leaves no character of %j that can end a script element or a line", (value) => {
@@ -46,5 +50,13 @@ describe(toScriptJson, () => {
 
   it("writes each unsafe character as its JSON unicode escape", () => {
     expect(toScriptJson("<>&\u2028\u2029")).toBe(String.raw`"\u003c\u003e\u0026\u2028\u2029"`)
+  })
+})
+
+describe(scriptCall, () => {
+  it("writes a call of the function with its options, in which nothing ends the script", () => {
+    expect(scriptCall({ options: { title: "</script>" }, run: writeTitle })).toBe(
+      `(${writeTitle.toString()})({"title":"\\u003c/script\\u003e"})`,
+    )
   })
 })

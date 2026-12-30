@@ -15,10 +15,11 @@ const SETTLED = "2026-12-09T11:59:59.000Z"
 const FRESH = "2026-12-09T12:00:01.000Z"
 const COOLDOWN = "[install]\nminimumReleaseAge = 259200\n"
 
-const lockfile = (...resolved: readonly string[]): string =>
-  JSON.stringify({ packages: Object.fromEntries(resolved.map((name) => [name, [name, ""]])) })
+const lockfile = (...resolved: readonly string[]) => ({
+  packages: Object.fromEntries(resolved.map((name) => [name, [name, ""]])),
+})
 
-const manifest = (tool: string): string => JSON.stringify({ scripts: { "deps:sbom": `bunx ${tool} --no-recurse` } })
+const manifest = (tool: string) => ({ scripts: { "deps:sbom": `bunx ${tool} --no-recurse` } })
 
 const repositoryThatAdds = (added: readonly string[]) => {
   const repository = createGitRepository()

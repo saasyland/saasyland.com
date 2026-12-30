@@ -53,7 +53,9 @@ const CoursesPage = (): JSX.Element => {
         emptyDescription={t("table.emptyDescription")}
         id={COURSE_GRID_ID}
         label={t("title")}
-        onReorder={({ offset, row }) => move.mutateAsync({ courseId: row.id, offset })}
+        onReorder={async ({ offset, row }) => {
+          await move.mutateAsync({ courseId: row.id, offset })
+        }}
         query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
         search={t("table.search")}
         selectable
@@ -97,7 +99,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 
     return {
       metadata: {
-        title: localize({ text: data.course.title, locale }),
+        title: localize({ locale, text: data.course.title }),
       },
     }
   },
@@ -169,15 +171,15 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 `validateSearch` — це `zod.object`, зібраний із `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). Це єдина Zod-схема, що стоїть у файлі маршруту; схема, яку читають кілька маршрутів, лежить у Zod-файлі своєї таблиці чи постачальника:
 
-| Допоміжна функція                                      | Значення, коли параметр відсутній або некоректний | Використання                          |
-| ------------------------------------------------------ | ------------------------------------------------- | ------------------------------------- |
-| `searchParamsZodSchemas.text()`                        | `undefined`                                       | Токени, адреси пошти, коди помилок    |
-| `searchParamsZodSchemas.flag()`                        | `undefined`                                       | Булеві значення                       |
-| `searchParamsZodSchemas.number({ min })`               | `undefined`                                       | Ціле число                            |
-| `searchParamsZodSchemas.option(options)`               | `undefined`                                       | Одне значення зі списку, як-от рівень |
-| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                       | Будь-яка інша схема, як-от шлях       |
-| `searchParamsZodSchemas.tables()`                      | `undefined`                                       | Вигляди сіток даних на сторінці       |
-| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                        | Вкладка або вигляд                    |
+| Допоміжна функція                                      | Значення, коли параметр відсутній або некоректний | Використання                                    |
+| ------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------- |
+| `searchParamsZodSchemas.text()`                        | `undefined`                                       | Токени, коди помилок                            |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                                       | Булеві значення                                 |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                                       | Ціле число                                      |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                                       | Одне значення зі списку, як-от рівень           |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                       | Будь-яка інша схема, як-от шлях чи адреса пошти |
+| `searchParamsZodSchemas.tables()`                      | `undefined`                                       | Вигляди сіток даних на сторінці                 |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                        | Вкладка або вигляд                              |
 
 Відсутній текст залишається `undefined`, тож значення за замовчуванням ніколи не потрапляє в URL-адресу, яку будує роутер. Параметр `searchParamsZodSchemas.choice` поєднується з `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }`, що прибирає значення за замовчуванням з URL-адреси. Сторінка, на яку інший сайт повертає відвідувачів, також оголошує `search: { middlewares: [onlyDeclaredSearch(schema)] }` зі своєю схемою, як це роблять `/app` і `/app/license` для оплати Polar: тоді роутер будує її адресу лише з оголошених параметрів, а сервер переспрямовує адресу з будь-яким іншим параметром на ту саму адресу без нього, ще до того, як його прочитає перевірка чи сторінка. Ніколи не пишіть вручну перевірки `typeof search["x"] === "string"`; додайте допоміжну функцію, коли потрібен новий вид поля. Дочірній компонент, якому потрібен параметр, читає його з роутера, а не отримує як пропс. Частина одного маршруту читає його за ідентифікатором цього маршруту, як `ResetPasswordForm` читає `token` через `getRouteApi(ROUTES.AUTH.RESET_PASSWORD).useSearch()`. Частина, яку показують кілька маршрутів, читає його через `useSearch({ strict: false })`, як `SettingsTabs` читає `tab`, і кожен із цих маршрутів або макет над ним оголошує параметр. Ніколи не розбирайте `location.search` удруге. Сторінки, які читають ті самі параметри, спільно використовують одну схему в `.zod.ts` модуля, дані якого читають, як це роблять `/app/license` і частина огляду, яку додає можливість ліцензій, з `licenseZodSchemas.licenseSearch` (`src/modules/license/license.zod.ts`).
 

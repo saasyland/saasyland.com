@@ -19,11 +19,12 @@ import { SEO } from "~/src/modules/_core/constants/seo"
 import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 
 import { indexedPost } from "~/src/routes/__test__/data/blog-notes"
-import { renderBlog, rowsOf, sectionTitled, structuredData } from "~/src/routes/__test__/fixtures/blog"
+import { renderBlog, rowsOf, sectionTitled } from "~/src/routes/__test__/fixtures/blog"
 
 import { authorPhotoSrcSet } from "~/src/lib/blog/author-photo"
 import { authorNode } from "~/src/lib/blog/blog-seo"
 import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
+import { structuredData } from "~/src/lib/testing/lib/structured-data"
 
 import messages from "~/messages/en-US/pages.blog.json"
 import plNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json"

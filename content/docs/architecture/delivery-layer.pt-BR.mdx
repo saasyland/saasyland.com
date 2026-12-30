@@ -31,6 +31,7 @@ Os IDs em `createFileRoute("…")` são literais de string mantidos pelo gerador
 - pré-carregamento por intenção e um `defaultPreloadStaleTime` de <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, de modo que é o TanStack Query, e não o roteador, que decide se uma página pré-carregada ou visitada de novo busca algo outra vez (veja [Cache e SSR](/docs/architecture/caching-and-ssr) e [Desempenho](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - um `rewrite` que remove o prefixo de locale das URLs recebidas e o adiciona de volta aos links gerados
 - a integração das queries com o SSR por meio de `setupRouterSsrQueryIntegration`
+- os pré-carregamentos em `PAGE_PRELOADS`, que carregam as próximas páginas assim que um visitante interage com a página na tela (veja [Desempenho](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 
 ## Depois de um deploy [#after-a-deploy]
 

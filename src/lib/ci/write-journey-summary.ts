@@ -1,6 +1,7 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import process from "node:process"
 import { stripVTControlCharacters } from "node:util"
+import type * as zod from "zod"
 
 import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
 import type { Playwright } from "~/src/integrations/playwright/playwright.types"
@@ -12,6 +13,7 @@ import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
 
 import { totalOf } from "~/src/lib/collections/total"
 import { runProgram, scriptArguments } from "~/src/lib/programs/executables"
+import { readJson } from "~/src/lib/programs/read-json"
 
 const ERROR_LINES = 20
 
@@ -48,8 +50,7 @@ const rowsOf = (
 const failureBlock = ({ error, title }: { readonly error: string; readonly title: string }): string =>
   `### ${title}\n\n\`\`\`text\n${error}\n\`\`\``
 
-export const journeySummary = (report: unknown): string => {
-  const { errors, stats, suites } = playwrightZodSchemas.report.parse(report)
+export const journeySummary = ({ errors, stats, suites }: zod.infer<typeof playwrightZodSchemas.report>): string => {
   const rows = suites.flatMap((suite) => rowsOf(suite))
   const counts = `${stats.expected} passed, ${stats.unexpected} failed, ${stats.flaky} flaky, ${stats.skipped} skipped in ${seconds(stats.duration)}.`
   const table = [
@@ -68,7 +69,7 @@ export const missingReport = (path: string): string =>
 
 export const writeJourneySummary = (): void => {
   const [path] = ciZodSchemas.writeJourneySummaryArguments.parse(scriptArguments())
-  const summary = existsSync(path) ? journeySummary(JSON.parse(readFileSync(path, "utf8"))) : missingReport(path)
+  const summary = existsSync(path) ? journeySummary(readJson({ path, schema: playwrightZodSchemas.report })) : missingReport(path)
 
   process.stdout.write(`${summary}\n`)
 }

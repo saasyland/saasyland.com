@@ -10,7 +10,7 @@ saasyland.com のリポジトリは、Cloudflare Worker として動作する 1 
 - **モジュール**（`src/modules/<table>`）は、実在するデータベーステーブルのためだけに存在します。モジュールは、テーブルの Drizzle スキーマ、Zod スキーマ、定数、型、そしてテーブルを読み取り・変更するユースケースを所有します。
 - **インテグレーション**（`src/integrations/<vendor>`）は、サードパーティのライブラリやサービスを設定します。
 - **プレゼンテーション**（`src/presentation`）には、shadcn のプリミティブ、アプリケーションのコンポーネント、React Email のテンプレート、スタイル、テーマ、ブランディングが入ります。
-- **プラットフォーム**（`src/integrations/cloudflare-workers`, `src/lib`）は、アプリをビルドし、検査し、実行する土台です。Worker のリクエスト処理、ビルドと開発用のプラグイン、テストの実行環境、lint のプラグインを置きます。
+- **プラットフォーム**（`src/integrations/cloudflare-workers`, `src/lib`）は、アプリをビルドし、検査し、実行する土台です。Worker のリクエスト処理、ビルドと開発用のプラグイン、テストの実行環境を置きます。
 - **共有コード**は `src/lib`（関数）、`src/hooks`、`src/providers` に置き、どのテーブルにもベンダーにも属さない値、型、Zod スキーマ（メニュー、価格、時間の単位など）は `src/modules/_core` に置きます。
 
 ## コードを形づくるルール

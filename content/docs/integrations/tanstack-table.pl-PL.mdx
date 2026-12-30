@@ -11,7 +11,7 @@ metaTitle: "TanStack Table pod komponentem DataGrid"
 | `table.constants.ts`   | `TABLE`: rodzaje filtrów i funkcja filtru każdego z nich, gęstości, wartości przypięcia, własne kolumny siatki, rozmiary kolumn i plik cookie układu                             |
 | `table.types.ts`       | `Table`: opcje siatki, jej żądanie i strona wierszy, zapisany układ oraz typy TanStack Table powiązane z `dataGridFeatures`                                                      |
 | `table.zod.ts`         | `tableZodSchemas`: zapisany układ, widok siatki w adresie oraz wartości filtrów tekstowych i filtrów z opcjami                                                                   |
-| `table.features.ts`    | `dataGridFeatures`, rejestr `tableFeatures`, oraz `isNumberInRange` i `isDateInRange`, na których opierają się jego dwa filtry zakresu                                           |
+| `table.features.ts`    | `dataGridFeatures`, rejestr `tableFeatures`, z jego dwoma filtrami zakresu, `filterFn_numberInRange` i `filterFn_dateInRange`                                                    |
 | `table.columns.ts`     | Funkcje pomocnicze kolumn: domyślna widoczność i przypięcie z `meta`, etykieta kolumny, przesunięcia sticky przypiętych kolumn, zmiana kolejności i wartość CSV                  |
 | `table.filters.ts`     | To, co edytor filtru odczytuje ze swojej kolumny i zapisuje z powrotem, na przykład `valuesOf`, `dateRangeOf` i `dayRange`                                                       |
 | `table.hook.ts`        | `useAppTable` i `useTableContext` z `createTableHook`, powiązane z `dataGridFeatures` i domyślnymi ustawieniami wspólnymi dla każdej siatki                                      |

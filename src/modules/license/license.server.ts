@@ -3,7 +3,6 @@ import "@tanstack/react-start/server-only"
 import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import type * as zod from "zod"
 
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
@@ -39,13 +38,11 @@ export const orderUpgrade = ({
   return origin && tier && { origin, tier }
 }
 
-export const withdrawalConsentAt = (order: { readonly created_at: string; readonly custom_field_data?: unknown }): Date | undefined =>
+export const withdrawalConsentAt = (order: Pick<models.Order, "created_at" | "custom_field_data">): Date | undefined =>
   licenseZodSchemas.withdrawalConsent.safeParse(order).data
 
-export const licenseGrant = (grant: {
-  readonly order_id: string | null
-  readonly properties: unknown
-}): zod.output<typeof licenseZodSchemas.licenseGrant> | undefined => licenseZodSchemas.licenseGrant.safeParse(grant).data
+export const licenseGrant = (grant: Pick<models.BenefitGrantWebhook, "order_id" | "properties">): License["licenseGrant"] | undefined =>
+  licenseZodSchemas.licenseGrant.safeParse(grant).data
 
 export const localizedTierName = async ({
   locale,

@@ -8,6 +8,7 @@ import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { systemExecutable } from "~/src/lib/programs/executables"
+import { fileText } from "~/src/lib/testing/lib/content-directory"
 
 const SETTINGS = [
   "-c",
@@ -87,7 +88,7 @@ export const createGitRepository = (): Testing["gitRepository"] => {
 
     writeFile: ({ file, source }) => {
       mkdirSync(dirname(join(path, file)), { recursive: true })
-      writeFileSync(join(path, file), source)
+      writeFileSync(join(path, file), fileText(source))
     },
   }
 }

@@ -30,7 +30,7 @@ const CALLBACK_URL = `${ENVIRONMENT.SITE_ORIGINS[ENVIRONMENT.NAME.DEVELOPMENT]}$
 
 const FILES = {
   ".env.example": "AUTH_SECRET=\nAUTH_GITHUB_CLIENT_ID=\nAUTH_GITHUB_CLIENT_SECRET=\nAUTH_GOOGLE_CLIENT_ID=\nAUTH_GOOGLE_CLIENT_SECRET=\n",
-  [CLIENT_FILE]: JSON.stringify({ web: { client_id: CLIENT_ID, client_secret: CLIENT_SECRET, redirect_uris: [CALLBACK_URL] } }),
+  [CLIENT_FILE]: { web: { client_id: CLIENT_ID, client_secret: CLIENT_SECRET, redirect_uris: [CALLBACK_URL] } },
   [GITHUB_FILE]: `globalThis.fetch = async (url) =>
   Response.json({ client_id: "Iv23liAbCdEfGhIjKlMn", client_secret: "secret-of-" + url.split("/").at(-2) })
 `,

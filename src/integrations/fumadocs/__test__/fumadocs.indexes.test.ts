@@ -7,6 +7,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { BLOG } from "~/src/modules/_core/constants/blog"
 
+import { jsonFileText } from "~/src/lib/encoding/json-file"
 import { createContentDirectory, mdx } from "~/src/lib/testing/lib/content-directory"
 import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 
@@ -16,13 +17,13 @@ const coverSrcSet = (image?: string): Promise<string> => Promise.resolve(`copies
 const WORDS_PER_MINUTE = 220
 
 const DOCS = {
-  [`${FUMADOCS.DOCS.DIRECTORY}/meta.en-US.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Documentation" }),
-  [`${FUMADOCS.DOCS.DIRECTORY}/meta.pl-PL.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Dokumentacja" }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/meta.en-US.json`]: { pages: ["index", "guide"], title: "Documentation" },
+  [`${FUMADOCS.DOCS.DIRECTORY}/meta.pl-PL.json`]: { pages: ["index", "guide"], title: "Dokumentacja" },
   [`${FUMADOCS.DOCS.DIRECTORY}/index.en-US.mdx`]: mdx({ body: "Welcome to the documentation.\n", frontmatter: { title: "Docs" } }),
   [`${FUMADOCS.DOCS.DIRECTORY}/index.pl-PL.mdx`]: mdx({ body: "Witamy w dokumentacji.\n", frontmatter: { title: "Dokumentacja" } }),
   [`${FUMADOCS.DOCS.DIRECTORY}/unlisted.en-US.mdx`]: mdx({ body: "A page that no meta file lists.\n", frontmatter: { title: "Unlisted" } }),
-  [`${FUMADOCS.DOCS.DIRECTORY}/guide/meta.en-US.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Guide" }),
-  [`${FUMADOCS.DOCS.DIRECTORY}/guide/meta.pl-PL.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Przewodnik" }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/guide/meta.en-US.json`]: { icon: "Rocket", pages: ["install"], title: "Guide" },
+  [`${FUMADOCS.DOCS.DIRECTORY}/guide/meta.pl-PL.json`]: { icon: "Rocket", pages: ["install"], title: "Przewodnik" },
   [`${FUMADOCS.DOCS.DIRECTORY}/guide/install.en-US.mdx`]: mdx({
     body: "## Clone the repository\n\nClone the starter and install dependencies.\n",
     frontmatter: { description: "Install the starter", title: "Install" },
@@ -68,8 +69,8 @@ const BLOG_SOURCE = {
   }),
 }
 
-const searchWith = async ({ exported, query }: { readonly exported: unknown; readonly query: string }) =>
-  searchIndex({ index: openSearchIndex(await Response.json(exported).json()), query })
+const searchWith = ({ exported, query }: { readonly exported: object; readonly query: string }) =>
+  searchIndex({ index: openSearchIndex(jsonFileText(exported)), query })
 
 describe("docs index", () => {
   it("serializes each locale's page tree and keys its pages by slug, each with the trail of linked sections that leads to it", async () => {
@@ -147,7 +148,7 @@ describe("docs index", () => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
       repository.writeFile({
         file: `${FUMADOCS.DOCS.DIRECTORY}/meta.${locale}.json`,
-        source: JSON.stringify({ pages: ["index"], title: "Documentation" }),
+        source: { pages: ["index"], title: "Documentation" },
       })
       repository.writeFile({
         file: `${FUMADOCS.DOCS.DIRECTORY}/index.${locale}.mdx`,

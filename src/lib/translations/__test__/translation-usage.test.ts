@@ -67,7 +67,7 @@ export const Keys = ({ flag }: { flag: boolean }) => {
         "src/namespace.ts": 'export const STEPS = "emails.steps"',
         "src/send.ts": `${CREATE}
 import { GONE, STEPS } from "~/src/names"
-export const send = (messages: unknown, locale: string) => {
+export const send = (messages: Messages, locale: string) => {
   const t = createTranslator({ locale, messages, namespace: STEPS })
   const lost = createTranslator({ locale, messages, namespace: GONE })
   const factory = createTranslator

@@ -116,7 +116,7 @@ describe("installed Better Auth error codes", () => {
     ])
     const sources = BETTER_AUTH_SOURCES.map((path) => readBetterAuthSource(path)).join("\n")
 
-    const unknown = Object.keys(AUTH.ERRORS)
+    const unsentCodes = Object.keys(AUTH.ERRORS)
       .filter((code) => !APP_FALLBACK_CODES.has(code))
       .filter((code) => !PROVIDER_CALLBACK_CODES.has(code))
       .filter((code) => !tables.has(code))
@@ -126,7 +126,7 @@ describe("installed Better Auth error codes", () => {
           ![`code: "${code}"`, `"${redirectCode}"`, `"${redirectCode.replaceAll("_", " ")}"`].some((text) => sources.includes(text)),
       )
 
-    expect(unknown).toStrictEqual([])
+    expect(unsentCodes).toStrictEqual([])
   })
 
   it("still answers rate-limited requests without an error code", () => {

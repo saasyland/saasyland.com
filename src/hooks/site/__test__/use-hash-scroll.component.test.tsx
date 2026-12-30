@@ -12,7 +12,8 @@ import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
 
 import { useHashScroll } from "~/src/hooks/site/use-hash-scroll"
 
-import { TestProviders, createTestRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter } from "~/src/lib/testing/render/render"
+import { TestProviders } from "~/src/lib/testing/render/test-providers"
 
 import { ROUTES } from "~/src/routes"
 

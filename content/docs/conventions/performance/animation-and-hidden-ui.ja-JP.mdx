@@ -20,7 +20,7 @@ metaTitle: "パフォーマンス：アニメーションと隠れた UI"
 
 `navigation.spec.ts` はスマートフォン用メニューを開き、始まったトランジションを `getAnimations()` から読み取って、`opacity` と `translate` だけであること、動きを減らす設定では何もないことを確認します。ページの読み込み中や、ページを開くときに動くアニメーションにも同じ確認を用意します。
 
-`src/lib/lint/performance-plugin.ts` の `performance/transition-names-property` と `performance/starting-end-value` は、`src` のクラスリストで `transition-[…]` が `transform` を挙げているのにそれを設定する `transform-[…]` ユーティリティがない場合と、translate、scale、rotate の `starting:` の値に終わりの値がない場合に、`bun run check` を失敗させます。最初のルールは 19 個のクラスリストを見つけました。shadcn のボタン、CTA、料金セクションのリンクの押下フィードバック `active:translate-y-px` は `transform` を挙げるトランジションの下にあったため、押すとボタンはなめらかに動かず 1 フレームで 1 ピクセル動いていました。また、FAQ とコースのカリキュラムのプラス記号は `transition-[opacity,transform]` の下で `scale-y-0` によって畳まれていました。現在はそれぞれ `translate` と `scale` を挙げています。
+`vite.config.ts` の `TRANSITION_TRANSFORM` と `STARTING_STYLE` は、クラスリストで `transition-[…]` が `transform` を挙げているのにそれを設定する `transform-[…]` ユーティリティがない場合と、translate、scale、rotate の `starting:` の値に終わりの値がない場合に、`bun run check` を失敗させます。1 つ目は 19 個のクラスリストを見つけました。shadcn のボタン、CTA、料金セクションのリンクの押下フィードバック `active:translate-y-px` は `transform` を挙げるトランジションの下にあったため、押すとボタンはなめらかに動かず 1 フレームで 1 ピクセル動いていました。また、FAQ とコースのカリキュラムのプラス記号は `transition-[opacity,transform]` の下で `scale-y-0` によって畳まれていました。現在はそれぞれ `translate` と `scale` を挙げています。
 
 ## 後から届く内容は大きさを保つ
 

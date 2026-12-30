@@ -5,6 +5,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
@@ -19,7 +20,7 @@ const LONG_NAME = "n".repeat(AUTH.LIMITS.nameMaxLength + 1)
 const LONG_EMAIL = `${"e".repeat(AUTH.LIMITS.emailMaxLength)}@example.test`
 const LONG_IMAGE = `https://avatars.githubusercontent.com/${"i".repeat(AUTH.IMAGE_URL_MAX_LENGTH)}`
 
-const post = async ({ body, path }: { readonly body: Record<string, unknown>; readonly path: string }): Promise<Response> => {
+const post = async ({ body, path }: { readonly body: Testing["jsonObject"]; readonly path: string }): Promise<Response> => {
   const response = await auth.handler(postJson({ body, pathname: `${ROUTES.API.AUTH.BASE}${path}` }))
   await flushWaitUntil()
 
@@ -31,7 +32,7 @@ const expectRejected = async (response: Response): Promise<void> => {
   await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
 }
 
-const signUpBody = (overrides: Record<string, unknown> = {}) => ({
+const signUpBody = (overrides: Testing["jsonObject"] = {}) => ({
   email: `policy-${crypto.randomUUID()}@example.test`,
   name: "Policy Tester",
   password: STRONG_PASSWORD,

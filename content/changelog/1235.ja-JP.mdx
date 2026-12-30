@@ -1,0 +1,1 @@
+- セキュリティ: `ws` 8.23.4 と `js-yaml` 4.3.3 で、細工された入力がプロセスのメモリーを使い果たさせる [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234) と [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) を修正しました。これらを使うパッケージはまだ古いリリースに固定しているため、不要になるまで `package.json` の `overrides` で両方を引き上げます。[依存関係](/docs/conventions/dependencies#security-advisories)を参照してください。

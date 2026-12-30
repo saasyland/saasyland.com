@@ -16,6 +16,7 @@ import {
 } from "~/e2e/data/visual"
 import type { E2e } from "~/e2e/e2e.types"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
+import { CHROMIUM_TAG } from "~/e2e/fixtures/chromium"
 import { APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"
 
 export const PLAYWRIGHT_CONFIG_DIRECTORY = "e2e"
@@ -67,7 +68,7 @@ const localRun: Run = {
   ...(isCI ? {} : { globalSetup: "./global-setup.ts" }),
   projects: [
     { name: "chromium", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },
+    { grepInvert: new RegExp(CHROMIUM_TAG, "u"), name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },
     ...(visualBrowser ? [visualProject(visualBrowser)] : []),
   ],
   reporter: isCI ? [["github"], ["blob"]] : [["list"], ["html", { open: "on-failure" }]],

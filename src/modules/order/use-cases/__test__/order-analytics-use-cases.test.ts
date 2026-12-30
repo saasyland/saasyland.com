@@ -68,7 +68,7 @@ const SUBSCRIPTIONS = [
 ]
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await db.delete(license)
   await db.delete(order)
   await db.delete(subscription)

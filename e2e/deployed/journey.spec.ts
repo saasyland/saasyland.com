@@ -8,7 +8,6 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { CLI } from "~/src/modules/_core/constants/cli"
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
-import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE } from "~/src/modules/license/license.constants"
@@ -24,7 +23,7 @@ import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "~
 import { PRODUCT_IDS } from "~/e2e/deployed/settings"
 import type { E2e } from "~/e2e/e2e.types"
 import { test as base, expect, signedInUserId } from "~/e2e/fixtures/auth"
-import { showLargestPage } from "~/e2e/fixtures/data-grid"
+import { rowsPerPage, showLargestPage } from "~/e2e/fixtures/data-grid"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { showLicenseKey } from "~/e2e/fixtures/license"
 import { checkoutOverlay } from "~/e2e/fixtures/polar-checkout"
@@ -61,6 +60,16 @@ const WORKSTATION_SLOT = 1
 const LICENCE_KEY = /^SAASYLAND(?:-[\dA-F]+)+$/u
 const RUNNER_COUNTRY = /^loc=(?<country>[A-Z]{2})$/mu
 const REFUNDED_NOTICE = "This licence was refunded, so its key no longer works. Write to us if that looks wrong."
+
+const expectOnePage = async (machinesCard: Locator): Promise<void> => {
+  await expect(rowsPerPage(machinesCard)).toHaveCount(0)
+}
+
+const SHOW_EVERY_MACHINE = {
+  [LICENSE.TIER.AGENCY]: showLargestPage,
+  [LICENSE.TIER.COMPLETE]: expectOnePage,
+  [LICENSE.TIER.CORE]: expectOnePage,
+} as const satisfies Record<License["select"]["tier"], (machinesCard: Locator) => Promise<void>>
 
 const OVERLAY_EVENT = { CONFIRMED: "confirmed", LOADED: "loaded", SUCCESS: "success" } as const
 const OVERLAY_MESSAGE = { LOG: "Polar checkout event:", TYPE: "POLAR_CHECKOUT" } as const
@@ -181,7 +190,7 @@ const checkOut = async ({
   await button.click()
   await expect(checkoutOverlay(page)).toHaveAttribute("src", POLAR_SANDBOX_CHECKOUT)
   await expect(checkoutOverlay(page)).toBeFocused()
-  expect(page.url()).toBe(startedAt)
+  await expect(page).toHaveURL(startedAt)
   await new PolarCheckoutPage(page).pay(buyer)
 
   await page.waitForURL(/\/app\?checkoutId=/u, { timeout: WEBHOOK_TIMEOUT_MS })
@@ -189,7 +198,7 @@ const checkOut = async ({
   expect(Object.fromEntries(searchParams)).toMatchObject({ tier })
   await expect(checkoutOverlay(page)).toHaveCount(0)
   test.info().annotations.push({ description: `${TIER_NAMES[tier]}: ${events.join(", ")}`, type: "overlay events" })
-  expect(overlayPhases(events)).toEqual([OVERLAY_EVENT.LOADED, OVERLAY_EVENT.CONFIRMED, OVERLAY_EVENT.SUCCESS])
+  expect(overlayPhases(events)).toStrictEqual([OVERLAY_EVENT.LOADED, OVERLAY_EVENT.CONFIRMED, OVERLAY_EVENT.SUCCESS])
   await appPage.waitForAppReady()
   await expect(page.getByRole("heading", { name: "Your licence is active" })).toBeVisible({ timeout: WEBHOOK_TIMEOUT_MS })
   await expect(page.getByText(`Thank you for buying ${TIER_NAMES[tier]}.`, { exact: false })).toBeVisible()
@@ -213,7 +222,7 @@ const buy = async ({ buyer, pages, price }: { readonly buyer: Buyer; readonly pa
 const paidOrder = async ({ buyer: { tier, userId }, price }: { readonly buyer: Buyer; readonly price: number }): Promise<models.Order> => {
   const [order, ...others] = await accountOrders(userId)
   assert.ok(order)
-  expect(others).toEqual([])
+  expect(others).toStrictEqual([])
   expect(order).toMatchObject({
     custom_field_data: { [LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true },
     metadata: { [ORDER.CHECKOUT.METADATA.LOCALE]: I18N.DEFAULT_LOCALE },
@@ -282,7 +291,7 @@ const paidUpgrade = async ({
   const orders = await accountOrders(buyer.userId)
   const [upgrade, ...others] = orders.filter(({ id }) => id !== order.id)
   assert.ok(upgrade)
-  expect(others).toEqual([])
+  expect(others).toStrictEqual([])
   expect(upgrade).toMatchObject({
     custom_field_data: { [LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true },
     metadata: {
@@ -403,10 +412,7 @@ for (const tier of LICENSE.TIERS) {
           .locator("[data-slot=card]")
           .filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Machines" }) })
         await waitForHydration(machinesCard)
-        if (limit > PAGINATION.PAGE_SIZE.DEFAULT) {
-          await showLargestPage(machinesCard)
-        }
-
+        await SHOW_EVERY_MACHINE[tier](machinesCard)
         await expect(page.getByText(label, { exact: true })).toBeVisible()
 
         const machine = page
@@ -575,7 +581,7 @@ for (const tier of LICENSE.TIERS) {
         await expect(page.getByText(usage({ tier: from, used: toLimit }), { exact: true })).toBeVisible()
         await expect(page.getByRole("link", { name: upgradeName })).toBeVisible()
         const orders = await accountOrders(buyer.userId)
-        expect(Object.fromEntries(orders.map(({ id, status }) => [id, status]))).toEqual({
+        expect(Object.fromEntries(orders.map(({ id, status }) => [id, status]))).toStrictEqual({
           [order.id]: POLAR.ORDER_STATUS.PAID,
           [upgrade.id]: POLAR.ORDER_STATUS.REFUNDED,
         })

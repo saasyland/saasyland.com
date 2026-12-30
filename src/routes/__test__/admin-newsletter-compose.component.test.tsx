@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
-import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TIME } from "~/src/modules/_core/constants/time"
@@ -20,10 +19,11 @@ import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 import { renderPage } from "~/src/lib/testing/render/page"
 
+import { chooseLanguage } from "~/src/presentation/components/custom/admin/__test__/fixtures/form-languages"
+
 import errors from "~/messages/en-US/errors.json"
 import locales from "~/messages/en-US/locales.json"
 import validations from "~/messages/en-US/newsletter-issue.validations.json"
-import adminLabels from "~/messages/en-US/pages.admin.json"
 import composeMessages from "~/messages/en-US/pages.admin.newsletter.compose.json"
 import newsletterMessages from "~/messages/en-US/pages.admin.newsletter.json"
 import { ROUTES } from "~/src/routes"
@@ -51,11 +51,6 @@ const renderCompose = async (total: number) => {
   const invalidateQueries = vi.spyOn(page.queryClient, "invalidateQueries").mockResolvedValue()
 
   return { ...page, invalidateQueries }
-}
-
-const chooseLanguage = async ({ locale, user }: { readonly locale: I18n["locale"]; readonly user: User }): Promise<void> => {
-  await user.click(screen.getByRole("button", { name: new RegExp(adminLabels.components.formLanguages.label, "u") }))
-  await user.click(await screen.findByRole("option", { name: new RegExp(locale, "u") }))
 }
 
 const writeEnglishIssue = async (user: User): Promise<void> => {

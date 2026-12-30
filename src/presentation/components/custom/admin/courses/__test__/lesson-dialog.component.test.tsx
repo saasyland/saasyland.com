@@ -11,8 +11,8 @@ import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import type { createLessonMutation } from "~/src/modules/lesson/use-cases/create-lesson"
 import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
+import { fileInput } from "~/src/lib/testing/lib/file-input"
 import { fill } from "~/src/lib/testing/lib/fill"
-import { present } from "~/src/lib/testing/lib/present"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
@@ -70,12 +70,6 @@ const chooseOption = async ({
 }): Promise<void> => {
   await user.click(screen.getByRole("button", { name: new RegExp(label, "u") }))
   await user.click(await screen.findByRole("option", { name: option }))
-}
-
-const fileInput = (dialog: HTMLElement): HTMLInputElement => {
-  const input = present(dialog.querySelector<HTMLInputElement>("input[type=file]"))
-
-  return input
 }
 
 const fillPolishSummary = async ({

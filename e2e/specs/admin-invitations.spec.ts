@@ -4,14 +4,16 @@ import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
+import type { E2e } from "~/e2e/e2e.types"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { expectViewInAddress, filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
+import { openDevice } from "~/e2e/fixtures/devices"
 import { approveGitHub, githubId } from "~/e2e/fixtures/github"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, ROUTER_RECORD, recordRouter } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import sonnerMessages from "~/messages/en-US/components.shadcn.sonner.json" with { type: "json" }
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
@@ -75,18 +77,16 @@ const openLink = async ({
   readonly browser: Browser
   readonly github?: string
   readonly link: URL
-}): Promise<Page> => {
-  const context = await browser.newContext({ extraHTTPHeaders: clientHeaders() })
-  await context.addInitScript(recordRouter, ROUTER_RECORD)
-  const page = await context.newPage()
+}): Promise<E2e["device"]> => {
+  const device = await openDevice({ browser, contextOptions: { extraHTTPHeaders: clientHeaders() } })
   if (github) {
-    await approveGitHub({ identity: { email: github, id: githubId(), name: INVITEE_NAME }, page })
+    await approveGitHub({ identity: { email: github, id: githubId(), name: INVITEE_NAME }, page: device.page })
   }
 
-  await page.goto(`${link.pathname}${link.search}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await settle(page)
+  await device.page.goto(`${link.pathname}${link.search}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await settle(device.page)
 
-  return page
+  return device
 }
 
 test("an admin invites a person as an admin, who chooses a name and password and is asked to turn on two-factor authentication before the admin console", async ({
@@ -106,29 +106,28 @@ test("an admin invites a person as an admin, who chooses a name and password and
     await expect(rowOf({ email, page })).toContainText("Admin")
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(page)).toEqual([])
+      expect(await accessibilityViolations(page)).toStrictEqual([])
     }
 
     await expect(sent).toBeVisible()
   })
 
-  const invitee = await openLink({ browser, link: await expectInvitationEmail({ recipient: email, request }) })
+  await using invitee = await openLink({ browser, link: await expectInvitationEmail({ recipient: email, request }) })
 
   await test.step("the invitee joins with a name and a password, and is asked for two-factor authentication", async () => {
-    await expect(invitee.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
-    await expect(invitee.getByLabel("Email", { exact: true })).toHaveValue(email)
-    expect(await accessibilityViolations(invitee)).toEqual([])
-    await invitee.getByLabel("Name", { exact: true }).fill(INVITEE_NAME)
-    await invitee.locator("#invite-password").fill(TEST_PASSWORD)
-    await invitee.getByRole("button", { exact: true, name: "Create account" }).click()
-    await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
-    await expect(invitee.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
+    await expect(invitee.page.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
+    await expect(invitee.page.getByLabel("Email", { exact: true })).toHaveValue(email)
+    expect(await accessibilityViolations(invitee.page)).toStrictEqual([])
+    await invitee.page.getByLabel("Name", { exact: true }).fill(INVITEE_NAME)
+    await invitee.page.locator("#invite-password").fill(TEST_PASSWORD)
+    await invitee.page.getByRole("button", { exact: true, name: "Create account" }).click()
+    await expect(invitee.page).toHaveURL(TWO_FACTOR_SETUP)
+    await expect(invitee.page.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
   })
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await expect(rowOf({ email, page })).toHaveCount(0)
-  await invitee.context().close()
 })
 
 test("resending an invitation sends a new link, and the earlier one stops working", async ({ appPage, browser, page, request }) => {
@@ -145,12 +144,10 @@ test("resending an invitation sends a new link, and the earlier one stops workin
   const second = await expectInvitationEmail({ expectedCount: 2, recipient: email, request })
   expect(second.toString()).not.toBe(first.toString())
 
-  const stale = await openLink({ browser, link: first })
-  await expect(stale.getByRole("heading", { level: 1, name: "This invitation link doesn't work" })).toBeVisible()
-  await stale.context().close()
-  const fresh = await openLink({ browser, link: second })
-  await expect(fresh.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
-  await fresh.context().close()
+  await using stale = await openLink({ browser, link: first })
+  await expect(stale.page.getByRole("heading", { level: 1, name: "This invitation link doesn't work" })).toBeVisible()
+  await using fresh = await openLink({ browser, link: second })
+  await expect(fresh.page.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
 })
 
 test("revoking an invitation takes it off the list and its link says it was withdrawn", async ({ appPage, browser, page, request }) => {
@@ -170,9 +167,8 @@ test("revoking an invitation takes it off the list and its link says it was with
   await expect(page.getByText(`The invitation to ${email} was revoked.`)).toBeVisible()
   await expect(rowOf({ email, page })).toHaveCount(0)
 
-  const invitee = await openLink({ browser, link })
-  await expect(invitee.getByRole("heading", { level: 1, name: "This invitation was withdrawn" })).toBeVisible()
-  await invitee.context().close()
+  await using invitee = await openLink({ browser, link })
+  await expect(invitee.page.getByRole("heading", { level: 1, name: "This invitation was withdrawn" })).toBeVisible()
 })
 
 test("an expired invitation is marked on the list and its link asks for a new one", async ({ appPage, browser, page, request }) => {
@@ -182,14 +178,13 @@ test("an expired invitation is marked on the list and its link asks for a new on
   const link = await expectInvitationEmail({ recipient: email, request })
 
   const expired = await request.get("/__test/invitations/expire", { params: { email } })
-  expect(await expired.json()).toEqual({ expired: 1 })
+  expect(await expired.json()).toStrictEqual({ expired: 1 })
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await expect(rowOf({ email, page })).toContainText("Link expired")
 
-  const invitee = await openLink({ browser, link })
-  await expect(invitee.getByRole("heading", { level: 1, name: "This invitation has expired" })).toBeVisible()
-  await invitee.context().close()
+  await using invitee = await openLink({ browser, link })
+  await expect(invitee.page.getByRole("heading", { level: 1, name: "This invitation has expired" })).toBeVisible()
 })
 
 test("an invitee who continues with GitHub under the invited address comes back signed in and accepts the role", async ({
@@ -202,18 +197,17 @@ test("an invitee who continues with GitHub under the invited address comes back 
   const email = inviteeEmail()
   await invite({ email, page, role: "Admin" })
 
-  const invitee = await openLink({ browser, github: email, link: await expectInvitationEmail({ recipient: email, request }) })
-  await continueWithGitHub(invitee)
-  await expect(invitee.getByRole("heading", { level: 1, name: "Accept your invitation" })).toBeVisible()
-  await expect(invitee.getByText(`You're signed in as ${email}.`, { exact: false })).toBeVisible()
-  await invitee.getByRole("button", { exact: true, name: "Accept invitation" }).click()
-  await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
-  await expect(invitee.getByRole("note")).toHaveText(twoFactorSetupMessages.needsPassword)
+  await using invitee = await openLink({ browser, github: email, link: await expectInvitationEmail({ recipient: email, request }) })
+  await continueWithGitHub(invitee.page)
+  await expect(invitee.page.getByRole("heading", { level: 1, name: "Accept your invitation" })).toBeVisible()
+  await expect(invitee.page.getByText(`You're signed in as ${email}.`, { exact: false })).toBeVisible()
+  await invitee.page.getByRole("button", { exact: true, name: "Accept invitation" }).click()
+  await expect(invitee.page).toHaveURL(TWO_FACTOR_SETUP)
+  await expect(invitee.page.getByRole("note")).toHaveText(twoFactorSetupMessages.needsPassword)
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await expect(rowOf({ email, page })).toHaveCount(0)
-  await invitee.context().close()
 })
 
 test("an invitee signed in with another address is told so, signs out and can then accept with the invited one", async ({
@@ -227,14 +221,13 @@ test("an invitee signed in with another address is told so, signs out and can th
   const other = inviteeEmail()
   await invite({ email, page, role: "Customer" })
 
-  const invitee = await openLink({ browser, github: other, link: await expectInvitationEmail({ recipient: email, request }) })
-  await continueWithGitHub(invitee)
-  await expect(invitee.getByRole("heading", { level: 1, name: "This invitation is for another address" })).toBeVisible()
-  await expect(invitee.getByText(other, { exact: false })).toBeVisible()
-  await invitee.getByRole("button", { exact: true, name: "Sign out" }).click()
-  await expect(invitee.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
-  await expect(invitee.getByLabel("Email", { exact: true })).toHaveValue(email)
-  await invitee.context().close()
+  await using invitee = await openLink({ browser, github: other, link: await expectInvitationEmail({ recipient: email, request }) })
+  await continueWithGitHub(invitee.page)
+  await expect(invitee.page.getByRole("heading", { level: 1, name: "This invitation is for another address" })).toBeVisible()
+  await expect(invitee.page.getByText(other, { exact: false })).toBeVisible()
+  await invitee.page.getByRole("button", { exact: true, name: "Sign out" }).click()
+  await expect(invitee.page.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
+  await expect(invitee.page.getByLabel("Email", { exact: true })).toHaveValue(email)
 })
 
 test("the admin searches the open invitations, filters them by role, hides a column and keeps the layout after a reload", async ({

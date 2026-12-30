@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -14,14 +15,8 @@ const PASSED = new Response("passed")
 const CSRF_CHECK = 0
 const PRIVATE_RESPONSES = 1
 
-vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, setResponseHeader: vi.fn<typeof actual.setResponseHeader>() }
-})
-
 beforeEach(() => {
-  vi.mocked(setResponseHeader).mockReset()
+  vi.mocked(setResponseHeader).mockReset().mockImplementation(noop)
 })
 
 const run = async ({

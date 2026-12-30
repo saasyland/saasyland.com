@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { findUser, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { findUser, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
@@ -14,8 +14,7 @@ describe("auth.access integration", () => {
   })
 
   it("allows admins to manage settings through Better Auth permission checks", async () => {
-    const { headers, userId } = await signUpAndVerify()
-    await promoteToAdmin({ userId })
+    const { headers } = await signedInAdmin()
 
     const permission = await auth.api.userHasPermission({
       body: { permissions: { settings: ["manage"] }, role: AUTH.ROLE.ADMIN },
@@ -37,8 +36,7 @@ describe("auth.access integration", () => {
   })
 
   it("lets admins change another user's role", async () => {
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     const target = await signUpAndVerify()
 
     await auth.api.setRole({ body: { role: AUTH.ROLE.ADMIN, userId: target.userId }, headers: admin.headers })

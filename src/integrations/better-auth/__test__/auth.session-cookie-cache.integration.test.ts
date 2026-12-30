@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -7,10 +8,9 @@ import {
   emailToken,
   findUser,
   postJson,
-  promoteToAdmin,
   sessionCookie,
   signUp,
-  signUpAndVerify,
+  signedInAdmin,
   withoutCookieCache,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -34,22 +34,15 @@ import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { ROUTES } from "~/src/routes"
 
-const current = vi.hoisted(() => ({ request: new Request("http://localhost/") }))
-
-vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  getRequest: () => current.request,
-}))
-
 const requestWith = ({ headers, init = {} }: { readonly headers: Headers; readonly init?: RequestInit }): Request =>
   browserRequest({ init: { headers, ...init }, pathname: ROUTES.APP.INDEX })
 
 const asRead = (headers: Headers): void => {
-  current.request = requestWith({ headers })
+  vi.mocked(getRequest).mockReturnValue(requestWith({ headers }))
 }
 
 const asWrite = (headers: Headers): void => {
-  current.request = requestWith({ headers, init: { method: "POST" } })
+  vi.mocked(getRequest).mockReturnValue(requestWith({ headers, init: { method: "POST" } }))
 }
 
 const authPath = (path: string): string => `${ROUTES.API.AUTH.BASE}${path}`
@@ -68,11 +61,10 @@ const signUpWithCookieCache = async () => {
 }
 
 const signInAsCachedAdmin = async () => {
-  const { headers, userId } = await signUpAndVerify()
-  await promoteToAdmin({ userId })
+  const { cookie, headers, userId } = await signedInAdmin()
   const { headers: cached } = await auth.api.getSession({ headers, returnHeaders: true })
 
-  return { cookie: [headers.get("cookie"), sessionCookie({ cookieCache: true, response: cached })].join("; "), userId }
+  return { cookie: [cookie, sessionCookie({ cookieCache: true, response: cached })].join("; "), userId }
 }
 
 describe("session cookie cache", () => {
@@ -99,7 +91,7 @@ describe("session cookie cache", () => {
   it(`reads session storage again once the cookie is ${AUTH.SESSION.COOKIE_CACHE_SECONDS} seconds old, so a revoked session ends then`, async () => {
     const { headers } = await signUpWithCookieCache()
     await db.delete(session)
-    vi.useFakeTimers({ now: Date.now() + (AUTH.SESSION.COOKIE_CACHE_SECONDS + 1) * TIME.MILLISECONDS_PER_SECOND, toFake: ["Date"] })
+    vi.setSystemTime(Date.now() + (AUTH.SESSION.COOKIE_CACHE_SECONDS + 1) * TIME.MILLISECONDS_PER_SECOND)
 
     await expect(getRequestSession(requestWith({ headers }))).resolves.toBeNull()
   })

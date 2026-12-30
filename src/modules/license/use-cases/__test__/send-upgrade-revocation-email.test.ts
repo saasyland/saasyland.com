@@ -2,13 +2,14 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
-import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { onlyEmail } from "~/src/modules/license/__test__/fixtures/license-emails"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
@@ -30,8 +31,6 @@ const INVOICE_NUMBER = "SAASYLAND-0011"
 const ORIGIN = "http://127.0.0.1:3000"
 const REFUNDED = { refunded_amount: 12_195, refunded_tax_amount: 2805, total_amount: 15_000 }
 const NOT_REFUNDED = { refunded_amount: 0, refunded_tax_amount: 0, status: POLAR.ORDER_STATUS.PAID }
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const upgradeOrder = (fields: Partial<models.Order> = {}): models.Order =>
   createPolarOrder({
@@ -66,18 +65,6 @@ const send = ({ order, status = LICENSE.STATUS.REFUNDED }: { readonly order: mod
     upgrade: { origin: { order: ORIGINAL_ORDER, tier: LICENSE.TIER.CORE }, tier: LICENSE.TIER.COMPLETE },
   })
 
-const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
-
-const onlyEmail = () => {
-  const [email, ...others] = getSentEmails(RECIPIENT)
-
-  expect(others).toStrictEqual([])
-
-  assert(email, `No email was sent to ${RECIPIENT}`)
-
-  return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
-}
-
 beforeEach(async () => {
   await db.delete(license)
   await db.delete(user)
@@ -95,7 +82,7 @@ describe("the upgrade refund notice", () => {
     await send({ order })
     await send({ order })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email).toMatchObject({
       idempotencyKey: `${LICENSE.EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE}/${createHash("sha256").update(order.id).digest("hex")}`,
@@ -124,7 +111,7 @@ describe("the upgrade refund notice", () => {
 
     await send({ order })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email.subject).toBe("Zwróciliśmy pieniądze za przejście SaaSy Land na pakiet Komplet")
     expect(email.html).toContain('lang="pl-PL"')
@@ -159,7 +146,7 @@ describe("the upgrade revocation notice", () => {
     await send({ order, status: LICENSE.STATUS.REVOKED })
     await send({ order, status: LICENSE.STATUS.REVOKED })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email).toMatchObject({
       idempotencyKey: `${LICENSE.EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE}/${createHash("sha256").update(order.id).digest("hex")}`,

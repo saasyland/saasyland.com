@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { HTTP } from "~/src/modules/_core/constants/http"
@@ -28,7 +29,7 @@ import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { buyLicense, cutOffPolar, polarCustomerEmail, showLicenseKey } from "~/e2e/fixtures/license"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
 import type { AuthPage } from "~/e2e/pages/auth-page"
-import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, openInNewTab } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -109,7 +110,7 @@ test("customer opens the licence from the app navigation in English and Polish",
     await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-polish.png") })
   })
 
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 test("customer opens the licence from the mobile app sidebar and signing out protects it", async ({
@@ -132,7 +133,7 @@ test("customer opens the licence from the mobile app sidebar and signing out pro
     await expect(sidebar).toBeVisible()
     await sidebar.getByRole("link", { exact: true, name: "Licence" }).click()
     await expect(page).toHaveURL(/\/app\/license$/u)
-    await expect(sidebar).not.toBeVisible()
+    await expect(sidebar).toBeHidden()
     await expect(page.getByRole("heading", { exact: true, level: 1, name: "Licence" })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-mobile.png") })
@@ -149,7 +150,7 @@ test("customer opens the licence from the mobile app sidebar and signing out pro
     await expect(authPage.signInSubmitButton()).toBeEnabled()
   })
 
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 test("admin finds a paid licence order without a licence on the dashboard, linked to the order in Polar", async ({ page }) => {
@@ -173,7 +174,7 @@ test("admin finds a paid licence order without a licence on the dashboard, linke
       LICENSE_TEST_PRICES[TEST_UNLICENSED_ORDER.tier],
     ),
   )
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 test("a buyer's new email reaches their customer record in Polar once the new address is verified", async ({
@@ -257,22 +258,23 @@ test.describe("display preferences", () => {
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
 
     await test.step("save New York as the time zone", async () => {
-      const { tab } = await openInNewTab({ context, path: PREFERENCES })
+      await using tab = await context.newPage()
+      await new BasePage(tab).open(PREFERENCES)
       await timeZoneField(tab).fill("New York")
       await tab.getByRole("option", { exact: true, name: "New York (Eastern Time)" }).click()
       await expect(timeZoneField(tab)).toHaveValue("New York (Eastern Time)")
       await saveAndWait(tab)
-      await tab.close()
     })
 
     await test.step("the licence page shows its times in New York", async () => {
-      const { tab } = await openInNewTab({ context, path: ROUTES.APP.LICENSE })
+      await using tab = await context.newPage()
+      await new BasePage(tab).open(ROUTES.APP.LICENSE)
       await expect(activation(tab)).toContainText("Jan 1, 2025, 7:00 AM EST")
-      await tab.close()
     })
 
     await test.step("detect the time zone from the browser again, and the licence page follows", async () => {
-      const { tab } = await openInNewTab({ context, path: PREFERENCES })
+      await using tab = await context.newPage()
+      await new BasePage(tab).open(PREFERENCES)
       await expect(timeZoneField(tab)).toHaveValue("New York (Eastern Time)")
       await tab.getByRole("button", { exact: true, name: "Detect from this browser" }).click()
       await expect(timeZoneField(tab)).toHaveValue("Tokyo (Japan Standard Time)")
@@ -284,7 +286,7 @@ test.describe("display preferences", () => {
       await expect(activation(tab)).toContainText("Jan 1, 2025, 9:00 PM GMT+9")
     })
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 
   test("every locale hydrates the date and time the server printed", async ({ context, origin }) => {
@@ -292,22 +294,21 @@ test.describe("display preferences", () => {
     context.on("weberror", (webError) => errors.push(webError.error().message))
     await signInThroughTheApi({ email: TEST_LICENSED_ACCOUNT.email, origin, request: context.request })
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
-      const { response, tab } = await openInNewTab({ context, path: `${prefix}/app/license` })
-      const html = (await response?.text()) ?? ""
+      await using tab = await context.newPage()
+      const response = await new BasePage(tab).open(localizePathname({ locale, pathname: ROUTES.APP.LICENSE }))
+      assert.ok(response)
+      const html = await response.text()
       await waitForHydration(activation(tab))
       const texts = await activation(tab)
         .locator("span")
         .evaluateAll((spans) => spans.filter((span) => span.childElementCount === 0).map((span) => span.textContent))
       expect(texts).toHaveLength(3)
       for (const text of texts) {
-        expect(html.includes(text), `${locale}: the server printed "${text}"`).toBe(true)
+        expect(html, `${locale}: the server printed "${text}"`).toContain(text)
       }
-
-      await tab.close()
     }
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 })
 

@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
 import {
@@ -161,7 +162,7 @@ test("documentation loads MDX and follows a sidebar link through the router befo
   expect(INSTALLATION_TITLE).toBeDefined()
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
   await expect(page.locator("html")).toHaveAttribute("data-docs-navigation", "same-document")
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 test("the docs' steps follow each other without a gap, also a step whose source wraps onto several lines", async ({ appPage, page }) => {
@@ -196,7 +197,8 @@ test("a guide's numbered headings are its steps, in order, each one an anchor th
 test("a heading's copy link leads to its heading with JavaScript turned off", async ({ pageWithoutJavaScript }) => {
   await pageWithoutJavaScript.goto(INSTALLATION_PATH)
   const link = pageWithoutJavaScript.locator(HEADING_COPY_LINKS).last()
-  const anchor = (await link.getAttribute("href")) ?? ""
+  const anchor = await link.getAttribute("href")
+  assert.ok(anchor)
 
   await link.click()
   await expect(pageWithoutJavaScript).toHaveURL(`${INSTALLATION_PATH}${anchor}`)
@@ -212,7 +214,8 @@ test("a heading's copy link copies the heading's address once the page has hydra
   await appPage.open(INSTALLATION_PATH)
   const link = page.locator(HEADING_COPY_LINKS).first()
   await waitForHydration(link)
-  const anchor = (await link.getAttribute("href")) ?? ""
+  const anchor = await link.getAttribute("href")
+  assert.ok(anchor)
 
   await link.click()
   await expect(link).toHaveAccessibleName(englishFumadocs.copy.linkCopied)
@@ -263,7 +266,8 @@ test.describe("the table of contents at the top of a docs page on a phone", () =
     await contents.locator("summary").click()
     await expect(contents).toHaveAttribute("open", "")
     const link = contents.getByRole("link").first()
-    const anchor = (await link.getAttribute("href")) ?? ""
+    const anchor = await link.getAttribute("href")
+    assert.ok(anchor)
     await link.click()
     await expect(pageWithoutJavaScript).toHaveURL(`${INSTALLATION_PATH}${anchor}`)
     await expect(pageWithoutJavaScript.locator(`[id="${anchor.slice(1)}"]`)).toBeInViewport()
@@ -301,7 +305,8 @@ test.describe("the table of contents at the top of a docs page on a phone", () =
       await contents.locator("summary").click()
       await expect(contents).toHaveAttribute("open", "")
       const next = page.locator(PAGER).last()
-      const nextPath = new URL((await next.getAttribute("href")) ?? "", page.url()).pathname
+      const nextPath = await next.getAttribute("href")
+      assert.ok(nextPath)
       await next.click()
       await expect(page).toHaveURL(nextPath)
       await expect(contents).toBeVisible()
@@ -325,8 +330,7 @@ test("the changelog lists its newest days under their dates, newest first, a fix
 }) => {
   const { days, unreleased } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const newest = changelogPageDays({ days, page: FUMADOCS.CHANGELOG.FIRST_PAGE })
-  const shown = [...unreleased, ...newest.flatMap(({ entries }) => entries)]
-  const headings = [...(unreleased.length === 0 ? [] : [UNRELEASED_ID]), ...newest.map(({ date }) => date)]
+  const sections = [{ date: UNRELEASED_ID, entries: unreleased }, ...newest].filter(({ entries }) => entries.some(Boolean))
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
   const found = await page
@@ -335,8 +339,12 @@ test("the changelog lists its newest days under their dates, newest first, a fix
       anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })),
     )
   expect(newest).toHaveLength(Math.min(days.length, FUMADOCS.CHANGELOG.DAYS_PER_PAGE))
-  expect(inHrefOrder(found)).toStrictEqual(inHrefOrder(shown.flatMap(({ key }) => perBullet({ item: entryLinkOf(key), key }))))
-  expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
+  expect(inHrefOrder(found)).toStrictEqual(
+    inHrefOrder(sections.flatMap(({ entries }) => entries).flatMap(({ key }) => perBullet({ item: entryLinkOf(key), key }))),
+  )
+  expect(await page.locator(SECTION_HEADINGS).evaluateAll((headings) => headings.map(({ id }) => id))).toStrictEqual(
+    sections.map(({ date }) => date),
+  )
   const allDays = allDaysLinks(days.map(({ date }) => date))
   await expect(page.getByRole("navigation", { exact: true, name: englishChangelogPage.allDays })).toBeVisible()
   expect(
@@ -440,7 +448,9 @@ test("a link to a day of the changelog, or to the page each day had, opens the c
   page,
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const date = days.at(-1)?.date ?? ""
+  const oldest = days.at(-1)
+  assert.ok(oldest)
+  const { date } = oldest
   const holder = changelogPagePath(changelogPageOf(days.length - 1))
   const dayPage = await page.request.get(`${CHANGELOG_PATH}/${date}`, { maxRedirects: 0 })
   expect(dayPage.status()).toBe(HTTP.STATUS.MOVED_PERMANENTLY)
@@ -473,7 +483,7 @@ test("blog opens a published article without browser errors", async ({ appPage, 
   await page.locator('main h3 a[href^="/blog/"]').first().click()
   await expect(page).toHaveURL(/\/blog\/.+/u)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 test.describe("server rendering and client navigation", () => {
@@ -506,7 +516,7 @@ test.describe("server rendering and client navigation", () => {
       await expect(page).toHaveURL(new RegExp(`${installation}$`, "u"))
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await expect(page.locator("html")).toHaveAttribute("lang", locale)
-      expect(errors).toEqual([])
+      expect(errors).toStrictEqual([])
     })
   }
 
@@ -534,11 +544,10 @@ test.describe("server rendering and client navigation", () => {
     })
 
     const expected = await test.step("read the previous and next links of the next page, opened directly", async () => {
-      const reference = await browser.newPage()
+      await using reference = await browser.newPage()
       await reference.goto(INSTALLATION_PATH)
       await expect(reference.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
       const links = await pagerPaths(reference)
-      await reference.close()
       expect(links.length).toBeGreaterThan(0)
 
       return links
@@ -548,10 +557,10 @@ test.describe("server rendering and client navigation", () => {
       next.resolve()
       await appPage.waitForAppReady()
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
-      await expect.poll(() => pagerPaths(page)).toEqual(expected)
+      await expect.poll(() => pagerPaths(page)).toStrictEqual(expected)
     })
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 })
 
@@ -623,7 +632,7 @@ test.describe("content without the Worker", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
 
     expect(requests.length).toBeGreaterThan(0)
-    expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toEqual([])
+    expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toStrictEqual([])
   })
 
   for (const { label, locale, prefix, query } of [
@@ -640,12 +649,12 @@ test.describe("content without the Worker", () => {
       await waitForHydration(trigger)
       await trigger.click()
       await expect(dialog).toBeVisible()
-      expect(requests.filter((pathname) => SEARCH_INDEX.test(pathname))).toEqual([])
+      expect(requests.filter((pathname) => SEARCH_INDEX.test(pathname))).toStrictEqual([])
       await dialog.getByRole("combobox").fill(query)
 
       await expect(dialog.getByRole("option").first()).toBeVisible()
-      expect(requests.flatMap((pathname) => SEARCH_INDEX.exec(pathname)?.groups?.["locale"] ?? [])).toEqual([locale])
-      expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toEqual([])
+      expect(requests.flatMap((pathname) => SEARCH_INDEX.exec(pathname)?.groups?.["locale"] ?? [])).toStrictEqual([locale])
+      expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toStrictEqual([])
     })
   }
 })

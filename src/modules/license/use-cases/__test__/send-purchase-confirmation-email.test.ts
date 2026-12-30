@@ -1,7 +1,7 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
 import { createTranslator } from "use-intl"
-import { assert, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -12,12 +12,11 @@ import { CLI } from "~/src/modules/_core/constants/cli"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { onlyEmail, spaced } from "~/src/modules/license/__test__/fixtures/license-emails"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { ORDER } from "~/src/modules/order/order.constants"
-
-import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import enMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
 import coursesStep from "~/messages/en-US/purchase-email.courses.json"
@@ -32,7 +31,6 @@ const ORDER_ID = "6f1c2c4e-0f63-4a4b-9a7e-1f6d2f0c9b11"
 const INVOICE_NUMBER = "SAASYLAND-0001"
 const ORIGIN = "http://127.0.0.1:3000"
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 vi.mock(import("~/src/modules/license/use-cases/holds-course-license"), async (importOriginal) => ({
   ...(await importOriginal()),
   holdsCourseLicense: (userId: string) => Promise.resolve(userId === BUYER.id),
@@ -48,18 +46,6 @@ const order = (fields: Partial<models.Order> = {}) => ({
   ...fields,
 })
 
-const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
-
-const onlyEmail = () => {
-  const [email, ...others] = getSentEmails(RECIPIENT)
-
-  expect(others).toStrictEqual([])
-
-  assert(email, `No email was sent to ${RECIPIENT}`)
-
-  return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
-}
-
 describe("the purchase confirmation", () => {
   it("confirms an English purchase with consent to immediate supply, once per order", async () => {
     const paid = order()
@@ -67,7 +53,7 @@ describe("the purchase confirmation", () => {
     await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
     await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email).toMatchObject({
       idempotencyKey: `${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
@@ -96,7 +82,7 @@ describe("the purchase confirmation", () => {
   it("brands the email and ends with the steps from the key to a first project, with the link written out", async () => {
     await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
 
-    const { html, text } = onlyEmail()
+    const { html, text } = onlyEmail(RECIPIENT)
 
     expect(text).toContain("SaaSy Land")
     expect(text).toContain("Get started")
@@ -120,13 +106,13 @@ describe("the purchase confirmation", () => {
       withdrawalConsent: true,
     })
 
-    expect(onlyEmail().text).not.toContain(coursesStep.text)
+    expect(onlyEmail(RECIPIENT).text).not.toContain(coursesStep.text)
   })
 
   it("confirms the statutory right of withdrawal when the order carries no consent", async () => {
     await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE.TIER.CORE, withdrawalConsent: false })
 
-    const { text } = onlyEmail()
+    const { text } = onlyEmail(RECIPIENT)
 
     expect(text).toContain(
       `You can withdraw from this purchase within ${REFUND_TERMS.WITHDRAWAL_DAYS} days of the order date without giving a reason: use <a href="${ORIGIN}${ROUTES.WITHDRAWAL}"`,
@@ -152,7 +138,7 @@ describe("the purchase confirmation per checkout and tier", () => {
 
     await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email.subject).toBe("Twoja licencja SaaSy Land na pakiet Komplet")
     expect(email.html).toContain('lang="pl-PL"')
@@ -176,7 +162,7 @@ describe("the purchase confirmation per checkout and tier", () => {
       withdrawalConsent: true,
     })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     expect(email.subject).toBe("Your SaaSy Land Agency licence")
@@ -190,7 +176,7 @@ describe("the purchase confirmation per checkout and tier", () => {
   ])("tells a %s buyer how to claim the support the tier includes", async (tier, actions) => {
     await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier, withdrawalConsent: true })
 
-    const { html, text } = onlyEmail()
+    const { html, text } = onlyEmail(RECIPIENT)
     for (const action of ["Email priority support", "Book the call"]) {
       expect(text.includes(action)).toBe(actions.includes(action))
     }

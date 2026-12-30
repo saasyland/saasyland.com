@@ -149,14 +149,16 @@ test.describe("on a 360 px phone", () => {
 
       const bar = page.getByRole("navigation", { exact: true, name: sections })
       const links = bar.getByRole("link")
+      const labels = links.locator("span")
       await expect(links).toHaveCount(PHONE_ENTRIES.length)
+      await expect(labels).toHaveCount(PHONE_ENTRIES.length)
       expect(await sidewaysOverflow(page)).toStrictEqual([])
       const barBox = await boxOf(bar)
       const scrollerBox = await boxOf(page.locator("[data-page-scroller]"))
 
       expect(Math.round(barBox.y + barBox.height)).toBe(SMALL_PHONE_VIEWPORT.height)
       expect(scrollerBox.y + scrollerBox.height).toBeLessThanOrEqual(barBox.y + 1)
-      for (const label of await links.locator("span").all()) {
+      for (const label of await labels.all()) {
         expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth), await label.innerText()).toBe(true)
       }
 

@@ -130,7 +130,7 @@ test.describe("checkout funnel", () => {
       await expect(page).toHaveURL(`/app?tier=${LICENSE.TIER.CORE}`)
       await appPage.waitForAppReady()
       await expect(page.locator("#sign-in-form, #sign-up-form")).toHaveCount(0)
-      expect(errors).toEqual([])
+      expect(errors).toStrictEqual([])
     })
   }
 
@@ -272,9 +272,8 @@ test.describe("a buyer with an unconfirmed address", () => {
 
       const lessonPlaylist = page.waitForResponse(/\.m3u8$/u)
       const link = await expectVerificationEmail({ recipient: email, request })
-      const inbox = await page.context().newPage()
+      await using inbox = await page.context().newPage()
       await inbox.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await inbox.close()
       await expect(confirmToWatch(page)).toHaveCount(0)
       const playlistResponse = await lessonPlaylist
       expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
@@ -304,7 +303,7 @@ test.describe("a buyer with an unconfirmed address", () => {
     await appPage.waitForAppReady()
     await expect(confirmToWatch(page)).toBeVisible()
 
-    const inbox = await page.context().newPage()
+    await using inbox = await page.context().newPage()
     const link = await expectVerificationEmail({ recipient: email, request })
     await inbox.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     releaseServerFunctions()

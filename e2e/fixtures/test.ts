@@ -85,7 +85,7 @@ export const test = base.extend<
     async ({ context }, runWith) => {
       const errors = consoleMessages({ context, matches: (text) => text.startsWith(PERMISSIONS_POLICY_ERROR) })
       await runWith()
-      expect(errors, "Every page must send a Permissions-Policy whose features the browser recognizes").toEqual([])
+      expect(errors, "Every page must send a Permissions-Policy whose features the browser recognizes").toStrictEqual([])
     },
     { auto: true },
   ],
@@ -93,7 +93,7 @@ export const test = base.extend<
     async ({ context }, runWith) => {
       const errors = consoleMessages({ context, matches: (text) => TRANSLATION_ERROR.test(text) })
       await runWith()
-      expect(errors, "Every visited page must resolve and format its translations").toEqual([])
+      expect(errors, "Every visited page must resolve and format its translations").toStrictEqual([])
     },
     { auto: true },
   ],
@@ -102,7 +102,7 @@ export const test = base.extend<
       const violations = consoleMessages({ context, matches: (text) => text.startsWith(CSP_VIOLATION) })
       await context.addInitScript(reportCspViolations, CSP_VIOLATION)
       await runWith(violations)
-      expect(violations, "No page may break its Content Security Policy").toEqual([])
+      expect(violations, "No page may break its Content Security Policy").toStrictEqual([])
     },
     { auto: true },
   ],
@@ -124,9 +124,8 @@ export const test = base.extend<
   localeSuggestionEnabled: [false, { option: true }],
 
   pageWithoutJavaScript: async ({ browser }, runWith) => {
-    const context = await browser.newContext({ javaScriptEnabled: false })
-    await runWith(await context.newPage())
-    await context.close()
+    await using page = await browser.newPage({ javaScriptEnabled: false })
+    await runWith(page)
   },
 
   readClipboard: async ({ browserName, context, page }, runWith) => {

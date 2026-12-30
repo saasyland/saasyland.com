@@ -4,7 +4,6 @@ import { vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
-import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
@@ -48,11 +47,6 @@ export const renderAdminCourses = async ({ editor = EDITOR, path }: { readonly e
   const invalidateQueries = vi.spyOn(page.queryClient, "invalidateQueries").mockResolvedValue()
 
   return { ...page, invalidateQueries }
-}
-
-export const chooseLanguage = async ({ locale, user }: FormUser & { readonly locale: I18n["locale"] }): Promise<void> => {
-  await user.click(screen.getByRole("button", { name: new RegExp(formLanguages.label, "u") }))
-  await user.click(await screen.findByRole("option", { name: new RegExp(locale, "u") }))
 }
 
 export const chooseOption = async ({

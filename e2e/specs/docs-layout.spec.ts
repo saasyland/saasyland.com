@@ -104,8 +104,8 @@ test.describe("the docs layout", () => {
     const headingTop = await topOf(page.getByRole("heading", { level: 1 }))
     const header = await boxOf(page.getByRole("banner"))
 
-    expect(problems).toEqual([])
-    expect(await layoutShifts(page)).toEqual([])
+    expect(problems).toStrictEqual([])
+    expect(await layoutShifts(page)).toStrictEqual([])
     expect(headingTop).toBeGreaterThanOrEqual(header.y + header.height)
   })
 
@@ -123,7 +123,7 @@ test.describe("the docs layout", () => {
       })
 
       expect(whole.width).toBeGreaterThan(0)
-      expect(beforeTableOfContents, `at ${viewport.width} px`).toEqual(whole)
+      expect(beforeTableOfContents, `at ${viewport.width} px`).toStrictEqual(whole)
     }
   })
 
@@ -155,7 +155,7 @@ test.describe("the docs layout", () => {
       expect(whole.count, label).toBe(SIDEBAR_FOOTER_CONTROLS)
       expect(beforeSecondControl.count, label).toBe(SIDEBAR_FOOTER_CONTROLS - 1)
       expect(whole.first.width, label).toBeGreaterThan(0)
-      expect(beforeSecondControl.first, label).toEqual(whole.first)
+      expect(beforeSecondControl.first, label).toStrictEqual(whole.first)
     }
   })
 
@@ -168,7 +168,7 @@ test.describe("the docs layout", () => {
       const beforeText = await sidebarOffsets({ page, path, served: withoutSidebarText })
 
       expect(whole.length, path).toBeGreaterThan(0)
-      expect(beforeText, path).toEqual(whole)
+      expect(beforeText, path).toStrictEqual(whole)
     }
   })
 })

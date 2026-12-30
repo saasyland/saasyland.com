@@ -48,7 +48,7 @@ const slowestDetail = (report: ReturnType<typeof vi.fn<Report>>): string => {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
 })
 
 describe(describeSlowRequest, () => {

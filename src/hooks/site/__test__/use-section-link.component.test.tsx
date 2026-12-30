@@ -8,7 +8,7 @@ import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
 
 import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
-import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { prefersReducedMotion } from "~/src/lib/testing/lib/match-media"
 import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
@@ -22,10 +22,6 @@ const PricingLink = (): JSX.Element => {
   const pricing = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, onClick, to: ROUTES.HOME })
 
   return <a {...pricing}>{LABEL}</a>
-}
-
-const prefersReducedMotion = (matches: boolean) => {
-  stubMatchMedia((query) => matches && query === PAGE_MOTION.REDUCED_QUERY)
 }
 
 const renderPricingLink = (path: string = ROUTES.HOME) => renderWithRouter({ router: createTestRouter({ path }), ui: <PricingLink /> })

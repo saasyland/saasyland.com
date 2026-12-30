@@ -34,7 +34,7 @@ const valueOn = ({
 }): number | undefined => points.find((point) => point.start === start)?.value
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await db.delete(user)
   await db.insert(user).values(
     SIGNUPS.map((createdAt, index) => ({

@@ -76,13 +76,15 @@ export const CORE_FLOWS = [
       },
       {
         spec: "navigation.spec.ts",
-        title:
-          "the phone menu › is a modal: focus moves to its close button, Tab stays inside, and assistive technology reaches only the menu, with nothing made inert",
+        title: "the phone menu › is a modal: focus moves to its close button and Tab stays inside, with nothing made inert",
       },
       {
         spec: "navigation.spec.ts",
-        title:
-          "the phone menu › returns focus to the menu button after Escape and after its close button, and gives the page back to assistive technology",
+        title: "the phone menu › returns focus to the menu button after Escape and after its close button",
+      },
+      {
+        spec: "navigation.spec.ts",
+        title: "the phone menu › is all that assistive technology reaches while it is open, and gives the page back once it closes",
       },
       {
         spec: "navigation.spec.ts",

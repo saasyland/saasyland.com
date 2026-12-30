@@ -239,7 +239,7 @@ describe("data grid paging, density and export", () => {
 
   it("exports the filtered rows of every page with the visible columns to CSV", async () => {
     const user = userEvent.setup()
-    vi.useFakeTimers({ now: new Date("2026-11-22T12:00:00.000Z"), toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-11-22T12:00:00.000Z"))
     renderGrid({ props: { id: "people" } })
 
     await user.click(screen.getByRole("button", { name: toolbar.export }))
@@ -251,8 +251,6 @@ describe("data grid paging, density and export", () => {
     expect(downloaded()).toBe(
       "﻿Name,Team,Role,Age,Profile\r\nAda,COMPILERS,Engineer,36,\r\nGrace,COMPILERS,Lead,45,\r\nAlan,KERNELS,Researcher,41,\r\n",
     )
-
-    vi.useRealTimers()
   })
 
   it("writes dates as ISO moments and leaves other values without an export blank", async () => {

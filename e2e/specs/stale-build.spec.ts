@@ -26,8 +26,6 @@ const LESSON = testLessonPath(TEST_PREVIEW_LESSON.slug)
 
 const RELOADS_BEFORE_THE_ERROR_PAGE = 1
 
-const WEBKIT = "webkit"
-
 const CANCELLED_LOAD = "cancelled"
 
 const showPageOnceItWaits = (): void => {
@@ -215,7 +213,8 @@ test.describe("a visitor leaving a page", () => {
     await departing.promise
     await entry.continue()
     const cancelled = (): boolean => entry.request().failure()?.errorText.includes(CANCELLED_LOAD) === true
-    await expect.poll(browserName === WEBKIT ? cancelled : waited).toBe(true)
+    const left = { chromium: waited, firefox: waited, webkit: cancelled }
+    await expect.poll(left[browserName]).toBe(true)
 
     departed.resolve()
     await leaving

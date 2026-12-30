@@ -51,14 +51,14 @@ test("loads Affonso's script only on a visit through an affiliate link while the
   await page.goto(ROUTES.BLOG.INDEX)
   await appPage.waitForAppReady()
   await expect(page.locator("script[data-affonso]")).toHaveCount(0)
-  expect(affonsoRequests).toEqual([])
+  expect(affonsoRequests).toStrictEqual([])
 
   await page.goto(`${ROUTES.BLOG.INDEX}?via=jane`)
   await appPage.waitForAppReady()
   await expect(pixel).toHaveCount(expected.scripts)
-  await expect.poll(() => referrals(context)).toEqual(expected.referrals)
+  await expect.poll(() => referrals(context)).toStrictEqual(expected.referrals)
   await expect(page.locator("script[data-affonso]")).toHaveCount(expected.scripts)
-  expect(affonsoRequests).toEqual(expected.affonsoRequests)
+  expect(affonsoRequests).toStrictEqual(expected.affonsoRequests)
 })
 
 test("publishes the affiliate terms and says how to join while the programme is in its current status", async ({ appPage, page }) => {

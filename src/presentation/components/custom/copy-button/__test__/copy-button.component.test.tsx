@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
+import { passTime } from "~/src/lib/testing/lib/clock"
+
 import { CopyButton } from "~/src/presentation/components/custom/copy-button/copy-button"
 
 const CONFIRMATION_MS = 2000
@@ -38,11 +40,11 @@ describe("copy command", () => {
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument()
     expect(writeText).toHaveBeenCalledExactlyOnceWith("bunx saasyland init")
 
-    await act(() => vi.advanceTimersByTimeAsync(CONFIRMATION_MS - 1))
+    await passTime(CONFIRMATION_MS - 1)
 
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument()
 
-    await act(() => vi.advanceTimersByTimeAsync(1))
+    await passTime(1)
 
     expect(screen.getByRole("button", { name: "Copy command" })).toBeInTheDocument()
   })

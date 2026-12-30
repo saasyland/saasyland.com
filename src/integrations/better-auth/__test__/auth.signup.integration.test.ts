@@ -105,7 +105,7 @@ const asJson = (fields: Readonly<Record<string, string>>): string => JSON.string
 const asForm = (fields: Readonly<Record<string, string>>): string => new URLSearchParams(fields).toString()
 
 const aMinuteLater = (): void => {
-  vi.useFakeTimers({ now: Date.now() + TIME.MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
+  vi.setSystemTime(Date.now() + TIME.MILLISECONDS_PER_MINUTE)
 }
 
 const signInStatus = async ({

@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -7,16 +8,9 @@ import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-to
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 
-const HEADERS = new Headers()
 const USER_ID = "01900000-0000-7000-8000-000000000001"
 
 const verifyTotpMock = vi.hoisted(() => vi.fn<(typeof auth.api)["verifyTOTP"]>())
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
 
 describe("verifyTotp", () => {
   it("calls auth.api.verifyTOTP with the submitted code, and answers with nothing", async () => {
@@ -28,7 +22,7 @@ describe("verifyTotp", () => {
     await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456" } })).resolves.toBeUndefined()
     expect(verifyTotpMock).toHaveBeenCalledWith({
       body: { code: "123456" },
-      headers: HEADERS,
+      headers: getRequest().headers,
     })
   })
 })

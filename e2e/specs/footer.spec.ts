@@ -4,7 +4,10 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 import { FOOTER_PHONE_WIDTHS, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { clientHeaders } from "~/e2e/fixtures/address"
@@ -30,6 +33,8 @@ const SECTION_LINKS = [
   { name: "Pricing", section: ELEMENT_IDS.MARKETING_SECTION.PRICING },
   { name: "FAQ", section: ELEMENT_IDS.MARKETING_SECTION.FAQ },
 ] as const
+
+const COLUMN_LINKS = totalOf({ rows: SITE_NAVIGATION.FOOTER, value: ({ links, sections = [] }) => links.length + sections.length })
 
 const footer = (page: Page): Locator => page.getByRole("contentinfo")
 
@@ -59,7 +64,7 @@ const layoutOf = (page: Page) =>
 
       const overflow = Math.max(...links.map(({ box }) => Math.max(left - box.left, box.right - right)))
 
-      return { closest, overflow }
+      return { closest, links: links.length, overflow }
     }
 
     throw new TypeError("The footer has no content box")
@@ -70,8 +75,10 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
     for (const width of FOOTER_PHONE_WIDTHS) {
       await page.setViewportSize({ height: PHONE_VIEWPORT.height, width })
       await new BasePage(page).open(localizePathname({ locale, pathname: ROUTES.LICENCE }))
-      const { closest, overflow } = await layoutOf(page)
+      const { closest, links, overflow } = await layoutOf(page)
 
+      expect(links, `${width} px`).toBeGreaterThan(COLUMN_LINKS)
+      expect(closest.pair, `${width} px`).not.toBe("")
       expect(closest.gap, `${width} px: ${closest.pair}`).toBeGreaterThan(0)
       expect(overflow, `${width} px`).toBeLessThanOrEqual(0)
     }

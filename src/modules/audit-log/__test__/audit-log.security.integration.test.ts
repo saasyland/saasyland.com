@@ -10,6 +10,7 @@ import {
   promoteToAdmin,
   sessionCookie,
   signUpAndVerify,
+  signedInAdmin,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
@@ -158,8 +159,7 @@ describe("the security log", () => {
   })
 
   it("logs an admin's action under the admin, and the end of an impersonation under the admin who impersonated", async () => {
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     const target = await signUpAndVerify()
 
     await auth.api.banUser({ body: { userId: target.userId }, headers: fromPoland(admin.headers) })

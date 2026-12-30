@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers"
 import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
-import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -13,6 +13,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { TIME } from "~/src/modules/_core/constants/time"
+import { onlyEmail } from "~/src/modules/license/__test__/fixtures/license-emails"
 import { license } from "~/src/modules/license/license.schema"
 import {
   PURCHASED_AT,
@@ -43,8 +44,6 @@ const ORIGIN = "http://127.0.0.1:3000"
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex")
 
-const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
-
 const statement = (overrides: Partial<Withdrawal["submitWithdrawal"]> = {}) => ({
   email: "buyer@example.test",
   locale: I18N.DEFAULT_LOCALE,
@@ -63,16 +62,6 @@ const signedInAs = (userId: string): void => {
 
 const storedWithdrawals = () => db.select().from(withdrawal)
 
-const onlyEmailTo = (recipient: string) => {
-  const [email, ...others] = getSentEmails(recipient)
-
-  expect(others).toStrictEqual([])
-
-  assert(email, `No email was sent to ${recipient}`)
-
-  return { ...email, text: spaced(email.html) }
-}
-
 const failResendRequest = (failing: number): void => {
   const providerFetch = globalThis.fetch
   let requests = 0
@@ -89,14 +78,8 @@ const failResendRequest = (failing: number): void => {
   })
 }
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request(`${ORIGIN}/`, { headers: new Headers() })),
-}))
-
 beforeEach(async () => {
-  vi.useFakeTimers({ now: SERVER_NOW, toFake: ["Date"] })
+  vi.setSystemTime(SERVER_NOW)
   await seedWithdrawalBuyers()
 })
 
@@ -131,7 +114,7 @@ describe("submitWithdrawal", () => {
       submittedAt: row?.createdAt,
     })
 
-    const acknowledgement = onlyEmailTo("buyer@example.test")
+    const acknowledgement = onlyEmail("buyer@example.test")
 
     expect(acknowledgement).toMatchObject({
       from: env.RESEND_EMAIL_FROM,
@@ -151,7 +134,7 @@ describe("submitWithdrawal", () => {
     await executeMutation({ options: submitWithdrawalMutation, variables: statement({ email: "BUYER@example.test" }) })
 
     const [row] = await storedWithdrawals()
-    const notification = onlyEmailTo(CONTACT_EMAIL)
+    const notification = onlyEmail(CONTACT_EMAIL)
 
     expect(notification).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
@@ -229,7 +212,7 @@ describe("submitWithdrawal", () => {
     })
     expect(receipt.acknowledged).toBe(true)
 
-    const notification = onlyEmailTo(CONTACT_EMAIL)
+    const notification = onlyEmail(CONTACT_EMAIL)
 
     expect(notification.text).toContain(notificationMessages.licence.unmatched)
     expect(notification.text).toContain(notificationMessages.eligibility.unmatched)
@@ -252,8 +235,8 @@ describe("submit-withdrawal by a signed-in buyer", () => {
         userId: WITHDRAWAL_USERS.BUYER.id,
       },
     ])
-    expect(onlyEmailTo(CONTACT_EMAIL).text).toContain(notificationMessages.channel.account)
-    expect(onlyEmailTo("elsewhere@example.test").subject).toBe(acknowledgementMessages.subject)
+    expect(onlyEmail(CONTACT_EMAIL).text).toContain(notificationMessages.channel.account)
+    expect(onlyEmail("elsewhere@example.test").subject).toBe(acknowledgementMessages.subject)
   })
 
   it("keeps a signed-in visitor's unmatched statement on their own account", async () => {
@@ -281,7 +264,7 @@ describe("submit-withdrawal delivery", () => {
 
     expect(stored?.acknowledgedAt).toBeNull()
     expect(getSentEmails("buyer@example.test")).toStrictEqual([])
-    expect(onlyEmailTo(CONTACT_EMAIL).text).toContain(notificationMessages.acknowledgement.notSent)
+    expect(onlyEmail(CONTACT_EMAIL).text).toContain(notificationMessages.acknowledgement.notSent)
     expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.WITHDRAWAL.ACKNOWLEDGEMENT, withdrawalId: stored?.id }, expect.any(Error))
   })
 

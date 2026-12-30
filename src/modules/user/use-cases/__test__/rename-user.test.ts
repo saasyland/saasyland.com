@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -10,7 +11,6 @@ import { renameUserMutation } from "~/src/modules/user/use-cases/rename-user"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
-const HEADERS = new Headers()
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 
 describe("renameUser", () => {
@@ -25,7 +25,7 @@ describe("renameUser", () => {
 
     expect(adminUpdateUser).toHaveBeenCalledExactlyOnceWith({
       body: { data: { name: "Updated Name" }, userId: TARGET_USER_ID },
-      headers: HEADERS,
+      headers: getRequest().headers,
     })
   })
 

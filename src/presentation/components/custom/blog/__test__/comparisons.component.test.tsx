@@ -1,12 +1,13 @@
 import { QueryClient } from "@tanstack/react-query"
 import { createRootRoute, createRoute } from "@tanstack/react-router"
+import { getRequest } from "@tanstack/react-start/server"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename } from "node:path"
 import { IntlProvider } from "use-intl"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { relatedBlogPosts } from "~/src/integrations/fumadocs/fumadocs.blog"
 import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
@@ -34,18 +35,8 @@ import faqContent from "~/messages/en-US/pages.landing.faq.content.json"
 import { ROUTES } from "~/src/routes"
 
 const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: I18n["locale"]) => Promise<Fumadocs["blogIndex"]>>() }))
-const page = vi.hoisted(() => ({ url: globalThis.location.href }))
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
-
-vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  getRequest: () => new Request(page.url),
-}))
-
-afterEach(() => {
-  page.url = globalThis.location.href
-})
 
 const GERMAN: I18n["locale"] = I18N.SUPPORTED_LOCALE.DE_DE
 const NO_PRELOAD_DELAY_MS = 0
@@ -59,7 +50,7 @@ const catchAllLoader = vi.fn<(context: SplatLoaderContext) => void>()
 
 const routerIn = (locale: I18n["locale"]) => {
   const pathname = localizePathname({ locale, pathname: "/" })
-  page.url = new URL(pathname, globalThis.location.origin).href
+  vi.mocked(getRequest).mockReturnValue(new Request(new URL(pathname, globalThis.location.origin)))
   const rootRoute = createRootRoute()
 
   const router = createTestRouter({

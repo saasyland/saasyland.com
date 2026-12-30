@@ -5,6 +5,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 import type { User } from "~/src/modules/user/user.types"
 
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
@@ -22,14 +23,6 @@ import unsubscribeMessages from "~/messages/en-US/pages.newsletter.unsubscribe.j
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const SIGN_UP_RESPONSE = {
-  ACCEPTED: "accepted",
-  REFUSED: "refused",
-} as const
-
-type SignUpResponse = (typeof SIGN_UP_RESPONSE)[keyof typeof SIGN_UP_RESPONSE]
-
-const ATTEMPTS_PAST_THE_LIMIT = 10
 const SETTINGS_LOCALE = I18N.SUPPORTED_LOCALE.DE_DE
 
 const subscriberRow = async ({ email, request }: { readonly email: User["select"]["email"]; readonly request: APIRequestContext }) => {
@@ -91,24 +84,22 @@ const latestConfirmationLink = async ({
 }
 
 const signUpFromFooter = async ({
+  answer,
   appPage,
   email,
   page,
 }: {
+  readonly answer: string
   readonly appPage: BasePage
   readonly email: User["select"]["email"]
   readonly page: Page
-}): Promise<SignUpResponse> => {
+}): Promise<void> => {
   await appPage.open(ROUTES.NEWSLETTER.UNSUBSCRIBE)
   const footer = page.getByRole("contentinfo")
   await waitForHydration(footer.locator("form"))
   await footer.getByRole("textbox", { exact: true, name: formMessages.label }).fill(email)
   await footer.getByRole("button", { exact: true, name: formMessages.button }).click()
-  const accepted = page.getByText(formMessages.confirmationSent, { exact: true })
-  const refused = page.getByText(errors.codes.TOO_MANY_REQUESTS, { exact: true })
-  await expect(accepted.or(refused)).toBeVisible()
-
-  return (await refused.isVisible()) ? SIGN_UP_RESPONSE.REFUSED : SIGN_UP_RESPONSE.ACCEPTED
+  await expect(page.getByText(answer, { exact: true })).toBeVisible()
 }
 
 const pressOnPage = async ({
@@ -248,7 +239,7 @@ test("localized newsletter signup, confirmation and unsubscribe survive hydratio
   await test.step("refresh the page, and nothing changes", async () => {
     await refresh({ appPage, page })
     await expectHeading({ name: "Wypisano Cię z listy.", page })
-    expect(await readSubscriber({ email, request })).toEqual(unsubscribed)
+    expect(await readSubscriber({ email, request })).toStrictEqual(unsubscribed)
     expect(await ownerNotifications({ email, request })).toBe(1)
   })
 })
@@ -276,7 +267,7 @@ test("an unsubscribed reader who signs up again gets a new confirmation email an
   await page.setExtraHTTPHeaders(clientHeaders())
 
   const first = await test.step("sign up and confirm", async () => {
-    expect(await signUpFromFooter({ appPage, email, page })).toBe(SIGN_UP_RESPONSE.ACCEPTED)
+    await signUpFromFooter({ answer: formMessages.confirmationSent, appPage, email, page })
     const link = await latestConfirmationLink({ expected: 1, recipient: email, request })
     await pressOnPage({ action: confirmMessages.prompt.action, appPage, page, url: link })
     await expectHeading({ name: confirmMessages.confirmed.title, page })
@@ -297,7 +288,7 @@ test("an unsubscribed reader who signs up again gets a new confirmation email an
   })
 
   const second = await test.step("sign up again, after which the first link is spent", async () => {
-    expect(await signUpFromFooter({ appPage, email, page })).toBe(SIGN_UP_RESPONSE.ACCEPTED)
+    await signUpFromFooter({ answer: formMessages.confirmationSent, appPage, email, page })
     const link = await latestConfirmationLink({ expected: 2, recipient: email, request })
     expect(link.searchParams.get("token")).not.toBe(first.searchParams.get("token"))
     expect(await readSubscriber({ email, request })).toMatchObject({ status: NEWSLETTER_SUBSCRIBER.STATUS.PENDING, unsubscribedAt })
@@ -324,27 +315,23 @@ test("sign-ups from one client address past the limit are refused and send nothi
   page,
   request,
 }) => {
-  const answers: { readonly answer: SignUpResponse; readonly email: User["select"]["email"] }[] = []
+  const accepted = Array.from({ length: RATE_LIMIT.LIMITS.SENSITIVE.max }, () => `newsletter-limit.${crypto.randomUUID()}@example.test`)
+  const email = `newsletter-limit.${crypto.randomUUID()}@example.test`
   await page.setExtraHTTPHeaders(clientHeaders())
-  for (let attempt = 0; attempt < ATTEMPTS_PAST_THE_LIMIT && answers.at(-1)?.answer !== SIGN_UP_RESPONSE.REFUSED; attempt += 1) {
-    const email = `newsletter-limit.${crypto.randomUUID()}@example.test`
-    answers.push({ answer: await signUpFromFooter({ appPage, email, page }), email })
+  for (const recipient of accepted) {
+    await signUpFromFooter({ answer: formMessages.confirmationSent, appPage, email: recipient, page })
   }
 
-  const refused = answers.at(-1)
-  assert.ok(refused)
-  expect(answers.at(0)?.answer).toBe(SIGN_UP_RESPONSE.ACCEPTED)
-  expect(refused.answer).toBe(SIGN_UP_RESPONSE.REFUSED)
-  for (const { email } of answers.slice(0, -1)) {
-    await expect.poll(() => confirmationEmails({ recipient: email, request })).toBe(1)
+  await signUpFromFooter({ answer: errors.codes.TOO_MANY_REQUESTS, appPage, email, page })
+  for (const recipient of accepted) {
+    await expect.poll(() => confirmationEmails({ recipient, request })).toBe(1)
   }
 
-  const { email } = refused
   expect(await confirmationEmails({ recipient: email, request })).toBe(0)
   expect(await subscriberRow({ email, request })).toBeNull()
 
   await page.setExtraHTTPHeaders(clientHeaders())
-  expect(await signUpFromFooter({ appPage, email, page })).toBe(SIGN_UP_RESPONSE.ACCEPTED)
+  await signUpFromFooter({ answer: formMessages.confirmationSent, appPage, email, page })
   await expect.poll(() => confirmationEmails({ recipient: email, request })).toBe(1)
 })
 

@@ -1,4 +1,5 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test"
+import assert from "node:assert/strict"
 import { readdir } from "node:fs/promises"
 
 import { BUILD } from "~/src/modules/_core/constants/build"
@@ -32,6 +33,7 @@ const expectSecurityHeaders = ({ label, response }: { readonly label: string; re
 const responsesOf = async (request: APIRequestContext) => {
   const files = await readdir(CLIENT_ASSETS)
   const script = files.find((file) => file.endsWith(".js"))
+  assert.ok(script)
 
   return [
     { label: "a prerendered page", response: await request.get("/"), status: HTTP.STATUS.OK },
@@ -44,10 +46,10 @@ const responsesOf = async (request: APIRequestContext) => {
     },
     { label: "a refused server function", response: await request.post(`${SERVER_FUNCTION_PATH}refused`), status: HTTP.STATUS.FORBIDDEN },
     { label: "a static file", response: await request.get(ROUTES.ROBOTS_TXT), status: HTTP.STATUS.OK },
-    { label: "a hashed script", response: await request.get(`${STATIC_FILES.PATH_PREFIX.BUILD}${script ?? ""}`), status: HTTP.STATUS.OK },
+    { label: "a hashed script", response: await request.get(`${STATIC_FILES.PATH_PREFIX.BUILD}${script}`), status: HTTP.STATUS.OK },
     {
       label: "a hashed script the build did not write",
-      response: await request.get(`${STATIC_FILES.PATH_PREFIX.BUILD}missing-${script ?? ""}`),
+      response: await request.get(`${STATIC_FILES.PATH_PREFIX.BUILD}missing-${script}`),
       status: HTTP.STATUS.NOT_FOUND,
     },
   ]

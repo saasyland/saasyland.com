@@ -67,7 +67,7 @@ for (const path of [ROUTES.HOME, PATH]) {
     expect(await topOf(suggestion(page))).toBe(0)
     expect(await topOf(header(page))).toBe(BANNER_HEIGHT)
     const shifts = await layoutShifts(page)
-    expect(shifts.filter(({ down }) => down !== 0)).toEqual([])
+    expect(shifts.filter(({ down }) => down !== 0)).toStrictEqual([])
   })
 }
 
@@ -195,6 +195,6 @@ for (const colorScheme of COLOR_SCHEMES) {
     await appPage.waitForAppReady()
 
     await expect(suggestion(page)).toBeVisible()
-    expect(await accessibilityViolations(page)).toEqual([])
+    expect(await accessibilityViolations(page)).toStrictEqual([])
   })
 }

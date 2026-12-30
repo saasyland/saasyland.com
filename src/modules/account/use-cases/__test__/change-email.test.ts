@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -9,7 +10,6 @@ import { changeEmailMutation } from "~/src/modules/account/use-cases/change-emai
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
-const HEADERS = new Headers()
 const CHANGE_EMAIL = { callbackURL: "/pl-PL/app", newEmail: "ada@example.com" }
 
 describe("changeEmail", () => {
@@ -18,7 +18,7 @@ describe("changeEmail", () => {
     const changeEmail = vi.spyOn(auth.api, "changeEmail").mockResolvedValue({ status: true })
 
     await expect(executeMutation({ options: changeEmailMutation, variables: CHANGE_EMAIL })).resolves.toMatchObject({ status: true })
-    expect(changeEmail).toHaveBeenCalledWith({ body: CHANGE_EMAIL, headers: HEADERS })
+    expect(changeEmail).toHaveBeenCalledWith({ body: CHANGE_EMAIL, headers: getRequest().headers })
   })
 
   it("returns a domain error when the caller is signed out", async () => {

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -30,13 +31,14 @@ const graphNodes = (html: string) => nodesOf({ nodes: structuredDataNodes(html),
 test("follows the byline at the end of a post to the author page, which lists the post", async ({ page }) => {
   await page.goto(BLOG_POST)
   const title = await page.getByRole("heading", { level: 1 }).textContent()
+  assert.ok(title)
 
   await page.getByRole("link", { exact: true, name }).click()
 
   await expect(page).toHaveURL(AUTHOR_PAGE)
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible()
   await expect(page.getByText(pagesBlog.authors[AUTHOR].bio)).toBeVisible()
-  await expect(page.getByRole("link", { exact: true, name: title ?? "" })).toHaveAttribute("href", BLOG_POST)
+  await expect(page.getByRole("link", { exact: true, name: title })).toHaveAttribute("href", BLOG_POST)
   await expect(page.getByText(pagesAuthors.disclaimer)).toBeVisible()
   for (const { network, url } of profiles) {
     await expect(page.getByRole("link", { name: pagesBlog.author.profiles[network].replace("{name}", name) })).toHaveAttribute("href", url)

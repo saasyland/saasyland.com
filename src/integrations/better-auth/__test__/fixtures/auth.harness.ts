@@ -157,3 +157,10 @@ export const promoteToAdmin = async ({
 }): Promise<void> => {
   await db.update(user).set({ role: AUTH.ROLE.ADMIN, twoFactorEnabled }).where(eq(user.id, userId))
 }
+
+export const signedInAdmin = async () => {
+  const admin = await signUpAndVerify()
+  await promoteToAdmin({ userId: admin.userId })
+
+  return { ...admin, cookie: present(admin.headers.get("cookie")) }
+}

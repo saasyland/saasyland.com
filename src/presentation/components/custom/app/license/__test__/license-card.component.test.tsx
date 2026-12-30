@@ -10,6 +10,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { licenseKeyRequest, licenseRequest } from "~/src/modules/license/__test__/fixtures/license-requests"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
@@ -29,19 +30,8 @@ import pagesLicenseMessages from "~/messages/en-US/pages.license.json"
 const LICENSE_KEY = "SAASY-TEST-0000-0001"
 const MASKED_KEY = "•••••-••••-••••-0001"
 
-const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
-const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ isPending: boolean; key?: string }>>())
-
-vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, licenseSetupQuery: { ...actual.licenseSetupQuery, queryFn: currentLicenseMock } }
-})
-vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, licenseKeySetupQuery: { ...actual.licenseKeySetupQuery, queryFn: licenseKeyMock } }
-})
+vi.mock(import("~/src/modules/license/use-cases/get-current-license"), { spy: true })
+vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), { spy: true })
 
 const renderCard = ({
   isPending = false,
@@ -75,8 +65,8 @@ const renderCard = ({
 }
 
 beforeEach(() => {
-  currentLicenseMock.mockReset().mockResolvedValue({ license: licenseRow() })
-  licenseKeyMock.mockReset().mockResolvedValue({ isPending: false, key: LICENSE_KEY })
+  licenseRequest.mockReset().mockResolvedValue({ license: licenseRow() })
+  licenseKeyRequest.mockReset().mockResolvedValue({ isPending: false, key: LICENSE_KEY })
 })
 
 describe("licence cards", () => {
@@ -121,8 +111,8 @@ describe("licence cards", () => {
   })
 
   it("tells a buyer whose key has not arrived after the wait to check again or email support", async () => {
-    licenseKeyMock.mockResolvedValue({ isPending: true })
-    currentLicenseMock.mockResolvedValue({ license: licenseRow({ polarLicenseKeyId: null }) })
+    licenseKeyRequest.mockResolvedValue({ isPending: true })
+    licenseRequest.mockResolvedValue({ license: licenseRow({ polarLicenseKeyId: null }) })
     controlTimers()
     renderCard({ isPending: true, license: licenseRow({ polarLicenseKeyId: null }), ui: <LicenseCard /> })
 

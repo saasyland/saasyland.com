@@ -80,7 +80,7 @@ const measured = (exclude: string[]): number => collectRepositoryFacts(configWit
 
 describe(collectRepositoryFacts, () => {
   it("takes the year the build runs in, in UTC, so every machine prints the same year", () => {
-    vi.useFakeTimers({ now: new Date("2032-01-01T01:00:00Z"), toFake: ["Date"] })
+    vi.setSystemTime(new Date("2032-01-01T01:00:00Z"))
 
     expect(collectRepositoryFacts(configWith())([]).buildYear).toBe(2032)
   })

@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import assert from "node:assert/strict"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -14,6 +15,16 @@ import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
 import { ROUTES } from "~/src/routes"
 
 const PAID_LESSONS = TEST_LESSONS.filter(({ access }) => access === LESSON.ACCESS.PAID)
+const OPEN_LESSONS = [
+  {
+    lessons: PAID_LESSONS.filter((lesson) => "videoId" in lesson),
+    shown: (page: Page) => page.getByRole("button", { name: "Mark as complete" }),
+  },
+  {
+    lessons: PAID_LESSONS.filter((lesson) => !("videoId" in lesson)),
+    shown: (page: Page) => page.getByText("The recording for this lesson is on its way."),
+  },
+].flatMap(({ lessons, shown }) => lessons.map(({ slug, title }) => ({ shown, slug, title: title[I18N.SUPPORTED_LOCALE.EN_US] })))
 const COMPLETE_OFFER = `Complete · $${LICENSE_TEST_PRICES[LICENSE.TIER.COMPLETE]} one-time`
 
 const isPlaylist = (url: string): boolean => new URL(url).pathname.endsWith(".m3u8")
@@ -48,13 +59,11 @@ test.describe("paid lessons for each licence", () => {
     const { userId } = await signUpAndVerify({ authPage, page, request })
     await buyLicense({ purchase: { tier: LICENSE.TIER.AGENCY, userId }, request })
 
-    for (const lesson of PAID_LESSONS) {
-      await appPage.open(testLessonPath(lesson.slug))
-      await expect(page.getByRole("heading", { level: 1, name: lesson.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
+    for (const { shown, slug, title } of OPEN_LESSONS) {
+      await appPage.open(testLessonPath(slug))
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible()
       await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toHaveCount(0)
-      const complete = page.getByRole("button", { name: "Mark as complete" })
-      const onItsWay = page.getByText("The recording for this lesson is on its way.")
-      await expect("videoId" in lesson ? complete : onItsWay).toBeVisible()
+      await expect(shown(page)).toBeVisible()
     }
 
     const playlist = page.waitForResponse((response) => isPlaylist(response.url()))
@@ -64,7 +73,8 @@ test.describe("paid lessons for each licence", () => {
     const download = await materials(page)
       .getByRole("link", { name: TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US] })
       .getAttribute("href")
-    const response = await page.request.get(download ?? "")
+    assert.ok(download)
+    const response = await page.request.get(download)
     expect(response.status()).toBe(HTTP.STATUS.OK)
   })
 

@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
@@ -18,8 +18,6 @@ import { user } from "~/src/modules/user/user.schema"
 import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf, revokePolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
 const USER_ID = "restore-owner"
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const revokedKey = (productId: string = env.POLAR_PRODUCT_ID_CORE) => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId })

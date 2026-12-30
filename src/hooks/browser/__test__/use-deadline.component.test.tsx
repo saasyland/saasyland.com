@@ -1,7 +1,9 @@
-import { act, renderHook } from "@testing-library/react"
+import { renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { useDeadline } from "~/src/hooks/browser/use-deadline"
+
+import { passTime } from "~/src/lib/testing/lib/clock"
 
 const MILLISECONDS = 1000
 
@@ -10,20 +12,16 @@ beforeEach(() => {
 })
 
 describe(useDeadline, () => {
-  it("turns true once the time since mount has passed, and leaves no timer behind", () => {
+  it("turns true once the time since mount has passed, and leaves no timer behind", async () => {
     const { result } = renderHook(() => useDeadline(MILLISECONDS))
 
     expect(result.current).toBe(false)
 
-    act(() => {
-      vi.advanceTimersByTime(MILLISECONDS - 1)
-    })
+    await passTime(MILLISECONDS - 1)
 
     expect(result.current).toBe(false)
 
-    act(() => {
-      vi.advanceTimersByTime(1)
-    })
+    await passTime(1)
 
     expect(result.current).toBe(true)
     expect(vi.getTimerCount()).toBe(0)

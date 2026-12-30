@@ -55,7 +55,6 @@ describe("atomic rate limits", () => {
   })
 
   it("resets at the end of the fixed window, without extending it on rejection", async () => {
-    vi.useFakeTimers()
     vi.setSystemTime(new Date("2026-09-24T10:00:00Z"))
 
     await expect(withinRateLimit({ ...input, limit: 1 })).resolves.toBe(true)
@@ -101,7 +100,7 @@ describe("atomic rate limits", () => {
   })
 
   it("answers a refused request with the seconds left in the window that refused it", async () => {
-    vi.useFakeTimers({ now: WINDOW_START })
+    vi.setSystemTime(WINDOW_START)
     await countRequest(input)
     vi.setSystemTime(WINDOW_START.getTime() + PART_OF_A_SECOND_MS)
     await countRequest(input)
@@ -145,7 +144,7 @@ describe("limits counted in one batch", () => {
   })
 
   it("removes one bounded batch of expired counters per request, whatever the number of limits", async () => {
-    vi.useFakeTimers({ now: WINDOW_START })
+    vi.setSystemTime(WINDOW_START)
     await insertEach({
       rows: Array.from({ length: RATE_LIMIT.EXPIRED_COUNTERS_PER_CLEANUP + LEFT_FOR_THE_NEXT_REQUEST }, (_, index) => ({
         attempts: 1,
@@ -180,7 +179,7 @@ describe("recipient email limits", () => {
   })
 
   it("allows the address again after an hour", async () => {
-    vi.useFakeTimers({ now: new Date("2026-11-12T10:00:00.000Z") })
+    vi.setSystemTime(new Date("2026-11-12T10:00:00.000Z"))
     await Array.fromAsync({ length: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max + 1 }, () => withinRecipientRateLimit(recipient))
 
     vi.setSystemTime(Date.now() + TIME.MILLISECONDS_PER_HOUR)

@@ -29,10 +29,7 @@ import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 import { present } from "~/src/lib/testing/lib/present"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  runCommand: vi.fn<typeof runCommand>(),
-}))
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const ACCESS_FILE = "src/integrations/better-auth/auth.access.ts"
 const ROUTES_FILE = "src/routes.ts"

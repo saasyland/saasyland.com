@@ -1,12 +1,9 @@
 import { act } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { onTestFinished, vi } from "vite-plus/test"
+import { vi } from "vite-plus/test"
 
-export const controlTimers = (): ReturnType<typeof userEvent.setup> => {
-  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] })
-  onTestFinished(() => {
-    vi.useRealTimers()
-  })
+export const controlTimers = ({ now = new Date() }: { readonly now?: Date } = {}): ReturnType<typeof userEvent.setup> => {
+  vi.useFakeTimers({ now, shouldAdvanceTime: true })
 
   return userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: null })
 }

@@ -150,11 +150,11 @@ test.describe("billing", () => {
       await authPage.open(ROUTES.APP.BILLING)
       await page.getByRole("button", { exact: true, name: "Manage billing" }).click()
       await expect(page).toHaveURL((url) => isPolarPage({ path: TESTING.POLAR_CUSTOMER_PORTAL_PATH, url }))
-      expect(new URL(page.url()).searchParams.get(POLAR.CUSTOMER_SESSION_TOKEN_PARAM)).toMatch(/^polar_cst_/u)
+      await expect(page).toHaveURL(new RegExp(`[?&]${POLAR.CUSTOMER_SESSION_TOKEN_PARAM}=polar_cst_`, "u"))
       await expect(page.getByRole("heading", { name: PORTAL_HEADING })).toBeVisible()
     })
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 
   test("a customer asks for an invoice Polar has not generated yet and opens it once Polar has, or learns where to add the billing details Polar needs", async ({

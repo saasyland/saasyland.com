@@ -12,8 +12,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
@@ -25,14 +26,9 @@ import { routeTree } from "~/src/routeTree.gen"
 
 type Changed = Awaited<ReturnType<NonNullable<typeof changeEmailMutation.mutationFn>>>
 
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeEmailMutation.mutationFn>>())
 
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 vi.mock(import("~/src/modules/account/use-cases/change-email"), () => ({
   changeEmailMutation: { mutationFn: changeEmailMock, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL },
 }))

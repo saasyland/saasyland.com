@@ -12,6 +12,7 @@ import type { exportCoursesMutation } from "~/src/modules/course/use-cases/expor
 import type { importCoursesMutation } from "~/src/modules/course/use-cases/import-courses"
 
 import { jsonFileText } from "~/src/lib/encoding/json-file"
+import { fileInput } from "~/src/lib/testing/lib/file-input"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -103,12 +104,6 @@ const openImport = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: transfer.import }))
 
   return within(await screen.findByRole("dialog"))
-}
-
-const fileInput = (): HTMLInputElement => {
-  const input = present(document.querySelector<HTMLInputElement>("input[type=file]"))
-
-  return input
 }
 
 const chooseFile = async (user: ReturnType<typeof userEvent.setup>) => {

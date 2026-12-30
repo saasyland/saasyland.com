@@ -89,7 +89,7 @@ test.describe("lesson materials", () => {
     expect(response.status()).toBe(HTTP.STATUS.OK)
     expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${TEST_CHECKLIST.fileName}"`)
 
-    const recordingPage = await page.context().newPage()
+    await using recordingPage = await page.context().newPage()
     const streams: string[] = []
     recordingPage.on("request", (request) => {
       if (new URL(request.url()).pathname.endsWith(".m3u8")) {
@@ -99,7 +99,6 @@ test.describe("lesson materials", () => {
     await recordingPage.goto(testLessonPath(TEST_LESSON_WITHOUT_VIDEO.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(recordingPage.getByText("The recording for this lesson is on its way.")).toBeVisible()
     expect(streams).toStrictEqual([])
-    await recordingPage.close()
   })
 })
 

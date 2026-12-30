@@ -36,7 +36,7 @@ test("the TanStack Start page, linked from the pricing, shows the command, the p
   )
   await expect(page.getByRole("figure", { name: tanstackStart.tree.label })).toContainText("saasyland.json")
   await expect(page.getByRole("table", { name: tanstackStart.compare.label }).getByRole("link", { name: "supastarter" })).toBeVisible()
-  expect(await page.locator(STRUCTURED_DATA).textContent()).toContain('"@type":"BreadcrumbList"')
+  await expect.poll(() => page.locator(STRUCTURED_DATA).textContent()).toContain('"@type":"BreadcrumbList"')
 
   await page.getByRole("main").getByRole("link", { exact: true, name: tanstackStart.ctaPrimary }).first().click()
 

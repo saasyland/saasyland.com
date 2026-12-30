@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -59,13 +59,9 @@ beforeEach(async () => {
   signInAs({ id: ADMIN.id, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
 describe("getAuditLog", () => {
   it("returns the moment it read them, from which the dashboard counts how long ago each happened", async () => {
-    vi.useFakeTimers({ now: READ_AT, toFake: ["Date"] })
+    vi.setSystemTime(READ_AT)
 
     const { readAt } = await executeQuery(getAuditLogPageQuery())
 

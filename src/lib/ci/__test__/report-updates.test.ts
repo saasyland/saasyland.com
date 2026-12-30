@@ -19,15 +19,7 @@ import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib
 
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return {
-    ...actual,
-    runCommand: vi.fn<typeof actual.runCommand>(actual.runCommand),
-    systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable),
-  }
-})
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const RESEND_SOURCE = "resend/resend-skills"
 const RESEND = "resend"

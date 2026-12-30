@@ -215,7 +215,7 @@ describe(settledVersion, () => {
 
 describe(latestVersion, () => {
   it("reads the newest version of a package older than the minimum release age from the npm registry", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(Response.json(packument({ latest: "1.4.0", time: { "1.3.0": SETTLED, "1.4.0": FRESH } })))
@@ -225,7 +225,7 @@ describe(latestVersion, () => {
   })
 
   it("fails when no release of the package is old enough", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument({ latest: "1.0.0", time: { "1.0.0": FRESH } })))
 
     await expect(latestVersion(THREE_DAYS)(SDK)).rejects.toThrow(`${SDK} has no release published before 2026-12-09T12:00:00.000Z`)

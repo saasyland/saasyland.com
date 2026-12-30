@@ -8,13 +8,16 @@ import { formattedText, getTestMessages, nameMatching } from "~/src/integrations
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { CLI } from "~/src/modules/_core/constants/cli"
+import { licenseKeyRequest, licenseRequest } from "~/src/modules/license/__test__/fixtures/license-requests"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
+import { passTime } from "~/src/lib/testing/lib/clock"
 import { present } from "~/src/lib/testing/lib/present"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { GetStarted } from "~/src/presentation/components/custom/app/license/get-started"
@@ -26,34 +29,11 @@ import { ROUTES } from "~/src/routes"
 const LICENSE_KEY = "SAASY-TEST-KEY-0001"
 const { copy, setup } = pagesLicenseMessages
 
-const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
-const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ isPending: boolean; key?: string }>>())
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const writeText = vi.fn<(value: string) => Promise<void>>()
 
-vi.mock(import("~/src/modules/license/use-cases/get-current-license"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return {
-    ...actual,
-    currentLicenseQuery: { ...actual.currentLicenseQuery, queryFn: currentLicenseMock },
-    licenseSetupQuery: { ...actual.licenseSetupQuery, queryFn: currentLicenseMock },
-  }
-})
-vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return {
-    ...actual,
-    currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: licenseKeyMock },
-    licenseKeySetupQuery: { ...actual.licenseKeySetupQuery, queryFn: licenseKeyMock },
-  }
-})
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/license/use-cases/get-current-license"), { spy: true })
+vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), { spy: true })
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
 const confirmedSession = createAuthSessionFixture()
 
@@ -112,10 +92,6 @@ const renderChecklist = ({
   })
 }
 
-const advance = async (milliseconds: number): Promise<void> => {
-  await act(() => vi.advanceTimersByTimeAsync(milliseconds))
-}
-
 const checklist = () => screen.getByRole("region", { name: setup.title })
 
 const stepStates = () =>
@@ -138,8 +114,8 @@ beforeEach(() => {
   notifyManager.setScheduler(queueMicrotask)
   vi.stubGlobal("navigator", { clipboard: { writeText } })
   writeText.mockReset().mockResolvedValue(undefined)
-  currentLicenseMock.mockReset()
-  licenseKeyMock.mockReset().mockResolvedValue({ isPending: false, key: LICENSE_KEY })
+  licenseRequest.mockReset()
+  licenseKeyRequest.mockReset().mockResolvedValue({ isPending: false, key: LICENSE_KEY })
   sessionRequest.mockReset().mockResolvedValue(confirmedSession)
 })
 
@@ -195,7 +171,7 @@ describe("the steps from a licence to a first project", () => {
   })
 
   it("ticks the key once it is copied, then each command once the licence server records it, and stops checking", async () => {
-    currentLicenseMock.mockResolvedValue({ license: license() })
+    licenseRequest.mockResolvedValue({ license: license() })
     renderChecklist({ owned: license() })
 
     await act(async () => {
@@ -206,38 +182,38 @@ describe("the steps from a licence to a first project", () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(LICENSE_KEY)
     expect(stepStates()).toStrictEqual([true, true, false, false])
 
-    currentLicenseMock.mockResolvedValue({ license: license({ activatedAt: new Date("2026-11-13T10:05:00Z") }) })
-    await advance(LICENSE.POLL_MS.SETUP)
+    licenseRequest.mockResolvedValue({ license: license({ activatedAt: new Date("2026-11-13T10:05:00Z") }) })
+    await passTime(LICENSE.POLL_MS.SETUP)
 
     expect(stepStates()).toStrictEqual([true, true, true, false])
 
     const done = license({ activatedAt: new Date("2026-11-13T10:05:00Z"), deliveredAt: new Date("2026-11-13T10:07:00Z") })
-    currentLicenseMock.mockResolvedValue({ license: done })
-    await advance(LICENSE.POLL_MS.SETUP)
+    licenseRequest.mockResolvedValue({ license: done })
+    await passTime(LICENSE.POLL_MS.SETUP)
 
     expect(stepStates()).toStrictEqual([true, true, true, true])
     expect(screen.getByRole("progressbar", { name: nameMatching("4 of 4 done") })).toHaveAttribute("aria-valuenow", "4")
 
-    const calls = currentLicenseMock.mock.calls.length
-    const keyCalls = licenseKeyMock.mock.calls.length
-    await advance(LICENSE.POLL_MS.SETUP * 2)
+    const calls = licenseRequest.mock.calls.length
+    const keyCalls = licenseKeyRequest.mock.calls.length
+    await passTime(LICENSE.POLL_MS.SETUP * 2)
 
-    expect(currentLicenseMock).toHaveBeenCalledTimes(calls)
-    expect(licenseKeyMock).toHaveBeenCalledTimes(keyCalls)
+    expect(licenseRequest).toHaveBeenCalledTimes(calls)
+    expect(licenseKeyRequest).toHaveBeenCalledTimes(keyCalls)
   })
 
   it("says the key is on its way and shows it as soon as it is issued", async () => {
     const pending = license({ key: null, polarLicenseKeyId: null })
-    currentLicenseMock.mockResolvedValue({ license: pending })
-    licenseKeyMock.mockResolvedValue(PENDING_KEY)
+    licenseRequest.mockResolvedValue({ license: pending })
+    licenseKeyRequest.mockResolvedValue(PENDING_KEY)
     renderChecklist({ licenseKey: PENDING_KEY, owned: pending })
 
     expect(within(checklist()).getByText(setup.steps.key.pending)).toBeVisible()
     expect(screen.queryByRole("button", { name: copy.key })).toBeNull()
 
-    currentLicenseMock.mockResolvedValue({ license: license() })
-    licenseKeyMock.mockResolvedValue({ isPending: false, key: LICENSE_KEY })
-    await advance(LICENSE.POLL_MS.KEY)
+    licenseRequest.mockResolvedValue({ license: license() })
+    licenseKeyRequest.mockResolvedValue({ isPending: false, key: LICENSE_KEY })
+    await passTime(LICENSE.POLL_MS.KEY)
 
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
@@ -245,11 +221,11 @@ describe("the steps from a licence to a first project", () => {
 
   it("stops waiting for a key that does not arrive and offers to check again", async () => {
     const pending = license({ key: null, polarLicenseKeyId: null })
-    currentLicenseMock.mockResolvedValue({ license: pending })
-    licenseKeyMock.mockResolvedValue(PENDING_KEY)
+    licenseRequest.mockResolvedValue({ license: pending })
+    licenseKeyRequest.mockResolvedValue(PENDING_KEY)
     renderChecklist({ licenseKey: PENDING_KEY, owned: pending })
 
-    await advance(LICENSE.KEY.WAIT_MS)
+    await passTime(LICENSE.KEY.WAIT_MS)
 
     expect(within(checklist()).getByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeVisible()
     expect(within(checklist()).queryByText(setup.steps.key.pending)).toBeNull()

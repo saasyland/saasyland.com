@@ -265,15 +265,15 @@ test.describe("the layout of the courses on the landing page", () => {
     for (const { viewport } of SHOWCASE_TILE_VIEWPORTS) {
       const showcase = await openShowcase({ landingPage, page, viewport })
 
-      const cut = await showcase
-        .locator("[data-slot=lesson-title]")
-        .evaluateAll(
-          (titles, rounding) =>
-            titles
-              .filter((title) => title.scrollWidth > title.clientWidth || title.scrollHeight > title.clientHeight + rounding)
-              .map((title) => title.textContent),
-          SUBPIXEL_ROUNDING_PX,
-        )
+      const lessonTitles = showcase.locator("[data-slot=lesson-title]")
+      await expect(lessonTitles, `${viewport.width}px`).not.toHaveCount(0)
+      const cut = await lessonTitles.evaluateAll(
+        (titles, rounding) =>
+          titles
+            .filter((title) => title.scrollWidth > title.clientWidth || title.scrollHeight > title.clientHeight + rounding)
+            .map((title) => title.textContent),
+        SUBPIXEL_ROUNDING_PX,
+      )
       expect(cut, `${viewport.width}px`).toStrictEqual([])
     }
   })
@@ -581,7 +581,7 @@ test.describe("the course block", () => {
       await expect(showcase).toHaveAttribute("aria-busy", "false")
 
       const shifts = await layoutShifts(page)
-      expect(shifts.filter(({ time }) => time >= since)).toEqual([])
+      expect(shifts.filter(({ time }) => time >= since)).toStrictEqual([])
     })
   }
 })

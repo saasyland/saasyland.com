@@ -134,7 +134,8 @@ test.describe("the devices of an account", () => {
     request,
   }, testInfo) => {
     const email = await createAccount({ label: "devices", origin, page, request })
-    const other = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
+    await using devices = new AsyncDisposableStack()
+    devices.use(await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin }))
 
     await openSettings({ authPage, page, tab: SETTINGS.TAB.SESSIONS })
     const sessions = cardTitled({ page, title: "Sessions" })
@@ -144,17 +145,15 @@ test.describe("the devices of an account", () => {
     await expect(sessions.getByText("Firefox on Windows", { exact: true })).toBeVisible()
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(page)).toEqual([])
+      expect(await accessibilityViolations(page)).toStrictEqual([])
       await page.screenshot({ fullPage: true, path: testInfo.outputPath(`settings-sessions-${colorScheme}.png`) })
     }
-
-    await other.context.close()
   })
 
   test("signs out one other device and leaves the rest signed in", async ({ authPage, origin, browser, page, request }) => {
     const email = await createAccount({ label: "one-device", origin, page, request })
-    const firefox = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
-    const iphone = await openWorkspace({ browser, contextOptions: { userAgent: SAFARI_ON_IPHONE }, email, origin })
+    await using firefox = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
+    await using iphone = await openWorkspace({ browser, contextOptions: { userAgent: SAFARI_ON_IPHONE }, email, origin })
 
     await openSettings({ authPage, page, tab: SETTINGS.TAB.SESSIONS })
     const sessions = cardTitled({ page, title: "Sessions" })
@@ -169,14 +168,12 @@ test.describe("the devices of an account", () => {
     await expectSignedOut({ page: firefox.page, path: ROUTES.APP.SETTINGS.INDEX })
     await iphone.page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(iphone.page).toHaveURL(/\/app\/?$/u)
-    await firefox.context.close()
-    await iphone.context.close()
   })
 
   test("signs out every other device and keeps this one signed in", async ({ authPage, origin, browser, page, request }) => {
     const email = await createAccount({ label: "other-devices", origin, page, request })
-    const firefox = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
-    const iphone = await openWorkspace({ browser, contextOptions: { userAgent: SAFARI_ON_IPHONE }, email, origin })
+    await using firefox = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
+    await using iphone = await openWorkspace({ browser, contextOptions: { userAgent: SAFARI_ON_IPHONE }, email, origin })
 
     await openSettings({ authPage, page, tab: SETTINGS.TAB.SESSIONS })
     const sessions = cardTitled({ page, title: "Sessions" })
@@ -188,8 +185,6 @@ test.describe("the devices of an account", () => {
     await expectSignedOut({ page: iphone.page, path: ROUTES.APP.SETTINGS.INDEX })
     await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/settings/u)
-    await firefox.context.close()
-    await iphone.context.close()
   })
 })
 
@@ -202,12 +197,12 @@ test.describe("the password of an account", () => {
     request,
   }, testInfo) => {
     const email = await createAccount({ label: "password", origin, page, request })
-    const other = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
+    await using other = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
 
     await openSettings({ authPage, page, tab: SETTINGS.TAB.SECURITY })
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(page)).toEqual([])
+      expect(await accessibilityViolations(page)).toStrictEqual([])
       await page.screenshot({ fullPage: true, path: testInfo.outputPath(`settings-security-${colorScheme}.png`) })
     }
 
@@ -217,7 +212,6 @@ test.describe("the password of an account", () => {
     await expectPasswordChangedEmail({ recipient: email, request })
 
     await expectSignedOut({ page: other.page, path: ROUTES.APP.SETTINGS.INDEX })
-    await other.context.close()
   })
 
   test("signs in with the new password only, once it is changed", async ({ authPage, origin, page, request }) => {
@@ -296,7 +290,7 @@ test.describe("the profile of an account", () => {
     await openSettings({ authPage, page, tab: SETTINGS.TAB.ACCOUNT })
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(page)).toEqual([])
+      expect(await accessibilityViolations(page)).toStrictEqual([])
     }
 
     const deletion = cardTitled({ page, title: "Account" })
@@ -318,7 +312,7 @@ test.describe("the profile of an account", () => {
       await expect(page.getByRole("heading", { level: 2, name: "Delete your account for good?" })).toBeVisible()
       for (const colorScheme of COLOR_SCHEMES) {
         await page.emulateMedia({ colorScheme })
-        expect(await accessibilityViolations(page)).toEqual([])
+        expect(await accessibilityViolations(page)).toStrictEqual([])
         await page.screenshot({ fullPage: true, path: testInfo.outputPath(`delete-account-${colorScheme}.png`) })
       }
     })
@@ -343,7 +337,7 @@ test.describe("two-factor authentication of an account", () => {
     request,
   }, testInfo) => {
     const email = await createAccount({ label: "two-factor", origin, page, request })
-    const other = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
+    await using other = await openWorkspace({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, origin })
     await openSettings({ authPage, page, tab: SETTINGS.TAB.SECURITY })
     const twoFactor = cardTitled({ page, title: "Security" })
 
@@ -373,17 +367,15 @@ test.describe("two-factor authentication of an account", () => {
       await expect(page.getByText("Two-factor authentication is on, and every other device was signed out.")).toBeVisible()
       await expect(twoFactor.getByText("On", { exact: true })).toBeVisible()
       await expectSignedOut({ page: other.page, path: ROUTES.APP.SETTINGS.INDEX })
-      await other.context.close()
     })
 
     await test.step("the next sign-in asks for a code", async () => {
-      const withCode = await openSignedInDevice({ browser, email })
+      await using withCode = await openSignedInDevice({ browser, email })
       await expect(withCode.page).toHaveURL(/\/auth\/two-factor/u)
       await withCode.authPage.waitForAppReady()
       await withCode.authPage.fillCode(totpCode({ secret: setupKey }))
       await withCode.authPage.twoFactorSubmitButton().click()
       await expect(withCode.page).toHaveURL(/\/app\/?$/u)
-      await withCode.context.close()
     })
   })
 
@@ -402,29 +394,26 @@ test.describe("two-factor authentication of an account", () => {
     await codesDialog.getByRole("button", { name: "I've saved them" }).click()
 
     const [newCode = ""] = newCodes
-    const device = await openBackupCodeForm({ browser, email, origin })
+    await using device = await openBackupCodeForm({ browser, email, origin })
     await submitBackupCode({ code: oldCode, page: device.page })
     await expect(device.page.getByText(authErrors.invalidBackupCode)).toBeVisible()
     await submitBackupCode({ code: newCode, page: device.page })
     await expect(device.page).toHaveURL(/\/app\/?$/u)
-    await device.context.close()
   })
 
   test("signs in once with each backup code", async ({ origin, browser, page, request }) => {
     const [firstCode, secondCode] = TEST_BACKUP_CODES
     const email = await createTwoFactorAccount({ label: "backup-codes", origin, page, request })
-    const withBackupCode = await openBackupCodeForm({ browser, email, origin })
+    await using withBackupCode = await openBackupCodeForm({ browser, email, origin })
     await submitBackupCode({ code: firstCode, page: withBackupCode.page })
     await expect(withBackupCode.page).toHaveURL(/\/app\/?$/u)
-    await withBackupCode.context.close()
 
-    const withUsedCode = await openBackupCodeForm({ browser, email, origin })
+    await using withUsedCode = await openBackupCodeForm({ browser, email, origin })
     await submitBackupCode({ code: firstCode, page: withUsedCode.page })
     await expect(withUsedCode.page.getByText(authErrors.invalidBackupCode)).toBeVisible()
     await expect(withUsedCode.page).toHaveURL(/\/auth\/two-factor/u)
     await submitBackupCode({ code: secondCode, page: withUsedCode.page })
     await expect(withUsedCode.page).toHaveURL(/\/app\/?$/u)
-    await withUsedCode.context.close()
   })
 
   test("turns off two-factor authentication, after which the password alone signs in", async ({
@@ -445,9 +434,8 @@ test.describe("two-factor authentication of an account", () => {
     await expect(page.getByText("Two-factor authentication is off.")).toBeVisible()
     await expect(twoFactor.getByText("Off", { exact: true })).toBeVisible()
 
-    const withoutCode = await openSignedInDevice({ browser, email })
+    await using withoutCode = await openSignedInDevice({ browser, email })
     await expect(withoutCode.page).toHaveURL(/\/app\/?$/u)
-    await withoutCode.context.close()
   })
 })
 

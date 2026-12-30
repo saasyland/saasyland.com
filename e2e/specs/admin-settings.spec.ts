@@ -1,4 +1,5 @@
 import type { APIRequestContext, Browser, Locator, Page } from "@playwright/test"
+import assert from "node:assert/strict"
 import { isDeepStrictEqual } from "node:util"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -13,7 +14,7 @@ import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ADMIN, TEST_PASSWORD } from "~/e2e/data/accounts"
 import type { E2e } from "~/e2e/e2e.types"
-import { ADMIN_HOME, expect, expireCookieCache, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { ADMIN_HOME, test as base, expect, expireCookieCache, signInThroughTheApi } from "~/e2e/fixtures/auth"
 import { cardTitled } from "~/e2e/fixtures/cards"
 import { FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
 import { expectPasswordChangedEmail } from "~/e2e/fixtures/emails"
@@ -79,7 +80,7 @@ const readBusinessProfile = async (page: Page): Promise<BusinessProfile["updateB
 
 const BUSINESS_SETTINGS = `${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS.TAB.BUSINESS}`
 
-const businessTest = test.extend<{ originalBusinessProfile: BusinessProfile["updateBusinessProfile"] }>({
+const test = base.extend<{ originalBusinessProfile: BusinessProfile["updateBusinessProfile"] }>({
   originalBusinessProfile: async ({ appPage, authPage, page }, runWith) => {
     await authPage.signIn(TEST_ADMIN.email)
     await expect(page).toHaveURL(ADMIN_HOME)
@@ -106,10 +107,9 @@ interface NewAdmin {
 }
 
 const addAdmin = async ({ browser, origin }: Pick<NewAdmin, "browser" | "origin">): Promise<string> => {
-  const context = await browser.newContext()
+  await using context = await browser.newContext()
   await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: context.request })
   const { email } = await createUser({ name: "Settings Admin", origin, request: context.request, role: AUTH.ROLE.ADMIN })
-  await context.close()
 
   return email
 }
@@ -239,13 +239,12 @@ test.describe("admin security settings", () => {
     })
 
     await test.step("a second device signs in with a code", async () => {
-      const withCode = await openSignedInDevice({ browser, email })
+      await using withCode = await openSignedInDevice({ browser, email })
       await expect(withCode.page).toHaveURL(/\/auth\/two-factor/u)
       await withCode.authPage.waitForAppReady()
       await withCode.authPage.fillCode(totpCode({ secret: setupKey }))
       await withCode.page.getByTestId("two-factor-form-submit-button").click()
       await expect(withCode.page).toHaveURL(ADMIN_HOME)
-      await withCode.context.close()
     })
 
     await test.step("turn it off, and the console sends every device back to the two-factor step", async () => {
@@ -259,9 +258,8 @@ test.describe("admin security settings", () => {
       await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(TWO_FACTOR_SETUP)
 
-      const withoutCode = await openSignedInDevice({ browser, email })
+      await using withoutCode = await openSignedInDevice({ browser, email })
       await expect(withoutCode.page).toHaveURL(TWO_FACTOR_SETUP)
-      await withoutCode.context.close()
     })
   })
 
@@ -273,8 +271,8 @@ test.describe("admin security settings", () => {
     request,
   }) => {
     const email = await signInAsNewAdminWithTwoFactor({ authPage, browser, origin, page, request })
-    const firefox = await openAdminDevice({ browser, email, userAgent: FIREFOX_ON_WINDOWS })
-    const iphone = await openAdminDevice({ browser, email, userAgent: SAFARI_ON_IPHONE })
+    await using firefox = await openAdminDevice({ browser, email, userAgent: FIREFOX_ON_WINDOWS })
+    await using iphone = await openAdminDevice({ browser, email, userAgent: SAFARI_ON_IPHONE })
 
     await openSettings({ authPage, page, tab: SETTINGS.TAB.SESSIONS })
     const sessions = cardTitled({ page, title: "Sessions" })
@@ -305,74 +303,74 @@ test.describe("admin security settings", () => {
       await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(/\/admin\/settings/u)
     })
-
-    await firefox.context.close()
-    await iphone.context.close()
   })
 })
 
-businessTest.describe("admin business settings", () => {
-  businessTest(
-    "the admin saves the business profile, and uploads, replaces and removes its logo",
-    async ({ appPage, originalBusinessProfile: original, page }) => {
-      await test.step("save the business profile, which stays after a reload, and put the original back", async () => {
-        const suffix = crypto.randomUUID().slice(0, 8)
-        const profile = {
-          address: `${suffix} Example Street\n00-001 Warsaw`,
-          name: `Example Studio ${suffix}`,
-          supportEmail: `support.${suffix}@example.test`,
-        }
-        const fields = businessFields(page)
-        await saveBusinessProfile({ page, profile })
+test.describe("admin business settings", () => {
+  test("the admin saves the business profile, and uploads, replaces and removes its logo", async ({
+    appPage,
+    originalBusinessProfile: original,
+    page,
+  }) => {
+    await test.step("save the business profile, which stays after a reload, and put the original back", async () => {
+      const suffix = crypto.randomUUID().slice(0, 8)
+      const profile = {
+        address: `${suffix} Example Street\n00-001 Warsaw`,
+        name: `Example Studio ${suffix}`,
+        supportEmail: `support.${suffix}@example.test`,
+      }
+      const fields = businessFields(page)
+      await saveBusinessProfile({ page, profile })
 
-        await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-        await appPage.waitForAppReady()
-        await expect(fields.name).toHaveValue(profile.name)
-        await expect(fields.supportEmail).toHaveValue(profile.supportEmail)
-        await expect(fields.address).toHaveValue(profile.address)
-        await saveBusinessProfile({ page, profile: original })
-      })
+      await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await appPage.waitForAppReady()
+      await expect(fields.name).toHaveValue(profile.name)
+      await expect(fields.supportEmail).toHaveValue(profile.supportEmail)
+      await expect(fields.address).toHaveValue(profile.address)
+      await saveBusinessProfile({ page, profile: original })
+    })
 
-      const preview = page.getByRole("img", { name: logo.preview.replace("{name}", original.name) })
+    const preview = page.getByRole("img", { name: logo.preview.replace("{name}", original.name) })
 
-      const firstLogo = await test.step("upload a logo, which is served from a permanent address", async () => {
-        await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
-        await page.getByRole("button", { name: SAVE_LOGO }).click()
-        await expect(page.getByText(logo.uploaded)).toBeVisible()
-        await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
-        await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
-        const source = (await preview.getAttribute("src")) ?? ""
-        const served = await page.request.get(source)
-        expect(served.status()).toBe(HTTP.STATUS.OK)
-        expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
+    const firstLogo = await test.step("upload a logo, which is served from a permanent address", async () => {
+      await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
+      await page.getByRole("button", { name: SAVE_LOGO }).click()
+      await expect(page.getByText(logo.uploaded)).toBeVisible()
+      await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
+      await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+      const source = await preview.getAttribute("src")
+      assert.ok(source)
+      const served = await page.request.get(source)
+      expect(served.status()).toBe(HTTP.STATUS.OK)
+      expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
 
-        return source
-      })
+      return source
+    })
 
-      await test.step("replace the logo, which gets an address of its own", async () => {
-        await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
-        await page.getByRole("button", { name: logo.replace }).click()
-        await expect(preview).not.toHaveAttribute("src", firstLogo)
-        await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
-        const source = (await preview.getAttribute("src")) ?? ""
-        const response = await page.request.get(source)
-        expect(response.status()).toBe(HTTP.STATUS.OK)
-      })
+    await test.step("replace the logo, which gets an address of its own", async () => {
+      await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
+      await page.getByRole("button", { name: logo.replace }).click()
+      await expect(preview).not.toHaveAttribute("src", firstLogo)
+      await expect(preview).toHaveAttribute("src", LOGO_SOURCE)
+      const source = await preview.getAttribute("src")
+      assert.ok(source)
+      const response = await page.request.get(source)
+      expect(response.status()).toBe(HTTP.STATUS.OK)
+    })
 
-      await test.step("remove the logo, which stays removed after a reload", async () => {
-        await page.getByRole("button", { name: logo.remove }).click()
-        await page
-          .getByRole("alertdialog", { name: logo.removeDialog.title })
-          .getByRole("button", { name: logo.removeDialog.confirm })
-          .click()
-        await expect(page.getByText(logo.removed)).toBeVisible()
-        await expect(preview).toHaveCount(0)
-        await expect(page.getByRole("button", { name: logo.upload })).toBeVisible()
-        await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-        await appPage.waitForAppReady()
-        await expect(page.getByRole("button", { name: logo.upload })).toBeVisible()
-        await expect(preview).toHaveCount(0)
-      })
-    },
-  )
+    await test.step("remove the logo, which stays removed after a reload", async () => {
+      await page.getByRole("button", { name: logo.remove }).click()
+      await page
+        .getByRole("alertdialog", { name: logo.removeDialog.title })
+        .getByRole("button", { name: logo.removeDialog.confirm })
+        .click()
+      await expect(page.getByText(logo.removed)).toBeVisible()
+      await expect(preview).toHaveCount(0)
+      await expect(page.getByRole("button", { name: logo.upload })).toBeVisible()
+      await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await appPage.waitForAppReady()
+      await expect(page.getByRole("button", { name: logo.upload })).toBeVisible()
+      await expect(preview).toHaveCount(0)
+    })
+  })
 })

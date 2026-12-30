@@ -138,9 +138,9 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   const request = await read
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
 
-  const signedIn = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
+  await using signedIn = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
   await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: signedIn })
-  const visitor = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
+  await using visitor = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
   for (const [requester, refusal] of [
     [signedIn, ERROR_CODES.FORBIDDEN],
     [visitor, ERROR_CODES.UNAUTHORIZED],
@@ -148,9 +148,6 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
     const response = await requester.get(request.url(), { headers: { ...headersWithoutCookies(request), origin } })
     expect(await serverErrorCode(response)).toBe(refusal)
   }
-
-  await signedIn.dispose()
-  await visitor.dispose()
 
   await page.context().clearCookies()
   await authPage.signIn(TEST_CUSTOMER.email)

@@ -46,7 +46,7 @@ beforeEach(() => {
   vi.stubGlobal("ResizeObserver", FakeResizeObserver)
   vi.stubGlobal("scrollTo", noop)
   stubMatchMedia(() => false)
-  vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/"))
+  vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { "user-agent": "Vitest" } }))
   intlErrors.length = 0
   onTestFinished(expectNoIntlErrors)
 })
@@ -75,8 +75,6 @@ vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   }
 })
 
-vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => {
-  const actual = await importOriginal()
+vi.mock(import("@tanstack/react-start/server"), { spy: true })
 
-  return { ...actual, getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/")) }
-})
+vi.mock(import("@tanstack/react-start/server-only"), () => ({}))

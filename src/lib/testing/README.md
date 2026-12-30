@@ -28,7 +28,7 @@ Form / API validation schemas keep their own names (e.g. `auth.zod.test.ts` besi
 
 ### What belongs in `src/lib/testing/`
 
-- `setup.ts` — registers the jest-dom matchers and the shared test hooks, gives every test an `IntersectionObserver` and a `ResizeObserver` that report nothing until the test reports it with `reportIntersection` or `reportSizes`, and clears the cookies after each test; a suite whose component needs a size from the start, such as the data grid or a chart, sets it with `reportElementSize` from `lib/element-size.ts`; loaded by `test.setupFiles` in the root `vite.config.ts`
+- `setup.ts` — registers the jest-dom matchers and the shared test hooks, gives every test an `IntersectionObserver` and a `ResizeObserver` that report nothing until the test reports it with `reportIntersection` or `reportSizes`, and clears the cookies after each test; mocks `getRequest` with a request to the site, which a test replaces with `vi.mocked(getRequest).mockReturnValue`, and empties `@tanstack/react-start/server-only`, so no test mocks either of them again; a suite whose component needs a size from the start, such as the data grid or a chart, sets it with `reportElementSize` from `lib/element-size.ts`; loaded by `test.setupFiles` in the root `vite.config.ts`
 - `.env.test` supplies the dummy test credentials. Vite+ loads them through `test.env`; Cloudflare loads them for its named `test` environment.
 - `mocks/cloudflare.ts` and `mocks/wrksz-themes.ts` — local binding and theme adapters used across suites
 - `mocks/resend.ts` and `mocks/polar.ts` — strict doubles of the Resend and Polar APIs, each an `origin`, `respond` and `reset` in a list of its provider's doubles (`RESEND_PROVIDER_DOUBLES`, `POLAR_PROVIDER_DOUBLES`); `DOUBLES` in `mocks/providers.ts` imports each list, along with `AUTH_PROVIDER_DOUBLES` from `mocks/auth.providers.ts`, routes `fetch` to them and resets them
@@ -37,7 +37,7 @@ Form / API validation schemas keep their own names (e.g. `auth.zod.test.ts` besi
 - `mocks/cache.ts` (`stubEdgeCache`, `edgeCache`), `mocks/canvas.ts` (`stubImageEncoding`), `mocks/changelog-pages.ts`, `mocks/docs-search.ts` and `mocks/fumadocs-collections.ts` — stand-ins for the Workers cache, the browser's image encoding and the modules the build generates
 - `render/` — `renderWithRouter` (`render.tsx`), `renderPage` (`page.tsx`) and `TestMessages` (`test-messages.tsx`)
 - `worker.ts`, `failing-tables.ts`, `request-timing.ts` and `d1-calls.ts` — the entry of the test Worker, a request header that fails every D1 call on one table, and the record of slow requests
-- `lib/` — small shared helpers imported from many suites (queries and sessions, routes, clocks and form fields, observers, temporary Git repositories and programs, Polar models and signed webhooks); [Writing tests](../../../content/docs/testing/writing-tests.en-US.mdx#shared-helpers) lists the ones to reuse
+- `lib/` — small shared helpers imported from many suites (queries, sessions and the request for the session, routes, clocks, form and file fields, media queries, observers, temporary Git repositories and programs, Polar models and signed webhooks); [Writing tests](../../../content/docs/testing/writing-tests.en-US.mdx#shared-helpers) lists the ones to reuse
 
 Everything else is colocated with its owner.
 
@@ -83,7 +83,7 @@ A request the provider would refuse or an endpoint the app does not use is answe
 
 ## Auth integration harness
 
-The Better Auth suites run against the real `auth` from `src/integrations/better-auth/auth.server.ts`, with the in-memory D1 and the provider doubles as its only boundaries. `src/integrations/better-auth/__test__/fixtures/auth.harness.ts` signs up, verifies and signs in through `auth.api` with the headers a browser sends, and reads tokens from the emails the Resend double delivered.
+The Better Auth suites run against the real `auth` from `src/integrations/better-auth/auth.server.ts`, with the in-memory D1 and the provider doubles as its only boundaries. `src/integrations/better-auth/__test__/fixtures/auth.harness.ts` signs up, verifies and signs in through `auth.api` with the headers a browser sends, and reads tokens from the emails the Resend double delivered. `signedInAdmin()` returns a new admin with its request headers and its cookie.
 
 Use-case tests set the session with `signInAs({ role, userId })` and `signOut()` from `lib/session.ts`, which answer `auth.api.getSession` from `src/integrations/better-auth/__test__/fixtures/auth.session.fixture.ts`; `visitAs({ role, userId })` returns the sign-in as a function, so that a case of `it.each` carries the visitor it is about; `restoreMocks` in the root `vite.config.ts` takes the answer away after the test.
 

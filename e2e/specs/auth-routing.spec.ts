@@ -7,13 +7,12 @@ import { SESSION } from "~/src/modules/session/session.constants"
 
 import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { CHROMIUM_TAG, slowDownCpu } from "~/e2e/fixtures/chromium"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
-
-const LANDING_CPU_SLOWDOWN = 4
 
 const GUEST_PAGES = ["", "/pl-PL"].flatMap((prefix) => [ROUTES.AUTH.SIGN_IN, ROUTES.AUTH.SIGN_UP].map((route) => ({ prefix, route })))
 
@@ -70,36 +69,33 @@ for (const account of TEST_ACCOUNTS) {
     const errors: string[] = []
     context.on("weberror", (webError) => errors.push(webError.error().message))
     await signInThroughTheApi({ email: account.email, origin, request: context.request })
-    const workspace = account.role === AUTH.ROLE.ADMIN ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
 
     await test.step("the sign-in and the sign-up page send them to their workspace in both languages", async () => {
       for (const { prefix, route } of GUEST_PAGES) {
-        const tab = await context.newPage()
+        await using tab = await context.newPage()
         const response = await tab.goto(`${prefix}${route}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-        await expect(tab).toHaveURL(new RegExp(`${prefix}${workspace}/?$`, "u"))
+        await expect(tab).toHaveURL(new RegExp(`${prefix}${account.workspace}/?$`, "u"))
         const html = await response?.text()
         expect(html).not.toContain('id="sign-in-form"')
         expect(html).not.toContain('id="sign-up-form"')
         await new BasePage(tab).waitForAppReady()
         await expect(tab.getByRole("heading").first()).toBeVisible()
-        await tab.close()
       }
     })
 
     await test.step("a link to sign-in on another page sends them there too", async () => {
-      const fromForgotPassword = await context.newPage()
+      await using fromForgotPassword = await context.newPage()
       await fromForgotPassword.goto(ROUTES.AUTH.FORGOT_PASSWORD, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       const forgotPasswordPage = new BasePage(fromForgotPassword)
       await forgotPasswordPage.waitForAppReady()
       await waitForHydration(fromForgotPassword.getByRole("main"))
       await fromForgotPassword.locator(`a[href^="${ROUTES.AUTH.SIGN_IN}"]`).first().click()
-      await expect(fromForgotPassword).toHaveURL(new RegExp(`${workspace}/?$`, "u"))
+      await expect(fromForgotPassword).toHaveURL(new RegExp(`${account.workspace}/?$`, "u"))
       await forgotPasswordPage.waitForAppReady()
       await expect(fromForgotPassword.locator("#sign-in-form, #sign-up-form")).toHaveCount(0)
-      await fromForgotPassword.close()
     })
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 }
 
@@ -217,24 +213,32 @@ test("a workspace read refused because the session ended elsewhere sends the vis
   expect(firstRead).toBe(SESSION_FUNCTION)
 })
 
-test("a signed-in visitor who presses a header link while the landing page hydrates opens the workspace without a hydration error", async ({
-  appPage,
-  browserName,
-  origin,
-  page,
-}) => {
+const expectWorkspaceFromHydratingPage = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
-  if (browserName === "chromium") {
-    const devtools = await page.context().newCDPSession(page)
-    await devtools.send("Emulation.setCPUThrottlingRate", { rate: LANDING_CPU_SLOWDOWN })
-  }
-
   await appPage.open("/")
   await page.getByRole("banner").getByRole("link", { exact: true, name: authNavigation.header.account }).first().click()
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
   await expect(page.getByRole("heading", { exact: true, name: "Overview" })).toBeVisible()
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
+}
+
+test("a signed-in visitor who presses a header link while the landing page hydrates opens the workspace without a hydration error", async ({
+  appPage,
+  origin,
+  page,
+}) => {
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
+  await expectWorkspaceFromHydratingPage({ appPage, page })
 })
+
+test(
+  "a signed-in visitor on a slow processor who presses a header link while the landing page hydrates opens the workspace without a hydration error",
+  { tag: CHROMIUM_TAG },
+  async ({ appPage, origin, page }) => {
+    await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
+    await slowDownCpu(page)
+    await expectWorkspaceFromHydratingPage({ appPage, page })
+  },
+)

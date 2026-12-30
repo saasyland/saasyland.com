@@ -10,8 +10,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { licenseKeyRequest } from "~/src/modules/license/__test__/fixtures/license-requests"
 import { LICENSE } from "~/src/modules/license/license.constants"
-import { currentLicenseKeyQuery, type getCurrentLicenseKey } from "~/src/modules/license/use-cases/get-current-license-key"
+import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import type { replaceLicenseKeyMutation } from "~/src/modules/license/use-cases/replace-license-key"
 
 import { renderWithRouter } from "~/src/lib/testing/render/render"
@@ -21,14 +22,9 @@ import { ReplaceLicenseKeyButton } from "~/src/presentation/components/custom/ap
 import errorsMessages from "~/messages/en-US/errors.json"
 import pagesLicenseMessages from "~/messages/en-US/pages.license.json"
 
-const keyMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentLicenseKey>>())
 const replaceMock = vi.hoisted(() => vi.fn<NonNullable<typeof replaceLicenseKeyMutation.mutationFn>>())
 
-vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: keyMock } }
-})
+vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), { spy: true })
 vi.mock(import("~/src/modules/license/use-cases/replace-license-key"), () => ({
   replaceLicenseKeyMutation: { mutationFn: replaceMock, mutationKey: LICENSE.MUTATION_KEYS.REPLACE_KEY },
 }))
@@ -58,7 +54,7 @@ const renderButton = () => {
 }
 
 beforeEach(() => {
-  keyMock.mockReset().mockResolvedValue({ isPending: false, key: OLD_KEY })
+  licenseKeyRequest.mockReset().mockResolvedValue({ isPending: false, key: OLD_KEY })
   replaceMock.mockReset().mockResolvedValue({ key: NEW_KEY })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)

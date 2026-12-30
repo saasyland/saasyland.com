@@ -13,6 +13,8 @@ import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
 import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
 
+import { controlTimers } from "~/src/lib/testing/lib/clock"
+
 import { PUBLISHED_COURSE } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/courses"
 import {
   CURRICULUM,
@@ -323,7 +325,7 @@ describe("curriculum moves when the course cannot be read again", () => {
 
 describe("curriculum changes while a move is saving", () => {
   it("deletes a lesson only after the move saving ahead of it, and keeps the move on screen", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     const releaseSave = holdSaves()
     const { queryClient, user } = await renderCurriculum()
 
@@ -345,7 +347,7 @@ describe("curriculum changes while a move is saving", () => {
 
 describe("curriculum moves while a lesson is being deleted", () => {
   it("keeps the move on screen and saves it without the deleted lesson", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     const deletion = Promise.withResolvers<void>()
     const releaseSave = holdSaves()
     deleting().mockImplementationOnce(async ({ lessonId }) => {
@@ -381,7 +383,7 @@ describe("curriculum moves while a lesson is being deleted", () => {
 
 describe("curriculum reads while a move is saving", () => {
   it("keeps the move on screen when the course is read before the move is saved", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     const releaseSave = holdSaves()
     const { queryClient, user } = await renderCurriculum()
 
@@ -401,7 +403,7 @@ describe("curriculum reads while a move is saving", () => {
   })
 
   it("keeps a saved move while a lesson is deleted, also when a read from before the save answers late", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     const releaseSave = holdSaves()
     const deletion = Promise.withResolvers<Pick<Lesson["select"], "id">>()
     const lateRead = Promise.withResolvers<Course["editor"]>()

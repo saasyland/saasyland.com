@@ -44,7 +44,7 @@ const idsOf = async (input: Order["getOrders"]): Promise<string[]> => {
 }
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await db.delete(order)
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)

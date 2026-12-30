@@ -15,11 +15,7 @@ import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executa
 
 import { enqueuePr, squashTitle } from "~/scripts/enqueue-pr"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
-})
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const PULL_REQUEST = "280"
 const BRANCH = "ci/1107-repair"

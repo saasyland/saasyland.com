@@ -1,10 +1,17 @@
 import { env } from "cloudflare:workers"
 
+import { noop } from "@tanstack/react-query"
 import { getRequest, setCookie } from "@tanstack/react-start/server"
 import { symmetricEncrypt } from "better-auth/crypto"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { browserHeaders, promoteToAdmin, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import {
+  browserHeaders,
+  promoteToAdmin,
+  signIn,
+  signUpAndVerify,
+  signedInAdmin,
+} from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -24,15 +31,9 @@ import { totpCode } from "~/e2e/fixtures/totp"
 const BACKUP_CODE = "abcde-12345"
 const NEW_PASSWORD = "UpdatedSecret1!"
 
-vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/")),
-  setCookie: vi.fn<typeof setCookie>(),
-}))
-
 const browse = (headers: Headers): void => {
   vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers }))
-  vi.mocked(setCookie).mockClear()
+  vi.mocked(setCookie).mockReset().mockImplementation(noop)
 }
 
 const sessionOfCookies = () => {
@@ -58,8 +59,7 @@ const challengedBrowser = async () => {
 describe("server functions that open a session", () => {
   it("signs the admin in as the user with cookies alone", async () => {
     const target = await signUpAndVerify()
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     browse(admin.headers)
 
     await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })).resolves.toBeUndefined()

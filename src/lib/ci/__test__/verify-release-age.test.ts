@@ -41,7 +41,7 @@ const mockReleases = (published: Readonly<Record<string, Readonly<Record<string,
 
 describe(verifyReleaseAge, () => {
   it("passes releases that are old enough, and asks the registry only about the ones the lockfile adds", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const output = captureProgramOutput()
     const fetch = mockReleases({ [RESEND]: { "6.41.0": SETTLED } })
     const { base, repository } = repositoryThatAdds([`${RESEND}@6.41.0`])
@@ -57,7 +57,7 @@ describe(verifyReleaseAge, () => {
   })
 
   it("names every added release that is too young, with the time it was published, and fails", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const output = captureProgramOutput()
     mockReleases({ [RESEND]: { "6.41.0": FRESH }, [SDK]: { "1.3.0": SETTLED } })
     const { base, repository } = repositoryThatAdds([`${RESEND}@6.41.0`, `${SDK}@1.3.0`])
@@ -72,7 +72,7 @@ describe(verifyReleaseAge, () => {
   })
 
   it("names a tool that a script of package.json runs in a release that is too young", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const output = captureProgramOutput()
     mockReleases({ [SBOM]: { "13.2.0": FRESH } })
     const { base, repository } = repositoryThatAdds([])
@@ -86,7 +86,7 @@ describe(verifyReleaseAge, () => {
   })
 
   it("lets a package named in minimumReleaseAgeExcludes be younger", async () => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.setSystemTime(NOW)
     const output = captureProgramOutput()
     mockReleases({ [RESEND]: { "6.41.0": FRESH } })
     const { base, repository } = repositoryThatAdds([`${RESEND}@6.41.0`])

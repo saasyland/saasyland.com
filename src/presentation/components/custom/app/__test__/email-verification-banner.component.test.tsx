@@ -11,11 +11,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { EmailVerificationBanner } from "~/src/presentation/components/custom/app/email-verification-banner"
@@ -29,15 +30,10 @@ import { ROUTES } from "~/src/routes"
 
 const NEW_EMAIL = "new@example.com"
 
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof sendVerificationEmailMutation.mutationFn>>())
 const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeEmailMutation.mutationFn>>())
 
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
 vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), () => ({
   sendVerificationEmailMutation: { mutationFn: resendMock, mutationKey: VERIFICATION.MUTATION_KEYS.SEND_EMAIL },

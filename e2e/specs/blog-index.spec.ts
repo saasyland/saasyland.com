@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
+import assert from "node:assert/strict"
 import { globSync } from "node:fs"
 
 import { BLOG } from "~/src/modules/_core/constants/blog"
@@ -31,8 +32,13 @@ const PANEL_TOP = 96
 const PANEL_INSET_LIMIT = 8
 const HEADER_HEIGHT = 64
 const INDEX_MIN_HEIGHT = 128
-const WINDOW_HEIGHTS = [700, 800, 900, 1100]
 const FIXED_CONTROLS_FROM = 800
+const FINDER_WINDOWS = [
+  { height: 700, scrolling: ["DIV", "UL"] },
+  { height: FIXED_CONTROLS_FROM, scrolling: ["UL"] },
+  { height: 900, scrolling: ["UL"] },
+  { height: 1100, scrolling: ["UL"] },
+] as const
 const WHEEL_STEP = 400
 const SHOW_RESULTS = /^Show \d+ posts?$/u
 const activeFilters = (count: number): RegExp => new RegExp(`^${archive.filters}.*${count} active$`, "u")
@@ -134,7 +140,7 @@ test("searches every post as the reader types and keeps the search in the addres
 
   await page.getByRole("searchbox", { name: archive.search }).fill(title)
 
-  await expect.poll(() => archiveTitles(page)).toEqual([title])
+  await expect.poll(() => archiveTitles(page)).toStrictEqual([title])
   await expect(page).toHaveURL((url) => url.searchParams.get("q") === title)
 
   await page.getByRole("button", { name: archive.clearSearch }).click()
@@ -167,7 +173,8 @@ test("filters the posts by topic", async ({ page }) => {
   await openBlog({ page })
   const topic = page.getByRole("radiogroup", { name: archive.topics }).getByRole("radio").nth(1)
   const text = await topic.textContent()
-  const label = text?.replace(/(?<!\d)\d+$/u, "") ?? ""
+  const label = text?.replace(/(?<!\d)\d+$/u, "")
+  assert.ok(label)
 
   await topic.click()
 
@@ -257,7 +264,7 @@ test("hydrates a filtered address onto the prerendered blog without a browser er
 
   await expect.poll(() => archiveTitles(page)).toHaveLength(postsThrough(SECOND_PAGE_NUMBER))
   await expect(page.getByRole("radio", { name: archive.sorts["reading-time"] })).toBeChecked()
-  expect(errors).toEqual([])
+  expect(errors).toStrictEqual([])
 })
 
 test("keeps the finder beside the posts from the featured posts through the archive", async ({ page }) => {
@@ -298,7 +305,7 @@ test("keeps the search, the sort and the topics in place while the page and the 
   const list = finderIndex(page).getByRole("list")
   const resting = await Promise.all(controls.map((control) => topOf(control)))
 
-  expect(await scrollingInFinder(page)).toEqual(["UL"])
+  expect(await scrollingInFinder(page)).toStrictEqual(["UL"])
 
   await test.step("turn the wheel over the sort, and the page scrolls behind the controls", async () => {
     const scrolled = await scrollY(page)
@@ -324,7 +331,7 @@ test("keeps the search, the sort and the topics in place while the page and the 
   })
 })
 
-for (const height of WINDOW_HEIGHTS) {
+for (const { height, scrolling } of FINDER_WINDOWS) {
   test(`keeps a few posts of the finder's index in view on a window ${height}px high, and the controls in place from ${FIXED_CONTROLS_FROM}px`, async ({
     page,
   }) => {
@@ -333,14 +340,10 @@ for (const height of WINDOW_HEIGHTS) {
     await archiveHeading(page).scrollIntoViewIfNeeded()
 
     expect(await heightOf(finderIndex(page))).toBeGreaterThanOrEqual(INDEX_MIN_HEIGHT)
-    await expect(finder(page).getByRole("searchbox", { name: archive.search })).toBeInViewport({ ratio: 1 })
     await expect(finderIndex(page).getByRole("link").first()).toBeInViewport()
-
-    if (height >= FIXED_CONTROLS_FROM) {
-      expect(await scrollingInFinder(page)).toEqual(["UL"])
-      for (const control of finderControls(page)) {
-        await expect(control).toBeInViewport({ ratio: 1 })
-      }
+    expect(await scrollingInFinder(page)).toStrictEqual(scrolling)
+    for (const control of finderControls(page)) {
+      await expect(control).toBeInViewport({ ratio: 1 })
     }
   })
 }
@@ -357,7 +360,8 @@ test("opens every topic from the finder in a popover and keeps the finder's cont
 
   const popover = page.getByRole("dialog", { name: archive.topics })
   const last = popover.getByRole("radio").last()
-  const name = (await last.getAttribute("aria-label")) ?? ""
+  const name = await last.getAttribute("aria-label")
+  assert.ok(name)
   await last.click()
 
   await expect(popover).toBeHidden()
@@ -376,7 +380,8 @@ test("brings the reader from the featured posts to the posts a finder filter mat
   const panel = finder(page)
   const topic = panel.getByRole("radiogroup", { name: archive.topics }).getByRole("radio").nth(1)
   const text = await topic.textContent()
-  const label = text?.replace(/(?<!\d)\d+$/u, "") ?? ""
+  const label = text?.replace(/(?<!\d)\d+$/u, "")
+  assert.ok(label)
 
   await topic.click()
 
@@ -408,7 +413,8 @@ test("searches every post from an archive page and opens the blog at the matchin
   const panel = finder(page)
   const search = panel.getByRole("searchbox", { name: archive.search })
   await waitForHydration(panel)
-  const title = (await panel.getByRole("navigation", { name: pagesBlog.post.rail }).getByRole("link").last().textContent()) ?? ""
+  const title = await panel.getByRole("navigation", { name: pagesBlog.post.rail }).getByRole("link").last().textContent()
+  assert.ok(title)
 
   await search.fill(title)
 

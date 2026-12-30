@@ -16,11 +16,7 @@ import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
-vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
-})
+vi.mock(import("~/src/lib/programs/executables"), { spy: true })
 
 const MIGRATION = "src/integrations/drizzle-orm/migrations/0042_orders.sql"
 const CHECK_SCRIPT = "src/lib/checks/check-content.ts"

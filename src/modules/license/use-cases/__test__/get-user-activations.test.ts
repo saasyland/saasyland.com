@@ -47,7 +47,7 @@ const insertLicences = async (polarLicenseKeyId: string): Promise<void> => {
 }
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: FIRST_ACTIVATION, toFake: ["Date"] })
+  vi.setSystemTime(FIRST_ACTIVATION)
   await db.delete(license)
   await db.delete(user)
   await db.insert(user).values([

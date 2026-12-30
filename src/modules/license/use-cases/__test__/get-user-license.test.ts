@@ -39,7 +39,7 @@ const RECORDED_PURCHASE = {
 }
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: SERVER_NOW, toFake: ["Date"] })
+  vi.setSystemTime(SERVER_NOW)
   await db.delete(license)
   await db.delete(user)
   await db.insert(user).values([

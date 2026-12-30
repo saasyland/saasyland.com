@@ -5,8 +5,7 @@ import {
   AUTH_TEST_PASSWORD,
   createTestAccount,
   postJson,
-  promoteToAdmin,
-  signUpAndVerify,
+  signedInAdmin,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -14,8 +13,6 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { user } from "~/src/modules/user/user.schema"
-
-import { present } from "~/src/lib/testing/lib/present"
 
 import { ROUTES } from "~/src/routes"
 
@@ -31,10 +28,8 @@ describe("a user an admin creates", () => {
     { data: { role: SEVERAL_ROLES } },
     { data: { twoFactorEnabled: true } },
   ])("has one of the site's roles and turns two-factor authentication on themselves, so create-user refuses %j", async (refused) => {
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const { cookie } = await signedInAdmin()
     const { email, name } = createTestAccount()
-    const cookie = present(admin.headers.get("cookie"))
 
     const response = await auth.handler(
       postJson({

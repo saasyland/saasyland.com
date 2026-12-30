@@ -19,7 +19,7 @@ import { TIME } from "~/src/modules/_core/constants/time"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
@@ -27,7 +27,9 @@ import { Route as AuthRoute } from "~/src/routes/auth"
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
 import { reportBrowserTimezone } from "~/src/lib/testing/lib/browser-timezone"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { fill } from "~/src/lib/testing/lib/fill"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 
 import authValidationsMessages from "~/messages/en-US/auth.validations.json"
 import changeEmailMessages from "~/messages/en-US/components.custom.change-email-form.json"
@@ -45,7 +47,6 @@ const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
 const VISITOR_TIMEZONE = "Asia/Tokyo"
 const RETRY_TIME = "8:00 PM"
 
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof sendVerificationEmailMutation.mutationFn>>())
 const changeEmailMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeEmailMutation.mutationFn>>())
 
@@ -57,11 +58,7 @@ vi.mock(import("~/src/modules/account/use-cases/change-email"), () => ({
   changeEmailMutation: { mutationFn: changeEmailMock, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL },
 }))
 
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
 const unverifiedSession = (email = TEST_EMAIL) => createAuthSessionFixture({ email, emailVerified: false })
 
@@ -114,7 +111,7 @@ beforeEach(() => {
 
 describe("verify email page, after a sign-up", () => {
   it("continues to the return path by itself once the link, opened in another tab, signs this browser in", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    controlTimers()
     const { router } = await renderVerifyEmail({
       search: `?email=${encodeURIComponent(TEST_EMAIL)}&redirect=${encodeURIComponent(RETURN_TO)}`,
     })
@@ -124,7 +121,7 @@ describe("verify email page, after a sign-up", () => {
     const checks = sessionRequest.mock.calls.length
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
 
-    await act(() => vi.advanceTimersByTimeAsync(VERIFICATION.POLL_MS))
+    await passTime(VERIFICATION.POLL_MS)
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.AUTH.CALLBACK)
@@ -181,7 +178,7 @@ describe("verify email page, signed out", () => {
   })
 
   it("says plainly, once the page has asked for the hourly number of links, that it sends no more and when to try again", async () => {
-    vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
+    controlTimers({ now: FIRST_REQUEST })
     reportBrowserTimezone(VISITOR_TIMEZONE)
     const { user } = await renderVerifyEmail({ search: `?email=${encodeURIComponent(TEST_EMAIL)}` })
 
@@ -190,9 +187,7 @@ describe("verify email page, signed out", () => {
       await waitFor(async () => {
         await expect(resendButton(messages.pending.send)).resolves.toBeDisabled()
       })
-      act(() => {
-        vi.advanceTimersByTime(VERIFICATION.RESEND.COOLDOWN_SECONDS * TIME.MILLISECONDS_PER_SECOND)
-      })
+      await passTime(VERIFICATION.RESEND.COOLDOWN_SECONDS * TIME.MILLISECONDS_PER_SECOND)
     })
 
     await user.click(await resendButton(messages.pending.send))

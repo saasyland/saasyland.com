@@ -27,12 +27,6 @@ import { failNextResendDelivery } from "~/src/lib/testing/lib/resend"
 import { signInAs } from "~/src/lib/testing/lib/session"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/")),
-}))
-
 vi.mock(import("~/src/integrations/resend/resend.constants"), async (importOriginal) => {
   const actual = await importOriginal()
 

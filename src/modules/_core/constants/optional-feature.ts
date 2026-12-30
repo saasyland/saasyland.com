@@ -135,7 +135,7 @@ export const OPTIONAL_FEATURE = {
         "src/lib/navigation/__test__/{keyboard-shortcuts,recent-commands,workspace-preload}.component.test.ts",
         "src/integrations/drizzle-orm/__test__/auth.rows.ts",
         "src/integrations/use-intl/__test__/auth.labels.ts",
-        "src/lib/testing/lib/{grid-layout,session}.ts",
+        "src/lib/testing/lib/{grid-layout,session,session-request}.ts",
         "src/lib/testing/mocks/auth.providers.ts",
         "e2e/data/{accounts,demo,google,two-factor}.ts",
         "e2e/fixtures/{auth,data-grid,devices,emails,github,google,oauth,sign-up,totp,two-factor,users}.ts",

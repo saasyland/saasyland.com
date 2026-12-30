@@ -1,5 +1,5 @@
 import { QueryClient, defaultScheduler, notifyManager } from "@tanstack/react-query"
-import { act, fireEvent, screen } from "@testing-library/react"
+import { fireEvent, screen } from "@testing-library/react"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -11,6 +11,7 @@ import { ORDER } from "~/src/modules/order/order.constants"
 import type { getCurrentOrderInvoice } from "~/src/modules/order/use-cases/get-current-order-invoice"
 import type { requestCurrentOrderInvoice } from "~/src/modules/order/use-cases/request-current-order-invoice"
 
+import { passTime } from "~/src/lib/testing/lib/clock"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { InvoiceButton } from "~/src/presentation/components/custom/billing/invoice-button"
@@ -55,15 +56,11 @@ const renderButton = () => {
   })
 }
 
-const advance = async (milliseconds: number): Promise<void> => {
-  await act(() => vi.advanceTimersByTimeAsync(milliseconds))
-}
-
 const pressInvoice = async (): Promise<void> => {
   renderButton()
-  await advance(0)
+  await passTime(0)
   fireEvent.click(screen.getByRole("button", { name: BUTTON_NAME }))
-  await advance(0)
+  await passTime(0)
 }
 
 beforeEach(() => {
@@ -95,13 +92,13 @@ describe("the invoice button", () => {
 
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeDisabled()
 
-    await advance(ORDER.INVOICE.POLL_MS)
+    await passTime(ORDER.INVOICE.POLL_MS)
 
     expect(invoiceMock).toHaveBeenCalledOnce()
     expect(globalThis.location.hash).toBe("")
 
     invoiceMock.mockResolvedValue({ status: ORDER.INVOICE.STATUS.ISSUED, url: INVOICE_URL })
-    await advance(ORDER.INVOICE.POLL_MS)
+    await passTime(ORDER.INVOICE.POLL_MS)
 
     expect(globalThis.location.hash).toBe(INVOICE_URL)
     expect(invoiceMock).toHaveBeenCalledTimes(2)
@@ -112,14 +109,14 @@ describe("the invoice button", () => {
     requestMock.mockResolvedValue({ status: ORDER.INVOICE.STATUS.GENERATING })
 
     await pressInvoice()
-    await advance(ORDER.INVOICE.POLL_MS * ORDER.INVOICE.POLL_ATTEMPTS)
+    await passTime(ORDER.INVOICE.POLL_MS * ORDER.INVOICE.POLL_ATTEMPTS)
 
     expect(invoiceMock).toHaveBeenCalledTimes(ORDER.INVOICE.POLL_ATTEMPTS)
     expect(toast.info).toHaveBeenCalledWith(ordersCopy.invoiceGenerating)
     expect(globalThis.location.hash).toBe("")
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeEnabled()
 
-    await advance(ORDER.INVOICE.POLL_MS * ORDER.INVOICE.POLL_ATTEMPTS)
+    await passTime(ORDER.INVOICE.POLL_MS * ORDER.INVOICE.POLL_ATTEMPTS)
 
     expect(invoiceMock).toHaveBeenCalledTimes(ORDER.INVOICE.POLL_ATTEMPTS)
   })
@@ -143,7 +140,7 @@ describe("the invoice button", () => {
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeDisabled()
 
     asked.resolve({ status: ORDER.INVOICE.STATUS.MISSING_DETAILS })
-    await advance(0)
+    await passTime(0)
 
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeEnabled()
   })
@@ -162,7 +159,7 @@ describe("the invoice button", () => {
     invoiceMock.mockRejectedValue(new Error("Polar unavailable"))
 
     await pressInvoice()
-    await advance(ORDER.INVOICE.POLL_MS)
+    await passTime(ORDER.INVOICE.POLL_MS)
 
     expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     expect(screen.getByRole("button", { name: BUTTON_NAME })).toBeEnabled()

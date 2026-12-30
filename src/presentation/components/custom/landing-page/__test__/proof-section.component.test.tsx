@@ -10,7 +10,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { LANDING } from "~/src/modules/_core/constants/landing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
+
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 
 import { ProofSection } from "~/src/presentation/components/custom/landing-page/proof-section"
 
@@ -19,7 +20,6 @@ import english from "~/messages/en-US/pages.landing.proof.json"
 import { ROUTES } from "~/src/routes"
 
 const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -29,11 +29,7 @@ vi.mock(import("~/src/integrations/github/github.star-query"), async (importOrig
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock, staleTime } }
 })
 
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 

@@ -79,7 +79,7 @@ test.describe("activation after a payment", () => {
     await waitForHydration(activation)
 
     await expect(activation.getByRole("heading", { level: 2 })).toHaveText("Payment received")
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 
   test("a page left open after buying refuses a second checkout and shows the license instead", async ({

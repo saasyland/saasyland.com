@@ -17,11 +17,11 @@ import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION } from "~/src/modules/session/session.constants"
-import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
 import { present } from "~/src/lib/testing/lib/present"
 import { reportSizes, resizeObserver } from "~/src/lib/testing/lib/resize-observer"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
@@ -33,13 +33,7 @@ import { ROUTES } from "~/src/routes"
 
 const pageLabel = getNavigationLabel(I18N.SUPPORTED_LOCALE.EN_US)
 
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
 const browserWindow: Window = globalThis.window
 const supports = vi.fn<(value: string) => boolean>()

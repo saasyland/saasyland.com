@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -6,15 +7,7 @@ import { sendVerificationEmailMutation } from "~/src/modules/verification/use-ca
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 
-const HEADERS = new Headers()
-
 const sendVerificationEmailMock = vi.hoisted(() => vi.fn<(typeof auth.api)["sendVerificationEmail"]>())
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
 
 describe("sendVerificationEmail", () => {
   it("calls auth.api.sendVerificationEmail", async () => {
@@ -30,7 +23,7 @@ describe("sendVerificationEmail", () => {
     ).resolves.toStrictEqual({ sent: true })
     expect(sendVerificationEmailMock).toHaveBeenCalledWith({
       body: { callbackURL: "https://example.com/en/app", email: "ada@example.com" },
-      headers: HEADERS,
+      headers: getRequest().headers,
     })
   })
 })

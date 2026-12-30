@@ -10,8 +10,6 @@ import { APP_DOMAIN, APP_PREVIEW_DOMAIN, APP_SLUG, APP_URL, APP_WORKERS_DEV_DOMA
 
 const PULL_REQUEST_PREVIEW = `https://pr-577-${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}`
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
 describe("trusted request origin", () => {
   it.each([
     { mode: ENVIRONMENT.NAME.PRODUCTION, origin: APP_URL },

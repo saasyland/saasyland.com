@@ -3,8 +3,6 @@ import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { getVideosPageQuery } from "~/src/modules/video/use-cases/get-videos"
 import { VIDEO } from "~/src/modules/video/video.constants"
 
-import { present } from "~/src/lib/testing/lib/present"
-
 import {
   EDITED_COURSE,
   LESSON_PATH,
@@ -47,5 +45,3 @@ export const renderLessonVideo = async (lesson: Partial<Course["editorLesson"]> 
 }
 
 export const recording = (name = "take.mp4"): File => new File(["take"], name, { type: "video/mp4" })
-
-export const videoFileInput = () => present(document.querySelector<HTMLInputElement>("input[type=file]"))

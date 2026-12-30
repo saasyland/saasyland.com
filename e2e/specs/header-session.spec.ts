@@ -88,10 +88,9 @@ const expectTextLinksSpacedAlike = async ({
   readonly page: Page
 }): Promise<void> => {
   const insets = await labelInsets({ name, page })
-  const textLinks = insets.slice(1, -1)
-  const [firstInset] = textLinks
+  const spacings = new Set(insets.slice(1, -1))
 
-  expect(textLinks).toStrictEqual(textLinks.map(() => firstInset))
+  expect([...spacings]).toHaveLength(1)
 }
 
 const openQuietly = async ({

@@ -48,14 +48,12 @@ test("shows the regional price beside a regional pricing label, strikes nothing 
 })
 
 test("writes the regional price, its label and the offer into the page as text before any script runs", async ({ browser }) => {
-  const context = await browser.newContext({ extraHTTPHeaders: REGIONAL_HEADERS, javaScriptEnabled: false })
-  const page = await context.newPage()
+  await using page = await browser.newPage({ extraHTTPHeaders: REGIONAL_HEADERS, javaScriptEnabled: false })
 
   await page.goto(ROUTES.HOME)
 
   await expect(page.locator("#pricing p:has(.pv-regional)").first()).toMatchAriaSnapshot("- paragraph: $174 one-time Regional pricing")
   await expect(page.locator("#pricing label").filter({ hasText: OFFER })).toBeVisible()
-  await context.close()
 })
 
 test("keeps regional pricing on a client-side visit to the landing page", async ({ appPage, page }) => {

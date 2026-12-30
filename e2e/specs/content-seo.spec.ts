@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
+import assert from "node:assert/strict"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename, join, relative } from "node:path"
 
@@ -37,6 +38,9 @@ const POST_PREFIX = `${ROUTES.BLOG.INDEX}/`
 const ARCHIVE_PREFIX = `${POST_PREFIX}${BLOG.ARCHIVE.PAGE_SEGMENT}/`
 const UNPUBLISHED = /^published:\s*false\s*$/mu
 const STRUCTURED_DATA_TYPE = /"@type":"(?<type>[^"]+)"/gu
+const BLOG_PAGES = [I18N.DEFAULT_LOCALE, I18N.SUPPORTED_LOCALE.JA_JP].flatMap((locale) =>
+  [ROUTES.BLOG.INDEX, BLOG_POST].map((pathname) => ({ locale, path: localizePathname({ locale, pathname }) })),
+)
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`
 const DOCS_INDEX_ENDING = /\/index$/u
 const DOCS_ARTICLE = new RegExp(String.raw`<article[^>]* id="${ELEMENT_IDS.DOCS_CONTENT}"[\s\S]*?</article>`, "u")
@@ -91,10 +95,9 @@ test("the sitemap dates every published blog post in every locale by its last up
   expect(Object.fromEntries(dated)).toStrictEqual(Object.fromEntries(posts))
 })
 
-for (const path of [ROUTES.BLOG.INDEX, BLOG_POST, `/ja-JP${ROUTES.BLOG.INDEX}`, `/ja-JP${BLOG_POST}`]) {
+for (const { locale, path } of BLOG_PAGES) {
   test(`${path} names the blog feed of its own language`, async ({ page }) => {
     await page.goto(path)
-    const locale = path.startsWith("/ja-JP") ? I18N.SUPPORTED_LOCALE.JA_JP : I18N.DEFAULT_LOCALE
 
     await expect(page.locator(`head > link[rel="alternate"][type="${HTTP.CONTENT_TYPE.RSS}"]`)).toHaveAttribute(
       "href",
@@ -211,26 +214,26 @@ const readContentFrontmatter = (file: string) => e2eZodSchemas.contentFrontmatte
 const prerendered = (pathname: string): string => readFileSync(join(BUILD.CLIENT_DIRECTORY, pathname, "index.html"), "utf8")
 
 test("every published post shows its cover with the alt text of its frontmatter, in every locale", () => {
-  const problems = globSync("content/blog/*.mdx").flatMap((file) => {
+  const covers = globSync("content/blog/*.mdx").flatMap((file) => {
     const { image, imageAlt, published = true } = readContentFrontmatter(file)
+
+    return image && published ? [{ file, image, imageAlt }] : []
+  })
+  const problems = covers.filter(({ file, image, imageAlt }) => {
     const { locale, slug } = e2eZodSchemas.contentFile.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
+    const [cover = ""] = coverTag(image).exec(prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))) ?? []
+    const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"]
 
-    if (image && published) {
-      const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
-      const [cover = ""] = coverTag(image).exec(html) ?? []
-      const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"]
-
-      return alt && unescapeHtml(alt) === imageAlt ? [] : [file]
-    }
-
-    return []
+    return !alt || unescapeHtml(alt) !== imageAlt
   })
 
-  expect(problems).toStrictEqual([])
+  expect(covers.length).toBeGreaterThan(0)
+  expect(problems.map(({ file }) => file)).toStrictEqual([])
 })
 
 test("every docs page gives search engines its metaDescription, or its description when it has none, in every locale", () => {
-  const problems = globSync("content/docs/**/*.mdx").flatMap((file) => {
+  const files = globSync("content/docs/**/*.mdx")
+  const problems = files.flatMap((file) => {
     const { description, metaDescription = description } = readContentFrontmatter(file)
     const { locale, slug } = e2eZodSchemas.contentFile.parse(BLOG_POST_FILE.exec(relative(FUMADOCS.DOCS.DIRECTORY, file))?.groups)
     const pathname = slug === "index" ? ROUTES.DOCS.INDEX : `${ROUTES.DOCS.INDEX}/${slug.replace(/\/index$/u, "")}`
@@ -240,13 +243,16 @@ test("every docs page gives search engines its metaDescription, or its descripti
     return unescapeHtml(content) === metaDescription ? [] : [file]
   })
 
+  expect(files.length).toBeGreaterThan(0)
   expect(problems).toStrictEqual([])
 })
 
-const docsPathnames = ({ locale, pattern }: { readonly locale: I18n["locale"]; readonly pattern: string }): string[] =>
-  globSync(`${pattern}.${locale}.mdx`, { cwd: FUMADOCS.DOCS.DIRECTORY }).map((file) =>
-    join(ROUTES.DOCS.INDEX, file.slice(0, file.lastIndexOf(`.${locale}.mdx`))).replace(DOCS_INDEX_ENDING, ""),
-  )
+const docsPathnames = ({ locale, pattern }: { readonly locale: I18n["locale"]; readonly pattern: string }): string[] => {
+  const files = globSync(`${pattern}.${locale}.mdx`, { cwd: FUMADOCS.DOCS.DIRECTORY })
+  assert.ok(files.some(Boolean), `No docs page in ${locale} matches ${pattern}`)
+
+  return files.map((file) => join(ROUTES.DOCS.INDEX, file.slice(0, file.lastIndexOf(`.${locale}.mdx`))).replace(DOCS_INDEX_ENDING, ""))
+}
 
 const articleLinks = ({ locale, pathname }: { readonly locale: I18n["locale"]; readonly pathname: string }): Set<string> => {
   const [article = ""] = DOCS_ARTICLE.exec(prerendered(localizePathname({ locale, pathname }))) ?? []
@@ -343,9 +349,12 @@ test("writes every docs page of every locale as Markdown, and lists the English 
 test("the landing page links every comparison post of its locale", () => {
   const problems = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
     const html = prerendered(localizePathname({ locale, pathname: ROUTES.HOME }))
+    const comparisons = globSync(`content/blog/*.${locale}.mdx`).filter(
+      (file) => readContentFrontmatter(file).tags?.includes(BLOG.TAG.COMPARISON) === true,
+    )
+    assert.ok(comparisons.some(Boolean), `No comparison post in ${locale}`)
 
-    return globSync(`content/blog/*.${locale}.mdx`)
-      .filter((file) => readContentFrontmatter(file).tags?.includes(BLOG.TAG.COMPARISON) === true)
+    return comparisons
       .map((file) => basename(file, `.${locale}.mdx`))
       .map((slug) => localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
       .filter((path) => !html.includes(`href="${path}"`))

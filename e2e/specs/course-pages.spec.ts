@@ -165,15 +165,11 @@ const LESSON_CHECKS: Record<LessonView, (visit: { readonly page: Page; readonly 
   },
 }
 
-const VIEWERS: readonly {
-  readonly email?: User["select"]["email"]
+const SIGNED_IN_VIEWERS: readonly {
+  readonly email: User["select"]["email"]
   readonly name: string
   readonly views: readonly LessonView[]
 }[] = [
-  {
-    name: "a visitor",
-    views: [LESSON_VIEW.PLAYS, LESSON_VIEW.SIGN_UP, LESSON_VIEW.OFFER, LESSON_VIEW.RECORDING, LESSON_VIEW.RECORDING, LESSON_VIEW.RECORDING],
-  },
   {
     email: TEST_CUSTOMER.email,
     name: "a customer without Complete",
@@ -185,6 +181,16 @@ const VIEWERS: readonly {
     views: [LESSON_VIEW.PLAYS, LESSON_VIEW.PLAYS, LESSON_VIEW.PLAYS, LESSON_VIEW.RECORDING, LESSON_VIEW.RECORDING, LESSON_VIEW.RECORDING],
   },
 ]
+
+const expectLessonViews = async ({ page, views }: { readonly page: Page; readonly views: readonly LessonView[] }): Promise<void> => {
+  expect(views).toHaveLength(TEST_LESSONS.length)
+  for (const [index, view] of views.entries()) {
+    const lesson = TEST_LESSONS[index]
+    assert.ok(lesson)
+    await LESSON_CHECKS[view]({ page, path: testLessonPath(lesson.slug) })
+    await expect(page.getByRole("heading", { level: 1, name: lesson.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
+  }
+}
 
 const courseBlockTitle = async ({
   page,
@@ -207,20 +213,25 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe("lesson pages for each viewer", () => {
-  for (const { email, name, views } of VIEWERS) {
-    test(`${name} sees what each kind of lesson offers`, async ({ authPage, page }) => {
-      if (email) {
-        await authPage.signIn(email)
-        await expect(page).toHaveURL(/\/(?:app|admin)\/?$/u)
-      }
+  test("a visitor sees what each kind of lesson offers", async ({ page }) => {
+    await expectLessonViews({
+      page,
+      views: [
+        LESSON_VIEW.PLAYS,
+        LESSON_VIEW.SIGN_UP,
+        LESSON_VIEW.OFFER,
+        LESSON_VIEW.RECORDING,
+        LESSON_VIEW.RECORDING,
+        LESSON_VIEW.RECORDING,
+      ],
+    })
+  })
 
-      expect(views).toHaveLength(TEST_LESSONS.length)
-      for (const [index, view] of views.entries()) {
-        const lesson = TEST_LESSONS[index]
-        assert.ok(lesson)
-        await LESSON_CHECKS[view]({ page, path: testLessonPath(lesson.slug) })
-        await expect(page.getByRole("heading", { level: 1, name: lesson.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
-      }
+  for (const { email, name, views } of SIGNED_IN_VIEWERS) {
+    test(`${name} sees what each kind of lesson offers`, async ({ authPage, page }) => {
+      await authPage.signIn(email)
+      await expect(page).toHaveURL(/\/(?:app|admin)\/?$/u)
+      await expectLessonViews({ page, views })
     })
   }
 })
@@ -283,10 +294,13 @@ test.describe("the course page", () => {
 
         expect(alignment.lessonLefts.length).toBeGreaterThan(0)
         expectOneCentreLine(alignment)
-        if (viewport.width < LAPTOP_VIEWPORT.width / 2) {
-          expect(alignment.wrapped).toBeGreaterThan(0)
-        }
       }
+    })
+
+    await test.step("a phone, on which a lesson's title takes more than one line", async () => {
+      await page.setViewportSize(PHONE_VIEWPORT)
+      const { wrapped } = await curriculumAlignment(curriculum(page))
+      expect(wrapped).toBeGreaterThan(0)
     })
 
     await test.step("the course contents beside a lesson", async () => {
@@ -297,13 +311,11 @@ test.describe("the course page", () => {
     })
 
     await test.step("the course page zoomed to 200%", async () => {
-      const zoomed = await browser.newContext(ZOOMED_VIEW)
-      const zoomedPage = await zoomed.newPage()
-      await zoomedPage.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await fontsLoaded(zoomedPage)
-      await curriculum(zoomedPage).scrollIntoViewIfNeeded()
-      expectOneCentreLine(await curriculumAlignment(curriculum(zoomedPage)))
-      await zoomed.close()
+      await using zoomed = await browser.newPage(ZOOMED_VIEW)
+      await zoomed.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await fontsLoaded(zoomed)
+      await curriculum(zoomed).scrollIntoViewIfNeeded()
+      expectOneCentreLine(await curriculumAlignment(curriculum(zoomed)))
     })
   })
 
@@ -325,12 +337,10 @@ test.describe("the course page", () => {
       await expectBadges({ label: `lesson page at ${viewport.width}px`, scope: page.locator("article") })
     }
 
-    const zoomed = await browser.newContext(ZOOMED_VIEW)
-    const zoomedPage = await zoomed.newPage()
-    await zoomedPage.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await fontsLoaded(zoomedPage)
-    await expectBadges({ label: "course page at 200%", scope: zoomedPage.locator("main") })
-    await zoomed.close()
+    await using zoomed = await browser.newPage(ZOOMED_VIEW)
+    await zoomed.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await fontsLoaded(zoomed)
+    await expectBadges({ label: "course page at 200%", scope: zoomed.locator("main") })
   })
 
   test("the unlock panel sticks below the header with the same gap at every scroll", async ({ page }) => {

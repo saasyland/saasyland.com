@@ -145,7 +145,7 @@ describe("course access through a licence", () => {
   beforeEach(seedLicences)
 
   it("records the first paid lesson an active Complete or Agency licence opens as the first use of the purchase, and only that one", async () => {
-    vi.useFakeTimers({ now: FIRST_OPENED_AT, toFake: ["Date"] })
+    vi.setSystemTime(FIRST_OPENED_AT)
     await Array.fromAsync(VIEWERS, (viewer) => openEveryLesson({ slugs: [LESSON_SLUG.PREVIEW, LESSON_SLUG.ACCOUNT], viewer }))
 
     await expect(firstLessons()).resolves.toStrictEqual([])

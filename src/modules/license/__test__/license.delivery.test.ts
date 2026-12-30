@@ -32,7 +32,7 @@ const download = async ({ init, version = VERSION }: { readonly init?: RequestIn
   serveBundle({ request: new Request(await signedUrl(version), init) })
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await env.BUNDLES.put(bundleObjectKey(VERSION), ARCHIVE)
 })
 

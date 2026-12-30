@@ -14,6 +14,7 @@ import { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/
 import { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
 import { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/upload-lesson-attachment"
 
+import { fileInput } from "~/src/lib/testing/lib/file-input"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -41,8 +42,6 @@ const openMaterialMenu = async ({
   await user.click(screen.getByRole("button", { name: `Actions for ${title}` }))
   await user.click(await screen.findByRole("menuitem", { name: item }))
 }
-
-const fileInput = (): HTMLInputElement => present(screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]"))
 
 const uploadedForm = (): FormData => {
   const [upload] = vi.mocked(present(uploadLessonAttachmentMutation.mutationFn)).mock.calls
@@ -77,7 +76,7 @@ describe("new lesson materials", () => {
 
     await expect(dialog.findByText(validations.fileRequired)).resolves.toBeVisible()
 
-    await user.upload(fileInput(), new File([new Uint8Array(1500)], "workbook.pdf", { type: "application/pdf" }))
+    await user.upload(fileInput(screen.getByRole("dialog")), new File([new Uint8Array(1500)], "workbook.pdf", { type: "application/pdf" }))
 
     expect(dialog.getByText("workbook.pdf · 1.5 kB")).toBeVisible()
 
@@ -101,7 +100,7 @@ describe("new lesson materials", () => {
     await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
     const dialog = within(await screen.findByRole("dialog"))
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
-    await user.upload(fileInput(), new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
+    await user.upload(fileInput(screen.getByRole("dialog")), new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
@@ -121,7 +120,7 @@ describe("new lesson materials", () => {
     const dialog = within(await screen.findByRole("dialog"))
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
 
-    await user.upload(fileInput(), new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
+    await user.upload(fileInput(screen.getByRole("dialog")), new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
     await fillPolishInPanel({ entries: [[labels.materials.titleLabel, "Zeszyt"]], user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
@@ -141,7 +140,7 @@ describe("new lesson materials", () => {
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Huge", user })
 
     await user.upload(
-      fileInput(),
+      fileInput(screen.getByRole("dialog")),
       new File([new Uint8Array(LESSON_ATTACHMENT.MAX_MEGABYTES * FILE_SIZE.BYTES_PER_MEGABYTE + 1)], "huge.zip", {
         type: "application/zip",
       }),

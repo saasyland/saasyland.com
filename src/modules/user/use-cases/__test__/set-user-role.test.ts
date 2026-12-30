@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -9,7 +10,6 @@ import { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
-const HEADERS = new Headers()
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 
 describe("setUserRole", () => {
@@ -21,6 +21,6 @@ describe("setUserRole", () => {
     await expect(
       executeMutation({ options: setUserRoleMutation, variables: { role: AUTH.ROLE.CUSTOMER, userId: TARGET_USER_ID } }),
     ).resolves.toBeUndefined()
-    expect(setRole).toHaveBeenCalledWith({ body: { role: AUTH.ROLE.CUSTOMER, userId: TARGET_USER_ID }, headers: HEADERS })
+    expect(setRole).toHaveBeenCalledWith({ body: { role: AUTH.ROLE.CUSTOMER, userId: TARGET_USER_ID }, headers: getRequest().headers })
   })
 })

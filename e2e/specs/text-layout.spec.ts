@@ -264,12 +264,12 @@ for (const { endInset, seeThrough, viewport, where } of PINNING_SIDES) {
 
     await page.route(CLIENT_SCRIPT, (route) => route.abort())
     await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: "load" })
-    expect(await pinning()).toEqual({ inset: endInset, seeThrough: [seeThrough] })
+    expect(await pinning()).toStrictEqual({ inset: endInset, seeThrough: [seeThrough] })
 
     await page.unroute(CLIENT_SCRIPT)
     await appPage.open(ROUTES.ADMIN.USERS.ALL)
     await waitForHydration(actions)
-    await expect.poll(pinning).toEqual({ inset: endInset, seeThrough: [seeThrough] })
+    await expect.poll(pinning).toStrictEqual({ inset: endInset, seeThrough: [seeThrough] })
   })
 }
 
@@ -318,9 +318,11 @@ test("the landing page's command builder fits every question label in its column
     await expect(builder.getByRole("radiogroup").first()).toBeVisible()
     await fontsLoaded(page)
 
-    const cutLabels = await builder
-      .locator("dt")
-      .evaluateAll((headers) => headers.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent))
+    const questions = builder.locator("dt")
+    await expect(questions, locale).not.toHaveCount(0)
+    const cutLabels = await questions.evaluateAll((headers) =>
+      headers.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent),
+    )
     expect(cutLabels, locale).toStrictEqual([])
   }
 })

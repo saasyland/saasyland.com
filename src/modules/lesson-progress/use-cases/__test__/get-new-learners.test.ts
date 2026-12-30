@@ -42,7 +42,7 @@ const saved = ({ lessonId, userId }: Pick<LessonProgress["insert"], "lessonId" |
 })
 
 beforeEach(async () => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   await seedCatalogue()
   await db.insert(user).values(Object.values(OTHER_USERS).map((id) => ({ email: `${id}@example.test`, id, name: "Learner" })))
   await Array.fromAsync(JOINED, ([id, joined]) =>

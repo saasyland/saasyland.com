@@ -116,7 +116,7 @@ const restOnLessonLink = async ({
   await link.hover()
   const preload = await preloaded
   await preload.finished()
-  expect(page.url()).not.toContain(lesson.slug)
+  await expect(page).not.toHaveURL(new RegExp(lesson.slug, "u"))
 
   return link
 }

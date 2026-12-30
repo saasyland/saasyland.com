@@ -2,7 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { TESTING } from "~/src/modules/_core/constants/testing"
@@ -19,8 +19,7 @@ const storedSubscriptions = (id: string) => db.select().from(subscription).where
 
 describe("subscription table in D1", () => {
   it("keeps a subscription, without its account, when an admin deletes the account", async () => {
-    const admin = await signUpAndVerify()
-    await promoteToAdmin({ userId: admin.userId })
+    const admin = await signedInAdmin()
     const subscriber = await signUpAndVerify()
     const row = subscriptionRow({ userId: subscriber.userId })
     const [started] = await db.insert(subscription).values(row).returning()

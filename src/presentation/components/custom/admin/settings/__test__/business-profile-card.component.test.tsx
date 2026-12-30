@@ -15,6 +15,7 @@ import type { removeBusinessLogoMutation } from "~/src/modules/business-profile/
 import type { updateBusinessProfileMutation } from "~/src/modules/business-profile/use-cases/update-business-profile"
 import type { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/upload-business-logo"
 
+import { fileInput } from "~/src/lib/testing/lib/file-input"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 import { stubImageEncoding } from "~/src/lib/testing/mocks/canvas"
@@ -67,12 +68,6 @@ const renderCard = ({
     invalidateQueries,
     user: userEvent.setup({ delay: null }),
   }
-}
-
-const fileInput = (): HTMLInputElement => {
-  const input = present(document.querySelector<HTMLInputElement>("input[type=file]"))
-
-  return input
 }
 
 beforeEach(() => {

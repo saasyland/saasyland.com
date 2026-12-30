@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
 import { createTranslator } from "use-intl"
-import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
@@ -11,6 +11,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { formatterFor } from "~/src/integrations/use-intl/i18n.format"
 
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { onlyEmail, spaced } from "~/src/modules/license/__test__/fixtures/license-emails"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
@@ -32,8 +33,6 @@ const INVOICE_NUMBER = "SAASYLAND-0007"
 const ORIGIN = "http://127.0.0.1:3000"
 const REFUNDED = { refunded_amount: 32_975, refunded_tax_amount: 6925, total_amount: 39_900 }
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
 const polarOrder = (fields: Partial<models.Order> = {}): models.Order =>
   createPolarOrder({
     externalCustomerId: BUYER.id,
@@ -51,18 +50,6 @@ const holdLicense = async ({
   await db
     .insert(license)
     .values({ id: crypto.randomUUID(), polarCustomerId: "cus_1", polarOrderId, status, tier: LICENSE.TIER.COMPLETE, userId: BUYER.id })
-}
-
-const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
-
-const onlyEmail = () => {
-  const [email, ...others] = getSentEmails(RECIPIENT)
-
-  expect(others).toStrictEqual([])
-
-  assert(email, `No email was sent to ${RECIPIENT}`)
-
-  return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
 
 const keyOf = ({ orderId, purpose }: { readonly orderId: Order["select"]["id"]; readonly purpose: string }): string =>
@@ -87,7 +74,7 @@ describe("the refund notice", () => {
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE.STATUS.REFUNDED })
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE.STATUS.REFUNDED })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email).toMatchObject({
       idempotencyKey: keyOf({ orderId: order.id, purpose: LICENSE.EMAIL_PURPOSE.REFUND_NOTICE }),
@@ -125,7 +112,7 @@ describe("the refund notice", () => {
 
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE.STATUS.REFUNDED })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email.subject).toBe("Zwróciliśmy pieniądze za licencję SaaSy Land na pakiet Komplet")
     expect(email.html).toContain('lang="pl-PL"')
@@ -142,7 +129,7 @@ describe("the revocation notice", () => {
 
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE.STATUS.REVOKED })
 
-    const email = onlyEmail()
+    const email = onlyEmail(RECIPIENT)
 
     expect(email).toMatchObject({
       idempotencyKey: keyOf({ orderId: order.id, purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE }),

@@ -66,16 +66,18 @@ const signInAs = async ({
 }
 
 const expectFitsSmallPhone = async (page: Page): Promise<void> => {
-  expect(await sidewaysOverflow(page)).toEqual([])
+  expect(await sidewaysOverflow(page)).toStrictEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   const panel = page.getByRole("tabpanel")
   const panelBox = await boxOf(panel)
   const cardBox = await boxOf(panel.locator("[data-slot=card]").first())
   expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(panelBox.x + panelBox.width + CARD_EDGE_TOLERANCE_PX)
-  const clipped = await page.getByRole("tablist").evaluate((menu, tolerance) => {
-    const edges = menu.getBoundingClientRect()
+  const menu = page.getByRole("tablist")
+  await expect(menu.getByRole("tab")).not.toHaveCount(0)
+  const clipped = await menu.evaluate((list, tolerance) => {
+    const edges = list.getBoundingClientRect()
 
-    return [...menu.querySelectorAll("[role=tab]")]
+    return [...list.querySelectorAll("[role=tab]")]
       .filter((tab) => {
         const box = tab.getBoundingClientRect()
 
@@ -83,8 +85,8 @@ const expectFitsSmallPhone = async (page: Page): Promise<void> => {
       })
       .map((tab) => tab.textContent)
   }, CARD_EDGE_TOLERANCE_PX)
-  expect(clipped).toEqual([])
-  expect(await page.getByRole("tablist").evaluate((menu) => menu.scrollWidth - menu.clientWidth)).toBeLessThanOrEqual(0)
+  expect(clipped).toStrictEqual([])
+  expect(await menu.evaluate((list) => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(0)
 }
 
 test.describe("settings sections", () => {

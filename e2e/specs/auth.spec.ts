@@ -175,7 +175,7 @@ test.describe("the sign-in page", () => {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await appPage.waitForAppReady()
       await expect(page.getByText(globalErrorMessages.title, { exact: true })).toHaveCount(0)
-      expect(errors).toEqual([])
+      expect(errors).toStrictEqual([])
     })
   }
 
@@ -312,11 +312,10 @@ test.describe("email verification", () => {
     await signInWithUnconfirmedGitHub({ authPage, email, page })
     await expect(page.getByRole("region", { name: bannerMessages.title })).toContainText(email)
 
-    const phone = await openDevice({ browser })
+    await using phone = await openDevice({ browser })
     const link = await expectVerificationEmail({ recipient: email, request })
     await phone.page.goto(link.toString())
     await expect(phone.page).toHaveURL(/\/app\/?$/u)
-    await phone.context.close()
 
     await expect(page.getByText(bannerMessages.confirmed, { exact: true })).toBeVisible()
   })
@@ -333,7 +332,7 @@ test.describe("email verification", () => {
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail({ recipient: email, request })
 
-    const owner = await openDevice({ browser })
+    await using owner = await openDevice({ browser })
     await owner.page.setExtraHTTPHeaders(clientHeaders())
     await owner.authPage.signUp({ email, password: SIGN_UP_PASSWORD })
     await expect(owner.page).toHaveURL(/\/auth\/verify-email\?email=/u)
@@ -349,7 +348,6 @@ test.describe("email verification", () => {
     await owner.authPage.submitSignIn({ email, password: SIGN_UP_PASSWORD })
     await expect(owner.page).toHaveURL(/\/app\/?$/u)
     expect(await readSession(owner.page.request)).toMatchObject({ user: { email, emailVerified: true } })
-    await owner.context.close()
   })
 
   test("repeating signup for an unconfirmed email sends another link to the inbox and resend still works", async ({
@@ -464,7 +462,7 @@ test.describe("sign-up with an address that is taken", () => {
       expect(await readSession(page.request)).toMatchObject({ user: { email: existing, emailVerified: true } })
     })
 
-    const visitor = await openDevice({ browser })
+    await using visitor = await openDevice({ browser })
     const nextScreen = visitor.page.getByRole("heading", { level: 1, name: verifyEmailMessages.pending.title })
 
     const existingAccount =
@@ -543,8 +541,6 @@ test.describe("sign-up with an address that is taken", () => {
       await expect(visitor.page).toHaveURL(/\/app\/?$/u)
       expect(await readSession(visitor.page.request)).toMatchObject({ user: { email: existing, emailVerified: true } })
     })
-
-    await visitor.context.close()
   })
 })
 
@@ -553,7 +549,7 @@ test.describe("the password reset", () => {
     const email = await signedOutAccount({ authPage, label: "used-reset", page, request })
     await askForResetLink({ authPage, email, page })
     const firstLink = await expectResetPasswordEmail({ recipient: email, request })
-    const otherTab = await page.context().newPage()
+    await using otherTab = await page.context().newPage()
     const other = new AuthPage(otherTab)
     await otherTab.goto(firstLink.toString())
     await expect(other.resetPasswordSubmitButton()).toBeVisible()
@@ -564,7 +560,6 @@ test.describe("the password reset", () => {
       await expect(page).toHaveURL(/\/auth\/sign-in$/u)
       await submitNewPassword({ authPage: other, page: otherTab, password: REFUSED_PASSWORD })
       await expectNewLinkOffer({ authPage: other, page: otherTab })
-      await otherTab.close()
       await page.goto(firstLink.toString())
       await expectNewLinkOffer({ authPage, page })
     })
@@ -575,7 +570,7 @@ test.describe("the password reset", () => {
       await page.goto(link.toString())
       await expect(authPage.resetPasswordSubmitButton()).toBeVisible()
       const expired = await request.get("/__test/password-resets/expire", { params: { email } })
-      expect(await expired.json()).toEqual({ expired: 1 })
+      expect(await expired.json()).toStrictEqual({ expired: 1 })
       await submitNewPassword({ authPage, page, password: REFUSED_PASSWORD })
       await expectNewLinkOffer({ authPage, page })
       await authPage.requestNewResetLink().click()
@@ -656,7 +651,7 @@ test.describe("sign-in with GitHub or Google", () => {
     await expect(page).toHaveURL(/\/app\/?$/u)
     expect(await readSession(page.request)).toMatchObject({ user: { email, emailVerified: true, name: "Goo Gle" } })
     const accounts = await page.request.get("/api/auth/list-accounts")
-    expect(await accounts.json()).toEqual([expect.objectContaining({ providerId: AUTH.PROVIDER.GOOGLE })])
+    expect(await accounts.json()).toStrictEqual([expect.objectContaining({ providerId: AUTH.PROVIDER.GOOGLE })])
   })
 })
 

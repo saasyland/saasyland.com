@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -6,15 +7,7 @@ import { requestPasswordResetMutation } from "~/src/modules/verification/use-cas
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 
-const HEADERS = new Headers()
-
 const requestPasswordResetMock = vi.hoisted(() => vi.fn<(typeof auth.api)["requestPasswordReset"]>())
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), () => ({
-  getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
 
 describe("requestPasswordReset", () => {
   it("calls auth.api.requestPasswordReset", async () => {
@@ -35,7 +28,7 @@ describe("requestPasswordReset", () => {
         email: "user@example.com",
         redirectTo: "https://example.com/reset-password",
       },
-      headers: HEADERS,
+      headers: getRequest().headers,
     })
   })
 })

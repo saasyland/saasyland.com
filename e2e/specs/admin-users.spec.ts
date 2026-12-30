@@ -114,7 +114,7 @@ test("admin sorts the user table by name in both directions", async ({ appPage, 
     await expect(table).toHaveAttribute("aria-busy", "false")
     const ascending = await names.allTextContents()
     expect(ascending.length).toBeGreaterThan(1)
-    expect(ascending).toEqual(ascending.toSorted(codeUnitOrder))
+    await expect(names).toHaveText(ascending.toSorted(codeUnitOrder))
   })
 
   await test.step("sort by user again, and the names go down", async () => {
@@ -122,7 +122,8 @@ test("admin sorts the user table by name in both directions", async ({ appPage, 
     await expect(userHeader).toHaveAttribute("aria-sort", "descending")
     await expect(table).toHaveAttribute("aria-busy", "false")
     const descending = await names.allTextContents()
-    expect(descending).toEqual(descending.toSorted(codeUnitOrder).toReversed())
+    expect(descending.length).toBeGreaterThan(1)
+    await expect(names).toHaveText(descending.toSorted(codeUnitOrder).toReversed())
   })
 })
 
@@ -258,14 +259,13 @@ test("admin adds a user, renames them and makes them an admin, who opens the con
   })
 
   await test.step("the new admin confirms their address, sets up two-factor authentication and opens the console", async () => {
-    const promoted = await openSignedInDevice({ browser, email })
+    await using promoted = await openSignedInDevice({ browser, email })
     await confirmAfterSignIn({ authPage: promoted.authPage, email, page: promoted.page, request })
     await expect(promoted.page).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP)
     await turnOnTestTwoFactor({ email, request })
     await expireCookieCache(promoted.context)
     await promoted.page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(promoted.page).toHaveURL(/\/admin\/?$/u)
-    await promoted.context.close()
   })
 })
 
@@ -284,7 +284,7 @@ test("admin impersonates a customer and stops impersonating", async ({ appPage, 
   await expect(banner).toBeVisible()
   for (const colorScheme of COLOR_SCHEMES) {
     await page.emulateMedia({ colorScheme })
-    expect(await accessibilityViolations(page)).toEqual([])
+    expect(await accessibilityViolations(page)).toStrictEqual([])
   }
 
   await banner.getByRole("button", { name: "Stop impersonating" }).click()
@@ -327,7 +327,7 @@ test("stopping an impersonation waits for the session read in flight, and the ad
     const stop = page.getByRole("region", { exact: true, name: "Impersonation" }).getByRole("button", { name: "Stop impersonating" })
     await stop.click()
     await expect(stop).toHaveAttribute("data-pending", "true")
-    expect(stops).toEqual([])
+    expect(stops).toStrictEqual([])
     await read.fulfill({
       response: await read.fetch({ headers: { ...(await read.request().allHeaders()), cookie: impersonationCookies } }),
     })
@@ -350,7 +350,7 @@ test("a user the admin adds verifies their email, signs in and is signed out whe
   const { email, id } = await addUser({ appPage, name: "Signed In Customer", page })
   await expect(page.getByText("No active sessions.")).toBeVisible()
 
-  const device = await openVerifiedDevice({ browser, email, request })
+  await using device = await openVerifiedDevice({ browser, email, request })
 
   await appPage.open(`/admin/users/${id}`)
   const sessions = cardTitled({ page, title: "Sessions" })
@@ -363,14 +363,13 @@ test("a user the admin adds verifies their email, signs in and is signed out whe
   await expect(sessions.getByText("No active sessions.")).toBeVisible()
 
   await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
-  await device.context.close()
 })
 
 test("revoking one of a user's sessions signs out that browser and keeps the others", async ({ appPage, browser, page, request }) => {
   await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Two Device Customer", page })
-  const firefox = await openVerifiedDevice({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, request })
-  const iphone = await openSignedInDevice({ browser, contextOptions: { userAgent: SAFARI_ON_IPHONE }, email })
+  await using firefox = await openVerifiedDevice({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, request })
+  await using iphone = await openSignedInDevice({ browser, contextOptions: { userAgent: SAFARI_ON_IPHONE }, email })
   await expect(iphone.page).toHaveURL(/\/app\/?$/u)
 
   await reloadProfile({ appPage, page })
@@ -384,8 +383,6 @@ test("revoking one of a user's sessions signs out that browser and keeps the oth
   await expectSignedOut({ page: firefox.page, path: ROUTES.APP.INDEX })
   await iphone.page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(iphone.page).toHaveURL(/\/app\/?$/u)
-  await firefox.context.close()
-  await iphone.context.close()
 })
 
 test("banning a user ends their sessions and refuses their sign-in, and unbanning lets them sign in again", async ({
@@ -396,7 +393,7 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
 }) => {
   await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Banned Customer", page })
-  const device = await openVerifiedDevice({ browser, email, request })
+  await using device = await openVerifiedDevice({ browser, email, request })
 
   await test.step("the admin bans the customer, whose sessions end", async () => {
     await reloadProfile({ appPage, page })
@@ -406,6 +403,15 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
     await expect(page.getByText("User banned.")).toBeVisible()
     await expect(accountDetail({ label: "Status", page })).toHaveText("Banned")
     await expect(cardTitled({ page, title: "Sessions" }).getByText("No active sessions.")).toBeVisible()
+  })
+
+  await test.step("the user table shows the banned customer in colours that everyone can read", async () => {
+    await appPage.open(ROUTES.ADMIN.USERS.ALL)
+    await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(email)
+    await expect(usersTable(page).getByRole("row", { name: "Banned Customer" })).toHaveCount(1)
+    expect(await accessibilityViolations(page)).toStrictEqual([])
+    await usersTable(page).getByRole("link", { name: "Banned Customer" }).click()
+    await appPage.waitForAppReady()
   })
 
   await test.step("the customer is signed out, and their sign-in says the account is suspended", async () => {
@@ -424,8 +430,6 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
     await device.authPage.submitSignIn({ email })
     await expect(device.page).toHaveURL(/\/app\/?$/u)
   })
-
-  await device.context.close()
 })
 
 test("the admin sets a new password for a user, which signs them out everywhere and emails them, and only the new password signs them in", async ({
@@ -436,7 +440,7 @@ test("the admin sets a new password for a user, which signs them out everywhere 
 }) => {
   await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Reset Customer", page })
-  const device = await openVerifiedDevice({ browser, email, request })
+  await using device = await openVerifiedDevice({ browser, email, request })
 
   await userActions({ name: "Reset Customer", page }).click()
   await page.getByRole("menuitem", { name: "Reset password" }).click()
@@ -452,7 +456,6 @@ test("the admin sets a new password for a user, which signs them out everywhere 
   await expect(device.page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
   await device.authPage.submitSignIn({ email, password: NEW_PASSWORD })
   await expect(device.page).toHaveURL(/\/app\/?$/u)
-  await device.context.close()
 })
 
 test("deleting a user removes them from the table, and their address can no longer sign in", async ({
@@ -463,7 +466,7 @@ test("deleting a user removes them from the table, and their address can no long
 }) => {
   await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Deleted Customer", page })
-  const device = await openVerifiedDevice({ browser, email, request })
+  await using device = await openVerifiedDevice({ browser, email, request })
 
   await userActions({ name: "Deleted Customer", page }).click()
   await page.getByRole("menuitem", { name: "Delete user" }).click()
@@ -477,7 +480,6 @@ test("deleting a user removes them from the table, and their address can no long
   await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
   await device.authPage.submitSignIn({ email })
   await expect(device.page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
-  await device.context.close()
 })
 
 test("admin reads a buyer's licence, consent, first uses and refund terms on the profile", async ({ appPage, page, request }, testInfo) => {
@@ -500,7 +502,7 @@ test("admin reads a buyer's licence, consent, first uses and refund terms on the
   )
   for (const colorScheme of COLOR_SCHEMES) {
     await page.emulateMedia({ colorScheme })
-    expect(await accessibilityViolations(page)).toEqual([])
+    expect(await accessibilityViolations(page)).toStrictEqual([])
     await licence.screenshot({ animations: "disabled", path: testInfo.outputPath(`admin-user-licence-${colorScheme}.png`) })
   }
 })
@@ -563,7 +565,7 @@ test.describe("a browser whose clock and time zone are not the server's", () => 
     await waitForHydration(sessions)
     const printed = await activity.innerText()
     expect(html, `the server printed "${printed}"`).toContain(printed)
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
   })
 })
 

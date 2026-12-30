@@ -10,9 +10,9 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 import { SESSION } from "~/src/modules/session/session.constants"
-import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
 import { present } from "~/src/lib/testing/lib/present"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { Footer } from "~/src/presentation/components/custom/navigation/footer"
@@ -27,13 +27,7 @@ const pageLabel = getNavigationLabel(I18N.SUPPORTED_LOCALE.EN_US)
 
 const facts = vi.hoisted(() => ({ buildYear: 0 }))
 
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
 vi.mock(import("~/src/modules/_core/constants/repository-facts"), async (importOriginal) => {
   const { REPOSITORY_FACTS } = await importOriginal()

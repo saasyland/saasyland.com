@@ -21,20 +21,15 @@ import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 
 import { ROUTES } from "~/src/routes"
 
-const getSession = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const original = await importOriginal()
+vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
 
-  return {
-    ...original,
-    getCurrentSessionQuery: { ...original.getCurrentSessionQuery, queryFn: getSession },
-    recheckSessionQuery: { ...original.recheckSessionQuery, queryFn: getSession },
-  }
-})
 const trackedQueryClient = (): QueryClient => {
   const queryClient = new QueryClient()
   queryClient.getQueryCache().subscribe(() => {
@@ -55,14 +50,17 @@ const protectedPageContext = ({
 const authPageContext = (search: Auth["authSearch"] = {}) => ({ ...routeContext(), search })
 
 beforeEach(() => {
-  getSession.mockReset()
+  sessionRequest.mockReset()
+  vi.mocked(present(recheckSessionQuery.queryFn))
+    .mockReset()
+    .mockImplementation((context) => sessionRequest({ ...context, queryKey: getCurrentSessionQuery.queryKey }))
 })
 
 const outliveTheCachedSession = (): void => {
-  vi.useFakeTimers({ now: Date.now() + SESSION.STALE_TIME_MS + 1 })
+  vi.setSystemTime(Date.now() + SESSION.STALE_TIME_MS + 1)
 }
-const session = (role: Auth["role"]) => getSession.mockResolvedValue(createAuthSessionFixture({ role }))
-const signedOut = () => getSession.mockResolvedValue(null)
+const session = (role: Auth["role"]) => sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
+const signedOut = () => sessionRequest.mockResolvedValue(null)
 
 describe("route authorization and locale handling", () => {
   it("redirects a signed-out callback to sign-in", async () => {
@@ -104,7 +102,7 @@ describe("route authorization and locale handling", () => {
   it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])(
     "sends a %s without two-factor authentication to the two-factor step, keeping the page they opened",
     async (role) => {
-      getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
+      sessionRequest.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
 
       await expect(requireAdmin(protectedPageContext({ publicHref: ROUTES.ADMIN.USERS.ALL }))).rejects.toHaveProperty(
         "options",
@@ -143,7 +141,7 @@ describe("route guards over the cached session", () => {
     await requireAdmin(context)
     await requireAdmin(context)
 
-    expect(getSession).toHaveBeenCalledOnce()
+    expect(sessionRequest).toHaveBeenCalledOnce()
   })
 
   it("admits a navigation on a stale cached session while it rechecks it, and rejects the next one after revocation", async () => {
@@ -160,7 +158,7 @@ describe("route guards over the cached session", () => {
     })
 
     await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
-    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(sessionRequest).toHaveBeenCalledTimes(2)
   })
 
   it("tells a visitor moving within the workspace that the session ended after another check already emptied the cached session", async () => {
@@ -174,7 +172,7 @@ describe("route guards over the cached session", () => {
         to: ROUTES.AUTH.SIGN_IN,
       }),
     )
-    expect(getSession).not.toHaveBeenCalled()
+    expect(sessionRequest).not.toHaveBeenCalled()
   })
 
   it("rechecks a stale admin role in the background and sends the next navigation of a former admin to the workspace", async () => {
@@ -196,12 +194,12 @@ describe("route guards over the cached session", () => {
     const currentSession = createAuthSessionFixture()
     const admitted = { session: currentSession, timeZone: currentSession.user.timezone }
     const pending = Promise.withResolvers<typeof currentSession>()
-    getSession.mockReturnValue(pending.promise)
+    sessionRequest.mockReturnValue(pending.promise)
     const checks = Promise.all([requireSignedIn(context), requireSignedIn(context)])
     pending.resolve(currentSession)
 
     await expect(checks).resolves.toStrictEqual([admitted, admitted])
-    expect(getSession).toHaveBeenCalledOnce()
+    expect(sessionRequest).toHaveBeenCalledOnce()
     expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toStrictEqual(currentSession)
   })
 
@@ -212,15 +210,15 @@ describe("route guards over the cached session", () => {
     session(AUTH.ROLE.CUSTOMER)
 
     await expect(redirectAfterAuth(context)).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
-    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(sessionRequest).toHaveBeenCalledTimes(2)
   })
 
   it("keeps server failures as errors instead of granting access or looping through sign-in", async () => {
     const error = new Error("Session service unavailable")
-    getSession.mockRejectedValue(error)
+    sessionRequest.mockRejectedValue(error)
 
     await expect(requireSignedIn(protectedPageContext())).rejects.toBe(error)
-    expect(getSession).toHaveBeenCalledOnce()
+    expect(sessionRequest).toHaveBeenCalledOnce()
   })
 
   it("allows unprefixed app paths through locale handling before their route guard", () => {
@@ -286,14 +284,14 @@ describe("cached data when the visitor changes", () => {
     const { queryClient } = context.context
     await fillCache(queryClient)
     const pending = Promise.withResolvers<ReturnType<typeof createAuthSessionFixture>>()
-    getSession.mockReturnValue(pending.promise)
+    sessionRequest.mockReturnValue(pending.promise)
     const elsewhere = fetchSessionElsewhere(queryClient)
     const guarded = requireSignedIn(context)
     pending.resolve(createAuthSessionFixture())
     await Promise.all([elsewhere, guarded])
     expectDataKept(queryClient)
 
-    expect(getSession).toHaveBeenCalledOnce()
+    expect(sessionRequest).toHaveBeenCalledOnce()
   })
 
   it("removes what a guest loaded and keeps public data when the guest signs in", async () => {
@@ -333,7 +331,7 @@ describe("cached data when another account signs in", () => {
     await requireSignedIn(context)
     await fillCache(context.context.queryClient)
     const nextSession = anotherAccount()
-    getSession.mockResolvedValue(nextSession)
+    sessionRequest.mockResolvedValue(nextSession)
     outliveTheCachedSession()
     await requireSignedIn(context)
     await vi.waitFor(() => {
@@ -352,14 +350,14 @@ describe("cached data when another account signs in", () => {
     await requireSignedIn(context)
     await fillCache(queryClient)
     const nextSession = anotherAccount()
-    getSession.mockResolvedValue(nextSession)
+    sessionRequest.mockResolvedValue(nextSession)
     await fetchSessionElsewhere(queryClient)
 
     await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession, timeZone: nextSession.user.timezone })
 
     expectOnlyPublicData(queryClient)
 
-    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(sessionRequest).toHaveBeenCalledTimes(2)
   })
 
   it("removes the previous account's data when the cached session was dropped before another account signed in", async () => {
@@ -369,7 +367,7 @@ describe("cached data when another account signs in", () => {
     await requireSignedIn(context)
     await fillCache(queryClient)
     queryClient.removeQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey })
-    getSession.mockResolvedValue(anotherAccount())
+    sessionRequest.mockResolvedValue(anotherAccount())
     await requireSignedIn(context)
     expectOnlyPublicData(queryClient)
   })
@@ -383,7 +381,7 @@ describe("cached data when another account signs in", () => {
     await requireSignedIn(context)
     expectDataKept(context.context.queryClient)
 
-    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(sessionRequest).toHaveBeenCalledTimes(2)
   })
 
   it("treats the data of a server-rendered page as the account the server found, in the browser that receives it", async () => {
@@ -393,7 +391,7 @@ describe("cached data when another account signs in", () => {
     await fillCache(server.context.queryClient)
     const browser = protectedPageContext()
     hydrate(browser.context.queryClient, dehydrate(server.context.queryClient))
-    getSession.mockResolvedValue(anotherAccount())
+    sessionRequest.mockResolvedValue(anotherAccount())
     await fetchSessionElsewhere(browser.context.queryClient)
     await requireSignedIn(browser)
 
@@ -497,7 +495,7 @@ describe("the background check of a stale cached session", () => {
     const watched = guardedRouter()
     watchRevalidation({ queryClient, router: watched })
     const nextSession = anotherAccount()
-    getSession.mockResolvedValue(nextSession)
+    sessionRequest.mockResolvedValue(nextSession)
     outliveTheCachedSession()
     await requireSignedIn(context)
     await vi.waitFor(() => {
@@ -515,13 +513,13 @@ describe("the background check of a stale cached session", () => {
     outliveTheCachedSession()
     await requireSignedIn(context)
     await vi.waitFor(() => {
-      expect(getSession).toHaveBeenCalledTimes(2)
+      expect(sessionRequest).toHaveBeenCalledTimes(2)
     })
-    getSession.mockRejectedValue(new Error("Session service unavailable"))
-    vi.useFakeTimers({ now: Date.now() + 2 * (SESSION.STALE_TIME_MS + 1), toFake: ["Date"] })
+    sessionRequest.mockRejectedValue(new Error("Session service unavailable"))
+    vi.setSystemTime(Date.now() + 2 * (SESSION.STALE_TIME_MS + 1))
     await requireSignedIn(context)
     await vi.waitFor(() => {
-      expect(getSession).toHaveBeenCalledTimes(3)
+      expect(sessionRequest).toHaveBeenCalledTimes(3)
     })
 
     expect(watched.invalidate).not.toHaveBeenCalled()
@@ -544,7 +542,7 @@ describe("the background check of a stale cached session", () => {
     outliveTheCachedSession()
     await requireSignedIn(context)
     await vi.waitFor(() => {
-      expect(getSession).toHaveBeenCalledTimes(2)
+      expect(sessionRequest).toHaveBeenCalledTimes(2)
     })
 
     expect(server.invalidate).not.toHaveBeenCalled()
@@ -586,18 +584,18 @@ describe("a server function that refuses the cached session", () => {
     const watched = guardedRouter()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN), queryClient: context.context.queryClient, router: watched })
 
-    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(sessionRequest).toHaveBeenCalledTimes(2)
     expect(watched.invalidate).not.toHaveBeenCalled()
 
     await requireAdmin(context)
 
-    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(sessionRequest).toHaveBeenCalledTimes(2)
   })
 
   it("keeps the session the page has when the recheck itself fails", async () => {
     const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
-    getSession.mockRejectedValue(new Error("Session service unavailable"))
+    sessionRequest.mockRejectedValue(new Error("Session service unavailable"))
     await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient: context.context.queryClient, router: watched })
 
     expect(watched.invalidate).not.toHaveBeenCalled()
@@ -609,7 +607,7 @@ describe("a server function that refuses the cached session", () => {
     const watched = guardedRouter()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.INTERNAL_ERROR), queryClient: context.context.queryClient, router: watched })
 
-    expect(getSession).toHaveBeenCalledOnce()
+    expect(sessionRequest).toHaveBeenCalledOnce()
     expect(watched.invalidate).not.toHaveBeenCalled()
   })
 
@@ -619,7 +617,7 @@ describe("a server function that refuses the cached session", () => {
     signedOut()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient: context.context.queryClient, router: watched })
 
-    expect(getSession).toHaveBeenCalledOnce()
+    expect(sessionRequest).toHaveBeenCalledOnce()
     expect(watched.invalidate).not.toHaveBeenCalled()
   })
 })
@@ -661,7 +659,7 @@ describe("admin page permissions", () => {
 
 describe("the staff two-factor step", () => {
   it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])("opens the two-factor step for a %s without two-factor authentication", async (role) => {
-    getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
+    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
 
     await expect(
       requireStaffTwoFactorSetup({ ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }), search: {} }),

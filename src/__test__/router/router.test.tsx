@@ -189,7 +189,7 @@ describe("the queries of the router", () => {
   it("hands every failed query and mutation to the session recheck with the router that runs the guards", async () => {
     const router = getRouter()
     const { queryClient } = router.options.context
-    const refused = new Error(ERROR_CODES.UNAUTHORIZED)
+    const refused = new Error(ERROR_CODES.UNAUTHORIZED.code)
     const refuse = () => Promise.reject(refused)
 
     await expect(queryClient.query({ queryFn: refuse, queryKey: ["refused"] })).rejects.toBe(refused)

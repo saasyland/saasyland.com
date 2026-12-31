@@ -31,7 +31,7 @@ export const deactivateLicense = createServerFn({ method: "POST" })
     }
 
     const deactivated = await attemptExpected({
-      expected: [{ matches: (error) => error instanceof errors.ResourceNotFound, reason: ERROR_CODES.NOT_FOUND }],
+      expected: [{ matches: (error) => error instanceof errors.ResourceNotFound, reason: ERROR_CODES.NOT_FOUND.code }],
       run: () => polar.licenseKeys.deactivate({ activation_id: activationId, key, organization_id: env.POLAR_ORGANIZATION_ID }),
     })
 
@@ -39,7 +39,7 @@ export const deactivateLicense = createServerFn({ method: "POST" })
       return { deactivated: true }
     }
 
-    throw new AppError(deactivated.reason)
+    throw new AppError(ERROR_CODES[deactivated.reason])
   })
 
 export const deactivateLicenseMutation = mutationOptions({

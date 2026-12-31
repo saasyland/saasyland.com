@@ -113,6 +113,7 @@
   "delete": {
     "title": "Eliminar la cuenta",
     "description": "Elimina para siempre tu cuenta y los datos guardados con ella.",
+    "admin": "Como administrador, no puedes eliminar tu propia cuenta. Otro administrador puede eliminarla o cambiar tu rol para que la elimines tú.",
     "consequences": "Al eliminar tu cuenta, se cierra tu sesión en todas partes y se borran tu perfil, tus métodos de inicio de sesión, tu configuración de la autenticación de dos factores y tu progreso en los cursos.",
     "start": "Eliminar la cuenta",
     "dialogTitle": "¿Eliminar tu cuenta?",

@@ -1,9 +1,8 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-
 import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 
 import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
@@ -104,7 +103,7 @@ const expectSessionEnded = async ({ page, returnPath }: { readonly page: Page; r
     (url) =>
       url.pathname === ROUTES.AUTH.SIGN_IN &&
       url.searchParams.get("redirect") === returnPath &&
-      url.searchParams.get("error") === AUTH.SESSION.EXPIRED_CODE,
+      url.searchParams.get("error") === ERROR_CODES.SESSION_EXPIRED.code,
   )
   await expect(page.getByText(TEST_ADMIN.email, { exact: true })).toHaveCount(0)
 }

@@ -103,7 +103,7 @@ describe(licenseActivationsQuery, () => {
     signOut()
     const get = vi.mocked(getLicense).mockReset()
 
-    await expect(executeQuery(licenseActivationsQuery(issuedKey))).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeQuery(licenseActivationsQuery(issuedKey))).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
     expect(get).not.toHaveBeenCalled()
   })
 })

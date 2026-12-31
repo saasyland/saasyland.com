@@ -39,7 +39,7 @@ describe("deleteCategory", () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 
@@ -47,7 +47,7 @@ describe("deleteCategory", () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
     await expect(storedIds()).resolves.toStrictEqual([{ id: CATEGORY_ID }, { id: OTHER_ID }])
   })
@@ -56,7 +56,7 @@ describe("deleteCategory", () => {
     signOut()
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

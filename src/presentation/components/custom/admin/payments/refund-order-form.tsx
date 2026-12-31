@@ -46,8 +46,8 @@ export const RefundOrderForm = ({ idempotencyKey, refundable }: RefundOrderFormP
   const refundSchema = orderZodSchemas.refundTerms(refundable.amount)
 
   const refusals: Readonly<Record<string, string>> = {
-    [ERROR_CODES.CONFLICT]: t("inProgress"),
-    [ERROR_CODES.VALIDATION]: t("refused"),
+    [ERROR_CODES.CONFLICT.code]: t("inProgress"),
+    [ERROR_CODES.VALIDATION_ERROR.code]: t("refused"),
   }
 
   const refund = useMutation({

@@ -38,7 +38,7 @@ Jego cztery foldery to cztery rodzaje plików, jakie ma moduł: `constants/` zaw
 | `constants/email-domains.ts`       | `EMAIL_DOMAINS`, czyli domeny dostawców poczty, które formularze logowania podpowiadają, gdy adres wygląda na błędnie wpisany                                                                                                                                                                      |
 | `constants/encoding.ts`            | `ENCODING`: długości bajtu i cyfry zapisanych szesnastkowo                                                                                                                                                                                                                                         |
 | `constants/environment.ts`         | `ENVIRONMENT`: nazwy środowisk, hosty wdrożeń i origin każdego z nich                                                                                                                                                                                                                              |
-| `constants/error-codes.ts`         | `ERROR_CODES`, czyli kody, którymi może odpowiedzieć funkcja serwerowa                                                                                                                                                                                                                             |
+| `constants/error-codes.ts`         | `ERROR_CODES`, jedyna tabela kodów błędów: wszystkie kody Better Auth i te nieliczne, które ma tylko ten projekt                                                                                                                                                                                   |
 | `constants/feature.ts`             | `FEATURE`: statusy, źródła i grupy, jakie może mieć pozycja katalogu                                                                                                                                                                                                                               |
 | `constants/feature-catalogue.ts`   | `FEATURE_CATALOGUE`: grupy i pozycje strony funkcji, każda ze statusem i źródłem                                                                                                                                                                                                                   |
 | `constants/file-size.ts`           | `FILE_SIZE`: jednostki rozmiaru pliku: `BYTES_PER_KILOBYTE`, `BYTES_PER_MEGABYTE`, `BYTES_PER_GIGABYTE` i `BYTES_PER_MEBIBYTE`                                                                                                                                                                     |
@@ -132,7 +132,7 @@ Katalog języków zawiera wszystkie znane języki; języki, które aplikacja obs
 | `types/dashboard.ts`            | `Dashboard`: statystyka, panel i sekcja z ich zapytaniami                                                                                            |
 | `types/dependencies.ts`         | `Dependencies`: zależność z jej wersjami, wydanie akcji GitHub Actions i umiejętność zapisana w pliku blokady                                        |
 | `types/environment.ts`          | `Environment`: nazwy środowisk                                                                                                                       |
-| `types/error-codes.ts`          | `ErrorCodes`: same kody                                                                                                                              |
+| `types/error-codes.ts`          | `ErrorCodes`: kod oraz wpis z tabeli                                                                                                                 |
 | `types/feature.ts`              | `Feature`: status, źródło i grupa                                                                                                                    |
 | `types/feature-catalogue.ts`    | `FeatureCatalogue`: grupa strony funkcji                                                                                                             |
 | `types/file-format.ts`          | `FileFormat`: typ treści i rozszerzenie przesłanego pliku                                                                                            |
@@ -223,7 +223,7 @@ Katalog języków zawiera wszystkie znane języki; języki, które aplikacja obs
 
 ## Błędy
 
-`ERROR_CODES` w `constants/error-codes.ts` to jedyna lista kodów, a `AppError` w `utils/errors.ts` – jedyna klasa błędu, która przyjmuje kod i komunikat, domyślnie równy kodowi. Kiedy rzucany jest każdy kod, jak `withRequest` zamienia każdy inny błąd na jeden z nich i jak przeglądarka go tłumaczy, opisuje strona [Funkcje serwerowe i błędy](/docs/conventions/server-functions#errors).
+`ERROR_CODES` w `constants/error-codes.ts` to jedyna tabela kodów, a `AppError` w `utils/errors.ts` – jedyna klasa błędu, która przyjmuje wpis z tabeli i podaje tylko jego kod. Kiedy rzucany jest każdy kod, jak `withRequest` zamienia każdy inny błąd na jeden z nich i jak przeglądarka go tłumaczy, opisuje strona [Funkcje serwerowe i błędy](/docs/conventions/server-functions#errors).
 
 ## Powiązane strony
 

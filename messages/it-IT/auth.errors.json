@@ -27,7 +27,7 @@
   "tooManyAttempts": "Troppi tentativi non riusciti. Accedi di nuovo per continuare.",
   "tooManyRequests": "Troppi tentativi. Attendi un momento e riprova.",
   "twoFactorAlreadyEnabled": "L’autenticazione a due fattori è già attiva.",
-  "twoFactorNotEnabled": "L’autenticazione a due fattori non è attiva per questo account.",
+  "twoFactorNotEnabled": "Attiva prima l’autenticazione a due fattori.",
   "unknownError": "Qualcosa è andato storto. Riprova.",
   "userAlreadyExists": "Esiste già un account con questo indirizzo email.",
   "userNotFound": "Non abbiamo trovato questo account.",

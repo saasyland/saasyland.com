@@ -39,7 +39,7 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | `constants/email-domains.ts`       | 入力ミスに見えるアドレスに認証フォームが提案するメールプロバイダーのドメイン `EMAIL_DOMAINS`                                                                                                                                             |
 | `constants/encoding.ts`            | `ENCODING`: 1 バイトと 1 桁を 16 進数で書いたときの桁数                                                                                                                                                                                  |
 | `constants/environment.ts`         | `ENVIRONMENT`: 環境の名前、デプロイ先のホスト、それぞれのオリジン                                                                                                                                                                        |
-| `constants/error-codes.ts`         | サーバー関数が応答に使えるコード `ERROR_CODES`                                                                                                                                                                                           |
+| `constants/error-codes.ts`         | エラーコードの唯一の表 `ERROR_CODES`。Better Auth のすべてのコードと、このプロジェクトだけの少数のコードが入っています                                                                                                                   |
 | `constants/feature.ts`             | `FEATURE`: カタログの項目が持てるステータス、ソース、グループ                                                                                                                                                                            |
 | `constants/feature-catalogue.ts`   | `FEATURE_CATALOGUE`: 機能ページのグループと項目。それぞれにステータスとソースがあります                                                                                                                                                  |
 | `constants/file-size.ts`           | `FILE_SIZE`: ファイルサイズの単位 `BYTES_PER_KILOBYTE`、`BYTES_PER_MEGABYTE`、`BYTES_PER_GIGABYTE`、`BYTES_PER_MEBIBYTE`                                                                                                                 |
@@ -133,7 +133,7 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 | `types/dashboard.ts`            | `Dashboard`: 統計、パネル、セクションとそのクエリ                                                                                            |
 | `types/dependencies.ts`         | `Dependencies`: 依存関係とそのバージョン、GitHub Action のリリース、ロックしたスキル                                                         |
 | `types/environment.ts`          | `Environment`: 環境の名前                                                                                                                    |
-| `types/error-codes.ts`          | `ErrorCodes`: コードそのもの                                                                                                                 |
+| `types/error-codes.ts`          | `ErrorCodes`: コードと、表の項目                                                                                                             |
 | `types/feature.ts`              | `Feature`: ステータス、ソース、グループ                                                                                                      |
 | `types/feature-catalogue.ts`    | `FeatureCatalogue`: 機能ページのグループ                                                                                                     |
 | `types/file-format.ts`          | `FileFormat`: アップロードされたファイルのコンテンツタイプと拡張子                                                                           |
@@ -224,7 +224,7 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 
 ## エラー
 
-コードの一覧は `constants/error-codes.ts` の `ERROR_CODES` だけで、エラークラスは `utils/errors.ts` の `AppError` だけです。このクラスはコードとメッセージを受け取り、メッセージを省略するとコードがそのままメッセージになります。どのコードをいつスローするか、`withRequest` がほかのエラーをどのコードに変えるか、ブラウザーがそれをどう翻訳するかは、[サーバー関数とエラー](/docs/conventions/server-functions#errors)で説明しています。
+コードの表は `constants/error-codes.ts` の `ERROR_CODES` だけで、エラークラスは `utils/errors.ts` の `AppError` だけです。このクラスは表の項目を受け取り、そのコードだけを伝えます。どのコードをいつスローするか、`withRequest` がほかのエラーをどのコードに変えるか、ブラウザーがそれをどう翻訳するかは、[サーバー関数とエラー](/docs/conventions/server-functions#errors)で説明しています。
 
 ## 関連ページ
 

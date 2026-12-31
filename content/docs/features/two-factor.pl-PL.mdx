@@ -42,8 +42,8 @@ Sesja otwarta przed włączeniem 2FA nigdy nie przeszła weryfikacji drugim skł
 Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (obecnie administrator i redaktor), korzystają z panelu administracyjnego tylko z włączonym 2FA. Trzy miejsca wywołują `hasPermission({ permission: { admin: ["access"] }, role })` i odczytują `twoFactorEnabled` z sesji:
 
 - `requireAdmin` kieruje pracownika bez 2FA z każdej strony `/admin` do `/auth/two-factor-setup`, zachowując tę stronę w `redirect`. Krok wyjaśnia, dlaczego panel administracyjny wymaga 2FA, wymienia, czego potrzeba do konfiguracji, i otwiera `TwoFactorDialog`; `requireStaffTwoFactorSetup` nie wpuszcza tam nikogo innego. Po zapisaniu kodów zapasowych `finishSignIn` odczytuje sesję na nowo i bez przeładowania strony przechodzi do `redirect` lub `/admin` z toastem, że panel administracyjny jest otwarty. Późniejsze wyłączenie 2FA znów kieruje go do tego kroku.
-- `authorized(...)` odrzuca z kodem `TWO_FACTOR_REQUIRED` każdą funkcję serwerową, która wymaga uprawnienia, a funkcje bez uprawnienia, w tym ustawienia własnego konta, działają dalej.
-- Wtyczka `staff-two-factor` odrzuca z kodem `TWO_FACTOR_REQUIRED` endpointy `/admin/*` z Better Auth, z wyjątkiem `/admin/stop-impersonating`, aby administrator zawsze mógł zakończyć logowanie jako inny użytkownik.
+- `authorized(...)` odrzuca z kodem `TWO_FACTOR_NOT_ENABLED` każdą funkcję serwerową, która wymaga uprawnienia, a funkcje bez uprawnienia, w tym ustawienia własnego konta, działają dalej.
+- Wtyczka `staff-two-factor` odrzuca z kodem `TWO_FACTOR_NOT_ENABLED` endpointy `/admin/*` z Better Auth, z wyjątkiem `/admin/stop-impersonating`, aby administrator zawsze mógł zakończyć logowanie jako inny użytkownik.
 
 Każda sesja konta z 2FA przeszła weryfikację drugim składnikiem: każde logowanie prosi o kod ([Weryfikacja przy logowaniu](#sign-in-challenge)), a włączenie 2FA kończy wcześniejsze sesje. Dlatego `twoFactorEnabled` oznacza sesję po tej weryfikacji, niezależnie od sposobu logowania. Nikt nie ustawi tego pola innemu kontu: `authZodSchemas.requestBodies` w `auth.zod.ts` odrzuca je w `/admin/update-user` Better Auth.
 

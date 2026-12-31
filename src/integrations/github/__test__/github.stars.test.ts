@@ -36,7 +36,7 @@ describe(refreshStarCount, () => {
     const put = vi.spyOn(env.CACHE, "put")
     const client = new QueryClient({ defaultOptions: { queries: { retry: retryTransientFailures } } })
 
-    await expect(client.query(starCountQuery)).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(client.query(starCountQuery)).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND.code })
     expect(fetch).not.toHaveBeenCalled()
     expect(put).not.toHaveBeenCalled()
   })
@@ -118,7 +118,7 @@ describe(refreshStarCount, () => {
     await storeCount(cached)
     const fetch = vi.spyOn(globalThis, "fetch")
 
-    await expect(getStarCount()).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(getStarCount()).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND.code })
     expect(fetch).not.toHaveBeenCalled()
   })
 

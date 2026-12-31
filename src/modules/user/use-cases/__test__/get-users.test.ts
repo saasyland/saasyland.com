@@ -76,19 +76,19 @@ describe("getUsers", () => {
   it("rejects when the caller is not an admin", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects an editor", async () => {
     signInAs({ role: AUTH.ROLE.EDITOR })
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects when the caller is signed out", async () => {
     signOut()
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 
   it("returns the remaining page and keeps the database total", async () => {

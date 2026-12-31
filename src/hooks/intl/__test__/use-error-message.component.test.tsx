@@ -18,10 +18,9 @@ const MESSAGES = {
   },
   errors: {
     codes: {
-      AUTH_API_ERROR: "Authentication failed.",
       FORBIDDEN: "You don't have permission to do this.",
       INTERNAL_ERROR: "Something went wrong.",
-      VALIDATION: "Please check the form and try again.",
+      VALIDATION_ERROR: "Please check the form and try again.",
     },
   },
 }
@@ -35,28 +34,28 @@ const wrapper = ({ children }: { readonly children: ReactNode }) => (
 const renderErrorMessage = () => renderHook(() => useErrorMessage(), { wrapper }).result.current
 
 describe("use error message", () => {
-  it("translates auth api failures through their better auth message key", () => {
+  it("translates a code of Better Auth", () => {
     const errorMessage = renderErrorMessage()
 
-    expect(errorMessage(new Error("invalidPassword"))).toBe("Invalid password.")
+    expect(errorMessage(new Error(ERROR_CODES.INVALID_PASSWORD.code))).toBe("Invalid password.")
   })
 
-  it("falls back to the generic auth message when the key is unknown", () => {
+  it("reports a code without a message of its own as an unexpected failure", () => {
     const errorMessage = renderErrorMessage()
 
-    expect(errorMessage(new Error(ERROR_CODES.AUTH_API_ERROR))).toBe("Authentication failed.")
+    expect(errorMessage(new Error(ERROR_CODES.FAILED_TO_CREATE_USER.code))).toBe("Something went wrong.")
   })
 
   it("translates other server errors by code", () => {
     const errorMessage = renderErrorMessage()
 
-    expect(errorMessage(new Error(ERROR_CODES.FORBIDDEN))).toBe("You don't have permission to do this.")
+    expect(errorMessage(new Error(ERROR_CODES.FORBIDDEN.code))).toBe("You don't have permission to do this.")
   })
 
   it("reports validation failures with the generic validation message", () => {
     const errorMessage = renderErrorMessage()
 
-    expect(errorMessage(new Error(ERROR_CODES.VALIDATION))).toBe("Please check the form and try again.")
+    expect(errorMessage(new Error(ERROR_CODES.VALIDATION_ERROR.code))).toBe("Please check the form and try again.")
   })
 })
 

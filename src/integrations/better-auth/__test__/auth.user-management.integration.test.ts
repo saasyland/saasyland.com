@@ -10,6 +10,7 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TIME } from "~/src/modules/_core/constants/time"
 
@@ -45,7 +46,7 @@ describe("auth update user", () => {
     )
 
     expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
-    await expect(response.json()).resolves.toMatchObject({ message: "Email can not be updated" })
+    await expect(response.json()).resolves.toMatchObject({ message: ERROR_CODES.EMAIL_CAN_NOT_BE_UPDATED.message })
   })
 })
 
@@ -63,7 +64,9 @@ describe("auth send verification email", () => {
   it("rejects a resend when the signed-in email is already verified", async () => {
     const { account, headers } = await signUpAndVerify()
 
-    await expect(auth.api.sendVerificationEmail({ body: { email: account.email }, headers })).rejects.toThrow("Email is already verified")
+    await expect(auth.api.sendVerificationEmail({ body: { email: account.email }, headers })).rejects.toThrow(
+      ERROR_CODES.EMAIL_ALREADY_VERIFIED.message,
+    )
   })
 })
 

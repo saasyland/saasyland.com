@@ -113,6 +113,7 @@
   "delete": {
     "title": "Elimina l’account",
     "description": "Elimina definitivamente il tuo account e i dati associati.",
+    "admin": "Come amministratore non puoi eliminare il tuo account. Un altro amministratore può eliminarlo oppure cambiare il tuo ruolo, così potrai eliminarlo tu.",
     "consequences": "Eliminare l’account ti disconnette ovunque e rimuove il profilo, i metodi di accesso, le impostazioni dell’autenticazione a due fattori e i progressi nei corsi.",
     "start": "Elimina l’account",
     "dialogTitle": "Vuoi eliminare il tuo account?",

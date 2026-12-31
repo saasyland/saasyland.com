@@ -1,11 +1,11 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { signIn, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
@@ -48,7 +48,7 @@ describe("admin password reset", () => {
 
     await expect(
       auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: target.userId }, headers: customer.headers }),
-    ).rejects.toThrow(ADMIN_ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_SET_USERS_PASSWORD.message)
+    ).rejects.toThrow(ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_SET_USERS_PASSWORD.message)
 
     await flushWaitUntil()
 

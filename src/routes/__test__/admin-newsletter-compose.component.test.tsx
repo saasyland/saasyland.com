@@ -181,7 +181,7 @@ describe("writing an issue", () => {
 
     expect(router.state.location.pathname).toBe(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
 
-    vi.spyOn(createNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    vi.spyOn(createNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
     await user.click(await openConfirmation(user))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
@@ -194,7 +194,7 @@ describe("writing an issue", () => {
 
   it("saves a retried issue under the ID of the save that failed, then sends it", async () => {
     const { router, user } = await renderCompose(1)
-    vi.spyOn(createNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    vi.spyOn(createNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
 
     await writeEnglishIssue(user)
     await user.click(await openConfirmation(user))
@@ -238,7 +238,7 @@ describe("the ID of a new issue", () => {
 
   it("stays the same when the admin closes the confirmation and opens it again after a failed sending", async () => {
     const { router, user } = await renderCompose(1)
-    vi.spyOn(sendNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    vi.spyOn(sendNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
     await writeEnglishIssue(user)
     await user.click(await openConfirmation(user))
     await waitFor(() => {
@@ -266,7 +266,7 @@ describe("the ID of a new issue", () => {
 
   it("belongs to the text saved first: another text is refused, explained and not sent", async () => {
     const { invalidateQueries, user } = await renderCompose(1)
-    vi.spyOn(createNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
+    vi.spyOn(createNewsletterIssueMutation, "mutationFn").mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT.code))
     await writeEnglishIssue(user)
     await user.click(await openConfirmation(user))
 

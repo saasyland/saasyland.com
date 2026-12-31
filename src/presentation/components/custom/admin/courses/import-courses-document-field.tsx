@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
-import { COURSE } from "~/src/modules/course/course.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import type { useCourseImport } from "~/src/hooks/courses/use-course-import"
 
@@ -15,7 +15,7 @@ import { Field, FieldDescription, FieldLabel } from "~/src/presentation/componen
 import { ChooseFileButton } from "~/src/presentation/components/custom/admin/choose-file-button"
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 
-const ACCEPTED_TYPES = [".json", COURSE.DOCUMENT_MEDIA_TYPE]
+const ACCEPTED_TYPES = [".json", HTTP.CONTENT_TYPE.JSON]
 
 const FIELD_ID = "import-courses-document"
 

@@ -24,7 +24,7 @@ export const SignInNotice = (): JSX.Element | undefined => {
 
   const errorKey = authErrorKey({ code: error })
 
-  if (errorKey === AUTH.ERRORS.SESSION_EXPIRED) {
+  if (errorKey === AUTH.ERROR_MESSAGES.SESSION_EXPIRED) {
     return <SessionEnded />
   }
 

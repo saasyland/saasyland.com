@@ -158,9 +158,9 @@ describe("assigning a paid order without a licence", () => {
   })
 
   it.each([ERROR_CODES.ACCOUNT_LICENSED, ERROR_CODES.CUSTOMER_LINKED, ERROR_CODES.CONFLICT])(
-    "explains why the order was not assigned when the server refuses with %s, and stays open",
-    async (code) => {
-      assignMock.mockRejectedValue(new AppError(code))
+    "explains why the order was not assigned when the server refuses with $code, and stays open",
+    async (refusal) => {
+      assignMock.mockRejectedValue(new AppError(refusal))
       const { invalidateQueries, user } = renderPanel()
 
       const dialog = await openAssign(user)
@@ -168,7 +168,7 @@ describe("assigning a paid order without a licence", () => {
       await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
       await waitFor(() => {
-        expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes[code])
+        expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes[refusal.code])
       })
 
       expect(invalidateQueries).not.toHaveBeenCalled()

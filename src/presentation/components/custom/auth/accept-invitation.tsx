@@ -4,6 +4,9 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { isRole } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
@@ -43,9 +46,13 @@ export const AcceptInvitation = (): JSX.Element => {
   }
 
   if (session?.user.email.toLowerCase() === invitation.email) {
+    const currentRole = session.user.role
+    const keepsRole = isRole(currentRole) && currentRole !== AUTH.DEFAULT_ROLE
+    const role = keepsRole ? currentRole : invitation.role
+
     return (
       <>
-        <AcceptInvitationHeading description={t("claim.description", { email: invitation.email, role: t(`roles.${invitation.role}`) })}>
+        <AcceptInvitationHeading description={t("claim.description", { email: invitation.email, role: t(`roles.${role}`) })}>
           {t("claim.title")}
         </AcceptInvitationHeading>
         <AcceptInvitationClaim />

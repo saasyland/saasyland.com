@@ -148,7 +148,7 @@ describe("upgrade prices", () => {
         options: startCheckoutMutation,
         variables: { locale: I18N.SUPPORTED_LOCALE.EN_US, returnPath: RETURN_PATH, tier },
       }),
-    ).rejects.toThrow(ERROR_CODES.LICENSE_ACTIVE)
+    ).rejects.toThrow(ERROR_CODES.LICENSE_ACTIVE.code)
   })
 
   it("offers no upgrade before the key is issued, or to an account without a licence", async () => {

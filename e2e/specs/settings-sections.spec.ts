@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { ROLES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -10,8 +10,11 @@ import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import type { Settings } from "~/src/modules/_core/types/settings"
 import type { User } from "~/src/modules/user/user.types"
 
+import { readJson } from "~/src/lib/programs/read-json"
+
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { boxOf } from "~/e2e/fixtures/box"
 import { cardTitled } from "~/e2e/fixtures/cards"
@@ -65,27 +68,34 @@ const signInAs = async ({
   await expect(page).not.toHaveURL(/\/auth\//u)
 }
 
+const clippedControls = ({ area, controls }: { readonly area: Locator; readonly controls: string }): Promise<string[]> =>
+  area.evaluate(
+    (container, { selector, tolerance }) => {
+      const edges = container.getBoundingClientRect()
+
+      return [...container.querySelectorAll(selector)]
+        .filter((control) => {
+          const box = control.getBoundingClientRect()
+
+          return box.left < edges.left - tolerance || box.right > edges.right + tolerance || control.scrollWidth > control.clientWidth
+        })
+        .map((control) => control.textContent)
+    },
+    { selector: controls, tolerance: CARD_EDGE_TOLERANCE_PX },
+  )
+
 const expectFitsSmallPhone = async (page: Page): Promise<void> => {
   expect(await sidewaysOverflow(page)).toStrictEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   const panel = page.getByRole("tabpanel")
+  const card = panel.locator("[data-slot=card]").first()
   const panelBox = await boxOf(panel)
-  const cardBox = await boxOf(panel.locator("[data-slot=card]").first())
+  const cardBox = await boxOf(card)
   expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(panelBox.x + panelBox.width + CARD_EDGE_TOLERANCE_PX)
+  expect(await clippedControls({ area: card, controls: "a, button" })).toStrictEqual([])
   const menu = page.getByRole("tablist")
   await expect(menu.getByRole("tab")).not.toHaveCount(0)
-  const clipped = await menu.evaluate((list, tolerance) => {
-    const edges = list.getBoundingClientRect()
-
-    return [...list.querySelectorAll("[role=tab]")]
-      .filter((tab) => {
-        const box = tab.getBoundingClientRect()
-
-        return box.left < edges.left - tolerance || box.right > edges.right + tolerance || tab.scrollWidth > tab.clientWidth
-      })
-      .map((tab) => tab.textContent)
-  }, CARD_EDGE_TOLERANCE_PX)
-  expect(clipped).toStrictEqual([])
+  expect(await clippedControls({ area: menu, controls: "[role=tab]" })).toStrictEqual([])
   expect(await menu.evaluate((list) => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(0)
 }
 
@@ -180,6 +190,27 @@ test.describe("settings sections", () => {
     }
 
     await expect(account.getByRole("button", { exact: true, name: authSecurityMessages.delete.start })).toHaveCount(0)
+  })
+
+  test("an admin's Account section in the workspace offers no deletion and says who can delete the account, on a 360 px phone in every locale", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await page.setViewportSize(SMALL_PHONE_VIEWPORT)
+    await signInAs({ authPage, email: TEST_ADMIN.email, page })
+
+    for (const locale of I18N.SUPPORTED_LOCALES) {
+      const messages = readJson({ path: `messages/${locale}/auth.security.json`, schema: e2eZodSchemas.deletionMessages })
+      const pathname = localizePathname({ locale, pathname: ROUTES.APP.SETTINGS.INDEX })
+      await appPage.open(addressOf({ page: pathname, section: SETTINGS.TAB.ACCOUNT }))
+      const account = page.getByRole("tabpanel")
+
+      await expect(account.getByRole("heading", { exact: true, name: messages.delete.title })).toBeVisible()
+      await expect(account.getByText(messages.delete.admin, { exact: true })).toBeVisible()
+      await expect(account.getByRole("button", { exact: true, name: messages.delete.start })).toHaveCount(0)
+      await expectFitsSmallPhone(page)
+    }
   })
 
   for (const locale of SMALL_PHONE_LOCALES) {

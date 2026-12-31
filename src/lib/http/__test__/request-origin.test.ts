@@ -42,7 +42,7 @@ describe("trusted request origin", () => {
     vi.stubEnv("MODE", mode)
     vi.mocked(getRequest).mockReturnValue(new Request(origin))
 
-    expect(() => trustedRequestOrigin()).toThrow(ERROR_CODES.FORBIDDEN)
+    expect(() => trustedRequestOrigin()).toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it("ignores attacker-controlled origin and forwarding headers", () => {

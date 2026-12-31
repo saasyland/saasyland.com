@@ -138,7 +138,7 @@ describe("lesson video without a video", () => {
   })
 
   it("explains a refused change of format", async () => {
-    vi.spyOn(setLessonFormatMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT))
+    vi.spyOn(setLessonFormatMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT.code))
     const { user } = await renderLessonVideo()
 
     await user.click(screen.getByRole("switch", { name: copy.noVideo.label }))
@@ -250,7 +250,7 @@ describe("lesson with a video", () => {
   })
 
   it("explains a failed removal", async () => {
-    vi.spyOn(removeLessonVideoMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.FORBIDDEN))
+    vi.spyOn(removeLessonVideoMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.FORBIDDEN.code))
     const { user } = await renderLessonVideo({ video: RECORDING })
 
     await user.click(screen.getByRole("button", { name: copy.remove }))

@@ -113,6 +113,7 @@
   "delete": {
     "title": "Usuń konto",
     "description": "Trwale usuń konto i powiązane z nim dane.",
+    "admin": "Jako administrator nie możesz usunąć własnego konta. Inny administrator może je usunąć albo zmienić Twoją rolę, a wtedy usuniesz je samodzielnie.",
     "consequences": "Usunięcie konta wyloguje Cię ze wszystkich urządzeń i usunie profil, sposoby logowania, ustawienia uwierzytelniania dwuskładnikowego i postępy w kursach.",
     "start": "Usuń konto",
     "dialogTitle": "Usunąć konto?",

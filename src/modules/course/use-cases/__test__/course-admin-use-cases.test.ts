@@ -128,7 +128,7 @@ describe("getCourses", () => {
   it("is for staff only", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getCoursesPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(getCoursesPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it("lists the courses for an editor", async () => {
@@ -269,7 +269,7 @@ describe("getCourseEditor", () => {
   it("is for staff only", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(courseEditorQuery({ courseId: IDS.COURSE }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(courseEditorQuery({ courseId: IDS.COURSE }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -288,7 +288,7 @@ describe("createCourse", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: createCourseMutation, variables: { ...NEW_COURSE, slug: "the-walkthrough" } })).rejects.toThrow(
-      ERROR_CODES.CONFLICT,
+      ERROR_CODES.CONFLICT.code,
     )
   })
 
@@ -299,14 +299,14 @@ describe("createCourse", () => {
   ])("rejects $name", async ({ input }) => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeMutation({ options: createCourseMutation, variables: input })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: createCourseMutation, variables: input })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     await expect(db.select().from(course)).resolves.toHaveLength(3)
   })
 
   it("is for staff only", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeMutation({ options: createCourseMutation, variables: NEW_COURSE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: createCourseMutation, variables: NEW_COURSE })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -327,9 +327,9 @@ describe("updateCourse", () => {
 
     await expect(
       executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: IDS.TUTORIAL, slug: "the-walkthrough" } }),
-    ).rejects.toThrow(ERROR_CODES.CONFLICT)
+    ).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     await expect(executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 })
@@ -356,16 +356,18 @@ describe("deleteCourses", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [MISSING_ID] } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
-    await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [] } })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [] } })).rejects.toThrow(
+      ERROR_CODES.VALIDATION_ERROR.code,
+    )
   })
 
   it("is for staff only", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })
@@ -423,10 +425,10 @@ describe("moveCourse", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: MISSING_ID, offset: -1 } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
     await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.COURSE, offset: 0.5 } })).rejects.toThrow(
-      ERROR_CODES.VALIDATION,
+      ERROR_CODES.VALIDATION_ERROR.code,
     )
   })
 
@@ -434,7 +436,7 @@ describe("moveCourse", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.COURSE, offset: 1 } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })

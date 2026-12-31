@@ -115,8 +115,8 @@ describe("video picker", () => {
   })
 
   it("explains failures to use or delete a video", async () => {
-    vi.spyOn(replaceLessonVideoMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
-    vi.spyOn(deleteVideoMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.FORBIDDEN))
+    vi.spyOn(replaceLessonVideoMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
+    vi.spyOn(deleteVideoMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.FORBIDDEN.code))
     const { user } = await renderLessonVideo()
 
     const picker = await openPicker(user)

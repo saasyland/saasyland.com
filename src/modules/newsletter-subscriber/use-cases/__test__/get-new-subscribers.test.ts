@@ -77,12 +77,12 @@ describe("getNewSubscribers", () => {
   it("rejects a caller without the permission to read the newsletter", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(newSubscribersQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(newSubscribersQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects a signed-out caller", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
-    await expect(executeQuery(newSubscribersQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(newSubscribersQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

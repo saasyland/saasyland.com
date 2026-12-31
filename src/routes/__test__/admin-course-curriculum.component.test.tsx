@@ -130,7 +130,7 @@ describe("admin course chapters", () => {
   })
 
   it("explains a new chapter that could not be saved and keeps its draft", async () => {
-    vi.spyOn(createChapterMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(createChapterMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await user.click(screen.getByRole("button", { name: labels.curriculum.addChapter }))
@@ -146,7 +146,7 @@ describe("admin course chapters", () => {
   })
 
   it("explains a failed chapter save and keeps the dialog open", async () => {
-    vi.spyOn(updateChapterMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(updateChapterMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await user.click(screen.getByRole("button", { name: "Actions for Product" }))
@@ -163,7 +163,7 @@ describe("admin course chapters", () => {
 
 describe("admin course lessons", () => {
   it("adds a lesson without a video and refuses a slug another lesson of the course uses", async () => {
-    vi.spyOn(createLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT))
+    vi.spyOn(createLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT.code))
     const { user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await user.click(within(screen.getByRole("row", { name: "Product" })).getByRole("button", { name: "Add lesson to Product" }))
@@ -229,7 +229,7 @@ describe("admin course lessons", () => {
   })
 
   it("explains a failed curriculum change", async () => {
-    vi.spyOn(deleteLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(deleteLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await user.click(screen.getByRole("button", { name: "Actions for Sessions" }))
@@ -242,7 +242,7 @@ describe("admin course lessons", () => {
   })
 
   it("explains a failed chapter delete", async () => {
-    vi.spyOn(deleteChapterMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(deleteChapterMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await user.click(screen.getByRole("button", { name: "Actions for Foundations" }))

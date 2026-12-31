@@ -7,6 +7,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import type { signIn } from "~/src/integrations/better-auth/auth.client"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
@@ -118,7 +119,7 @@ describe("sign in form", () => {
 
 describe("a refused sign-in", () => {
   it("keeps a wrong password on the page as one short message and points to the password reset beside the field", async () => {
-    refuseSignIn({ code: "INVALID_EMAIL_OR_PASSWORD", status: HTTP.STATUS.UNAUTHORIZED })
+    refuseSignIn({ code: ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.code, status: HTTP.STATUS.UNAUTHORIZED })
     const { router, user } = await renderPage({ path: ROUTES.AUTH.SIGN_IN })
     const forgotPassword = screen.getByRole("link", { name: form.forgotPassword })
 
@@ -137,7 +138,7 @@ describe("a refused sign-in", () => {
   })
 
   it("names other refusals without pointing to the password reset, and clears the message on the next attempt", async () => {
-    refuseSignIn({ code: "TOO_MANY_REQUESTS", status: HTTP.STATUS.TOO_MANY_REQUESTS })
+    refuseSignIn({ code: ERROR_CODES.TOO_MANY_REQUESTS.code, status: HTTP.STATUS.TOO_MANY_REQUESTS })
     signInEmail.mockResolvedValueOnce(TWO_FACTOR)
     const { user } = await renderPage({ path: ROUTES.AUTH.SIGN_IN })
 
@@ -196,7 +197,7 @@ describe("a sign-in with a return path", () => {
   })
 
   it("sends an unconfirmed address to the verify page with the typed email", async () => {
-    refuseSignIn({ code: "EMAIL_NOT_VERIFIED", status: HTTP.STATUS.FORBIDDEN })
+    refuseSignIn({ code: ERROR_CODES.EMAIL_NOT_VERIFIED.code, status: HTTP.STATUS.FORBIDDEN })
     const { router, user } = await renderPage({ path: PAGE })
 
     await submitSignIn(user)

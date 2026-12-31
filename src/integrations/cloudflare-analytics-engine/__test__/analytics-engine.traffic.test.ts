@@ -168,6 +168,6 @@ describe("getTraffic", () => {
   it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
     signInAs({ role })
 
-    await expect(executeQuery(trafficQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(trafficQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

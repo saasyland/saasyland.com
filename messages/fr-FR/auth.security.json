@@ -113,6 +113,7 @@
   "delete": {
     "title": "Supprimer le compte",
     "description": "Supprimez définitivement votre compte et les données qui y sont associées.",
+    "admin": "En tant qu’administrateur, vous ne pouvez pas supprimer votre propre compte. Un autre administrateur peut le supprimer, ou changer votre rôle pour que vous le supprimiez vous-même.",
     "consequences": "La suppression de votre compte vous déconnecte partout et efface votre profil, vos moyens de connexion, vos paramètres d’authentification à deux facteurs et votre progression dans les cours.",
     "start": "Supprimer le compte",
     "dialogTitle": "Supprimer votre compte ?",

@@ -105,7 +105,7 @@ describe("the checkout of a tier", () => {
           options: startCheckoutMutation,
           variables: { locale: I18N.SUPPORTED_LOCALE.EN_US, returnPath: RETURN_PATH, tier: LICENSE.TIER.CORE },
         }),
-      ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+      ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
       expect(polarCheckouts().filter(({ external_customer_id: customer }) => customer === buyer.userId)).toStrictEqual([])
     },
   )
@@ -255,7 +255,7 @@ describe("checkout prices, referrals and refusals", () => {
         options: startCheckoutMutation,
         variables: { locale: I18N.SUPPORTED_LOCALE.EN_US, returnPath: RETURN_PATH, tier: LICENSE.TIER.CORE },
       }),
-    ).rejects.toThrow(ERROR_CODES.LICENSE_ACTIVE)
+    ).rejects.toThrow(ERROR_CODES.LICENSE_ACTIVE.code)
 
     expect(polarCheckouts()).toHaveLength(checkoutsBefore)
   })
@@ -298,7 +298,7 @@ describe("checkout prices, referrals and refusals", () => {
         options: startCheckoutMutation,
         variables: { locale: I18N.SUPPORTED_LOCALE.EN_US, returnPath: RETURN_PATH, tier: LICENSE.TIER.CORE },
       }),
-    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
     expect(polarCheckouts()).toStrictEqual([])
   })
 })
@@ -631,7 +631,7 @@ describe("licence activations", () => {
     actAs({ buyer: other.buyer })
 
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: ownerMachine.id } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
 
     expect(polarLicenseKeyOf(owner.grant).activations).toStrictEqual([ownerMachine])

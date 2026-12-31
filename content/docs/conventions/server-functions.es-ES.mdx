@@ -95,25 +95,25 @@ Esta sección trata de lo que una función de servidor le dice a quien la llama.
 
 El código de servidor lanza `AppError` con un código de `ERROR_CODES`, definido en `src/modules/_core/constants/error-codes.ts`:
 
-| Código                | Cuándo                                                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `NOT_FOUND`           | La fila no existe, incluida una actualización o una eliminación que no ha coincidido con nada                |
-| `CONFLICT`            | Ha fallado una restricción de unicidad                                                                       |
-| `LICENSE_ACTIVE`      | La cuenta ya tiene una licencia activa del mismo paquete o de uno superior                                   |
-| `ACCOUNT_LICENSED`    | La cuenta a la que se asigna un pedido ya tiene una licencia                                                 |
-| `CUSTOMER_LINKED`     | Polar mantiene el cliente de un pedido vinculado a otra cuenta                                               |
-| `UNAUTHORIZED`        | No hay sesión (lo lanza `authorized`)                                                                        |
-| `FORBIDDEN`           | Falta un permiso o un acceso                                                                                 |
-| `VALIDATION`          | La entrada no ha superado su esquema (se obtiene a partir de `ZodError`)                                     |
-| `TOO_MANY_REQUESTS`   | Se ha alcanzado un límite de peticiones                                                                      |
-| `TWO_FACTOR_REQUIRED` | La llamada necesita un permiso y la cuenta no tiene la autenticación de dos factores (lo lanza `authorized`) |
-| `AUTH_API_ERROR`      | Better Auth ha rechazado la llamada, con la clave de mensaje del error                                       |
-| `INTERNAL_ERROR`      | Cualquier otra cosa; la causa se registra y nunca se envía                                                   |
+| Código                   | Cuándo                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `NOT_FOUND`              | La fila no existe, incluida una actualización o una eliminación que no ha coincidido con nada                |
+| `CONFLICT`               | Ha fallado una restricción de unicidad                                                                       |
+| `LICENSE_ACTIVE`         | La cuenta ya tiene una licencia activa del mismo paquete o de uno superior                                   |
+| `ACCOUNT_LICENSED`       | La cuenta a la que se asigna un pedido ya tiene una licencia                                                 |
+| `CUSTOMER_LINKED`        | Polar mantiene el cliente de un pedido vinculado a otra cuenta                                               |
+| `UNAUTHORIZED`           | No hay sesión (lo lanza `authorized`)                                                                        |
+| `FORBIDDEN`              | Falta un permiso o un acceso                                                                                 |
+| `VALIDATION_ERROR`       | La entrada no ha superado su esquema (se obtiene a partir de `ZodError`)                                     |
+| `TOO_MANY_REQUESTS`      | Se ha alcanzado un límite de peticiones                                                                      |
+| `TWO_FACTOR_NOT_ENABLED` | La llamada necesita un permiso y la cuenta no tiene la autenticación de dos factores (lo lanza `authorized`) |
+| `INVALID_PASSWORD`       | Better Auth rechazó la llamada; este y cualquier otro de sus propios códigos                                 |
+| `INTERNAL_ERROR`         | Cualquier otra cosa; la causa se registra y nunca se envía                                                   |
 
-- Un fallo que puede darse en cualquier funcionalidad recibe su código en `ERROR_CODES` y un mensaje bajo `errors.codes` en todos los idiomas. El código es lo único que recibe el navegador. Un rechazo propio de una sola funcionalidad también tiene su código: `startCheckout` lanza `LICENSE_ACTIVE` para una cuenta que ya tiene una licencia activa, y el botón de pago muestra su mensaje como cualquier otro.
+- Un fallo que puede darse en cualquier funcionalidad recibe su código en `ERROR_CODES` y un mensaje bajo `errors.codes` en todos los idiomas. Un código de Better Auth tiene su mensaje bajo `auth.errors`, y `AUTH.ERROR_MESSAGES` dice cuál. El código es lo único que recibe el navegador. Un rechazo propio de una sola funcionalidad también tiene su código: `startCheckout` lanza `LICENSE_ACTIVE` para una cuenta que ya tiene una licencia activa, y el botón de pago muestra su mensaje como cualquier otro.
 - Detecta una fila inexistente a partir del resultado, no con una segunda consulta: `foundRow(await ... .returning(...))`, de `src/modules/_core/utils/rows.ts`, devuelve la fila o responde `NOT_FOUND`.
 - Convierte una violación de unicidad en `CONFLICT` con `saveUnique` de `src/integrations/drizzle-orm/drizzle.errors.ts`, como hacen `create-course.ts` y `update-course.ts`.
-- `withRequest` vuelve a lanzar un `AppError` solo con su código, y con su clave de error de autenticación si es `AUTH_API_ERROR`, convierte los errores de Zod en `VALIDATION` y registra todo lo demás antes de responder `INTERNAL_ERROR`, así que ningún stack trace ni SQL llega al navegador. `authorized` y `withRateLimit` convierten antes un error de la API de Better Auth en `AUTH_API_ERROR`; detrás de `withRequest` solo, ese error se registra y se responde como `INTERNAL_ERROR`. Un `redirect()` o un `notFound()` que lance un handler pasa intacto, antes de todo esto, para que el router, o `setupRouterSsrQueryIntegration` en una query o una mutación, actúe sobre él: TanStack Router pide que todo código que captura errores alrededor de una redirección la vuelva a lanzar.
+- `withRequest` vuelve a lanzar un `AppError`, cuyo mensaje es solo su código, convierte los errores de Zod en `VALIDATION_ERROR` y registra todo lo demás antes de responder `INTERNAL_ERROR`, así que ningún stack trace ni SQL llega al navegador. `authorized` y `withRateLimit` convierten antes un error de la API de Better Auth en un `AppError` con el mismo código; detrás de `withRequest` solo, ese error se registra y se responde como `INTERNAL_ERROR`. Un `redirect()` o un `notFound()` que lance un handler pasa intacto, antes de todo esto, para que el router, o `setupRouterSsrQueryIntegration` en una query o una mutación, actúe sobre él: TanStack Router pide que todo código que captura errores alrededor de una redirección la vuelva a lanzar.
 - En el navegador, `useErrorMessage()` de `src/hooks/intl/use-error-message.ts` convierte cualquier error en el texto traducido de `errors.codes.<CODE>` o `auth.errors.<key>`. Los formularios lo muestran con `toast.error(errorMessage(error))`.
 - Una función de servidor que lee el registro de una página lanza `notFound()` de TanStack Router cuando no existe, como hace `get-course.ts`. El error atraviesa la query y el loader, y el router muestra su página de no encontrado. Una función de servidor que cambia un registro que no existe lanza `NOT_FOUND`, cuyo mensaje muestra un toast.
 - Una función de servidor indica un rechazo con un código de `AppError`, nunca con `redirect()` del router, y el loader que la espera decide qué hace la página. Hoy ninguna función de servidor lanza un `redirect()`, por eso nada llama a `useServerFn`. Una que tenga que redirigir se alcanza a través de una consulta o una mutación, cuyas redirecciones sigue `setupRouterSsrQueryIntegration`, o de `useServerFn`; un `notFound()`, solo a través de una consulta que espera un loader. `src/__test__/server-function-control-flow.test.ts` falla cuando una función de servidor que lanza alguno se alcanza de otra forma.

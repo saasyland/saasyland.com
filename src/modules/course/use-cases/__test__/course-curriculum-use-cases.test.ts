@@ -102,19 +102,19 @@ describe("reorderCurriculum", () => {
   ])("refuses an order with $name, which means the curriculum changed elsewhere", async ({ chapters }) => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(reorder({ chapters })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(reorder({ chapters })).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     await expect(storedOrder()).resolves.toStrictEqual(CURRENT)
   })
 
   it("rejects a course without a curriculum", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(reorder({ chapters: CURRENT, courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(reorder({ chapters: CURRENT, courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("is for staff only", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(reorder({ chapters: CURRENT })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(reorder({ chapters: CURRENT })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

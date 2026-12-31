@@ -32,7 +32,9 @@ describe("setUserPassword", () => {
       executeMutation({ options: setUserPasswordMutation, variables: RESET }),
     )
 
-    await expect(executeMutation({ options: setUserPasswordMutation, variables: RESET })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(executeMutation({ options: setUserPasswordMutation, variables: RESET })).rejects.toThrow(
+      ERROR_CODES.TOO_MANY_REQUESTS.code,
+    )
     expect(setUserPassword).toHaveBeenCalledTimes(RATE_LIMIT.LIMITS.SENSITIVE.max)
   })
 })

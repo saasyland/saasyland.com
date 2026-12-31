@@ -113,6 +113,7 @@
   "delete": {
     "title": "Excluir conta",
     "description": "Exclua permanentemente sua conta e os dados armazenados com ela.",
+    "admin": "Como administrador, você não pode excluir sua própria conta. Outro administrador pode excluí-la ou alterar sua função para que você mesmo a exclua.",
     "consequences": "Excluir sua conta encerra a sessão em todos os dispositivos e remove seu perfil, seus métodos de login, suas configurações de autenticação de dois fatores e seu progresso nos cursos.",
     "start": "Excluir conta",
     "dialogTitle": "Excluir sua conta?",

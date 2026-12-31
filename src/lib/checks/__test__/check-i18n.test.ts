@@ -137,7 +137,7 @@ describe("isUsedKey for a namespace or a key that reaches the translator as a va
         "src/routes.ts": 'export const NAMESPACES = ["pages.blog"] as const\nexport const ROWS = ["headStart"] as const',
         "src/use-error-message.ts": `${USE_TRANSLATIONS}
 import { ERROR_CODES } from "~/src/errors"
-const NAMESPACES = new Map(Object.values(ERROR_CODES).map((code) => [code, "errors.codes"]))
+const NAMESPACES = new Map(Object.keys(ERROR_CODES).map((code) => [code, "errors.codes"]))
 export const useErrorMessage = () => {
   const t = useTranslations()
   return (message: string) => t(\`${PLACEHOLDER}{NAMESPACES.get(message)}.${PLACEHOLDER}{message}\`)
@@ -321,6 +321,7 @@ const BlogPage = () => <LockedLesson />`,
 const LandingPage = () => <UnlockLink />`,
         [shared]: `${USE_TRANSLATIONS}
 import { Link } from "@tanstack/react-router"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 const Panel = ({ children }: { children: string }) => <h2 className="text-title">{children}</h2>
 export const UnlockLink = () => {
   const t = useTranslations("pages.courses")

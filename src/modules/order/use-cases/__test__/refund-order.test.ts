@@ -111,7 +111,7 @@ describe("refundOrder", () => {
     const orderId = placedOrder()
     await refund({ orderId, overrides: { amount: 20 } })
 
-    await expect(refund({ orderId, overrides: { amount: 30 } })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(refund({ orderId, overrides: { amount: 30 } })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(polarOrderOf(orderId).refunded_amount).toBe(2000)
     await expect(auditEntries()).resolves.toHaveLength(1)
   })
@@ -131,7 +131,7 @@ describe("refundOrder", () => {
     expect(orderZodSchemas.refundOrder.safeParse(terms).error?.issues.map(({ message: text, path }) => [path, text])).toStrictEqual([
       [[field], message],
     ])
-    await expect(executeMutation({ options: refundOrderMutation, variables: terms })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: refundOrderMutation, variables: terms })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
   })
 
   it("refunds once when the same request comes again, as a retry after a lost answer does, and returns the first refund", async () => {
@@ -153,7 +153,7 @@ describe("refundOrder", () => {
     const orderId = placedOrder()
     await withinRateLimit({ key: `${ORDER.REFUND.LOCK.KIND}:${orderId}`, limit: 1, windowSeconds: ORDER.REFUND.LOCK.SECONDS })
 
-    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     expect(polarOrderOf(orderId).refunded_amount).toBe(0)
 
     await refund({ orderId: placedOrder(), overrides: { amount: 20 } })
@@ -165,8 +165,8 @@ describe("refundOrder", () => {
   })
 
   it("frees the order when the refund fails, so the next attempt is not refused as in progress", async () => {
-    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
+    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("says Polar refused the refund when Polar answers that it cannot be made", async () => {
@@ -176,7 +176,7 @@ describe("refundOrder", () => {
       new PolarClientError(HTTP.STATUS.UNPROCESSABLE_CONTENT, { detail: "Refund amount exceeds" }),
     )
 
-    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.ORDER.REFUND, orderId }, expect.any(PolarClientError))
   })
 
@@ -188,25 +188,25 @@ describe("refundOrder", () => {
     vi.spyOn(console, "error").mockReturnValue()
     vi.spyOn(polar.refunds, "create").mockRejectedValue(error)
 
-    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
   })
 
   it("says an order Polar does not have is not found", async () => {
-    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it.each([POLAR.SCOPE.ORDERS, POLAR.SCOPE.REFUNDS_WRITE])("passes on Polar's refusal when the token lacks %s", async (scope) => {
     const orderId = placedOrder()
     revokePolarScope(scope)
 
-    await expect(refund({ orderId })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(refund({ orderId })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${scope} scope`)])
   })
 
   it("refuses a caller who may not refund orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(refund({ orderId: placedOrder() })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(refund({ orderId: placedOrder() })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 

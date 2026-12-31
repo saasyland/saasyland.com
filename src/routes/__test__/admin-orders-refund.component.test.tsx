@@ -147,29 +147,32 @@ describe("refunding an order", () => {
   })
 
   it.each([
-    { code: ERROR_CODES.VALIDATION, message: refund.refused },
-    { code: ERROR_CODES.CONFLICT, message: refund.inProgress },
-    { code: ERROR_CODES.INTERNAL_ERROR, message: errorsMessages.codes.INTERNAL_ERROR },
-  ])("says why the refund failed with $code, keeps the form open and sends the same request key again", async ({ code, message }) => {
-    vi.spyOn(refundOrderMutation, "mutationFn").mockRejectedValue(new AppError(code))
-    const { user } = await renderOrder()
+    { message: refund.refused, refusal: ERROR_CODES.VALIDATION_ERROR },
+    { message: refund.inProgress, refusal: ERROR_CODES.CONFLICT },
+    { message: errorsMessages.codes.INTERNAL_ERROR, refusal: ERROR_CODES.INTERNAL_ERROR },
+  ])(
+    "says why the refund failed with $refusal.code, keeps the form open and sends the same request key again",
+    async ({ message, refusal }) => {
+      vi.spyOn(refundOrderMutation, "mutationFn").mockRejectedValue(new AppError(refusal))
+      const { user } = await renderOrder()
 
-    const dialog = await openRefund(user)
-    await user.click(within(dialog).getByRole("button", { name: refund.confirm }))
+      const dialog = await openRefund(user)
+      await user.click(within(dialog).getByRole("button", { name: refund.confirm }))
 
-    await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(message)
-    })
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledExactlyOnceWith(message)
+      })
 
-    expect(screen.getByRole("dialog", { name: refund.title })).toBeVisible()
+      expect(screen.getByRole("dialog", { name: refund.title })).toBeVisible()
 
-    await user.click(within(dialog).getByRole("button", { name: refund.confirm }))
-    await waitFor(() => {
-      expect(refundOrderMutation.mutationFn).toHaveBeenCalledTimes(2)
-    })
+      await user.click(within(dialog).getByRole("button", { name: refund.confirm }))
+      await waitFor(() => {
+        expect(refundOrderMutation.mutationFn).toHaveBeenCalledTimes(2)
+      })
 
-    expect(new Set(requestKeys()).size).toBe(1)
-  })
+      expect(new Set(requestKeys()).size).toBe(1)
+    },
+  )
 
   it.each([
     { name: "a fully refunded order", polar: adminPolarOrder({ refundable: { amount: 0, currency: DEFAULT_CURRENCY.CODE } }) },

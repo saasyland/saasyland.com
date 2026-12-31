@@ -79,6 +79,8 @@ The **Account** section opens with `AccountSummary` (`account-summary.tsx`), fac
 
 Deleting the user cascades to its sessions, sign-in methods, two-factor row and course progress; its licence, the copies of Polar's orders and subscriptions and any withdrawal statement keep their rows with no user, as the [Privacy Policy](/privacy) says, and an active licence is revoked first ([Licences](/docs/features/licences#records-and-refunds)).
 
+An admin cannot delete their own account, so that a site does not lose its last one. For the `admin` role, `DeleteAccountCard` shows a short notice in place of the consequences and the button: another admin can delete the account or change its role. `refuseAdminDeletion` in `auth.hooks.ts`, which `auth.server.ts` sets as `user.deleteUser.beforeDelete`, enforces the same rule on the server. It answers `400` with `YOU_CANNOT_REMOVE_YOURSELF` before the licence is revoked or a session ends, also for a link that was sent before the account became an admin's and for a request sent straight to `/api/auth`.
+
 ## Use cases
 
 `src/modules/account` owns the Better Auth `account` table (`account.schema.ts`): one row per credential or OAuth provider linked to a user. OAuth tokens in it are encrypted.

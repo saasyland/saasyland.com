@@ -310,7 +310,7 @@ describe("submit-withdrawal limits", () => {
     await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
 
     await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement() })).rejects.toThrow(
-      ERROR_CODES.TOO_MANY_REQUESTS,
+      ERROR_CODES.TOO_MANY_REQUESTS.code,
     )
   })
 
@@ -322,7 +322,7 @@ describe("submit-withdrawal limits", () => {
     signedOut()
 
     await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement(overrides) })).rejects.toThrow(
-      ERROR_CODES.VALIDATION,
+      ERROR_CODES.VALIDATION_ERROR.code,
     )
     await expect(storedWithdrawals()).resolves.toStrictEqual([])
   })
@@ -331,7 +331,7 @@ describe("submit-withdrawal limits", () => {
     signedOut()
     vi.mocked(getRequest).mockReturnValue(new Request(`${APP_URL}.attacker.example/_serverFn/withdraw`))
 
-    await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement() })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement() })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(storedWithdrawals()).resolves.toStrictEqual([])
   })
 })

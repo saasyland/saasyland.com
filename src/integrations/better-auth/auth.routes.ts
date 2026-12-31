@@ -8,6 +8,7 @@ import type { Auth } from "~/src/integrations/better-auth/auth.types"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import type { Router } from "~/src/integrations/tanstack-router/router.types"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { type getCurrentSession, getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
@@ -127,7 +128,7 @@ const loadRouteSession = async ({
   return session
 }
 
-const signInFirst = (search: Auth["authSearch"] & { readonly error?: typeof AUTH.SESSION.EXPIRED_CODE }): never => {
+const signInFirst = (search: Auth["authSearch"] & { readonly error?: typeof ERROR_CODES.SESSION_EXPIRED.code }): never => {
   throw redirect({ replace: true, search, to: ROUTES.AUTH.SIGN_IN })
 }
 
@@ -164,7 +165,7 @@ const requireSession = async ({
     return session
   }
 
-  return signInFirst(hadSession ? { ...search, error: AUTH.SESSION.EXPIRED_CODE } : search)
+  return signInFirst(hadSession ? { ...search, error: ERROR_CODES.SESSION_EXPIRED.code } : search)
 }
 
 export const redirectIfSignedIn = async (context: AuthPageContext): Promise<void> => {

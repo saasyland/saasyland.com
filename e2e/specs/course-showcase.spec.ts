@@ -96,7 +96,7 @@ const COURSE_BLOCK_OUTCOMES = [
     name: "the courses cannot be loaded",
 
     settle: (request: Route) =>
-      request.fulfill({ body: ERROR_CODES.TOO_MANY_REQUESTS, contentType: "text/plain", status: HTTP.STATUS.TOO_MANY_REQUESTS }),
+      request.fulfill({ body: ERROR_CODES.TOO_MANY_REQUESTS.code, contentType: "text/plain", status: HTTP.STATUS.TOO_MANY_REQUESTS }),
   },
   {
     filled: (showcase: Locator) => showcase.getByText(NO_COURSES),

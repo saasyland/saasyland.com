@@ -136,7 +136,7 @@ describe("newsletter issues", () => {
   })
 
   it("explains a failed resume", async () => {
-    vi.spyOn(sendNewsletterIssueMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
+    vi.spyOn(sendNewsletterIssueMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR.code))
     const { user } = await renderIssues([newsletterIssueRow({ status: NEWSLETTER_ISSUE.STATUS.SENDING })])
 
     await user.click(screen.getByRole("button", { name: formattedText({ message: issues.menu, values: { subject: "Issue one" } }) }))

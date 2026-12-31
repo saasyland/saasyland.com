@@ -208,7 +208,9 @@ describe("polar discount code changes", () => {
     expect(polarZodSchemas.createDiscount.safeParse(discount).error?.issues.map(({ path, message: text }) => [path, text])).toStrictEqual([
       [[field], message],
     ])
-    await expect(executeMutation({ options: createPolarDiscountMutation, variables: discount })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: createPolarDiscountMutation, variables: discount })).rejects.toThrow(
+      ERROR_CODES.VALIDATION_ERROR.code,
+    )
   })
 
   it("deletes a code", async () => {
@@ -220,13 +222,13 @@ describe("polar discount code changes", () => {
 
   it("says a code Polar no longer has is not found, and passes on any other refusal", async () => {
     await expect(executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: MISSING_DISCOUNT_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
 
     revokePolarScope(POLAR.SCOPE.DISCOUNTS_WRITE)
 
     await expect(executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: MISSING_DISCOUNT_ID } })).rejects.toThrow(
-      ERROR_CODES.INTERNAL_ERROR,
+      ERROR_CODES.INTERNAL_ERROR.code,
     )
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR.SCOPE.DISCOUNTS_WRITE} scope`)])
   })
@@ -238,6 +240,6 @@ describe("polar discount code changes", () => {
   ])("refuses a caller without the permission", async ({ mutation }) => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(mutation()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(mutation()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

@@ -54,12 +54,12 @@ describe("getUser", () => {
   it("rejects a caller without the permission to read users", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: TARGET_USER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects a signed-out caller", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
-    await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

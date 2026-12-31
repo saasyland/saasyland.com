@@ -106,11 +106,11 @@ describe("session cookie cache for writes", () => {
 
     asRead(browserHeaders({ cookie }))
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
 
     asWrite(browserHeaders({ cookie }))
 
-    await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
   })
 
@@ -120,7 +120,7 @@ describe("session cookie cache for writes", () => {
 
     asRead(browserHeaders({ cookie }))
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 
   it("refuses a revoked session's server function that writes at once, while a read may still use the cookie", async () => {
@@ -133,7 +133,7 @@ describe("session cookie cache for writes", () => {
 
     asWrite(headers)
 
-    await expect(updatePreferences({ data: { timezone: "Asia/Tokyo" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(updatePreferences({ data: { timezone: "Asia/Tokyo" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 
   it("refuses a revoked session's write to a Better Auth endpoint at once, while its session read may still use the cookie", async () => {

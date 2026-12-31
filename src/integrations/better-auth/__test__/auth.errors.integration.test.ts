@@ -12,14 +12,17 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { ErrorCodes } from "~/src/modules/_core/types/error-codes"
 import type { Testing } from "~/src/modules/_core/types/testing"
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { present } from "~/src/lib/testing/lib/present"
 
+import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
 const SIGN_IN_ATTEMPTS_PER_WINDOW = 3
@@ -45,6 +48,23 @@ const redirectError = (response: Response): { error: string | undefined; pathnam
 
   return { error: searchParamsZodSchemas.text().parse(location.searchParams.get("error")), pathname: location.pathname }
 }
+
+const messagesOf = (codes: Readonly<Record<string, Pick<ErrorCodes["entry"], "message">>>): Record<string, string> =>
+  Object.fromEntries(Object.entries(codes).map(([code, { message }]) => [code, message]))
+
+describe("the one table of error codes", () => {
+  it("has every code of Better Auth and its plugins, and declares none of them differently", () => {
+    expect(messagesOf(ERROR_CODES)).toMatchObject(messagesOf(auth.$ERROR_CODES))
+  })
+
+  it("has a translated message for every code that only this project has", () => {
+    const translated = { ...errorsMessages.codes, ...AUTH.ERROR_MESSAGES }
+    const ownCodes = Object.keys(ERROR_CODES).filter((code) => !Object.hasOwn(auth.$ERROR_CODES, code))
+
+    expect(ownCodes).toContain(ERROR_CODES.CONFLICT.code)
+    expect(ownCodes.filter((code) => !Object.hasOwn(translated, code))).toStrictEqual([])
+  })
+})
 
 describe("Better Auth responses mapped to user-facing errors", () => {
   it("keeps sign-in failures generic and turns the rate limiter's code-less 429 into the retry message", async () => {
@@ -73,7 +93,11 @@ describe("Better Auth responses mapped to user-facing errors", () => {
       returnHeaders: true,
     })
     const state = new URL(present(started.response.url)).searchParams.get("state")
-    const query = new URLSearchParams({ error: "access_denied", error_description: "Call +1 555 0100 to unlock", state: present(state) })
+    const query = new URLSearchParams({
+      error: TESTING.OAUTH_REDIRECT_ERROR.ACCESS_DENIED,
+      error_description: "Call +1 555 0100 to unlock",
+      state: present(state),
+    })
 
     const headers = browserHeaders({ cookie: sessionCookie({ response: started.headers }) })
 
@@ -94,7 +118,7 @@ describe("Better Auth responses mapped to user-facing errors", () => {
 
     const { error } = redirectError(response)
 
-    expect(error).toBe("state_not_found")
+    expect(error).toBe(TESTING.OAUTH_REDIRECT_ERROR.STATE_NOT_FOUND)
     expect(authErrorKey({ code: error })).toBe("socialSignInFailed")
   })
 })

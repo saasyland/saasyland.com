@@ -11,6 +11,7 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
@@ -55,7 +56,7 @@ describe("auth password reset", () => {
     const session = await auth.api.getSession({ headers: await signIn({ email: account.email, password: NEW_PASSWORD }) })
 
     expect(session?.user.email).toBe(account.email)
-    await expect(signIn(account)).rejects.toThrow("Invalid email or password")
+    await expect(signIn(account)).rejects.toThrow(ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.message)
   })
 
   it("signs out every session of the account once the password is reset", async () => {
@@ -70,7 +71,7 @@ describe("auth password reset", () => {
   it("rejects a password reset with an invalid token", async () => {
     await expect(
       auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: "invalid-token" }, headers: browserHeaders() }),
-    ).rejects.toThrow("Invalid token")
+    ).rejects.toThrow(ERROR_CODES.INVALID_TOKEN.message)
   })
 
   it("answers a reset request for an unknown address without sending anything", async () => {

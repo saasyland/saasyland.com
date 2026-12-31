@@ -50,7 +50,7 @@ describe("getCourses", () => {
 
 ## アサーションではコードの名前を使う
 
-- 期待するステータス、種別、ロール、エラーコードには、コードが使う定数を使います（`COURSE.STATUS.DRAFT`、`AUTH.ROLE.ADMIN`、`rejects.toThrow(ERROR_CODES.FORBIDDEN)`）。テストでドメインの文字列リテラルを繰り返すことはなく、e2e のデータやテストのシードも同様です。`e2e/data/courses.ts` は `kind: COURSE.KIND.COURSE` と書いています。
+- 期待するステータス、種別、ロール、エラーコードには、コードが使う定数を使います（`COURSE.STATUS.DRAFT`、`AUTH.ROLE.ADMIN`、`rejects.toThrow(ERROR_CODES.FORBIDDEN.code)`）。テストでドメインの文字列リテラルを繰り返すことはなく、e2e のデータやテストのシードも同様です。`e2e/data/courses.ts` は `kind: COURSE.KIND.COURSE` と書いています。
 - 保存される値をそのまま書くのは、スキーマのテストだけです。`license.schema.test.ts` は `expect(LICENSE.STATUSES).toStrictEqual(["active", "revoked", "refunded"])` で値を固定しているため、データベースに保存される値を変えると、誰も書いていないマイグレーションが必要になる代わりにテストが失敗します。
 - ブラウザーテストのスイートは定数をアプリケーションからインポートします（`LICENSE.TIER`、`AUTH.ROLE`、`I18N.SUPPORTED_LOCALES`）。そのため、インポートできるのは Worker の外で読み込めるファイルだけです。Polar の値は、環境を読み取らない `polar.constants.ts` から取得します。`e2e/fixtures/license.ts` と Polar サンドボックスを使うジャーニースイートは注文ステータスを `POLAR.ORDER_STATUS` から取得し、注文そのものは `src/lib/testing/lib/polar.ts` から取得します。例外はプランの商品 ID です。`POLAR_PRODUCT_IDS` は `cloudflare:workers` を読み込むため、ブラウザーテストのスイートはそれらを `.env.test` から読み取ります。
 - コンポーネントのテストは、期待する文言を英語のメッセージファイルから読み取り、要素はロールとアクセシブルな名前で探します。`admin-course-create.component.test.tsx` では `import labels from "~/messages/en-US/pages.admin.courses.json"` と `labels.form.kinds.course` を使っています。

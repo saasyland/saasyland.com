@@ -44,13 +44,13 @@ describe("updateCategory", () => {
     await db.delete(category)
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    await expect(executeMutation({ options: updateCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: updateCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("refuses a customer and changes nothing", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeMutation({ options: updateCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: updateCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(storedNames()).resolves.toStrictEqual([
       { id: CATEGORY_ID, name: "Starter" },
       { id: OTHER_ID, name: "Pro" },
@@ -60,6 +60,6 @@ describe("updateCategory", () => {
   it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(executeMutation({ options: updateCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: updateCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })

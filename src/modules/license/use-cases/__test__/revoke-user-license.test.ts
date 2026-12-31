@@ -100,7 +100,7 @@ describe("revokeUserLicense", () => {
   ])("answers NOT_FOUND when $when", async ({ arrange }) => {
     await arrange()
 
-    await expect(revoke()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(revoke()).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(auditEntries()).resolves.toStrictEqual([])
   })
 
@@ -108,7 +108,7 @@ describe("revokeUserLicense", () => {
     signIn(AUTH.ROLE.EDITOR)
     await holdLicense({ polarOrderId: paidOrder().id })
 
-    await expect(revoke()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(revoke()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(heldStatus()).resolves.toBe(LICENSE.STATUS.ACTIVE)
   })
 })

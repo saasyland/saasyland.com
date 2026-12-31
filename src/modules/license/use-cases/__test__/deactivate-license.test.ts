@@ -56,7 +56,7 @@ describe("deactivateLicense", () => {
     const { grant } = await seedLicenseKey()
 
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: crypto.randomUUID() } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
     expect(polarLicenseKeyOf(grant).activations).toHaveLength(1)
   })
@@ -67,7 +67,7 @@ describe("deactivateLicense", () => {
     const consoleError = vi.spyOn(console, "error").mockReturnValue()
 
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
-      ERROR_CODES.INTERNAL_ERROR,
+      ERROR_CODES.INTERNAL_ERROR.code,
     )
     expect(consoleError).toHaveBeenCalledOnce()
     expect(polarLicenseKeyOf(grant).activations).toStrictEqual([activation])
@@ -79,14 +79,14 @@ describe("deactivateLicense", () => {
     const polarRequests = vi.spyOn(globalThis, "fetch")
 
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
     expect(polarRequests).not.toHaveBeenCalled()
   })
 
   it("refuses a caller who owns no license", async () => {
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: crypto.randomUUID() } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 
@@ -96,7 +96,7 @@ describe("deactivateLicense", () => {
     const polarRequests = vi.spyOn(globalThis, "fetch")
 
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
     expect(polarRequests).not.toHaveBeenCalled()
   })

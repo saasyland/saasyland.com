@@ -79,6 +79,8 @@ La sezione **Account** si apre con `AccountSummary` (`account-summary.tsx`), dat
 
 L’eliminazione dell’utente si propaga a cascata alle sue sessioni, ai metodi di accesso, alla riga a due fattori e ai progressi nei corsi; la sua licenza, le copie degli ordini e degli abbonamenti di Polar ed eventuali dichiarazioni di recesso mantengono le loro righe senza utente, come indica l’[Informativa sulla privacy](/privacy), e una licenza attiva viene prima revocata ([Licenze](/docs/features/licences#records-and-refunds)).
 
+Un amministratore non può eliminare il proprio account, così un sito non perde l’ultimo. Per il ruolo `admin`, `DeleteAccountCard` mostra un breve avviso al posto delle conseguenze e del pulsante: un altro amministratore può eliminare l’account o cambiarne il ruolo. `refuseAdminDeletion` in `auth.hooks.ts`, che `auth.server.ts` imposta come `user.deleteUser.beforeDelete`, applica la stessa regola sul server. Risponde `400` con `YOU_CANNOT_REMOVE_YOURSELF` prima che la licenza venga revocata o che una sessione termini, anche per un link inviato prima che l’account diventasse amministratore e per una richiesta inviata direttamente a `/api/auth`.
+
 ## Casi d’uso
 
 `src/modules/account` gestisce la tabella `account` di Better Auth (`account.schema.ts`): una riga per ogni credenziale o provider OAuth collegato a un utente. I token OAuth al suo interno sono cifrati.

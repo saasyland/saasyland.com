@@ -11,6 +11,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT, GOOGLE_ACCOUNT, SETTINGS_DATE } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
@@ -43,7 +44,6 @@ vi.mock(import("~/src/modules/account/use-cases/unlink-account"), () => ({
 
 const labels = authSecurityMessages.accounts
 const [GITHUB, GOOGLE] = AUTH.OAUTH.PROVIDERS
-const LINK_ERROR_CODE = "UNABLE_TO_LINK_ACCOUNT" satisfies keyof typeof AUTH.ERRORS
 const LINKED: Linked = { data: { redirect: true, status: true, url: "https://github.com/login/oauth/authorize" }, error: null }
 const UNLINKED: Unlinked = { status: true }
 
@@ -63,7 +63,7 @@ const dialogButton = (name: string): HTMLElement => within(screen.getByRole("ale
 const connectLabel = (provider: string): string => formattedText({ message: labels.connectLabel, values: { provider } })
 
 const linkErrorContext = (): ErrorContext => {
-  const body = { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE }
+  const body = { code: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT, message: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT }
   const error = Object.assign(new BetterFetchError(HTTP.STATUS.BAD_REQUEST, "Bad Request", body), body)
 
   return {
@@ -123,8 +123,8 @@ describe("connected accounts", () => {
   })
 
   it.each([
-    { code: LINK_ERROR_CODE.toLowerCase(), message: authErrorsMessages[AUTH.ERRORS.UNABLE_TO_LINK_ACCOUNT] },
-    { code: "not_a_better_auth_code", message: authErrorsMessages[AUTH.ERRORS.UNKNOWN_ERROR] },
+    { code: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT, message: authErrorsMessages[AUTH.ERROR_MESSAGES.UNABLE_TO_LINK_ACCOUNT] },
+    { code: "not_a_better_auth_code", message: authErrorsMessages[AUTH.ERROR_MESSAGES.INTERNAL_ERROR] },
   ])("explains a failed connection that returned with ?error=$code", ({ code, message }) => {
     renderSettings({
       path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.CONNECTED_ACCOUNTS}&error=${code}`,
@@ -140,7 +140,7 @@ describe("connecting a provider", () => {
     "returns to the connected accounts section of %s, after success or failure",
     async (page) => {
       const { user } = renderSettings({
-        path: `${page}?tab=${SETTINGS.TAB.PROFILE}&error=${LINK_ERROR_CODE}`,
+        path: `${page}?tab=${SETTINGS.TAB.PROFILE}&error=${TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT}`,
         ui: <ConnectedAccountsCard />,
       })
       await user.click(within(rowOf(GOOGLE.name)).getByRole("button", { name: connectLabel(GOOGLE.name) }))
@@ -182,14 +182,19 @@ describe("connecting a provider", () => {
 
       return {
         data: null,
-        error: { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE, status: HTTP.STATUS.BAD_REQUEST, statusText: "Bad Request" },
+        error: {
+          code: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT,
+          message: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT,
+          status: HTTP.STATUS.BAD_REQUEST,
+          statusText: "Bad Request",
+        },
       }
     })
     const { user } = renderSettings({ ui: <ConnectedAccountsCard /> })
     await user.click(within(rowOf(GITHUB.name)).getByRole("button", { name: connectLabel(GITHUB.name) }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(authErrorsMessages[AUTH.ERRORS.UNABLE_TO_LINK_ACCOUNT])
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(authErrorsMessages[AUTH.ERROR_MESSAGES.UNABLE_TO_LINK_ACCOUNT])
     })
   })
 })

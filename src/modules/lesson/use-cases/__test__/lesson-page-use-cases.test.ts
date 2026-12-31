@@ -215,7 +215,7 @@ describe("the lesson a visitor opens", () => {
 
     expect(text.lesson).toMatchObject({ captionLocales: [], durationMs: null, format: LESSON.FORMAT.TEXT, locked: false, recording: false })
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUGS.PREVIEW }))).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 
@@ -227,7 +227,7 @@ describe("the lesson a visitor opens", () => {
 
     expect(recording.lesson).toMatchObject({ captionLocales: [], durationMs: null, recording: true })
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUGS.PREVIEW }))).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
 
     await playLessonOn({ lessonId: LESSON_IDS.PREVIEW, videoId: IDS.VIDEO })

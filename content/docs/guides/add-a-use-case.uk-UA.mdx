@@ -105,7 +105,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` зіставляє ключі помилок автентифікації з `auth.errors.<key>`, коди помилок — з `errors.codes.<CODE>`, а все невідоме — з `errors.codes.INTERNAL_ERROR`. Інвалідуйте лише ті модулі, чиї дані змінює мутація.
+`useErrorMessage` зіставляє код із `errors.codes.<CODE>`, код Better Auth — з `auth.errors.<key>`, а все невідоме — з `errors.codes.INTERNAL_ERROR`. Інвалідуйте лише ті модулі, чиї дані змінює мутація.
 
 ## Протестуйте його
 

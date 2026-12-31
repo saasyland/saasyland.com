@@ -84,13 +84,13 @@ describe("resendPurchaseConfirmation", () => {
   ])("answers NOT_FOUND when $when", async ({ arrange }) => {
     await arrange()
 
-    await expect(resend()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(resend()).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     expect(confirmations()).toStrictEqual([])
   })
 
   it("refuses an editor, who may not email buyers", async () => {
     signIn(AUTH.ROLE.EDITOR)
 
-    await expect(resend()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(resend()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

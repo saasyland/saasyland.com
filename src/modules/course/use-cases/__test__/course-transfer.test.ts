@@ -152,13 +152,13 @@ describe("exportCourses", () => {
   it("reports a course that does not exist", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(exportCourses({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(exportCourses({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("is for staff who may read courses", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(exportCourses()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(exportCourses()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -229,20 +229,20 @@ describe("importCourses checks the file", () => {
   it("refuses an empty or oversized file before reading it", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(check("")).rejects.toThrow(ERROR_CODES.VALIDATION)
-    await expect(check(" ".repeat(COURSE.DOCUMENT_MAX_LENGTH + 1))).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(check("")).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
+    await expect(check(" ".repeat(COURSE.DOCUMENT_MAX_LENGTH + 1))).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
   })
 
   it("is for staff who may create, update and delete courses", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it("limits how often one address imports", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     await Array.fromAsync({ length: COURSE.IMPORT_RATE_LIMIT.max }, () => check(documentOf({ courses: [] })))
 
-    await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 })

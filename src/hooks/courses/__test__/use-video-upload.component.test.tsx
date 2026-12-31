@@ -213,7 +213,7 @@ describe(useVideoUpload, () => {
 describe("useVideoUpload when a part fails", () => {
   it("tries a failed part again after a pause", async () => {
     controlTimers()
-    server.part.mockRejectedValueOnce(new Error(ERROR_CODES.INTERNAL_ERROR))
+    server.part.mockRejectedValueOnce(new Error(ERROR_CODES.INTERNAL_ERROR.code))
     const { result } = renderUpload()
 
     let upload = Promise.resolve()
@@ -231,7 +231,7 @@ describe("useVideoUpload when a part fails", () => {
 
   it("stops after the last attempt and keeps the file so the upload can continue", async () => {
     controlTimers()
-    server.part.mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
+    server.part.mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR.code))
     const { result } = renderUpload()
     const file = recording()
 
@@ -245,7 +245,7 @@ describe("useVideoUpload when a part fails", () => {
     })
 
     expect(result.current.upload).toMatchObject({
-      error: new Error(ERROR_CODES.INTERNAL_ERROR),
+      error: new Error(ERROR_CODES.INTERNAL_ERROR.code),
       file,
       phase: VIDEO_UPLOAD.LOCAL_UPLOAD_PHASE.FAILED,
     })
@@ -258,7 +258,7 @@ describe("useVideoUpload when a part fails", () => {
   it("reports a stopped upload only once the parts still being sent are stored, so they count when it continues", async () => {
     controlTimers()
     const firstPart = Promise.withResolvers<{ partNumber: number }>()
-    server.part.mockReturnValueOnce(firstPart.promise).mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
+    server.part.mockReturnValueOnce(firstPart.promise).mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR.code))
     const { result } = renderUpload()
 
     let upload = Promise.resolve()
@@ -279,7 +279,7 @@ describe("useVideoUpload when a part fails", () => {
     })
 
     expect(result.current.upload).toMatchObject({
-      error: new Error(ERROR_CODES.INTERNAL_ERROR),
+      error: new Error(ERROR_CODES.INTERNAL_ERROR.code),
       phase: VIDEO_UPLOAD.LOCAL_UPLOAD_PHASE.FAILED,
       uploadedBytes: PART_BYTES,
     })

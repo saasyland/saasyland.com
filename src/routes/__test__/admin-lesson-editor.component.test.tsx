@@ -177,7 +177,7 @@ describe("lesson editor", () => {
   })
 
   it("refuses a slug another lesson of the course uses on the slug field", async () => {
-    vi.spyOn(updateLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT))
+    vi.spyOn(updateLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT.code))
     const { user } = await renderAdminCourses({ path: LESSON_PATH })
 
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
@@ -190,7 +190,7 @@ describe("lesson editor", () => {
 
 describe("key moment list", () => {
   it("removes a key moment and explains a failed save", async () => {
-    vi.spyOn(updateLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(updateLessonMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderAdminCourses({ path: LESSON_PATH })
 
     await user.click(screen.getByRole("button", { name: "Remove moment 1" }))

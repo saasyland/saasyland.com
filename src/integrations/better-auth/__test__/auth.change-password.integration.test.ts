@@ -3,6 +3,8 @@ import { describe, expect, it } from "vite-plus/test"
 import { AUTH_TEST_PASSWORD, browserHeaders, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+
 const UPDATED_PASSWORD = "UpdatedSecret1!"
 
 describe("auth change password", () => {
@@ -17,7 +19,7 @@ describe("auth change password", () => {
     const session = await auth.api.getSession({ headers: await signIn({ email: account.email, password: UPDATED_PASSWORD }) })
 
     expect(session?.user.email).toBe(account.email)
-    await expect(signIn(account)).rejects.toThrow("Invalid email or password")
+    await expect(signIn(account)).rejects.toThrow(ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.message)
   })
 
   it("rejects change-password when the current password is wrong", async () => {
@@ -28,7 +30,7 @@ describe("auth change password", () => {
         body: { currentPassword: "WrongPassword1!", newPassword: UPDATED_PASSWORD, revokeOtherSessions: false },
         headers,
       }),
-    ).rejects.toThrow("Invalid password")
+    ).rejects.toThrow(ERROR_CODES.INVALID_PASSWORD.message)
   })
 
   it("requires an authenticated session", async () => {

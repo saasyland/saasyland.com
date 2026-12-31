@@ -57,12 +57,12 @@ describe("searchUsers", () => {
 
     expect(searchUsersQuery({ text: " a " }).enabled).toBe(false)
     expect(searchUsersQuery({ text: "ad" }).enabled).toBe(true)
-    await expect(executeQuery(searchUsersQuery({ text: "a" }))).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeQuery(searchUsersQuery({ text: "a" }))).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
   })
 
   it("refuses a caller who may not list users", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(searchUsersQuery({ text: "ada" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(searchUsersQuery({ text: "ada" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

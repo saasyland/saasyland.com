@@ -44,6 +44,6 @@ describe("getNewsletterSubscription", () => {
   it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(executeQuery(getNewsletterSubscriptionQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeQuery(getNewsletterSubscriptionQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })

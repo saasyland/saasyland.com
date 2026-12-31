@@ -31,18 +31,18 @@ describe(getCategory, () => {
     await db.delete(category)
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND.code })
   })
 
   it("refuses a customer", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

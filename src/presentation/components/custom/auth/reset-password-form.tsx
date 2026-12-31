@@ -12,6 +12,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { resetPasswordMutation } from "~/src/modules/verification/use-cases/reset-password"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
@@ -30,9 +31,7 @@ import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 
-const INVALID_LINK_CODE = "INVALID_TOKEN" satisfies keyof typeof AUTH.ERRORS
-
-const ERRORS_SHOWN_ELSEWHERE = new Set<string>([AUTH.ERRORS.INVALID_TOKEN, AUTH.ERRORS.PASSWORD_COMPROMISED])
+const ERRORS_SHOWN_ELSEWHERE = new Set<string>([ERROR_CODES.INVALID_TOKEN.code, ERROR_CODES.PASSWORD_COMPROMISED.code])
 
 const route = getRouteApi(ROUTES.AUTH.RESET_PASSWORD)
 
@@ -63,15 +62,15 @@ export const ResetPasswordForm = (): JSX.Element => {
         { ...value, token },
         {
           onError: (error) => {
-            if (error.message === AUTH.ERRORS.INVALID_TOKEN) {
-              void router.navigate({ replace: true, search: { error: INVALID_LINK_CODE }, to: ROUTES.AUTH.RESET_PASSWORD })
+            if (error.message === ERROR_CODES.INVALID_TOKEN.code) {
+              void router.navigate({ replace: true, search: { error: ERROR_CODES.INVALID_TOKEN.code }, to: ROUTES.AUTH.RESET_PASSWORD })
 
               return
             }
 
-            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
+            if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
               showFieldError({
-                fieldError: { controlId: "reset-password-password", field: "password", message: error.message },
+                fieldError: { controlId: "reset-password-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
                 form: formApi,
               })
             }

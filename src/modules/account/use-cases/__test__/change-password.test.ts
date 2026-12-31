@@ -31,6 +31,6 @@ describe("changePassword", () => {
 
     await expect(
       executeMutation({ options: changePasswordMutation, variables: { currentPassword: "OldSecret1!", newPassword: "SecretPass1!" } }),
-    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })

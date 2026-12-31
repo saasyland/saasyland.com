@@ -39,25 +39,25 @@ describe("server function request middleware", () => {
     await expect(action()).resolves.toBe("done")
   })
 
-  it("preserves domain error codes without exposing private details", async () => {
+  it("answers with the code of a refusal", async () => {
     const action = createServerFn()
       .middleware([withRequest])
       .handler(() => {
-        throw new AppError(ERROR_CODES.FORBIDDEN, "details")
+        throw new AppError(ERROR_CODES.FORBIDDEN)
       })
 
-    await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN, message: ERROR_CODES.FORBIDDEN })
+    await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code, message: ERROR_CODES.FORBIDDEN.code })
   })
 
-  it("maps Better Auth errors to their translation key behind authorized and withRateLimit", async () => {
+  it("answers with the code of Better Auth behind authorized and withRateLimit", async () => {
     signInAs()
     const action = createServerFn()
       .middleware([authorized()])
       .handler(() => {
-        throw new APIError("BAD_REQUEST", { code: "INVALID_PASSWORD", message: "Invalid password" })
+        throw APIError.from(HTTP.STATUS.BAD_REQUEST, ERROR_CODES.INVALID_PASSWORD)
       })
 
-    await expect(action()).rejects.toThrow("invalidPassword")
+    await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.INVALID_PASSWORD.code, message: ERROR_CODES.INVALID_PASSWORD.code })
   })
 
   it("masks unexpected failures", async () => {
@@ -68,7 +68,7 @@ describe("server function request middleware", () => {
         throw new Error("private database details")
       })
 
-    await expect(action()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(action()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
   })
 
   it("masks asynchronous failures and logs the original error only on the server", async () => {
@@ -78,7 +78,7 @@ describe("server function request middleware", () => {
       .middleware([withRequest])
       .handler(() => Promise.reject(error))
 
-    await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR, message: ERROR_CODES.INTERNAL_ERROR })
+    await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR.code, message: ERROR_CODES.INTERNAL_ERROR.code })
     expect(log).toHaveBeenCalledExactlyOnceWith({ event: LOG_EVENT.SERVER_FUNCTION.REQUEST }, error)
   })
 
@@ -100,7 +100,7 @@ describe("server function request middleware", () => {
       .validator((input: zod.input<typeof schema>) => schema.parse(input))
       .handler(handler)
 
-    await expect(action({ data: { email: "invalid" } })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(action({ data: { email: "invalid" } })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(handler).not.toHaveBeenCalled()
   })
 })
@@ -128,7 +128,7 @@ describe("authorization middleware", () => {
       createServerFn()
         .middleware([authorized()])
         .handler(() => "secret")(),
-    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 
   it("rejects roles without permission", async () => {
@@ -138,12 +138,12 @@ describe("authorization middleware", () => {
       createServerFn()
         .middleware([authorized({ user: ["list"] })])
         .handler(() => "secret")(),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it.each([
-    { code: ERROR_CODES.FORBIDDEN, role: AUTH.ROLE.CUSTOMER, twoFactorEnabled: false },
-    { code: ERROR_CODES.TWO_FACTOR_REQUIRED, role: AUTH.ROLE.EDITOR, twoFactorEnabled: false },
+    { code: ERROR_CODES.FORBIDDEN.code, role: AUTH.ROLE.CUSTOMER, twoFactorEnabled: false },
+    { code: ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code, role: AUTH.ROLE.EDITOR, twoFactorEnabled: false },
   ])("logs the account and the country of a $role whom a permission check refuses with $code", async ({ code, role, twoFactorEnabled }) => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin", { headers: { [HTTP.HEADER.COUNTRY]: "de" } }))
     const session = createAuthSessionFixture({ role, twoFactorEnabled })
@@ -181,7 +181,7 @@ describe("authorization middleware", () => {
       createServerFn()
         .middleware([authorized({ admin: ["access"] })])
         .handler(() => "secret")(),
-    ).rejects.toThrow(ERROR_CODES.TWO_FACTOR_REQUIRED)
+    ).rejects.toThrow(ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code)
   })
 
   it("lets staff without two-factor authentication use their own account", async () => {
@@ -224,7 +224,7 @@ describe("rate limiting middleware", () => {
       .handler(() => "done")
     await Array.fromAsync({ length: RATE_LIMIT.LIMITS.SENSITIVE.max }, () => action())
 
-    await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 
   it("counts every address in one IPv6 /64 against the same limit", async () => {
@@ -242,7 +242,7 @@ describe("rate limiting middleware", () => {
       new Request("http://localhost/", { headers: { [HTTP.HEADER.IP_ADDRESS]: "2001:db8:1:2:ffff::1" } }),
     )
 
-    await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 
   it("rejects requests when its storage is unavailable", async () => {
@@ -252,7 +252,7 @@ describe("rate limiting middleware", () => {
       .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL })])
       .handler(() => "done")
 
-    await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 })
 
@@ -284,19 +284,19 @@ describe("RPC input boundaries", () => {
       .validator((input: zod.input<typeof schema>) => schema.parse(input))
       .handler(readStorage)
 
-    await expect(readRecord({ data: { recordId: "" } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
+    await expect(readRecord({ data: { recordId: "" } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
     expect(readStorage).not.toHaveBeenCalled()
   })
 
   it("getUser rejects an invalid user identifier before storage access", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    await expect(getUser({ data: { userId: "" } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
+    await expect(getUser({ data: { userId: "" } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
   })
 
   it("returns a localized validation code for invalid page sizes", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    await expect(getUsers({ data: { pageSize: 101 } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
+    await expect(getUsers({ data: { pageSize: 101 } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
   })
 })

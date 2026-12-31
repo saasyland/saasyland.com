@@ -156,8 +156,11 @@ Cuando el servidor rechaza un campo, el error va bajo ese campo y no en un toast
 
 ```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
           onError: (error) => {
-            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
-              showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
+            if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
+              showFieldError({
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                form: formApi,
+              })
             }
           },
 ```

@@ -42,8 +42,8 @@ A session that was open before 2FA was on never passed a second factor. The `two
 Staff, the roles that hold `admin: ["access"]` (today admin and editor), use the console only with 2FA on. Three places ask `hasPermission({ permission: { admin: ["access"] }, role })` and read `twoFactorEnabled` from the session:
 
 - `requireAdmin` sends staff without 2FA from every `/admin` page to `/auth/two-factor-setup`, keeping the page in `redirect`. The step says why the console needs 2FA, lists what setup takes and opens `TwoFactorDialog`; `requireStaffTwoFactorSetup` keeps everyone else off it. Once the backup codes are saved, `finishSignIn` reads the session afresh and continues to `redirect` or `/admin` with a toast that the console is open, without a reload. Turning 2FA off later sends them to the step again.
-- `authorized(...)` refuses every server function that names a permission with `TWO_FACTOR_REQUIRED`, while the ones without a permission, the account's own settings among them, keep working.
-- The `staff-two-factor` plugin refuses Better Auth's own `/admin/*` endpoints with `TWO_FACTOR_REQUIRED`, except `/admin/stop-impersonating`, so an admin can always end an impersonation.
+- `authorized(...)` refuses every server function that names a permission with `TWO_FACTOR_NOT_ENABLED`, while the ones without a permission, the account's own settings among them, keep working.
+- The `staff-two-factor` plugin refuses Better Auth's own `/admin/*` endpoints with `TWO_FACTOR_NOT_ENABLED`, except `/admin/stop-impersonating`, so an admin can always end an impersonation.
 
 Every session of an account with 2FA passed the second factor: each sign-in asks for a code ([Sign-in challenge](#sign-in-challenge)), and turning 2FA on ends the sessions from before it. `twoFactorEnabled` therefore stands for a session that passed it, whatever the sign-in method. Nobody sets it for another account: `authZodSchemas.requestBodies` in `auth.zod.ts` refuses the field in Better Auth's `/admin/update-user`.
 

@@ -74,6 +74,6 @@ describe("getUserWithdrawals", () => {
   it("is for staff only", async () => {
     signInAs({ id: WITHDRAWAL_USERS.ADMIN.id, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(userWithdrawalsQuery({ userId: WITHDRAWAL_USERS.BUYER.id }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(userWithdrawalsQuery({ userId: WITHDRAWAL_USERS.BUYER.id }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

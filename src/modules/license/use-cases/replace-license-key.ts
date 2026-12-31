@@ -43,7 +43,7 @@ const rotateKey = async ({
   }
 
   const rotated = await attemptExpected({
-    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.BAD_REQUEST), reason: ERROR_CODES.CONFLICT }],
+    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.BAD_REQUEST), reason: ERROR_CODES.CONFLICT.code }],
     run: () => polar.licenseKeys.rotate(polarLicenseKeyId),
   })
 
@@ -58,7 +58,7 @@ const rotateKey = async ({
     return key
   }
 
-  throw new AppError(rotated.reason)
+  throw new AppError(ERROR_CODES[rotated.reason])
 }
 
 export const replaceLicenseKey = createServerFn({ method: "POST" })

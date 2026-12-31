@@ -4,7 +4,7 @@ import { getIP, isAPIError } from "better-auth/api"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
+import { authError } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
@@ -25,11 +25,11 @@ import { withRequest } from "~/src/lib/http/with-request"
 export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? AUTH.UNKNOWN_CLIENT)
 
 const permissionRefusal = ({
-  code,
+  refusal,
   request,
   userId,
 }: {
-  readonly code: ErrorCodes["code"]
+  readonly refusal: ErrorCodes["entry"]
   readonly request: Request
   readonly userId: User["select"]["id"]
 }): AppError => {
@@ -37,11 +37,11 @@ const permissionRefusal = ({
     country: requestCountry(request.headers),
     event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
     outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
-    reason: code,
+    reason: refusal.code,
     userId,
   })
 
-  return new AppError(code)
+  return new AppError(refusal)
 }
 
 const withAuthErrors = createMiddleware({ type: "function" })
@@ -53,7 +53,7 @@ const withAuthErrors = createMiddleware({ type: "function" })
       return result.value
     }
 
-    throw isAPIError(result.error) ? new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(result.error)) : result.error
+    throw isAPIError(result.error) ? new AppError(authError(result.error)) : result.error
   })
 
 export const authorized = (permission?: Auth["permission"]) =>
@@ -71,11 +71,11 @@ export const authorized = (permission?: Auth["permission"]) =>
 
       const { role, twoFactorEnabled } = session.user
       if (permission && !hasPermission({ permission, role })) {
-        throw permissionRefusal({ code: ERROR_CODES.FORBIDDEN, request, userId: session.user.id })
+        throw permissionRefusal({ refusal: ERROR_CODES.FORBIDDEN, request, userId: session.user.id })
       }
 
       if (permission && twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
-        throw permissionRefusal({ code: ERROR_CODES.TWO_FACTOR_REQUIRED, request, userId: session.user.id })
+        throw permissionRefusal({ refusal: ERROR_CODES.TWO_FACTOR_NOT_ENABLED, request, userId: session.user.id })
       }
 
       return next({ context: { auth: session } })

@@ -58,7 +58,7 @@ describe("upload in this tab", () => {
   })
 
   it("explains a cancellation that failed", async () => {
-    cancel.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
+    cancel.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND.code))
     vi.mocked(useVideoUpload).mockReturnValue({
       cancel,
       start,
@@ -78,7 +78,7 @@ describe("upload in this tab", () => {
     vi.mocked(useVideoUpload).mockReturnValue({
       cancel,
       start,
-      upload: { error: new Error(ERROR_CODES.INTERNAL_ERROR), file, phase: VIDEO_UPLOAD.LOCAL_UPLOAD_PHASE.FAILED, uploadedBytes: 0 },
+      upload: { error: new Error(ERROR_CODES.INTERNAL_ERROR.code), file, phase: VIDEO_UPLOAD.LOCAL_UPLOAD_PHASE.FAILED, uploadedBytes: 0 },
     })
     const { user } = await renderLessonVideo()
 
@@ -146,7 +146,7 @@ describe("upload stored on the server", () => {
   })
 
   it("explains a refused retry of a failed encoding", async () => {
-    vi.spyOn(retryVideoUploadMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT))
+    vi.spyOn(retryVideoUploadMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT.code))
     const { user } = await renderLessonVideo({ upload: { ...QUEUED_UPLOAD, status: VIDEO_UPLOAD.STATUS.FAILED } })
 
     await user.click(screen.getByRole("button", { name: copy.retry }))

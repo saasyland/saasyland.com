@@ -44,7 +44,7 @@ describe("searchCourses", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(searchCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: "walk" }))).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })
@@ -70,7 +70,7 @@ describe("searchLessons", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(searchLessonsQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: "billing" }))).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })

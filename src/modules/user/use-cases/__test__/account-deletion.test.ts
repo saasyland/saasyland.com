@@ -34,7 +34,7 @@ describe("requestAccountDeletion", () => {
 
     await expect(
       executeMutation({ options: requestAccountDeletionMutation, variables: { callbackURL: "https://example.test/app" } }),
-    ).rejects.toThrow(ERROR_CODES.VALIDATION)
+    ).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(deleteUser).not.toHaveBeenCalled()
   })
 })
@@ -53,7 +53,7 @@ describe("confirmAccountDeletion", () => {
     signOut()
 
     await expect(executeMutation({ options: confirmAccountDeletionMutation, variables: { token: "emailed-token" } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

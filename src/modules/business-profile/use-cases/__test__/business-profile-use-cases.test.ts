@@ -76,17 +76,17 @@ describe("getBusinessProfile", () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.ADMIN })
     await removeProfile()
 
-    await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("requires the settings permission", async () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
 
     signInAs({ id: "business-admin", role: AUTH.ROLE.EDITOR })
 
-    await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -116,7 +116,9 @@ describe("updateBusinessProfile", () => {
   ])("refuses $name and keeps the saved profile", async ({ input }) => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.ADMIN })
 
-    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: input })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: input })).rejects.toThrow(
+      ERROR_CODES.VALIDATION_ERROR.code,
+    )
     await expect(executeQuery(businessProfileQuery)).resolves.toMatchObject({ name: APP_NAME })
   })
 
@@ -124,17 +126,23 @@ describe("updateBusinessProfile", () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.ADMIN })
     await removeProfile()
 
-    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND.code,
+    )
   })
 
   it("requires the settings permission", async () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN.code,
+    )
 
     signInAs({ id: "business-admin", role: AUTH.ROLE.EDITOR })
 
-    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN.code,
+    )
   })
 })
 
@@ -185,7 +193,7 @@ describe("uploadBusinessLogo", () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload(file)).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(upload(file)).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -194,7 +202,7 @@ describe("uploadBusinessLogo", () => {
     await removeProfile()
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -209,7 +217,7 @@ describe("uploadBusinessLogo", () => {
       return put(key, value, options)
     })
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(Promise.all(keys.map((key) => env.MEDIA.head(key)))).resolves.toStrictEqual([null])
   })
 
@@ -217,13 +225,13 @@ describe("uploadBusinessLogo", () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.ADMIN })
     await Array.fromAsync({ length: BUSINESS_PROFILE.LOGO.UPLOAD_RATE_LIMIT.max }, () => upload())
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 
   it("requires the settings permission", async () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.CUSTOMER })
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -236,7 +244,7 @@ describe("business profile changes in the audit log", () => {
     await executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })
 
     await expect(executeMutation({ options: updateBusinessProfileMutation, variables: { ...PROFILE, name: "  " } })).rejects.toThrow(
-      ERROR_CODES.VALIDATION,
+      ERROR_CODES.VALIDATION_ERROR.code,
     )
 
     await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
@@ -273,12 +281,12 @@ describe("removeBusinessLogo", () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.ADMIN })
     await removeProfile()
 
-    await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("requires the settings permission", async () => {
     signInAs({ id: "business-admin", role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

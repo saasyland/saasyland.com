@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { resetPasswordMutation } from "~/src/modules/verification/use-cases/reset-password"
 
 import { fill } from "~/src/lib/testing/lib/fill"
@@ -98,7 +99,7 @@ describe("reset password form", () => {
   })
 
   it("offers a new link instead of the form when the link was used or has expired", async () => {
-    vi.spyOn(resetPasswordMutation, "mutationFn").mockRejectedValue(new Error(AUTH.ERRORS.INVALID_TOKEN))
+    vi.spyOn(resetPasswordMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.INVALID_TOKEN.code))
     const { user } = await renderForm()
 
     await submitPassword({ user })
@@ -110,7 +111,7 @@ describe("reset password form", () => {
   })
 
   it("shows a new password found in a known data breach on the field", async () => {
-    vi.spyOn(resetPasswordMutation, "mutationFn").mockRejectedValue(new Error(AUTH.ERRORS.PASSWORD_COMPROMISED))
+    vi.spyOn(resetPasswordMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.PASSWORD_COMPROMISED.code))
     const { user } = await renderForm()
 
     await submitPassword({ user })

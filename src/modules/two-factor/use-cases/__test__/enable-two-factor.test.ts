@@ -28,7 +28,7 @@ describe("enableTwoFactor", () => {
     signOut()
 
     await expect(executeMutation({ options: enableTwoFactorMutation, variables: { password: "SecretPass1!" } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

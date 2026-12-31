@@ -14,6 +14,7 @@ import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
@@ -159,6 +160,6 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     )
 
     expect(refused.status).toBe(HTTP.STATUS.NOT_FOUND)
-    await expect(refused.json()).resolves.toMatchObject({ code: "ID_TOKEN_NOT_SUPPORTED" })
+    await expect(refused.json()).resolves.toMatchObject({ code: ERROR_CODES.ID_TOKEN_NOT_SUPPORTED.code })
   })
 })

@@ -113,7 +113,7 @@ describe("new lesson materials", () => {
   })
 
   it("explains an upload that failed and keeps the dialog open", async () => {
-    vi.spyOn(uploadLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    vi.spyOn(uploadLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
     const { user } = await renderMaterials()
 
     await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
@@ -191,7 +191,7 @@ describe("new lesson materials", () => {
   })
 
   it("explains a link that could not be added", async () => {
-    vi.spyOn(createLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(createLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderMaterials()
 
     await user.click(screen.getByRole("button", { name: labels.materials.addLink }))
@@ -250,7 +250,7 @@ describe("lesson material changes", () => {
       )
     })
 
-    vi.spyOn(updateLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(updateLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     await openMaterialMenu({ item: labels.materials.edit, title: "Slides", user })
     const fileDialog = within(await screen.findByRole("dialog"))
 
@@ -285,7 +285,7 @@ describe("deleting lesson materials", () => {
   })
 
   it("deletes a material from its menu after confirmation and explains a failure", async () => {
-    vi.spyOn(deleteLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(deleteLessonAttachmentMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderMaterials()
 
     await openMaterialMenu({ item: labels.materials.delete, title: "Slides", user })

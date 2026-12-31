@@ -105,7 +105,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` は、認証エラーキーを `auth.errors.<key>` に、エラーコードを `errors.codes.<CODE>` に、未知のものを `errors.codes.INTERNAL_ERROR` に対応付けます。無効化するのは、ミューテーションがデータを変更するモジュールだけにしてください。
+`useErrorMessage` は、コードを `errors.codes.<CODE>` に、Better Auth のコードを `auth.errors.<key>` に、未知のものを `errors.codes.INTERNAL_ERROR` に対応付けます。無効化するのは、ミューテーションがデータを変更するモジュールだけにしてください。
 
 ## テストする
 

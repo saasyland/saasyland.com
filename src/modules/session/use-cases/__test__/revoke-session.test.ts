@@ -51,7 +51,7 @@ describe("revokeSession", () => {
 
   it("rejects an empty session id", async () => {
     await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId: "" } })).rejects.toMatchObject({
-      code: ERROR_CODES.VALIDATION,
+      code: ERROR_CODES.VALIDATION_ERROR.code,
     })
   })
 
@@ -59,7 +59,7 @@ describe("revokeSession", () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
     await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId: "own-session" } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

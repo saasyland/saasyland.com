@@ -38,7 +38,7 @@ description: "Константи, типи, Zod-схеми та функції �
 | `constants/email-domains.ts`       | `EMAIL_DOMAINS`, домени поштових сервісів, які форми входу пропонують, коли адреса схожа на помилково введену                                                                                                                                                                                |
 | `constants/encoding.ts`            | `ENCODING`: довжини байта й цифри, записаних у шістнадцятковому вигляді                                                                                                                                                                                                                      |
 | `constants/environment.ts`         | `ENVIRONMENT`: назви середовищ, розгорнуті хости та origin кожного з них                                                                                                                                                                                                                     |
-| `constants/error-codes.ts`         | `ERROR_CODES`, коди, якими може відповісти серверна функція                                                                                                                                                                                                                                  |
+| `constants/error-codes.ts`         | `ERROR_CODES`, єдина таблиця кодів помилок: усі коди Better Auth і ті кілька, які має лише цей проєкт                                                                                                                                                                                        |
 | `constants/feature.ts`             | `FEATURE`: статуси, джерела й групи, які може мати запис каталогу                                                                                                                                                                                                                            |
 | `constants/feature-catalogue.ts`   | `FEATURE_CATALOGUE`: групи й записи сторінки можливостей, кожен зі своїм статусом і джерелом                                                                                                                                                                                                 |
 | `constants/file-size.ts`           | `FILE_SIZE`: одиниці розміру файлу, `BYTES_PER_KILOBYTE`, `BYTES_PER_MEGABYTE`, `BYTES_PER_GIGABYTE` і `BYTES_PER_MEBIBYTE`                                                                                                                                                                  |
@@ -132,7 +132,7 @@ description: "Константи, типи, Zod-схеми та функції �
 | `types/dashboard.ts`            | `Dashboard`: показник, панель і розділ з їхніми запитами                                                                                            |
 | `types/dependencies.ts`         | `Dependencies`: залежність з її версіями, випуск GitHub Action і зафіксована навичка                                                                |
 | `types/environment.ts`          | `Environment`: назви середовищ                                                                                                                      |
-| `types/error-codes.ts`          | `ErrorCodes`: самі коди                                                                                                                             |
+| `types/error-codes.ts`          | `ErrorCodes`: код і запис таблиці                                                                                                                   |
 | `types/feature.ts`              | `Feature`: статус, джерело та група                                                                                                                 |
 | `types/feature-catalogue.ts`    | `FeatureCatalogue`: група сторінки можливостей                                                                                                      |
 | `types/file-format.ts`          | `FileFormat`: тип вмісту та розширення завантаженого файлу                                                                                          |
@@ -223,7 +223,7 @@ description: "Константи, типи, Zod-схеми та функції �
 
 ## Помилки
 
-`ERROR_CODES` у `constants/error-codes.ts` — єдиний список кодів, а `AppError` в `utils/errors.ts` — єдиний клас помилки, який приймає код і повідомлення, що за замовчуванням дорівнює коду. Коли викидається кожен код, як `withRequest` перетворює будь-яку іншу помилку на один із них і як браузер її перекладає, описано на сторінці [Серверні функції та помилки](/docs/conventions/server-functions#errors).
+`ERROR_CODES` у `constants/error-codes.ts` — єдина таблиця кодів, а `AppError` в `utils/errors.ts` — єдиний клас помилки, який приймає запис таблиці й повідомляє лише його код. Коли викидається кожен код, як `withRequest` перетворює будь-яку іншу помилку на один із них і як браузер її перекладає, описано на сторінці [Серверні функції та помилки](/docs/conventions/server-functions#errors).
 
 ## Пов’язані сторінки
 

@@ -53,6 +53,6 @@ describe("createUser", () => {
           role: AUTH.ROLE.CUSTOMER,
         },
       }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

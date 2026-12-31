@@ -90,7 +90,7 @@ describe("setPassword", () => {
     const setPassword = vi.spyOn(auth.api, "setPassword")
 
     await expect(executeMutation({ options: setPasswordMutation, variables: { newPassword: "short" } })).rejects.toThrow(
-      ERROR_CODES.VALIDATION,
+      ERROR_CODES.VALIDATION_ERROR.code,
     )
     expect(setPassword).not.toHaveBeenCalled()
   })
@@ -121,7 +121,7 @@ describe("listAccounts", () => {
   it("is for signed-in users only", async () => {
     signOut()
 
-    await expect(executeQuery(listAccountsQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeQuery(listAccountsQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })
 
@@ -139,7 +139,7 @@ describe("unlinkAccount", () => {
     signOut()
 
     await expect(executeMutation({ options: unlinkAccountMutation, variables: { accountId: ACCOUNT_ID } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

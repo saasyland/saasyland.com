@@ -16,6 +16,7 @@ import { Dialog, DialogTrigger } from "~/src/presentation/components/shadcn/dial
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
+import { AccountSummaryRow } from "~/src/presentation/components/custom/settings/account-summary-row"
 import { DeleteAccountForm } from "~/src/presentation/components/custom/settings/delete-account-form"
 
 import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
@@ -24,7 +25,7 @@ export const DeleteAccountCard = (): JSX.Element => {
   const t = useTranslations("auth.security.delete")
   const errorMessage = useErrorMessage()
 
-  const email = useSuspenseQuery(getCurrentSessionQuery).data?.user.email ?? ""
+  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
 
   const requestDeletion = useMutation({
     ...requestAccountDeletionMutation,
@@ -33,6 +34,10 @@ export const DeleteAccountCard = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
   })
+
+  if (user?.role === AUTH.ROLE.ADMIN) {
+    return <AccountSummaryRow description={t("admin")} title={t("title")} />
+  }
 
   return (
     <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
@@ -46,7 +51,7 @@ export const DeleteAccountCard = (): JSX.Element => {
         <AccountDeletionConsequences />
         {requestDeletion.isSuccess && (
           <output className="block rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-pretty text-foreground">
-            {t("sent", { email, hours: AUTH.EMAIL_LINK_LIFETIME_HOURS })}
+            {t("sent", { email: user?.email ?? "", hours: AUTH.EMAIL_LINK_LIFETIME_HOURS })}
           </output>
         )}
       </FieldContent>

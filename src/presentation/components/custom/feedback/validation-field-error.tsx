@@ -16,6 +16,6 @@ export const ValidationFieldError = ({ message, namespace, values, ...props }: V
   if (message) {
     const key = `${namespace}.${message}`
 
-    return <FieldError {...props}>{t.has(key) ? t(key, values) : t("errors.codes.VALIDATION")}</FieldError>
+    return <FieldError {...props}>{t.has(key) ? t(key, values) : t("errors.codes.VALIDATION_ERROR")}</FieldError>
   }
 }

@@ -183,8 +183,8 @@ const expectRefused = async ({
 }): Promise<void> => {
   await Promise.all(
     calls.flatMap((call) => [
-      expectRefusal({ code: ERROR_CODES.FORBIDDEN, origin, requester: customer, serverCall: call, who: "as a customer" }),
-      expectRefusal({ code: ERROR_CODES.UNAUTHORIZED, origin, requester: visitor, serverCall: call, who: "signed out" }),
+      expectRefusal({ code: ERROR_CODES.FORBIDDEN.code, origin, requester: customer, serverCall: call, who: "as a customer" }),
+      expectRefusal({ code: ERROR_CODES.UNAUTHORIZED.code, origin, requester: visitor, serverCall: call, who: "signed out" }),
     ]),
   )
 }

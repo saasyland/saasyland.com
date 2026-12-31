@@ -84,21 +84,23 @@ describe("getCurrentOrderInvoice", () => {
     signInAs({ id: BUYER_ID })
     const fetchSpy = vi.spyOn(globalThis, "fetch")
 
-    await expect(executeQuery(currentOrderInvoiceQuery({ orderId }))).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(executeQuery(currentOrderInvoiceQuery({ orderId }))).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND.code })
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it("does not open a customer's invoice to an administrator, who reads orders in the admin console", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeQuery(currentOrderInvoiceQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(executeQuery(currentOrderInvoiceQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({
+      code: ERROR_CODES.NOT_FOUND.code,
+    })
   })
 
   it("refuses a visitor who is not signed in", async () => {
     signOut()
 
     await expect(executeQuery(currentOrderInvoiceQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({
-      code: ERROR_CODES.UNAUTHORIZED,
+      code: ERROR_CODES.UNAUTHORIZED.code,
     })
   })
 

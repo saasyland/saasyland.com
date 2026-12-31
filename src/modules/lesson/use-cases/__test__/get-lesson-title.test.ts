@@ -42,6 +42,8 @@ describe("getLessonTitle", () => {
   it("rejects a caller without the permission to read courses", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(lessonTitleQuery({ lessonId: LESSON_IDS.PREVIEW }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(lessonTitleQuery({ lessonId: LESSON_IDS.PREVIEW }))).rejects.toMatchObject({
+      code: ERROR_CODES.FORBIDDEN.code,
+    })
   })
 })

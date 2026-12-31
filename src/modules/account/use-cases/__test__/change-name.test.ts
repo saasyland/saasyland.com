@@ -20,6 +20,8 @@ describe("changeName", () => {
   it("returns a domain error when the caller is not signed in", async () => {
     signOut()
 
-    await expect(executeMutation({ options: changeNameMutation, variables: { name: "Ada" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: changeNameMutation, variables: { name: "Ada" } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED.code,
+    )
   })
 })

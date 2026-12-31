@@ -7,12 +7,13 @@ import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import type { E2e } from "~/e2e/e2e.types"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { clientHeaders } from "~/e2e/fixtures/address"
-import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { expect, expireCookieCache, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { expectViewInAddress, filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
 import { openDevice } from "~/e2e/fixtures/devices"
 import { approveGitHub, githubId } from "~/e2e/fixtures/github"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
+import { chooseUserAction, usersTable } from "~/e2e/fixtures/users"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import sonnerMessages from "~/messages/en-US/components.shadcn.sonner.json" with { type: "json" }
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
@@ -208,6 +209,53 @@ test("an invitee who continues with GitHub under the invited address comes back 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await expect(rowOf({ email, page })).toHaveCount(0)
+})
+
+test("an invitee whom an admin made an editor in the meantime accepts an older invitation as a customer and stays an editor", async ({
+  appPage,
+  browser,
+  page,
+  request,
+}) => {
+  await openInvitations({ appPage, page })
+  const email = inviteeEmail()
+  await invite({ email, page, role: "Customer" })
+  const link = await expectInvitationEmail({ recipient: email, request })
+
+  await using invitee = await openLink({ browser, github: email, link })
+  await continueWithGitHub(invitee.page)
+  await expect(invitee.page.getByText("Accept the invitation to join as a customer.", { exact: false })).toBeVisible()
+
+  const rows = usersTable(page).locator("tbody tr")
+  const row = rows.filter({ hasText: email })
+
+  await test.step("an admin makes the invitee an editor", async () => {
+    await appPage.open(ROUTES.ADMIN.USERS.ALL)
+    await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(email)
+    await expect(rows).toHaveCount(1)
+    await expect(row).toContainText("Customer")
+    await chooseUserAction({ action: "Change role", name: INVITEE_NAME, page })
+    await page.getByRole("menuitemradio", { name: "Editor" }).click()
+    await expect(row).toContainText("Editor")
+  })
+
+  await test.step("the invitation names the role that stays, and accepting it opens the way to the console", async () => {
+    await expireCookieCache(invitee.context)
+    await invitee.page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await settle(invitee.page)
+    await expect(invitee.page.getByText("Accept the invitation to join as an editor.", { exact: false })).toBeVisible()
+    await invitee.page.getByRole("button", { exact: true, name: "Accept invitation" }).click()
+    await expect(invitee.page).toHaveURL(TWO_FACTOR_SETUP)
+  })
+
+  await test.step("the invitation is no longer open, and the account is still an editor", async () => {
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(email)
+    await expect(row).toContainText("Editor")
+    await appPage.open(ROUTES.ADMIN.USERS.INVITATIONS)
+    await expect(rowOf({ email, page })).toHaveCount(0)
+  })
 })
 
 test("an invitee signed in with another address is told so, signs out and can then accept with the invited one", async ({

@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers"
 
-import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
@@ -165,7 +164,7 @@ describe("the security log", () => {
     await auth.api.banUser({ body: { userId: target.userId }, headers: fromPoland(admin.headers) })
 
     await expect(auth.api.banUser({ body: { userId: admin.userId }, headers: admin.headers })).rejects.toThrow(
-      ADMIN_ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
+      ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
     )
 
     await auth.api.unbanUser({ body: { userId: target.userId }, headers: admin.headers })
@@ -209,7 +208,7 @@ describe("the security log", () => {
     const target = await signUpAndVerify()
 
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: fromPoland(admin.headers) })).rejects.toMatchObject({
-      body: { code: ERROR_CODES.TWO_FACTOR_REQUIRED },
+      body: { code: ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code },
     })
 
     expect(logged(LOG_EVENT.SECURITY.PERMISSION_REFUSED)).toStrictEqual([
@@ -218,7 +217,7 @@ describe("the security log", () => {
         event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
         method: ROUTES.API.AUTH.ADMIN_BAN_USER,
         outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
-        reason: ERROR_CODES.TWO_FACTOR_REQUIRED,
+        reason: ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code,
         userId: admin.userId,
       },
     ])

@@ -98,7 +98,7 @@ describe("uploadLessonAttachment", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload({ lessonId: LESSON_IDS.PAID, name: "page.html" })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(upload({ lessonId: LESSON_IDS.PAID, name: "page.html" })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -106,7 +106,7 @@ describe("uploadLessonAttachment", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(upload({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -115,7 +115,7 @@ describe("uploadLessonAttachment", () => {
     vi.spyOn(console, "error").mockReturnValue()
     vi.spyOn(env.MEDIA, "put").mockRejectedValueOnce(new Error("R2 is unavailable"))
 
-    await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
     await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual([])
   })
 
@@ -123,13 +123,13 @@ describe("uploadLessonAttachment", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     await Array.fromAsync({ length: LESSON_ATTACHMENT.UPLOAD_RATE_LIMIT.max }, () => upload({ lessonId: LESSON_IDS.PAID }))
 
-    await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 
   it("requires the course update permission", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -152,8 +152,8 @@ describe("createLessonAttachment", () => {
   it("refuses another scheme and a missing lesson", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(addLink({ lessonId: LESSON_IDS.PREVIEW, url: "http://example.com" })).rejects.toThrow(ERROR_CODES.VALIDATION)
-    await expect(addLink({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(addLink({ lessonId: LESSON_IDS.PREVIEW, url: "http://example.com" })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
+    await expect(addLink({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 })
 
@@ -188,10 +188,10 @@ describe("updateLessonAttachment", () => {
         options: updateLessonAttachmentMutation,
         variables: { attachmentId: file.id, title: TITLE, url: ROUTES.DOCS.INDEX },
       }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(
       executeMutation({ options: updateLessonAttachmentMutation, variables: { attachmentId: MISSING_ID, title: TITLE } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 })
 
@@ -228,7 +228,7 @@ describe("reorderLessonAttachments", () => {
   it("reports a lesson without materials", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(reorder({ attachmentIds: [MISSING_ID], lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(reorder({ attachmentIds: [MISSING_ID], lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 })
 
@@ -246,7 +246,7 @@ describe("deleting materials", () => {
     await expect(attachmentRow(link.id)).resolves.toBeUndefined()
     await expect(storedText(objectKey)).resolves.toBeNull()
     await expect(executeMutation({ options: deleteLessonAttachmentMutation, variables: { attachmentId: file.id } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 

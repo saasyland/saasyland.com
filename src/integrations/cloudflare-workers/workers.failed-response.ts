@@ -60,5 +60,5 @@ h1 { line-height: 1.2; text-wrap: balance }
     })
   }
 
-  return Response.json({ error: ERROR_CODES.INTERNAL_ERROR }, { status })
+  return Response.json({ error: ERROR_CODES.INTERNAL_ERROR.code }, { status })
 }

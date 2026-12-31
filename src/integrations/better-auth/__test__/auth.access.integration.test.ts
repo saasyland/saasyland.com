@@ -4,6 +4,8 @@ import { findUser, signUpAndVerify, signedInAdmin } from "~/src/integrations/bet
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+
 describe("auth.access integration", () => {
   it("assigns the customer role by default after verification", async () => {
     const { headers } = await signUpAndVerify()
@@ -49,7 +51,7 @@ describe("auth.access integration", () => {
     const target = await signUpAndVerify()
 
     await expect(auth.api.setRole({ body: { role: AUTH.ROLE.ADMIN, userId: target.userId }, headers: customer.headers })).rejects.toThrow(
-      "You are not allowed to change users role",
+      ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_CHANGE_USERS_ROLE.message,
     )
     await expect(findUser(target.account.email)).resolves.toMatchObject({ role: AUTH.DEFAULT_ROLE })
   })

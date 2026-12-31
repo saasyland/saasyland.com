@@ -95,25 +95,25 @@ Questa sezione riguarda ciò che una server function comunica a chi la chiama. [
 
 Il codice server lancia `AppError` con un codice di `ERROR_CODES` in `src/modules/_core/constants/error-codes.ts`:
 
-| Codice                | Quando                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `NOT_FOUND`           | La riga non esiste, anche quando un aggiornamento o un’eliminazione non ha trovato nulla                      |
-| `CONFLICT`            | Un vincolo di unicità non è stato rispettato                                                                  |
-| `LICENSE_ACTIVE`      | L’account ha già una licenza attiva dello stesso pacchetto o di un pacchetto superiore                        |
-| `ACCOUNT_LICENSED`    | L’account a cui viene assegnato un ordine ha già una licenza                                                  |
-| `CUSTOMER_LINKED`     | Polar mantiene il cliente di un ordine collegato a un altro account                                           |
-| `UNAUTHORIZED`        | Nessuna sessione (lanciato da `authorized`)                                                                   |
-| `FORBIDDEN`           | Permesso o accesso mancante                                                                                   |
-| `VALIDATION`          | L’input non ha superato il suo schema (ricavato da `ZodError`)                                                |
-| `TOO_MANY_REQUESTS`   | È stato raggiunto un limite di richieste                                                                      |
-| `TWO_FACTOR_REQUIRED` | La chiamata richiede un permesso e l’account non ha l’autenticazione a due fattori (lanciato da `authorized`) |
-| `AUTH_API_ERROR`      | Better Auth ha rifiutato la chiamata, con la chiave del messaggio dell’errore                                 |
-| `INTERNAL_ERROR`      | Qualsiasi altro caso; la causa viene registrata nei log, mai inviata                                          |
+| Codice                   | Quando                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `NOT_FOUND`              | La riga non esiste, anche quando un aggiornamento o un’eliminazione non ha trovato nulla                      |
+| `CONFLICT`               | Un vincolo di unicità non è stato rispettato                                                                  |
+| `LICENSE_ACTIVE`         | L’account ha già una licenza attiva dello stesso pacchetto o di un pacchetto superiore                        |
+| `ACCOUNT_LICENSED`       | L’account a cui viene assegnato un ordine ha già una licenza                                                  |
+| `CUSTOMER_LINKED`        | Polar mantiene il cliente di un ordine collegato a un altro account                                           |
+| `UNAUTHORIZED`           | Nessuna sessione (lanciato da `authorized`)                                                                   |
+| `FORBIDDEN`              | Permesso o accesso mancante                                                                                   |
+| `VALIDATION_ERROR`       | L’input non ha superato il suo schema (ricavato da `ZodError`)                                                |
+| `TOO_MANY_REQUESTS`      | È stato raggiunto un limite di richieste                                                                      |
+| `TWO_FACTOR_NOT_ENABLED` | La chiamata richiede un permesso e l’account non ha l’autenticazione a due fattori (lanciato da `authorized`) |
+| `INVALID_PASSWORD`       | Better Auth ha rifiutato la chiamata; questo e ogni altro suo codice                                          |
+| `INTERNAL_ERROR`         | Qualsiasi altro caso; la causa viene registrata nei log, mai inviata                                          |
 
-- Un errore che può capitare in qualsiasi funzionalità riceve il suo codice in `ERROR_CODES` e un messaggio sotto `errors.codes` in ogni locale. Il codice è tutto ciò che riceve il browser. Anche un rifiuto di una sola funzionalità ha il suo codice: `startCheckout` lancia `LICENSE_ACTIVE` per un account che ha già una licenza attiva, e il pulsante di checkout mostra il suo messaggio come qualsiasi altro.
+- Un errore che può capitare in qualsiasi funzionalità riceve il suo codice in `ERROR_CODES` e un messaggio sotto `errors.codes` in ogni locale. Un codice di Better Auth ha il suo messaggio sotto `auth.errors`, e `AUTH.ERROR_MESSAGES` dice quale. Il codice è tutto ciò che riceve il browser. Anche un rifiuto di una sola funzionalità ha il suo codice: `startCheckout` lancia `LICENSE_ACTIVE` per un account che ha già una licenza attiva, e il pulsante di checkout mostra il suo messaggio come qualsiasi altro.
 - Rileva una riga mancante dal risultato, non con una seconda query: `foundRow(await ... .returning(...))` di `src/modules/_core/utils/rows.ts` restituisce la riga o risponde `NOT_FOUND`.
 - Trasforma una violazione di unicità in `CONFLICT` con `saveUnique` da `src/integrations/drizzle-orm/drizzle.errors.ts`, come fanno `create-course.ts` e `update-course.ts`.
-- `withRequest` rilancia un `AppError` con il solo codice, più la chiave di errore di autenticazione per `AUTH_API_ERROR`, trasforma gli errori di Zod in `VALIDATION` e registra nei log tutto il resto prima di rispondere `INTERNAL_ERROR`, quindi nessuno stack trace o SQL arriva al browser. `authorized` e `withRateLimit` trasformano prima un errore dell’API di Better Auth in `AUTH_API_ERROR`; dietro il solo `withRequest`, un errore del genere viene registrato nei log e riceve come risposta `INTERNAL_ERROR`. Un `redirect()` o un `notFound()` lanciato da un handler passa intatto, prima di tutto questo, così il router, o `setupRouterSsrQueryIntegration` per una query o una mutation, agisce di conseguenza: TanStack Router chiede che il codice che intercetta gli errori attorno a un redirect lo rilanci.
+- `withRequest` rilancia un `AppError`, il cui messaggio è solo il codice, trasforma gli errori di Zod in `VALIDATION_ERROR` e registra nei log tutto il resto prima di rispondere `INTERNAL_ERROR`, quindi nessuno stack trace o SQL arriva al browser. `authorized` e `withRateLimit` trasformano prima un errore dell’API di Better Auth in un `AppError` con lo stesso codice; dietro il solo `withRequest`, un errore del genere viene registrato nei log e riceve come risposta `INTERNAL_ERROR`. Un `redirect()` o un `notFound()` lanciato da un handler passa intatto, prima di tutto questo, così il router, o `setupRouterSsrQueryIntegration` per una query o una mutation, agisce di conseguenza: TanStack Router chiede che il codice che intercetta gli errori attorno a un redirect lo rilanci.
 - Nel browser, `useErrorMessage()` da `src/hooks/intl/use-error-message.ts` trasforma qualsiasi errore nel testo tradotto di `errors.codes.<CODE>` o `auth.errors.<key>`. I form lo mostrano con `toast.error(errorMessage(error))`.
 - Una funzione server che legge il record di una pagina lancia `notFound()` di TanStack Router quando non esiste, come fa `get-course.ts`. L’errore attraversa la query e il loader, e il router mostra la sua pagina not-found. Una funzione server che modifica un record mancante lancia `NOT_FOUND`, il cui messaggio appare in un toast.
 - Una funzione server segnala un rifiuto con un codice `AppError`, mai con `redirect()` del router, e il loader che la attende decide che cosa fa la pagina. Oggi nessuna funzione server lancia un `redirect()`, ed è per questo che niente chiama `useServerFn`. Una che deve reindirizzare si raggiunge tramite una query o una mutation, i cui reindirizzamenti `setupRouterSsrQueryIntegration` segue, oppure tramite `useServerFn`; un `notFound()` solo tramite una query che un loader attende. `src/__test__/server-function-control-flow.test.ts` fallisce quando una funzione server che ne lancia uno viene raggiunta in un altro modo.

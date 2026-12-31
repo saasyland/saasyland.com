@@ -57,14 +57,14 @@ const createRefund = async ({
   const minorUnits = toMinorUnits({ amount, currency: moneyOf({ code: live.currency, minorUnits: live.refundable_amount }).currency })
 
   if (minorUnits > live.refundable_amount) {
-    throw new AppError(ERROR_CODES.VALIDATION)
+    throw new AppError(ERROR_CODES.VALIDATION_ERROR)
   }
 
   const refund = await attemptExpected({
     expected: [
       {
         matches: (error) => isPolarStatus(error, HTTP.STATUS.BAD_REQUEST, HTTP.STATUS.UNPROCESSABLE_CONTENT),
-        reason: ERROR_CODES.VALIDATION,
+        reason: ERROR_CODES.VALIDATION_ERROR.code,
       },
     ],
 
@@ -84,7 +84,7 @@ const createRefund = async ({
   }
 
   logger.error({ details: { orderId }, error: refund.error, event: LOG_EVENT.ORDER.REFUND })
-  throw new AppError(refund.reason)
+  throw new AppError(ERROR_CODES[refund.reason])
 }
 
 export const refundOrder = createServerFn({ method: "POST" })

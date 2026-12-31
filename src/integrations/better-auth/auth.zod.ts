@@ -82,7 +82,7 @@ const passwordChangeResponse = zod.object({ user: zod.object({ email: accountEma
 
 const passwordOnlySession = zod.object({ user: zod.object({ twoFactorEnabled: zod.literal(false) }) })
 
-const refusal = zod.object({ message: zod.enum([ERROR_CODES.FORBIDDEN, ERROR_CODES.UNAUTHORIZED]) })
+const refusal = zod.object({ message: zod.enum([ERROR_CODES.FORBIDDEN.code, ERROR_CODES.UNAUTHORIZED.code]) })
 
 const repeatedSignUp = zod.object({ name: zod.string(), password: zod.string(), userId: zod.string() })
 
@@ -90,7 +90,10 @@ const repeatedSignUpValue = jsonZodSchemas.text().pipe(repeatedSignUp)
 
 const role = zod.enum(AUTH.ROLES)
 
+const userTarget = zod.object({ userId: zod.string() })
+
 const requestBodies: Readonly<Record<string, zod.ZodType>> = {
+  [ROUTES.API.AUTH.ADMIN_BAN_USER]: userTarget,
   [ROUTES.API.AUTH.ADMIN_CREATE_USER]: zod.object({
     data: zod.object({ role: role.optional(), twoFactorEnabled: zod.never().optional() }).optional(),
     email,
@@ -98,6 +101,7 @@ const requestBodies: Readonly<Record<string, zod.ZodType>> = {
     password: strictPassword,
     role: role.optional(),
   }),
+  [ROUTES.API.AUTH.ADMIN_REMOVE_USER]: userTarget,
   [ROUTES.API.AUTH.ADMIN_SET_ROLE]: zod.object({ role, userId: zod.string() }),
   [ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD]: passwordChange,
   [ROUTES.API.AUTH.ADMIN_UPDATE_USER]: zod.object({
@@ -151,8 +155,6 @@ const unconfirmedAccount = zod.object({
 })
 
 const updatedRole = zod.object({ data: zod.object({ role }) })
-
-const userTarget = zod.object({ userId: zod.string() })
 
 const verifyEmailQuery = zod.object({ token: zod.string() })
 

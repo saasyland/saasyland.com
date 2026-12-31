@@ -217,6 +217,8 @@ const customer = zod.object({ email: zod.email() })
 
 const datedCount = zod.object({ dated: zod.number() })
 
+const deletionMessages = zod.object({ delete: zod.object({ admin: zod.string(), start: zod.string(), title: zod.string() }) })
+
 const dropped = zod.object({ dropped: zod.number() })
 
 const encodedVideos = zod.object({ encoded: zod.array(zod.string()) })
@@ -406,6 +408,7 @@ export const e2eZodSchemas = {
   customer,
   datedCount,
   deactivated,
+  deletionMessages,
   dropped,
   encodedVideos,
   featureFaq,

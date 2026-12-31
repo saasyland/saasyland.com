@@ -11,6 +11,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -40,7 +41,7 @@ describe("a user an admin creates", () => {
     )
 
     expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
-    await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
+    await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
     await expect(db.$count(user, eq(user.email, email))).resolves.toBe(0)
   })
 })

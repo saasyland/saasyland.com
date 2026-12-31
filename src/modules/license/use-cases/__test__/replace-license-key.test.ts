@@ -151,7 +151,10 @@ describe("replaceLicenseKey", () => {
     signInAs({ id: OWNER_ID })
     await holdLicense()
 
-    await expect(replaceWhileLocked(() => Promise.resolve())).resolves.toMatchObject({ error: { code: ERROR_CODES.CONFLICT }, ok: false })
+    await expect(replaceWhileLocked(() => Promise.resolve())).resolves.toMatchObject({
+      error: { code: ERROR_CODES.CONFLICT.code },
+      ok: false,
+    })
 
     await expect(storedKey()).resolves.toBe(OLD_KEY)
   })
@@ -165,7 +168,7 @@ describe("replaceLicenseKey", () => {
       await releaseRateLimit(LOCK.key)
     })
 
-    expect(replacement).toMatchObject({ error: { code: ERROR_CODES.NOT_FOUND }, ok: false })
+    expect(replacement).toMatchObject({ error: { code: ERROR_CODES.NOT_FOUND.code }, ok: false })
 
     const polarKey = await polar.licenseKeys.get(LICENSE_KEY_ID)
 
@@ -176,7 +179,7 @@ describe("replaceLicenseKey", () => {
     signInAs({ emailVerified: false, id: OWNER_ID })
     await holdLicense()
 
-    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(storedKey()).resolves.toBe(OLD_KEY)
   })
 
@@ -188,7 +191,7 @@ describe("replaceLicenseKey", () => {
     signInAs({ id: OWNER_ID })
     await arrange()
 
-    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(auditActions()).resolves.toStrictEqual([])
   })
 
@@ -197,7 +200,7 @@ describe("replaceLicenseKey", () => {
     await holdLicense()
     await polar.licenseKeys.update(LICENSE_KEY_ID, { status: POLAR.LICENSE_KEY_STATUS.REVOKED })
 
-    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     await expect(storedKey()).resolves.toBe(OLD_KEY)
     expect(takeProviderRefusals()).toStrictEqual([
       expect.stringContaining(`the license key ${LICENSE_KEY_ID} is ${POLAR.LICENSE_KEY_STATUS.REVOKED}`),
@@ -209,12 +212,16 @@ describe("replaceLicenseKey", () => {
     await holdLicense({ polarLicenseKeyId: "lk_unknown-to-polar" })
     vi.spyOn(console, "error").mockReturnValue()
 
-    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(
+      ERROR_CODES.INTERNAL_ERROR.code,
+    )
   })
 
   it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED.code,
+    )
   })
 })

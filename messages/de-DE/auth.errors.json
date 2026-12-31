@@ -27,7 +27,7 @@
   "tooManyAttempts": "Zu viele Fehlversuche. Bitte melde dich erneut an, um fortzufahren.",
   "tooManyRequests": "Zu viele Versuche. Bitte warte einen Moment und versuche es dann erneut.",
   "twoFactorAlreadyEnabled": "Die Zwei-Faktor-Authentifizierung ist bereits aktiviert.",
-  "twoFactorNotEnabled": "Die Zwei-Faktor-Authentifizierung ist für dieses Konto nicht aktiviert.",
+  "twoFactorNotEnabled": "Schalte zuerst die Zwei-Faktor-Authentifizierung ein.",
   "unknownError": "Da ist etwas schiefgelaufen. Bitte versuche es erneut.",
   "userAlreadyExists": "Mit dieser E-Mail-Adresse gibt es bereits ein Konto.",
   "userNotFound": "Wir konnten dieses Konto nicht finden.",

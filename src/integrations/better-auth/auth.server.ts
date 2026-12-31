@@ -26,10 +26,13 @@ import {
   ignoreShortcutCookiesOnWrites,
   isWriteRequest,
   notifyPasswordChange,
+  refuseAdminDeletion,
   refuseOwnRoleChange,
   requireStaffTwoFactor,
   requireVerifiedEmail,
   restartUnconfirmedSignUp,
+  signOutAdminFirst,
+  takesAccess,
 } from "~/src/integrations/better-auth/auth.hooks"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { requestHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
@@ -197,7 +200,15 @@ export const auth = betterAuth({
       },
       id: "staff-two-factor",
     },
-    { hooks: { before: [{ handler: refuseOwnRoleChange, matcher: changesRole }] }, id: "admin-lockout" },
+    {
+      hooks: {
+        before: [
+          { handler: refuseOwnRoleChange, matcher: changesRole },
+          { handler: signOutAdminFirst, matcher: takesAccess },
+        ],
+      },
+      id: "admin-lockout",
+    },
     invitationPlugin(),
     auditLogPlugin(),
     securityLogPlugin(),
@@ -316,6 +327,7 @@ export const auth = betterAuth({
       updateEmailWithoutVerification: true,
     },
     deleteUser: {
+      beforeDelete: refuseAdminDeletion,
       deleteTokenExpiresIn: AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR,
       enabled: true,
       sendDeleteAccountVerification: ({ token, url, user }) => sendDeleteAccountEmail({ token, url, user }),

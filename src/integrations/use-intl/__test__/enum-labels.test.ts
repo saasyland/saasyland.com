@@ -10,7 +10,6 @@ import { PRODUCTS_LABELS } from "~/src/integrations/use-intl/__test__/products.l
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
-import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
@@ -18,7 +17,6 @@ import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 const ENUM_LABELS = [
   { keys: SITE_NAVIGATION.FOOTER.map(({ key }) => key), labels: "components.custom.footer.columns" },
   { keys: SITE_NAVIGATION.FOOTER.flatMap(({ sections = [] }) => sections), labels: "components.custom.footer.links" },
-  { keys: Object.values(ERROR_CODES), labels: "errors.codes" },
   { keys: ADMIN_NAVIGATION.GROUPS.map(({ key }) => key), labels: "pages.admin.sidebar.groups" },
   ...AUTH_LABELS,
   ...CONTENT_LABELS,

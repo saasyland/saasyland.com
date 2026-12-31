@@ -80,6 +80,22 @@ describe("delete account card", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 
+  it("tells an admin who can delete their account, with no consequences and no button", () => {
+    renderSettings({ session: createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }), ui: <DeleteAccountCard /> })
+
+    expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
+    expect(screen.getByText(labels.admin)).toBeVisible()
+    expect(screen.queryByRole("listitem")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("offers the deletion to the role %s", (role) => {
+    renderSettings({ session: createAuthSessionFixture({ role }), ui: <DeleteAccountCard /> })
+
+    expect(screen.getByRole("button", { name: labels.start })).toBeVisible()
+    expect(screen.queryByText(labels.admin)).not.toBeInTheDocument()
+  })
+
   it("asks for the password of an account that has one and emails the confirmation link", async () => {
     const session = createAuthSessionFixture()
     const { user } = renderSettings({ session, ui: <DeleteAccountCard /> })

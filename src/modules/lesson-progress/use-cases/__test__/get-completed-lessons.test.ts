@@ -35,6 +35,6 @@ describe("getCompletedLessons", () => {
   it("is for signed-in learners only", async () => {
     signOut()
 
-    await expect(executeQuery(completedLessonsQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeQuery(completedLessonsQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })

@@ -34,7 +34,7 @@ export const InviteUserForm = (): JSX.Element => {
     ...createInvitationMutation,
 
     onError: (error) => {
-      toast.error(error.message === ERROR_CODES.CONFLICT ? t("invitations.feedback.conflict") : errorMessage(error))
+      toast.error(error.message === ERROR_CODES.CONFLICT.code ? t("invitations.feedback.conflict") : errorMessage(error))
     },
 
     onSuccess: async ({ email }) => {

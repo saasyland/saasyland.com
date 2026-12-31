@@ -113,6 +113,7 @@
   "delete": {
     "title": "Delete account",
     "description": "Permanently delete your account and the data stored with it.",
+    "admin": "As an admin, you can't delete your own account. Another admin can delete it, or change your role so that you can delete it yourself.",
     "consequences": "Deleting your account signs you out everywhere and removes your profile, your sign-in methods, your two-factor settings and your course progress.",
     "start": "Delete account",
     "dialogTitle": "Delete your account?",

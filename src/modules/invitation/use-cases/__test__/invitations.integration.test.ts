@@ -117,8 +117,8 @@ describe("inviting a user", () => {
     const email = inviteeEmail()
     await invite({ email })
 
-    await expect(invite({ email })).rejects.toThrow(ERROR_CODES.CONFLICT)
-    await expect(invite({ email: admin.account.email })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(invite({ email })).rejects.toThrow(ERROR_CODES.CONFLICT.code)
+    await expect(invite({ email: admin.account.email })).rejects.toThrow(ERROR_CODES.CONFLICT.code)
   })
 
   it("keeps no invitation when its email cannot be sent", async () => {
@@ -129,7 +129,7 @@ describe("inviting a user", () => {
       await executeMutation({ options: revokeInvitationMutation, variables: { id: await openId(email) } })
     })
 
-    await expect(invite({ email })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(invite({ email })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
     await expect(openInvitation(email)).resolves.toBeUndefined()
   })
 
@@ -174,7 +174,9 @@ describe("resending and revoking", () => {
 
     const last = inviteToken(email)
 
-    await expect(executeMutation({ options: resendInvitationMutation, variables: { id } })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(executeMutation({ options: resendInvitationMutation, variables: { id } })).rejects.toThrow(
+      ERROR_CODES.TOO_MANY_REQUESTS.code,
+    )
     await expect(linkOf(last)).resolves.toMatchObject({ status: INVITATION.STATUS.PENDING })
   })
 
@@ -188,8 +190,8 @@ describe("resending and revoking", () => {
 
     await expect(linkOf(inviteToken(email))).resolves.toMatchObject({ status: INVITATION.STATUS.REVOKED })
     await expect(openInvitation(email)).resolves.toBeUndefined()
-    await expect(executeMutation({ options: revokeInvitationMutation, variables: { id } })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    await expect(executeMutation({ options: resendInvitationMutation, variables: { id } })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: revokeInvitationMutation, variables: { id } })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
+    await expect(executeMutation({ options: resendInvitationMutation, variables: { id } })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(auditEntriesAbout(id)).resolves.toStrictEqual([
       { action: AUDIT_LOG.ACTION.INVITE, actorId: admin.userId, role: AUTH.ROLE.CUSTOMER },
       { action: AUDIT_LOG.ACTION.REVOKE_INVITATION, actorId: admin.userId, role: null },
@@ -213,7 +215,7 @@ describe("resending and revoking", () => {
 
     await expect(
       executeMutation({ options: acceptInvitationMutation, variables: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("knows no invitation for a token it never issued", async () => {
@@ -245,7 +247,7 @@ describe("accepting an invitation", () => {
     await expect(signIn({ email, password: AUTH_TEST_PASSWORD })).resolves.toBeInstanceOf(Headers)
     await expect(
       executeMutation({ options: acceptInvitationMutation, variables: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("keeps the invitation open when the address signed up in the meantime", async () => {
@@ -258,7 +260,7 @@ describe("accepting an invitation", () => {
 
     await expect(
       executeMutation({ options: acceptInvitationMutation, variables: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token } }),
-    ).rejects.toThrow(AUTH.ERRORS.USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL)
+    ).rejects.toThrow(ERROR_CODES.USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL.code)
     await expect(linkOf(token)).resolves.toMatchObject({ status: INVITATION.STATUS.PENDING })
   })
 
@@ -278,7 +280,7 @@ describe("accepting an invitation", () => {
 
     await expect(
       executeMutation({ options: acceptInvitationMutation, variables: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token } }),
-    ).rejects.toThrow(AUTH.ERRORS.UNKNOWN_ERROR)
+    ).rejects.toThrow(ERROR_CODES.INVALID_TOKEN.code)
     await expect(db.select().from(user).where(eq(user.email, email))).resolves.toStrictEqual([])
   })
 
@@ -288,7 +290,7 @@ describe("accepting an invitation", () => {
         body: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token: "0".repeat(INVITATION.TOKEN_LENGTH) },
         headers: browserHeaders(),
       }),
-    ).rejects.toThrow("The invitation is no longer open")
+    ).rejects.toThrow(ERROR_CODES.INVALID_TOKEN.message)
   })
 
   it("gives a signed-in account with the invited address the role, and renews that browser's session cookie with it", async () => {
@@ -301,7 +303,7 @@ describe("accepting an invitation", () => {
 
     actAs(stranger.headers)
 
-    await expect(executeMutation({ options: claimInvitationMutation, variables: { token } })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: claimInvitationMutation, variables: { token } })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
 
     actAs(invitee.headers)
     const sessionRead = vi.spyOn(auth.api, "getSession")
@@ -311,6 +313,24 @@ describe("accepting an invitation", () => {
     })
     await expect(findUser(email)).resolves.toMatchObject({ emailVerified: true, role: AUTH.ROLE.ADMIN })
     expect(sessionRead).toHaveBeenCalledWith(expect.objectContaining({ query: { disableCookieCache: true } }))
+    await expect(linkOf(token)).resolves.toMatchObject({ status: INVITATION.STATUS.ACCEPTED })
+  })
+
+  it.each([
+    { given: AUTH.ROLE.ADMIN, invited: AUTH.ROLE.EDITOR },
+    { given: AUTH.ROLE.EDITOR, invited: AUTH.ROLE.CUSTOMER },
+    { given: AUTH.ROLE.EDITOR, invited: AUTH.ROLE.ADMIN },
+  ])("keeps the role $given that an admin gave the account later when it accepts an invitation as $invited", async ({ given, invited }) => {
+    await actAsAdmin()
+    const email = inviteeEmail()
+    await invite({ email, role: invited })
+    const token = inviteToken(email)
+    const invitee = await signUpAndVerify({ email, name: INVITEE_NAME, password: AUTH_TEST_PASSWORD })
+    await db.update(user).set({ role: given }).where(eq(user.id, invitee.userId))
+    actAs(invitee.headers)
+
+    await expect(executeMutation({ options: claimInvitationMutation, variables: { token } })).resolves.toStrictEqual({ role: given })
+    await expect(findUser(email)).resolves.toMatchObject({ role: given })
     await expect(linkOf(token)).resolves.toMatchObject({ status: INVITATION.STATUS.ACCEPTED })
   })
 })

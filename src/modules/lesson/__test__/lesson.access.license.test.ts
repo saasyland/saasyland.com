@@ -55,13 +55,23 @@ const WORKS = { ok: true }
 const refused = (code: ErrorCodes["code"]) => ({ error: { code }, ok: false })
 
 const LESSONS_OF_A_GUEST = [
-  { locked: false, playback: WORKS, progress: refused(ERROR_CODES.UNAUTHORIZED), slug: LESSON_SLUG.PREVIEW },
-  { locked: true, playback: refused(ERROR_CODES.UNAUTHORIZED), progress: refused(ERROR_CODES.UNAUTHORIZED), slug: LESSON_SLUG.ACCOUNT },
-  { locked: true, playback: refused(ERROR_CODES.UNAUTHORIZED), progress: refused(ERROR_CODES.UNAUTHORIZED), slug: LESSON_SLUG.PAID },
+  { locked: false, playback: WORKS, progress: refused(ERROR_CODES.UNAUTHORIZED.code), slug: LESSON_SLUG.PREVIEW },
   {
     locked: true,
-    playback: refused(ERROR_CODES.NOT_FOUND),
-    progress: refused(ERROR_CODES.UNAUTHORIZED),
+    playback: refused(ERROR_CODES.UNAUTHORIZED.code),
+    progress: refused(ERROR_CODES.UNAUTHORIZED.code),
+    slug: LESSON_SLUG.ACCOUNT,
+  },
+  {
+    locked: true,
+    playback: refused(ERROR_CODES.UNAUTHORIZED.code),
+    progress: refused(ERROR_CODES.UNAUTHORIZED.code),
+    slug: LESSON_SLUG.PAID,
+  },
+  {
+    locked: true,
+    playback: refused(ERROR_CODES.NOT_FOUND.code),
+    progress: refused(ERROR_CODES.UNAUTHORIZED.code),
     slug: LESSON_SLUG.PAID_WITHOUT_VIDEO,
   },
 ]
@@ -69,11 +79,11 @@ const LESSONS_OF_A_GUEST = [
 const LESSONS_OF_AN_ACCOUNT = [
   { locked: false, playback: WORKS, progress: WORKS, slug: LESSON_SLUG.PREVIEW },
   { locked: false, playback: WORKS, progress: WORKS, slug: LESSON_SLUG.ACCOUNT },
-  { locked: true, playback: refused(ERROR_CODES.FORBIDDEN), progress: refused(ERROR_CODES.FORBIDDEN), slug: LESSON_SLUG.PAID },
+  { locked: true, playback: refused(ERROR_CODES.FORBIDDEN.code), progress: refused(ERROR_CODES.FORBIDDEN.code), slug: LESSON_SLUG.PAID },
   {
     locked: true,
-    playback: refused(ERROR_CODES.NOT_FOUND),
-    progress: refused(ERROR_CODES.FORBIDDEN),
+    playback: refused(ERROR_CODES.NOT_FOUND.code),
+    progress: refused(ERROR_CODES.FORBIDDEN.code),
     slug: LESSON_SLUG.PAID_WITHOUT_VIDEO,
   },
 ]
@@ -82,7 +92,7 @@ const LESSONS_OF_A_COURSE_HOLDER = [
   { locked: false, playback: WORKS, progress: WORKS, slug: LESSON_SLUG.PREVIEW },
   { locked: false, playback: WORKS, progress: WORKS, slug: LESSON_SLUG.ACCOUNT },
   { locked: false, playback: WORKS, progress: WORKS, slug: LESSON_SLUG.PAID },
-  { locked: false, playback: refused(ERROR_CODES.NOT_FOUND), progress: WORKS, slug: LESSON_SLUG.PAID_WITHOUT_VIDEO },
+  { locked: false, playback: refused(ERROR_CODES.NOT_FOUND.code), progress: WORKS, slug: LESSON_SLUG.PAID_WITHOUT_VIDEO },
 ]
 
 const viewAs = ({ role, userId }: Viewer): void => {
@@ -180,7 +190,7 @@ describe("course access through a licence", () => {
     expect(page.viewer).toStrictEqual({ mustConfirmEmail: true, signedIn: true })
     expect(page.chapters.flatMap(({ lessons }) => lessons).find(({ slug }) => slug === LESSON_SLUG.PAID)?.locked).toBe(true)
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUG.PAID }))).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
 
     const catalogue = await executeQuery(catalogueQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))

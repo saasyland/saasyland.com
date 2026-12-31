@@ -61,7 +61,9 @@ describe("revokeOtherSessions", () => {
   it("returns a domain error when the caller is signed out", async () => {
     signOut()
 
-    await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED.code,
+    )
     await expect(sessionIds(owner.id)).resolves.toStrictEqual([current.id])
   })
 })

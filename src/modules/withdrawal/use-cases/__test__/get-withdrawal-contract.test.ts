@@ -113,7 +113,7 @@ describe("getWithdrawalContract", () => {
   it("is for signed-in accounts only", async () => {
     signOut()
 
-    await expect(executeQuery(withdrawalContractQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeQuery(withdrawalContractQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 
   it("keeps the order copy and the licence apart: a copy for another order does not rename the licence", async () => {

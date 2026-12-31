@@ -7,6 +7,7 @@ import { setSessionCookie } from "better-auth/cookies"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
@@ -31,11 +32,11 @@ export const invitationPlugin = () =>
             .from(invitation)
             .where(openInvitation({ now: new Date(), tokenHash }))
           if (!pending) {
-            throw APIError.from("NOT_FOUND", INVITATION.NOT_OPEN)
+            throw APIError.from(HTTP.STATUS.NOT_FOUND, ERROR_CODES.INVALID_TOKEN)
           }
 
           if (await ctx.context.internalAdapter.findUserByEmail(pending.email)) {
-            throw APIError.from("BAD_REQUEST", INVITATION.ACCOUNT_EXISTS)
+            throw APIError.from(HTTP.STATUS.BAD_REQUEST, ERROR_CODES.USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL)
           }
 
           const password = await ctx.context.password.hash(ctx.body.password)
@@ -58,7 +59,7 @@ export const invitationPlugin = () =>
             .returning({ id: invitation.id })
           if (claimed.length === 0) {
             await ctx.context.internalAdapter.deleteUser(created.id)
-            throw APIError.from("NOT_FOUND", INVITATION.NOT_OPEN)
+            throw APIError.from(HTTP.STATUS.NOT_FOUND, ERROR_CODES.INVALID_TOKEN)
           }
 
           const session = await ctx.context.internalAdapter.createSession(created.id)

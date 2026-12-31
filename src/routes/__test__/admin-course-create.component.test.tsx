@@ -160,7 +160,7 @@ describe("admin course creation", () => {
   })
 
   it("explains a slug that is already taken", async () => {
-    vi.spyOn(createCourseMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT))
+    vi.spyOn(createCourseMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.CONFLICT.code))
     const { user } = await renderCourseCreation()
 
     await fill({ field: screen.getByLabelText(labels.form.courseTitle), text: "Again", user })

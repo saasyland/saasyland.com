@@ -112,7 +112,7 @@ describe("a session that has ended in D1 while the cookie's signed copy still ca
     signInOnlyInTheCookie(USERS.ENTITLED)
 
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing" }))).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
     await expect(recordedLessons()).resolves.toStrictEqual([])
   })

@@ -40,7 +40,7 @@ Le sue quattro cartelle sono i quattro tipi di file che ha un modulo: `constants
 | `constants/email-domains.ts`       | `EMAIL_DOMAINS`, i domini dei provider di posta che i moduli di autenticazione suggeriscono quando un indirizzo sembra digitato male                                                                                                                                    |
 | `constants/encoding.ts`            | `ENCODING`: le lunghezze di un byte e di una cifra scritti in esadecimale                                                                                                                                                                                               |
 | `constants/environment.ts`         | `ENVIRONMENT`: i nomi degli ambienti, gli host pubblicati e l’origine di ciascuno                                                                                                                                                                                       |
-| `constants/error-codes.ts`         | `ERROR_CODES`, i codici con cui può rispondere una server function                                                                                                                                                                                                      |
+| `constants/error-codes.ts`         | `ERROR_CODES`, l’unica tabella dei codici di errore: tutti i codici di Better Auth e i pochi che ha solo questo progetto                                                                                                                                                |
 | `constants/feature.ts`             | `FEATURE`: gli stati, le fonti e i gruppi che può avere una voce del catalogo                                                                                                                                                                                           |
 | `constants/feature-catalogue.ts`   | `FEATURE_CATALOGUE`: i gruppi e le voci della pagina delle funzionalità, ciascuna con il suo stato e la sua fonte                                                                                                                                                       |
 | `constants/file-size.ts`           | `FILE_SIZE`: le unità di dimensione dei file, `BYTES_PER_KILOBYTE`, `BYTES_PER_MEGABYTE`, `BYTES_PER_GIGABYTE` e `BYTES_PER_MEBIBYTE`                                                                                                                                   |
@@ -134,7 +134,7 @@ Il catalogo dei locale elenca tutti i locale conosciuti; quelli che l’applicaz
 | `types/dashboard.ts`            | `Dashboard`: una statistica, un pannello e una sezione con le sue query                                                                                            |
 | `types/dependencies.ts`         | `Dependencies`: una dipendenza con le sue versioni, la release di una GitHub Action e una skill bloccata                                                           |
 | `types/environment.ts`          | `Environment`: i nomi degli ambienti                                                                                                                               |
-| `types/error-codes.ts`          | `ErrorCodes`: i codici stessi                                                                                                                                      |
+| `types/error-codes.ts`          | `ErrorCodes`: un codice e una voce della tabella                                                                                                                   |
 | `types/feature.ts`              | `Feature`: uno stato, una fonte e un gruppo                                                                                                                        |
 | `types/feature-catalogue.ts`    | `FeatureCatalogue`: un gruppo della pagina delle funzionalità                                                                                                      |
 | `types/file-format.ts`          | `FileFormat`: il tipo di contenuto e l’estensione di un file caricato                                                                                              |
@@ -225,7 +225,7 @@ Il catalogo dei locale elenca tutti i locale conosciuti; quelli che l’applicaz
 
 ## Errori
 
-`ERROR_CODES` in `constants/error-codes.ts` è l’unico elenco dei codici e `AppError` in `utils/errors.ts` l’unica classe di errore; riceve un codice e un messaggio che, in mancanza, è il codice stesso. [Server function ed errori](/docs/conventions/server-functions#errors) dice quando viene lanciato ogni codice, come `withRequest` trasforma qualsiasi altro errore in uno di essi e come il browser lo traduce.
+`ERROR_CODES` in `constants/error-codes.ts` è l’unica tabella dei codici e `AppError` in `utils/errors.ts` l’unica classe di errore; riceve una voce della tabella e dice solo il suo codice. [Server function ed errori](/docs/conventions/server-functions#errors) dice quando viene lanciato ogni codice, come `withRequest` trasforma qualsiasi altro errore in uno di essi e come il browser lo traduce.
 
 ## Pagine correlate
 

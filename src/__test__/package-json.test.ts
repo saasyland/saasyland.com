@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs"
+import { existsSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
@@ -6,6 +6,7 @@ import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { lockedPackages } from "~/src/lib/dependencies/packages"
 import { readJson } from "~/src/lib/programs/read-json"
 
 const UNORDERED_MAPS = ["dependencies", "devDependencies", "engines", "overrides", "patchedDependencies"] as const
@@ -26,6 +27,13 @@ describe("package.json", () => {
     const names = testingZodSchemas.texts.parse(manifest["trustedDependencies"])
 
     expect(names).toStrictEqual(names.toSorted(codeUnitOrder))
+  })
+
+  it("patches only versions that bun.lock installs, because Bun only warns about a patch that no longer applies", () => {
+    const installed = new Set(lockedPackages(readFileSync(DEPENDENCIES.FILE.BUN_LOCK, "utf8")))
+    const patched = Object.keys(testingZodSchemas.record.parse(manifest["patchedDependencies"]))
+
+    expect(patched.filter((release) => !installed.has(release))).toStrictEqual([])
   })
 
   it("runs React Doctor in bun run check, where a warning fails it too", () => {

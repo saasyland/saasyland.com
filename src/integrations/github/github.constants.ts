@@ -12,6 +12,7 @@ const CHECK_CONCLUSION = {
 } as const
 
 export const GITHUB = {
+  ADVISORY: { ECOSYSTEM: "npm", TYPE: "reviewed" },
   API: {
     HEADERS: {
       accept: "application/vnd.github+json",

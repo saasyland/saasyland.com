@@ -19,10 +19,11 @@ bun run deps:update
 
 1. 十分に時間のたった Vite+ の最新リリースが `package.json` の `vite-plus` より新しい場合は、そのリリースの `vp migrate`。`vite-plus`、`vite` エイリアス、`vitest` をまとめて動かします。
 2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
-3. `bun run skills:update`。[エージェントスキル](/docs/agents/skills#vendor-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
-4. `src/lib/dependencies/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/testing/ci)）。
+3. `bun run deps:audit fix`。[セキュリティアドバイザリー](#security-advisories)のある各パッケージを、まだ十分に時間がたっていなくても、修正済みの最も低いバージョンに移します。
+4. `bun run skills:update`。[エージェントスキル](/docs/agents/skills#vendor-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
+5. `src/lib/dependencies/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/testing/ci)）。
 
-完全一致で固定したバージョンは手作業で変更するものなので触らず、最後に新しいリリースがある固定パッケージをすべて表示します。スキルが説明するパッケージが前回の `skills:update` 以降に動いている間は `bun run check` が失敗するため、依存関係とスキルがずれることはありません。毎週、`updates.yml` ワークフローが利用できる更新を 1 つの GitHub Issue にまとめます。[CI/CD](/docs/testing/ci#updates) を参照してください。
+完全一致で固定したバージョンは手作業で変更するものなので、アドバイザリーがない限り触らず、最後に新しいリリースがある固定パッケージをすべて表示します。アドバイザリーが残った場合は、その時点で止まります。[セキュリティアドバイザリー](#security-advisories)の説明に沿って解消し、もう一度実行してください。スキルが説明するパッケージが前回の `skills:update` 以降に動いている間は `bun run check` が失敗するため、依存関係とスキルがずれることはありません。毎週、`updates.yml` ワークフローが利用できる更新を 1 つの GitHub Issue にまとめます。[CI/CD](/docs/testing/ci#updates) を参照してください。
 
 そのうえで、動いた各パッケージについて次を行います。
 
@@ -36,9 +37,13 @@ bun run deps:update
 
 `bunfig.toml` は `[install]` に `minimumReleaseAge` を設定しているため、Bun は公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> たっていないバージョンを解決しません。`bun install`、`bun add`、`bun update --latest`、`bun outdated` は、直接の依存関係でも推移的な依存関係でも、十分に時間のたった最新リリースを選びます（[Bun](https://bun.com/docs/pm/cli/install)）。悪意のあるリリースは、たいてい数時間以内に見つかり、取り下げられます。2026 年 5 月 11 日には、42 個の `@tanstack/*` パッケージの 84 バージョンが 19:20 から 19:26 UTC の間にマルウェア入りで公開され、約 3 時間公開されたままでした（[Snyk](https://snyk.io/blog/tanstack-npm-packages-compromised)、CVE-2026-45321）。待機期間があれば、レジストリが取り下げるまで、そうしたリリースは `bun.lock` に入りません。
 
-`src/lib/dependencies/packages.ts` も同じ設定を読みます。そのため `bun run deps:update` は十分に時間のたった Vite+ の最新リリースから `vp migrate` を始め、固定したパッケージは、そうしたリリースがあるときだけ名前を挙げます。毎週の更新 issue にも同じバージョンが載ります。すでに `bun.lock` にあるバージョンは変わらないので、`bun install --frozen-lockfile` は公開からの日数を見ずにそれらをインストールします。`bun run deps:age`（`src/lib/ci/verify-release-age.ts`）が `check` ジョブでこの隙間を埋めます。変更が `bun.lock`、または `package.json` でツールを `bunx` で実行するスクリプトに追加する各リリースがいつ公開されたかを npm レジストリに問い合わせ、新しすぎるものを拒否します（[CI/CD](/docs/testing/ci#checks)）。GitHub Actions とエージェントスキルはコミットに固定されていて、`deps:update` または `skills:update` が用意する pull request の中でだけ動きます。
+`src/lib/dependencies/packages.ts` も同じ設定を読みます。そのため `bun run deps:update` は十分に時間のたった Vite+ の最新リリースから `vp migrate` を始め、固定したパッケージは、そうしたリリースがあるときだけ名前を挙げます。毎週の更新 issue にも同じバージョンが載ります。すでに `bun.lock` にあるバージョンは変わらないので、`bun install --frozen-lockfile` は公開からの日数を見ずにそれらをインストールします。`bun run deps:age`（`src/lib/ci/verify-release-age.ts`）が `check` ジョブでこの隙間を埋めます。変更が `bun.lock`、または `package.json` でツールを `bunx` で実行するスクリプトに追加する各リリースがいつ公開されたかを npm レジストリに問い合わせ、新しすぎるものは、アドバイザリーを最初に修正するリリースでない限り拒否します（[CI/CD](/docs/testing/ci#checks)）。GitHub Actions とエージェントスキルはコミットに固定されていて、`deps:update` または `skills:update` が用意する pull request の中でだけ動きます。
 
-待機期間は更新を遅らせるだけで、何かを古いバージョンに戻すことはありません。セキュリティ修正のように待てない修正は、そのパッケージを `bunfig.toml` の `[install]` にある `minimumReleaseAgeExcludes` に追加し（例：`minimumReleaseAgeExcludes = ["<package>"]`）、`bun add --exact <package>@<version>` で正確なバージョンをインストールして、理由を pull request に書きます。ほかのパッケージにはすべて待機期間が適用されたままで、このエントリは次のアップグレードで削除します。
+待機期間は更新を遅らせるだけで、何かを古いバージョンに戻すことはありません。既知のアドバイザリーの修正は、待つ必要がありません。`bun run deps:audit fix` は [`bun audit fix`](https://bun.com/docs/pm/cli/audit) を実行し、脆弱な各パッケージについて、修正済みの最も低いバージョンを公開直後でもインストールします。`package.json` が `overrides` を含めてバージョンを完全一致で固定している場合は、その値も書き換えます。パッケージのパッチは新しいバージョンには適用されないため、`bun patch` で作り直すか削除してください。それまでは `src/__test__/package-json.test.ts` が失敗します。修正に [`overrides`](#security-advisories) の新しいエントリが必要なときは、`bun install --minimum-release-age-excludes=<package>@<version>` でインストールします。このバージョンだけが、その 1 回に限り待機期間の対象から外れます。どちらの場合も `bunfig.toml` は変わりません。
+
+`bun run deps:age` は、GitHub の[アドバイザリーデータベース](https://github.com/advisories)が、置き換えるバージョンより後の最初の修正済みバージョンとして挙げている新しいリリースを通し、そのアドバイザリーを表示します。同じパッケージのさらに新しいリリースや、修正に伴って入るほかのパッケージには、引き続き十分な日数が必要です。このチェックは `gh` を通じて GitHub に問い合わせるため、自分のコンピューターで使う前に `gh auth login` を一度実行してください。応答が得られなければチェックは失敗し、待たずに通るリリースはありません。
+
+待てない修正がこのチェックで拒否される場合（まだアドバイザリーがない場合など）は、`bunfig.toml` の `[install]` にある `minimumReleaseAgeExcludes` に、正確なバージョンを付けて追加します（`minimumReleaseAgeExcludes = ["<package>@<version>"]`）。`bun add --exact <package>@<version>` でインストールし、理由を pull request に書きます。このエントリが除外するのはそのバージョンだけで、次のアップグレードで削除します。
 
 ## アップグレード [#verify-an-upgrade]
 
@@ -93,7 +98,7 @@ bun run test:e2e:pr
 
 `bun run deps:audit` は、すべてのプルリクエストとマージグループの `check` ジョブで、さらに毎週 `updates.yml` で、開発ツールを含むすべての依存関係に `bun audit` を実行します（[CI/CD](/docs/testing/ci#checks)）。[例外](#audit-exceptions)のないアドバイザリーがあれば、重大度にかかわらず失敗します。
 
-Dependabot のアラートは `remotion/package-lock.json` を対象にしますが、GitHub は `bun.lock` を読みません。そのため、アプリケーションは `bun audit` で、動画プロジェクトは `remotion/` 内の `npm audit` で確認します。アドバイザリーは、脆弱なパッケージを取り込んでいるパッケージの最新リリースで解消します。そのパッケージのバージョン範囲がすでに修正済みのリリースを許容している場合は、ロックファイルを更新するだけで十分です（`bun update`、または `remotion/` での `npm update`）。
+Dependabot のアラートは `remotion/package-lock.json` を対象にしますが、GitHub は `bun.lock` を読みません。そのため、アプリケーションは `bun audit` で、動画プロジェクトは `remotion/` 内の `npm audit` で確認します。アドバイザリーは、脆弱なパッケージを取り込んでいるパッケージの最新リリースで解消します。そのパッケージのバージョン範囲がすでに修正済みのリリースを許容している場合は、ロックファイルを更新するだけで十分です（`bun run deps:audit fix`、または `remotion/` での `npm update`）。
 
 親パッケージのどのリリースもまだ修正を許容していない場合は、`overrides` のエントリーで脆弱なパッケージのバージョンを引き上げ、親パッケージのリリースが対応した時点でそのエントリーを削除します。現在はアプリケーションの `package.json` に 3 つあります。
 

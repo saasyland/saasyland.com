@@ -43,7 +43,12 @@ export const updateCommands = ({
 }: {
   readonly dependencies: readonly Dependencies["dependency"][]
   readonly latestVitePlus: string
-}): string[][] => [...migrateCommands({ dependencies, latestVitePlus }), ...rangeUpdateCommands(dependencies), [...SKILLS.UPDATE_SCRIPT]]
+}): string[][] => [
+  ...migrateCommands({ dependencies, latestVitePlus }),
+  ...rangeUpdateCommands(dependencies),
+  [...DEPENDENCIES.AUDIT_FIX_SCRIPT],
+  [...SKILLS.UPDATE_SCRIPT],
+]
 
 export const pinnedReport = (outdated: readonly Dependencies["outdatedDependency"][]): string[] =>
   outdated

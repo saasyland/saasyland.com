@@ -60,6 +60,8 @@ jobs:
         run: bun run deps:audit
 
       - name: Refuse new releases younger than the minimum release age
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --depth=1 --no-tags origin main
           bun run deps:age FETCH_HEAD

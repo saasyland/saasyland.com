@@ -1,6 +1,7 @@
 import { type ParseError, parse } from "jsonc-parser"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { gt, prerelease, rsort, valid } from "semver"
 import type * as zod from "zod"
 
 import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
@@ -8,13 +9,10 @@ import { TIME } from "~/src/modules/_core/constants/time"
 import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 import { dependenciesZodSchemas } from "~/src/modules/_core/zod/dependencies"
 
-import { firstDifference } from "~/src/lib/collections/sort-order"
-
 const VITE_PLUS_BUNDLED: ReadonlySet<string> = new Set(["vite", "vitest"])
 const RANGE_SPEC = /^[\^~]/u
 const SCRIPT_TOOL = /\bbunx (?:--bun )?(?<name>@?[\w.-]+(?:\/[\w.-]+)?)@(?<version>\d+\.\d+\.\d+[\w.-]*)/gu
 const VERSION_SEPARATOR = "@"
-const SEMVER = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<prerelease>-.+)?$/u
 const MINIMUM_RELEASE_AGE = /^\[install\][^[]*?^minimumReleaseAge = (?<seconds>\d+)$/mu
 const RELEASE_AGE_EXCLUDES = /^minimumReleaseAgeExcludes = (?<names>\[[^\]]*\])$/mu
 
@@ -43,7 +41,7 @@ export const lockedPackages = (source: string): string[] => [
   ...new Set(Object.values(parseBunLock(source).packages).map(([resolved]) => resolved)),
 ]
 
-const readResolved = (resolved: string): Pick<Dependencies["dependency"], "package" | "version"> => {
+export const readResolved = (resolved: string): Pick<Dependencies["dependency"], "package" | "version"> => {
   const separator = resolved.lastIndexOf(VERSION_SEPARATOR)
 
   return { package: resolved.slice(0, separator), version: resolved.slice(separator + 1) }
@@ -82,32 +80,11 @@ export const isUpdatedByCommand = ({ name, spec }: Pick<Dependencies["dependency
   isRange(spec) || name === DEPENDENCIES.VITE_PLUS
 
 export const isNewer = ({ candidate, current }: { readonly candidate: string; readonly current: string }): boolean => {
-  const next = dependenciesZodSchemas.semver.safeParse(SEMVER.exec(candidate)?.groups)
-  const now = dependenciesZodSchemas.semver.safeParse(SEMVER.exec(current)?.groups)
-
-  if (!next.success || !now.success) {
-    return candidate !== current
+  if (valid(candidate) && valid(current)) {
+    return gt(candidate, current)
   }
 
-  const order = firstDifference(next.data.major - now.data.major, next.data.minor - now.data.minor, next.data.patch - now.data.patch)
-
-  if (order !== 0) {
-    return order > 0
-  }
-
-  return Boolean(now.data.prerelease) && !next.data.prerelease
-}
-
-export const newestVersion = ([first = "", ...rest]: readonly string[]): string => {
-  let newest = first
-
-  for (const version of rest) {
-    if (isNewer({ candidate: version, current: newest })) {
-      newest = version
-    }
-  }
-
-  return newest
+  return candidate !== current
 }
 
 export const readMinimumReleaseAge = (root: string): number => {
@@ -127,8 +104,6 @@ export const readReleaseAgeExcludes = (root: string): string[] => {
   return dependenciesZodSchemas.packageNames.parse(JSON.parse(names))
 }
 
-const isStable = (version: string): boolean => (SEMVER.exec(version)?.groups?.["prerelease"] ?? "").length === 0
-
 export const settledVersion = ({
   name,
   packument,
@@ -140,17 +115,16 @@ export const settledVersion = ({
 }): string => {
   const { latest } = packument["dist-tags"]
   const released = Object.entries(packument.time)
-    .filter(
-      ([version]) => SEMVER.test(version) && !isNewer({ candidate: version, current: latest }) && (version === latest || isStable(version)),
-    )
+    .filter(([version]) => !isNewer({ candidate: version, current: latest }) && (version === latest || !prerelease(version)))
     .filter(([, published]) => Date.parse(published) <= releasedBy)
     .map(([version]) => version)
+  const [newest] = rsort(released)
 
-  if (released.length === 0) {
-    throw new Error(`${name} has no release published before ${new Date(releasedBy).toISOString()}`)
+  if (newest) {
+    return newest
   }
 
-  return newestVersion(released)
+  throw new Error(`${name} has no release published before ${new Date(releasedBy).toISOString()}`)
 }
 
 const readPackument = async (name: string): Promise<zod.infer<typeof dependenciesZodSchemas.packument>> => {

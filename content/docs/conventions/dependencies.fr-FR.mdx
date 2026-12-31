@@ -99,9 +99,9 @@ Tant qu’aucune version du parent n’admet le correctif, une entrée `override
 
 - `domutils` : `htmlparser2` 10, que `react-email` utilise par l’intermédiaire de `html-to-text`, n’admet que `domutils` 3, et les correctifs de [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) et [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr), par lesquelles un document forgé peut consommer trop de temps processeur ou de mémoire, se trouvent dans `domutils` 4 ([html-to-text/node-html-to-text#332](https://github.com/html-to-text/node-html-to-text/issues/332)).
 - `js-yaml` : `@mdxeditor/editor` fixe `js-yaml` 4.3.2, et le correctif de [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j), par laquelle un petit document peut occuper des gigaoctets de mémoire, se trouve dans `js-yaml` 4.3.3.
-- `ws` : `miniflare` et `@cloudflare/vite-plugin` fixent `ws` 8.23.1, et le correctif de [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), par laquelle l’autre extrémité d’une connexion peut épuiser la mémoire, se trouve dans `ws` 8.23.2.
+- `ws` : `miniflare` et `@cloudflare/vite-plugin` fixent `ws` 8.23.1, et les correctifs de [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525) et [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), par lesquelles l’autre extrémité d’une connexion peut épuiser la mémoire, bloquer le processus ou le faire planter, se trouvent dans `ws` 8.23.4.
 
-`remotion/package.json` n’en a aucune : l’entrée qui relevait `semver` au-delà de [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), un ReDoS dans l’analyse des plages de versions, a disparu lorsque `@remotion/cli` 4.0.551 s’est mis à dépendre de la version corrigée.
+`remotion/package.json` en a une, elle aussi pour `ws` : `@remotion/renderer` fixe `ws` 8.23.0, qui présente les quatre mêmes failles.
 
 Un avis n’a pas encore de correctif à appliquer et fait donc l’objet d’une exception :
 

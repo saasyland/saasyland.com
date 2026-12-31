@@ -7,6 +7,7 @@ import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TAXED_ORDER, orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -59,6 +60,24 @@ describe("getCurrentOrders", () => {
         },
       ],
     })
+  })
+
+  it("shows what was refunded with its tax, so the refund of a whole order equals its total", async () => {
+    await db.delete(order)
+    await db
+      .insert(order)
+      .values([
+        orderRow({ ...TAXED_ORDER.REFUNDED, placedAt: new Date("2026-11-19T09:00:00.000Z"), userId: BUYER_ID }),
+        orderRow({ ...TAXED_ORDER.PARTLY_REFUNDED, placedAt: new Date("2026-11-18T09:00:00.000Z"), userId: BUYER_ID }),
+      ])
+    signInAs({ id: BUYER_ID })
+
+    const { orders } = await executeQuery(currentOrdersQuery)
+
+    expect(orders.map(({ refunded, total }) => ({ refunded: refunded.amount, total: total.amount }))).toStrictEqual([
+      { refunded: 123, total: 123 },
+      { refunded: 49.2, total: 123 },
+    ])
   })
 
   it("shows an administrator only their own orders, never another account's", async () => {

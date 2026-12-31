@@ -80,7 +80,7 @@
         "net": "Po rabacie",
         "tax": "Podatek",
         "total": "Razem",
-        "refunded": "Zwrócono",
+        "refunded": "Zwrócono bez podatku",
         "refundedTax": "Zwrócony podatek"
       },
       "fields": {

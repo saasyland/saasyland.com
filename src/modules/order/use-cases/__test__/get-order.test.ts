@@ -17,6 +17,7 @@ import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
+import { TAXED_ORDER, orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -114,6 +115,15 @@ describe("getOrder", () => {
       outcome: READ_OUTCOME.READY,
       refundable: { amount: 189, currency: DEFAULT_CURRENCY.CODE },
     })
+  })
+
+  it("shows what was refunded with its tax, like the total beside it", async () => {
+    const refunded = orderRow(TAXED_ORDER.REFUNDED)
+    await db.insert(order).values(refunded)
+
+    const { order: copy } = await executeQuery(getOrderQuery({ orderId: refunded.id }))
+
+    expect(copy.refunded).toStrictEqual(copy.total)
   })
 
   it("reads an order without a discount, billing address or invoice", async () => {

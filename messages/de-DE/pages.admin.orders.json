@@ -80,7 +80,7 @@
         "net": "Nach Rabatt",
         "tax": "Steuer",
         "total": "Gesamt",
-        "refunded": "Erstattet",
+        "refunded": "Erstattet ohne Steuer",
         "refundedTax": "Erstattete Steuer"
       },
       "fields": {

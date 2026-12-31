@@ -111,7 +111,7 @@ Polar は `/api/auth/polar/webhooks` にイベントを送信します。プラ�
 `/app/billing`（`src/routes/app.billing.tsx`、顧客アプリのサイドバーの **お支払い**）は、ログイン中のアカウントが購入したものを表示します。D1 のコピーを読み取るため、Polar に問い合わせることなく読み込まれます。
 
 - `BillingSubscriptions` は `getCurrentSubscriptions`（`src/modules/subscription/use-cases/get-current-subscriptions.ts`）を読み取り、各サブスクリプションを製品、期間ごとの価格、ステータス、更新日または終了日とともに表示します。サブスクリプションのないアカウントにはカードが表示されません。
-- `BillingOrders` は `getCurrentOrders`（`src/modules/order/use-cases/get-current-orders.ts`）を読み取り、各注文を新しい順に、購入した内容、注文日、請求書番号、合計、返金額、ステータスとともに表示します。`ORDER.REVENUE_STATUSES` に含まれる注文には **請求書** ボタンがあります。
+- `BillingOrders` は `getCurrentOrders`（`src/modules/order/use-cases/get-current-orders.ts`）を読み取り、各注文を新しい順に、購入した内容、注文日、請求書番号、合計、税込みの返金額、ステータスとともに表示します。`ORDER.REVENUE_STATUSES` に含まれる注文には **請求書** ボタンがあります。
 - `InvoiceButton` は `requestCurrentOrderInvoice`（`request-current-order-invoice.ts`）に注文の請求書を求めます。この関数は Polar から最新の注文を読み取り、Polar が請求書を発行済みであればそのアドレスを返して、ブラウザーがそれを開きます。未発行なら `polar.orders.generateInvoice` で Polar に請求書の作成を依頼します。これに `orders:read` 以外のスコープは要りません。ボタンは請求書ができるまで `ORDER.INVOICE.POLL_MS` ごとに `getCurrentOrderInvoice` を読み、できたら開きます。`ORDER.INVOICE.POLL_ATTEMPTS` 回読んでもできていなければ、1 分ほどしてからもう一度押すよう伝えます。請求先の氏名と住所がない注文には Polar が請求書を発行しないため、その場合ボタンは、カスタマーポータルで編集できる **お支払いの管理** で入力するよう伝えます。
 - **お支払いの管理**（`ManageBillingButton`）はカスタマーポータルを開きます（[カスタマーポータル](#customer-portal)）。このボタンが表示されるのは、アカウントが何かを購入し、かつアドレスが確認された後です。購入していないアカウントには、Polar 上の顧客が存在しないためです。
 

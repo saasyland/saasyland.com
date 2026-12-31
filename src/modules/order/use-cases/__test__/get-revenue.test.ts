@@ -89,7 +89,7 @@ describe("getRevenue", () => {
     ])
   })
 
-  it("takes the refunded tax off with the refund, so a fully refunded order adds nothing and a partly refunded one what is left", async () => {
+  it("counts the refunded tax with the refund, so a fully refunded order adds nothing and a partly refunded one what is left", async () => {
     await db.delete(order)
     await insertEach({ rows: TAXED_ORDERS, table: order })
 
@@ -97,7 +97,7 @@ describe("getRevenue", () => {
     const [usd] = currencies
 
     expect(currencies.map(({ net, previous, refunded }) => ({ net, previous: previous.net, refunded }))).toStrictEqual([
-      { net: 73.8, previous: 0, refunded: 140 },
+      { net: 73.8, previous: 0, refunded: 172.2 },
     ])
     expect(valueOn({ points: present(usd?.points), start: "2026-11-18" })).toBe(0)
     expect(valueOn({ points: present(usd?.points), start: "2026-11-19" })).toBeCloseTo(73.8)

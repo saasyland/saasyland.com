@@ -80,7 +80,7 @@
         "net": "割引後",
         "tax": "税額",
         "total": "合計",
-        "refunded": "返金額",
+        "refunded": "返金額（税抜き）",
         "refundedTax": "返金された税額"
       },
       "fields": {

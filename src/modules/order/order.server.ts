@@ -35,8 +35,9 @@ export const orderLocale = (metadata: models.Order["metadata"]): I18n["locale"] 
   return parsed.success ? parsed.data.locale : I18N.DEFAULT_LOCALE
 }
 
-export const netAmount: SQL<number> =
-  sql<number>`coalesce(sum(${order.totalAmount} - ${order.refundedAmount} - coalesce(${order.refundedTaxAmount}, 0)), 0)`.mapWith(Number)
+export const refundedWithTax: SQL<number> = sql<number>`(${order.refundedAmount} + coalesce(${order.refundedTaxAmount}, 0))`.mapWith(Number)
+
+export const netAmount: SQL<number> = sql<number>`coalesce(sum(${order.totalAmount} - ${refundedWithTax}), 0)`.mapWith(Number)
 
 export const countsAsRevenue: SQL = inArray(order.status, ORDER.REVENUE_STATUSES)
 
@@ -57,7 +58,7 @@ export const revenueRows = ({ bucket, since }: TimeSeries["series"]) => {
       currency: order.currency,
       net: netAmount,
       orders: count(),
-      refunded: sum(order.refundedAmount).mapWith(Number),
+      refunded: sum(refundedWithTax).mapWith(Number),
       total: sum(order.totalAmount).mapWith(Number),
     })
     .from(order)

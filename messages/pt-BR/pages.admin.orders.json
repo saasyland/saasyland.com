@@ -80,7 +80,7 @@
         "net": "Após o desconto",
         "tax": "Impostos",
         "total": "Total",
-        "refunded": "Reembolsado",
+        "refunded": "Reembolsado sem impostos",
         "refundedTax": "Impostos reembolsados"
       },
       "fields": {

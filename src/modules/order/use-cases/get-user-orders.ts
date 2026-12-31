@@ -7,7 +7,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
-import { countsAsRevenue, moneyOf, netAmount, revenueByCurrency } from "~/src/modules/order/order.server"
+import { countsAsRevenue, moneyOf, netAmount, refundedWithTax, revenueByCurrency } from "~/src/modules/order/order.server"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
@@ -23,7 +23,7 @@ export const getUserOrders = createServerFn({ method: "GET" })
           description: order.description,
           id: order.id,
           placedAt: order.placedAt,
-          refundedAmount: order.refundedAmount,
+          refunded: refundedWithTax,
           status: order.status,
           totalAmount: order.totalAmount,
         })
@@ -34,11 +34,11 @@ export const getUserOrders = createServerFn({ method: "GET" })
     ])
 
     return {
-      orders: rows.map(({ currency, description, id, placedAt, refundedAmount, status, totalAmount }) => ({
+      orders: rows.map(({ currency, description, id, placedAt, refunded, status, totalAmount }) => ({
         description,
         id,
         placedAt,
-        refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
+        refunded: moneyOf({ code: currency, minorUnits: refunded }),
         status,
         total: moneyOf({ code: currency, minorUnits: totalAmount }),
       })),

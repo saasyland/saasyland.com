@@ -8,7 +8,7 @@ import { anyContains, oneOf, sortedBy, withinAmounts, withinDates } from "~/src/
 
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
-import { accountId, billingCountryOf, moneyOf, orderDiscountOf } from "~/src/modules/order/order.server"
+import { accountId, billingCountryOf, moneyOf, orderDiscountOf, refundedWithTax } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
@@ -17,7 +17,7 @@ import { totalOf } from "~/src/lib/collections/total"
 
 const sortColumns = {
   placedAt: order.placedAt,
-  refundedAmount: order.refundedAmount,
+  refundedAmount: refundedWithTax,
   status: order.status,
   totalAmount: order.totalAmount,
 }
@@ -75,7 +75,7 @@ export const getOrders = createServerFn({ method: "GET" })
           discountName: order.discountName,
           id: order.id,
           placedAt: order.placedAt,
-          refundedAmount: order.refundedAmount,
+          refunded: refundedWithTax,
           status: order.status,
           totalAmount: order.totalAmount,
           user: { email: user.email, id: accountId, name: user.name },
@@ -97,7 +97,7 @@ export const getOrders = createServerFn({ method: "GET" })
         discount: orderDiscountOf(row),
         id: row.id,
         placedAt: row.placedAt,
-        refunded: moneyOf({ code: row.currency, minorUnits: row.refundedAmount }),
+        refunded: moneyOf({ code: row.currency, minorUnits: row.refunded }),
         status: row.status,
         total: moneyOf({ code: row.currency, minorUnits: row.totalAmount }),
         user: row.user,

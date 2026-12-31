@@ -8,7 +8,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
-import { accountId, billingCountryOf, moneyOf, orderDiscountOf, polarOrderUrl } from "~/src/modules/order/order.server"
+import { accountId, billingCountryOf, moneyOf, orderDiscountOf, polarOrderUrl, refundedWithTax } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
@@ -32,7 +32,7 @@ export const getOrder = createServerFn({ method: "GET" })
         invoiceNumber: order.invoiceNumber,
         placedAt: order.placedAt,
         productId: order.productId,
-        refundedAmount: order.refundedAmount,
+        refunded: refundedWithTax,
         status: order.status,
         subscriptionId: order.subscriptionId,
         totalAmount: order.totalAmount,
@@ -44,15 +44,14 @@ export const getOrder = createServerFn({ method: "GET" })
       .limit(1)
 
     if (row) {
-      const { billingCountry, currency, discountAmount, discountCode, discountId, discountName, refundedAmount, totalAmount, ...mirror } =
-        row
+      const { billingCountry, currency, discountAmount, discountCode, discountId, discountName, refunded, totalAmount, ...mirror } = row
 
       return {
         order: {
           ...mirror,
           billingCountry: billingCountryOf(billingCountry),
           discount: orderDiscountOf({ currency, discountAmount, discountCode, discountId, discountName }),
-          refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
+          refunded: moneyOf({ code: currency, minorUnits: refunded }),
           termsCopied: typeof discountAmount === "number",
           total: moneyOf({ code: currency, minorUnits: totalAmount }),
         },

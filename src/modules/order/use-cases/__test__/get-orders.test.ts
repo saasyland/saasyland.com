@@ -12,7 +12,7 @@ import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { TESTING } from "~/src/modules/_core/constants/testing"
-import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
+import { TAXED_ORDER, orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -108,6 +108,23 @@ describe("getOrders", () => {
       PARTLY_REFUNDED_AGENCY.id,
       PENDING_CORE.id,
       PAID_CORE.id,
+    ])
+  })
+
+  it("shows and sorts by what was refunded with its tax", async () => {
+    await db.delete(order)
+    await db
+      .insert(order)
+      .values([
+        orderRow({ id: "ord_refunded_without_tax", refundedAmount: 11_000, status: POLAR.ORDER_STATUS.REFUNDED, totalAmount: 11_000 }),
+        orderRow({ ...TAXED_ORDER.REFUNDED, id: "ord_refunded_with_tax" }),
+      ])
+
+    const { rows } = await executeQuery(getOrdersPageQuery({ sorting: [{ desc: true, id: "refundedAmount" }] }))
+
+    expect(rows.map(({ id, refunded }) => [id, refunded.amount])).toStrictEqual([
+      ["ord_refunded_with_tax", 123],
+      ["ord_refunded_without_tax", 110],
     ])
   })
 

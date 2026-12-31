@@ -62,12 +62,13 @@ describe("getUserOrders", () => {
     })
   })
 
-  it("takes the refunded tax off what the account paid, with the refund", async () => {
+  it("counts the refunded tax with the refund, in the order and in what the account paid", async () => {
     await db.delete(order)
     await db.insert(order).values(orderRow({ ...TAXED_ORDER.REFUNDED, userId: BUYER_ID }))
 
     const refundedInFull = await executeQuery(userOrdersQuery({ userId: BUYER_ID }))
 
+    expect(refundedInFull.orders).toMatchObject([{ refunded: { amount: 123 }, total: { amount: 123 } }])
     expect(refundedInFull.revenue).toStrictEqual([{ amount: 0, currency: DEFAULT_CURRENCY.CODE }])
 
     await db.insert(order).values(orderRow({ ...TAXED_ORDER.PARTLY_REFUNDED, userId: BUYER_ID }))

@@ -80,7 +80,7 @@
         "net": "After discount",
         "tax": "Tax",
         "total": "Total",
-        "refunded": "Refunded",
+        "refunded": "Refunded without tax",
         "refundedTax": "Refunded tax"
       },
       "fields": {

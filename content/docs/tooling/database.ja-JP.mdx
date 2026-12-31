@@ -125,7 +125,7 @@ bun run orders:backfill:production
 
 ## 以前の注文の金額 [#amounts-of-older-orders]
 
-マイグレーション `20261126155255_lively_black_tarantula.sql` は、`order` のコピーに `subtotal_amount`、`net_amount`、`refunded_tax_amount` を追加しました。[アップグレードの価格](/docs/features/licences#upgrades)は、Polar に問い合わせる代わりにこれらを合計します。新しい Webhook がそれらを埋め、マイグレーションより前にコピーされた注文は、Polar が再び送るまでそれらが空のままです。それまでの間、アップグレードの価格はその注文を Polar から読み取ります。`bun run deploy:preview` または `bun run deploy:production` がマイグレーションを適用し、新しいコピーを埋める Worker をデプロイしたら、デプロイの手順として次を実行してそれらを埋めます。
+マイグレーション `20261126155255_lively_black_tarantula.sql` は、`order` のコピーに `subtotal_amount`、`net_amount`、`refunded_tax_amount` を追加しました。[アップグレードの価格](/docs/features/licences#upgrades)は、Polar に問い合わせる代わりにこれらを合計します。新しい Webhook がそれらを埋め、マイグレーションより前にコピーされた注文は、Polar が再び送るまでそれらが空のままです。それまでの間、アップグレードの価格はその注文を Polar から読み取り、[返金後の売上](/docs/features/admin-dashboard#revenue)には返金された税が残ります。`bun run deploy:preview` または `bun run deploy:production` がマイグレーションを適用し、新しいコピーを埋める Worker をデプロイしたら、デプロイの手順として次を実行してそれらを埋めます。
 
 ```sh
 vp exec cf auth login

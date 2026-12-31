@@ -10,6 +10,7 @@ import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_PREVIEW_LESSON, testLessonPath }
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { mediaTime, pauseOncePlaying } from "~/e2e/fixtures/player"
 import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { SIGN_UP_PASSWORD, signUpAndVerify } from "~/e2e/fixtures/sign-up"
 import type { AuthPage } from "~/e2e/pages/auth-page"
@@ -19,8 +20,6 @@ import { ROUTES } from "~/src/routes"
 
 const NO_LESSON_COMPLETED = /^0\sof \d+\slessons completed$/u
 const ONE_LESSON_COMPLETED = /^1\sof \d+\slessons completed$/u
-
-const mediaTime = (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
 
 const isProgressSave = ({ lessonId, request }: { readonly lessonId: Lesson["select"]["id"]; readonly request: Request }): boolean =>
   request.method() === "POST" &&
@@ -94,19 +93,6 @@ const signInWithForm = async ({
   await authPage.signInSubmitButton().click()
   await expect(page).toHaveURL(ROUTES.APP.INDEX)
   await authPage.waitForAppReady()
-}
-
-const setPlaying = async ({ page, playing }: { readonly page: Page; readonly playing: boolean }): Promise<void> => {
-  const lesson = page.locator("video")
-  await expect.poll(() => lesson.evaluate((video: HTMLVideoElement) => video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)).toBe(true)
-  await lesson.evaluate(async (video: HTMLVideoElement, play: boolean) => {
-    video.muted = true
-    if (play) {
-      await video.play()
-    } else {
-      video.pause()
-    }
-  }, playing)
 }
 
 test.describe("lesson progress", () => {
@@ -222,15 +208,18 @@ test.describe("lesson progress", () => {
     await signUpAndVerify({ authPage, page, request })
     await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
     await expect.poll(() => page.locator("video").evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0)
+    const pausedAtMoment = await pauseOncePlaying(page)
     await page
       .getByRole("region", { name: "Key moments" })
       .getByRole("button", { name: `0:01 ${moment.label[I18N.SUPPORTED_LOCALE.EN_US]}` })
       .click()
-    await expect.poll(() => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
+    await pausedAtMoment()
+    expect(await mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
 
-    await setPlaying({ page, playing: true })
     const saved = trackSaves({ lessonId: TEST_PREVIEW_LESSON.id, page })
-    await setPlaying({ page, playing: false })
+    const pausedAgain = await pauseOncePlaying(page)
+    await page.locator("video").evaluate((video: HTMLVideoElement) => video.play())
+    await pausedAgain()
     await expect.poll(saved).toBe(true)
 
     await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))

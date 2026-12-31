@@ -10,7 +10,7 @@ import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
-import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
+import { TAXED_ORDER, orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
@@ -48,6 +48,12 @@ const ORDERS = [
   { ...paid(["ord_void", "2026-11-19T08:00:00.000Z", POLAR.PRICE.CURRENCY, 70_000]), status: POLAR.ORDER_STATUS.VOID },
 ]
 
+const TAXED_ORDERS = [
+  orderRow({ ...TAXED_ORDER.REFUNDED, placedAt: new Date("2026-11-18T09:00:00.000Z") }),
+  orderRow({ ...TAXED_ORDER.PARTLY_REFUNDED, placedAt: new Date("2026-11-19T09:00:00.000Z") }),
+  orderRow({ ...TAXED_ORDER.REFUNDED, placedAt: new Date("2026-11-10T09:00:00.000Z") }),
+]
+
 const valueOn = ({
   points,
   start,
@@ -81,6 +87,21 @@ describe("getRevenue", () => {
       { currency: TESTING.CURRENCY.EURO, gross: 729.2, net: 729.2, orders: 2, refunded: 0 },
       { currency: TESTING.CURRENCY.YEN, gross: 0, net: 0, orders: 0, refunded: 0 },
     ])
+  })
+
+  it("takes the refunded tax off with the refund, so a fully refunded order adds nothing and a partly refunded one what is left", async () => {
+    await db.delete(order)
+    await insertEach({ rows: TAXED_ORDERS, table: order })
+
+    const { currencies } = await executeQuery(revenueQuery({ period: TIME_SERIES.RANGE.LAST_7_DAYS }))
+    const [usd] = currencies
+
+    expect(currencies.map(({ net, previous, refunded }) => ({ net, previous: previous.net, refunded }))).toStrictEqual([
+      { net: 73.8, previous: 0, refunded: 140 },
+    ])
+    expect(valueOn({ points: present(usd?.points), start: "2026-11-18" })).toBe(0)
+    expect(valueOn({ points: present(usd?.points), start: "2026-11-19" })).toBeCloseTo(73.8)
+    expect(valueOn({ points: present(usd?.previous.points), start: "2026-11-10" })).toBe(0)
   })
 
   it("totals the 30 days before the period per currency, so each figure has a comparison", async () => {

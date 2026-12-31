@@ -125,7 +125,7 @@ bun run orders:backfill:production
 
 ## Importes de pedidos antiguos [#amounts-of-older-orders]
 
-La migración `20261126155255_lively_black_tarantula.sql` añadió `subtotal_amount`, `net_amount` y `refunded_tax_amount` a la copia `order`, que el [precio de la mejora](/docs/features/licences#upgrades) suma en lugar de preguntar a Polar. Los webhooks nuevos los rellenan, y un pedido copiado antes de la migración los tiene vacíos hasta que Polar lo vuelve a enviar; hasta entonces, el precio de la mejora lee ese pedido de Polar. Rellénalos como un paso del despliegue, una vez que `bun run deploy:preview` o `bun run deploy:production` haya aplicado la migración y desplegado el Worker que rellena las copias nuevas:
+La migración `20261126155255_lively_black_tarantula.sql` añadió `subtotal_amount`, `net_amount` y `refunded_tax_amount` a la copia `order`, que el [precio de la mejora](/docs/features/licences#upgrades) suma en lugar de preguntar a Polar. Los webhooks nuevos los rellenan, y un pedido copiado antes de la migración los tiene vacíos hasta que Polar lo vuelve a enviar; hasta entonces, el precio de la mejora lee ese pedido de Polar y los [ingresos tras reembolsos](/docs/features/admin-dashboard#revenue) siguen incluyendo sus impuestos reembolsados. Rellénalos como un paso del despliegue, una vez que `bun run deploy:preview` o `bun run deploy:production` haya aplicado la migración y desplegado el Worker que rellena las copias nuevas:
 
 ```sh
 vp exec cf auth login

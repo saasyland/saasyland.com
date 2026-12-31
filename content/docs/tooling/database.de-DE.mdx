@@ -125,7 +125,7 @@ bun run orders:backfill:production
 
 ## Beträge älterer Bestellungen [#amounts-of-older-orders]
 
-Die Migration `20261126155255_lively_black_tarantula.sql` hat der Kopie `order` die Spalten `subtotal_amount`, `net_amount` und `refunded_tax_amount` hinzugefügt, die der [Upgrade-Preis](/docs/features/licences#upgrades) addiert, statt Polar zu fragen. Neue Webhooks füllen sie, und bei einer vor der Migration kopierten Bestellung bleiben sie leer, bis Polar sie erneut sendet; bis dahin liest der Upgrade-Preis diese Bestellung aus Polar. Fülle sie als Schritt des Deployments, sobald `bun run deploy:preview` oder `bun run deploy:production` die Migration angewendet und den Worker bereitgestellt hat, der neue Kopien füllt:
+Die Migration `20261126155255_lively_black_tarantula.sql` hat der Kopie `order` die Spalten `subtotal_amount`, `net_amount` und `refunded_tax_amount` hinzugefügt, die der [Upgrade-Preis](/docs/features/licences#upgrades) addiert, statt Polar zu fragen. Neue Webhooks füllen sie, und bei einer vor der Migration kopierten Bestellung bleiben sie leer, bis Polar sie erneut sendet; bis dahin liest der Upgrade-Preis diese Bestellung aus Polar, und der [Umsatz nach Erstattungen](/docs/features/admin-dashboard#revenue) enthält ihre erstatteten Steuern noch. Fülle sie als Schritt des Deployments, sobald `bun run deploy:preview` oder `bun run deploy:production` die Migration angewendet und den Worker bereitgestellt hat, der neue Kopien füllt:
 
 ```sh
 vp exec cf auth login

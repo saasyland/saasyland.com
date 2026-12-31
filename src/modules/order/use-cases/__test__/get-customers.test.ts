@@ -9,6 +9,7 @@ import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TAXED_ORDER, orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -90,6 +91,19 @@ describe("getCustomers", () => {
         revenue: [{ amount: 0, currency: DEFAULT_CURRENCY.CODE }],
         user: null,
       },
+    ])
+  })
+
+  it("takes the refunded tax off what each customer paid, with the refund", async () => {
+    await db.delete(order)
+    await db.insert(order).values(orderRow({ ...TAXED_ORDER.REFUNDED, customerId: "cus_refunded", placedAt: LATEST_ORDER_AT }))
+    await db.insert(order).values(orderRow({ ...TAXED_ORDER.PARTLY_REFUNDED, customerId: "cus_partly_refunded" }))
+
+    const { rows } = await executeQuery(getCustomersPageQuery())
+
+    expect(rows.map(({ customerId, revenue }) => ({ customerId, revenue }))).toStrictEqual([
+      { customerId: "cus_refunded", revenue: [{ amount: 0, currency: DEFAULT_CURRENCY.CODE }] },
+      { customerId: "cus_partly_refunded", revenue: [{ amount: 73.8, currency: DEFAULT_CURRENCY.CODE }] },
     ])
   })
 

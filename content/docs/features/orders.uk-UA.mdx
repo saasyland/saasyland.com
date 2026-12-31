@@ -50,7 +50,7 @@ description: "Список і сторінка замовлень в адмін�
 
 ## Суми старіших замовлень [#amounts-of-older-orders]
 
-`recordOrder` також копіює `subtotal_amount`, `net_amount` і `refunded_tax_amount`, які підсумовує [ціна переходу на вищий пакет](/docs/features/licences#upgrades). Замовлення, скопійовані до `20261126155255_lively_black_tarantula.sql`, мають їх порожніми, доки Polar не надішле їх знову, а тим часом ціна переходу на вищий пакет читає ці замовлення з Polar. `bun run orders:backfill-amounts:<local|preview|production>` показує, що було б скопійовано з API Polar, а з `--apply` копіює це; див. [База даних](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` також копіює `subtotal_amount`, `net_amount` і `refunded_tax_amount`. Їх підсумовує [ціна переходу на вищий пакет](/docs/features/licences#upgrades), а [дохід після повернень](/docs/features/admin-dashboard#revenue) зменшується на `refunded_tax_amount`. Замовлення, скопійовані до `20261126155255_lively_black_tarantula.sql`, мають їх порожніми, доки Polar не надішле їх знову, а тим часом ціна переходу на вищий пакет читає ці замовлення з Polar, тоді як дохід і далі містить їхній повернений податок. `bun run orders:backfill-amounts:<local|preview|production>` показує, що було б скопійовано з API Polar, а з `--apply` копіює це; див. [База даних](/docs/tooling/database#amounts-of-older-orders).
 
 ## Пов’язані сторінки
 

@@ -51,7 +51,7 @@ Das Feature `payments` fügt der Benutzerverwaltung den Tab Kunden hinzu (ein Ei
 
 ## Beträge älterer Bestellungen [#amounts-of-older-orders]
 
-`recordOrder` kopiert auch `subtotal_amount`, `net_amount` und `refunded_tax_amount`, die der [Upgrade-Preis](/docs/features/licences#upgrades) addiert. Bestellungen, die vor `20261126155255_lively_black_tarantula.sql` kopiert wurden, behalten sie leer, bis Polar sie erneut sendet, und der Upgrade-Preis liest diese Bestellungen so lange aus Polar. `bun run orders:backfill-amounts:<local|preview|production>` zeigt, was es aus der API von Polar kopieren würde, und kopiert es mit `--apply`; siehe [Datenbank](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` kopiert auch `subtotal_amount`, `net_amount` und `refunded_tax_amount`. Der [Upgrade-Preis](/docs/features/licences#upgrades) addiert sie, und der [Umsatz nach Erstattungen](/docs/features/admin-dashboard#revenue) zieht `refunded_tax_amount` ab. Bestellungen, die vor `20261126155255_lively_black_tarantula.sql` kopiert wurden, behalten sie leer, bis Polar sie erneut sendet, und so lange liest der Upgrade-Preis diese Bestellungen aus Polar, während der Umsatz ihre erstatteten Steuern noch enthält. `bun run orders:backfill-amounts:<local|preview|production>` zeigt, was es aus der API von Polar kopieren würde, und kopiert es mit `--apply`; siehe [Datenbank](/docs/tooling/database#amounts-of-older-orders).
 
 ## Verwandte Seiten
 

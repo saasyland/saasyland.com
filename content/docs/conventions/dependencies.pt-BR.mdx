@@ -99,9 +99,9 @@ Enquanto nenhuma versão do pacote pai permitir a correção, uma entrada em `ov
 
 - `domutils`: `htmlparser2` 10, que `react-email` usa por meio de `html-to-text`, só permite `domutils` 3, e as correções de [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) e [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr), com as quais um documento forjado pode consumir tempo de CPU ou memória em excesso, estão no `domutils` 4 ([html-to-text/node-html-to-text#332](https://github.com/html-to-text/node-html-to-text/issues/332)).
 - `js-yaml`: `@mdxeditor/editor` fixa o `js-yaml` 4.3.2, e a correção de [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j), com a qual um documento pequeno pode ocupar gigabytes de memória, está no `js-yaml` 4.3.3.
-- `ws`: `miniflare` e `@cloudflare/vite-plugin` fixam o `ws` 8.23.1, e a correção de [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), com a qual a outra ponta de uma conexão pode esgotar a memória, está no `ws` 8.23.2.
+- `ws`: `miniflare` e `@cloudflare/vite-plugin` fixam o `ws` 8.23.1, e as correções de [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525) e [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), com as quais a outra ponta de uma conexão pode esgotar a memória, bloquear o processo ou derrubá-lo, estão no `ws` 8.23.4.
 
-`remotion/package.json` não tem nenhuma: a entrada que levava o `semver` além do [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), um ReDoS na análise de intervalos de versão, saiu quando `@remotion/cli` 4.0.551 passou a depender da versão corrigida.
+`remotion/package.json` tem uma, também para o `ws`: `@remotion/renderer` fixa o `ws` 8.23.0, que tem as mesmas quatro vulnerabilidades.
 
 Um aviso ainda não tem correção a adotar, por isso tem uma exceção:
 

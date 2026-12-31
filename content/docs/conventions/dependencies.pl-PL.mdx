@@ -99,9 +99,9 @@ Dopóki żadne wydanie pakietu nadrzędnego nie dopuszcza poprawki, wpis w `over
 
 - `domutils`: `htmlparser2` 10, którego `react-email` używa przez `html-to-text`, dopuszcza tylko `domutils` 3, a poprawki [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) i [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr), przez które spreparowany dokument może zużyć zbyt dużo czasu procesora lub pamięci, są w `domutils` 4 ([html-to-text/node-html-to-text#332](https://github.com/html-to-text/node-html-to-text/issues/332)).
 - `js-yaml`: `@mdxeditor/editor` przypina `js-yaml` 4.3.2, a poprawka [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j), przez którą mały dokument może zająć gigabajty pamięci, jest w `js-yaml` 4.3.3.
-- `ws`: `miniflare` i `@cloudflare/vite-plugin` przypinają `ws` 8.23.1, a poprawka [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), przez którą druga strona połączenia może wyczerpać pamięć, jest w `ws` 8.23.2.
+- `ws`: `miniflare` i `@cloudflare/vite-plugin` przypinają `ws` 8.23.1, a poprawki [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525) i [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), przez które druga strona połączenia może wyczerpać pamięć, zablokować proces lub doprowadzić do jego awarii, są w `ws` 8.23.4.
 
-`remotion/package.json` nie ma żadnego: wpis, który podnosił `semver` ponad [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), czyli ReDoS przy parsowaniu zakresów wersji, usunięto, gdy `@remotion/cli` 4.0.551 zaczął zależeć od poprawionego wydania.
+`remotion/package.json` ma jeden, również dla `ws`: `@remotion/renderer` przypina `ws` 8.23.0, w którym są te same cztery luki.
 
 Jedno ostrzeżenie nie ma jeszcze poprawki do zastosowania, więc ma wyjątek:
 

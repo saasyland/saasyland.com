@@ -99,9 +99,9 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 - `domutils`: `react-email` が `html-to-text` を通じて使う `htmlparser2` 10 は `domutils` 3 しか許容しませんが、細工された文書が CPU 時間やメモリーを過剰に消費させる [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) と [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr) の修正は `domutils` 4 に入っているためです（[html-to-text/node-html-to-text#332](https://github.com/html-to-text/node-html-to-text/issues/332)）。
 - `js-yaml`: `@mdxeditor/editor` は `js-yaml` 4.3.2 に固定していますが、小さな文書が数ギガバイトのメモリーを消費させる [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) の修正は `js-yaml` 4.3.3 に入っているためです。
-- `ws`: `miniflare` と `@cloudflare/vite-plugin` は `ws` 8.23.1 に固定していますが、接続の相手側がメモリーを使い果たさせる [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234) の修正は `ws` 8.23.2 に入っているためです。
+- `ws`: `miniflare` と `@cloudflare/vite-plugin` は `ws` 8.23.1 に固定していますが、接続の相手側がメモリーを使い果たさせたり、プロセスをブロックまたはクラッシュさせたりする [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234)、[GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr)、[GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525)、[GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w) の修正は `ws` 8.23.4 に入っているためです。
 
-`remotion/package.json` にはありません。`semver` を [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)（バージョン範囲の解析における ReDoS）の修正済みリリースに引き上げていたエントリーは、`@remotion/cli` 4.0.551 が修正済みのリリースに依存するようになった時点で削除しました。
+`remotion/package.json` にも `ws` のエントリーが 1 つあります。`@remotion/renderer` が固定している `ws` 8.23.0 に、同じ 4 件の脆弱性があるためです。
 
 適用できる修正がまだないアドバイザリーが 1 件あり、例外を設定しています。
 

@@ -99,9 +99,9 @@ bun run test:e2e:pr
 
 - `domutils`: `htmlparser2` 10, який `react-email` використовує через `html-to-text`, допускає лише `domutils` 3, а виправлення [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) і [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr), через які спеціально підготовлений документ може спожити забагато процесорного часу чи пам’яті, містяться в `domutils` 4 ([html-to-text/node-html-to-text#332](https://github.com/html-to-text/node-html-to-text/issues/332)).
 - `js-yaml`: `@mdxeditor/editor` закріплює `js-yaml` 4.3.2, а виправлення [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j), через яку невеликий документ може зайняти гігабайти пам’яті, міститься в `js-yaml` 4.3.3.
-- `ws`: `miniflare` і `@cloudflare/vite-plugin` закріплюють `ws` 8.23.1, а виправлення [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), через яку інша сторона з’єднання може вичерпати пам’ять, міститься в `ws` 8.23.2.
+- `ws`: `miniflare` і `@cloudflare/vite-plugin` закріплюють `ws` 8.23.1, а виправлення [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525) і [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), через які інша сторона з’єднання може вичерпати пам’ять, заблокувати процес або спричинити його аварійне завершення, містяться в `ws` 8.23.4.
 
-У `remotion/package.json` таких записів немає: запис, який піднімав `semver` до випуску з виправленням [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), ReDoS під час розбору діапазонів версій, прибрали, коли `@remotion/cli` 4.0.551 почав залежати від виправленого релізу.
+У `remotion/package.json` є один запис, теж для `ws`: `@remotion/renderer` закріплює `ws` 8.23.0, який має ті самі чотири вразливості.
 
 Для одного попередження ще немає виправлення, яке можна застосувати, тож воно має виняток:
 

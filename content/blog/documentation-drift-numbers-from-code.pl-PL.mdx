@@ -6,7 +6,7 @@ metaDescription: "Jak powstrzymać dryf dokumentacji, gdy piszą ją agenci AI: 
 excerpt: "Liczba wpisana na stronę to kopia czegoś, co wie kod, a każda kopia z czasem się rozjeżdża. Gdy dokumentację, wpisy i tłumaczenia piszą agenci, rozjeżdża się we wszystkich językach naraz. Ten przewodnik dzieli wszystko, co mówi serwis, według tego, gdzie leży źródło prawdy, i pokazuje krok builda, komponenty, kontrole i statusy, dzięki którym saasyland.com nie twierdzi niczego, czego nie robi kod."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-30
+updated: 2026-12-31
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Jeden turkusowy kwadrat zasila rozgałęzionymi liniami pięć rzędów białych kwadratów: każda liczba w serwisie pochodzi z jednego źródła."
 tags:
@@ -244,7 +244,7 @@ Każdy zatytułowany blok kodu w tym artykule jest sprawdzany w ten sposób, we 
 
 **Pilnuj, żeby tłumaczenia zachowywały strukturę strony angielskiej.** Tłumaczenie musi mieć te same fragmenty kodu w linii, te same komponenty z tymi samymi propsami, te same linki i tę samą liczbę wierszy tabel co strona angielska. To ta kontrola na dobre skończyła z tłumaczeniem poleceń i ścieżek: tłumacz, człowiek czy agent, może przeformułować każde zdanie, ale nie może zmienić ani jednego znaku między grawisami.
 
-**Liczby zostaw systemowi zewnętrznemu, który je ustala, a każdą kopię sprawdzaj przed wdrożeniem.** Ceny są w katalogu produktów operatora płatności, a strony odczytują je stamtąd: Worker wpisuje każdą cenę w stronę z migawki katalogu, którą odświeżają webhooki operatora, więc cenę zmienia się w jednym miejscu. Kod wciąż trzyma kopię w `PRICING.TIER_PRICES`, z której płatność za licencję wylicza cenę dla kupującego z rabatem regionalnym, a niezgodność oznaczałaby pobranie od niego jednej ceny, gdy strona pokazuje inną. Nasz skrypt wdrożenia, `bun run deploy:<environment>`, uruchamia `polar:verify` przed buildem i kończy się błędem, gdy cena produktu w Polarze różni się od tej kopii albo gdy jego klucze licencyjne dopuszczają inną liczbę urządzeń niż `LICENSE.ACTIVATION_LIMITS`. Wdrożenie, które CI uruchamia po każdym pushu do `main`, go nie uruchamia, bo CI nie ma żadnego `.env.<environment>` do odczytania, więc po każdej zmianie w Polarze uruchamiamy go też ręcznie. Komunikat błędu wymienia stałą, więc ten, kto go czyta, wie, która strona jest źródłem.
+**Liczby zostaw systemowi zewnętrznemu, który je ustala, a każdą kopię sprawdzaj przed wdrożeniem.** Ceny są w katalogu produktów operatora płatności, a strony odczytują je stamtąd: Worker wpisuje każdą cenę w stronę z migawki katalogu, którą odświeżają webhooki operatora, więc cenę zmienia się w jednym miejscu. Kod wciąż trzyma kopię w `PRICING.TIER_PRICES`, którą pokazują zablokowane lekcje, dane strukturalne kursów i pliki Markdown dokumentacji, a niezgodność oznaczałaby, że odwiedzający widzi dwie ceny tego samego pakietu. Nasz skrypt wdrożenia, `bun run deploy:<environment>`, uruchamia `polar:verify` przed buildem i kończy się błędem, gdy cena produktu w Polarze różni się od tej kopii albo gdy jego klucze licencyjne dopuszczają inną liczbę urządzeń niż `LICENSE.ACTIVATION_LIMITS`. Wdrożenie, które CI uruchamia po każdym pushu do `main`, go nie uruchamia, bo CI nie ma żadnego `.env.<environment>` do odczytania, więc po każdej zmianie w Polarze uruchamiamy go też ręcznie. Komunikat błędu wymienia stałą, więc ten, kto go czyta, wie, która strona jest źródłem.
 
 ## Statusy zamiast czasów gramatycznych
 

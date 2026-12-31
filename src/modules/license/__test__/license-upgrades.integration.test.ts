@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -30,6 +31,7 @@ import {
   grantPolarLicenseKey,
   polarLicenseKeyOf,
   refundPolarOrder,
+  setPolarProductPrice,
 } from "~/src/lib/testing/mocks/polar"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -177,6 +179,17 @@ describe("the upgrade of a licence", () => {
       net_amount: listPrice(LICENSE.TIER.COMPLETE) - listPrice(LICENSE.TIER.CORE),
       product_id: POLAR_PRODUCT_IDS[LICENSE.TIER.COMPLETE],
     })
+  })
+
+  it("charges what is left to pay even when it equals the price the tier had before it changed in Polar", async () => {
+    const { buyer, order } = await buyLicense({ tier: LICENSE.TIER.CORE })
+    const productId = POLAR_PRODUCT_IDS[LICENSE.TIER.COMPLETE]
+    setPolarProductPrice({ amount: listPrice(LICENSE.TIER.COMPLETE) + order.net_amount, productId })
+    await refreshPriceSnapshot()
+
+    const checkout = await startCheckout({ buyer, tier: LICENSE.TIER.COMPLETE })
+
+    expect(checkout).toMatchObject({ net_amount: listPrice(LICENSE.TIER.COMPLETE), product_id: productId })
   })
 
   it("moves the paid upgrade's licence to the higher tier with its key and machines, and disables the upgrade's own key", async () => {

@@ -5,16 +5,14 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
-import { readOrFetchPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { HTTP } from "~/src/modules/_core/constants/http"
-import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { buyerTierAmount, buyerTierPrice, upgradePrice } from "~/src/modules/license/license.checkout"
+import { buyerTierAmount, upgradePrice } from "~/src/modules/license/license.checkout"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
@@ -32,34 +30,7 @@ const receive = (headers: Readonly<Record<string, string>>): void => {
   vi.mocked(getRequest).mockReturnValue(new Request(TESTING.APP_URL, { headers }))
 }
 
-describe("the price a buyer pays for a tier", () => {
-  it.each(LICENSE.TIERS)("charges the full %s price where no regional price applies", (tier) => {
-    expect(buyerTierPrice(tier)).toBe(PRICING.TIER_PRICES[tier])
-
-    receive({ [HTTP.HEADER.COUNTRY]: "US" })
-
-    expect(buyerTierPrice(tier)).toBe(PRICING.TIER_PRICES[tier])
-  })
-
-  it.each([
-    { country: "PT", prices: [199, 319, 719] },
-    { country: "pl", prices: [174, 279, 629] },
-    { country: "IN", prices: [149, 239, 539] },
-    { country: "UA", prices: [124, 199, 449] },
-  ])("charges a buyer from $country the regional price in whole dollars, rounded down", ({ country, prices }) => {
-    receive({ [HTTP.HEADER.COUNTRY]: country })
-
-    expect(LICENSE.TIERS.map((tier) => buyerTierPrice(tier))).toStrictEqual(prices)
-  })
-
-  it("charges the full price to a buyer who turned regional pricing off", () => {
-    receive({ [HTTP.HEADER.COUNTRY]: "IN", Cookie: `${LICENSE.PPP.COOKIE}=${LICENSE.PPP.DECLINED}` })
-
-    expect(buyerTierPrice(LICENSE.TIER.CORE)).toBe(PRICING.TIER_PRICES[LICENSE.TIER.CORE])
-  })
-})
-
-describe("the tier prices read from Polar", () => {
+describe("the price a buyer pays for a tier, read from Polar", () => {
   it.each([
     { country: "PT", prices: [199, 319, 719] },
     { country: "pl", prices: [174, 279, 629] },
@@ -67,28 +38,26 @@ describe("the tier prices read from Polar", () => {
     { country: "UA", prices: [124, 199, 449] },
   ])("charges a buyer from $country the regional price of the Polar price in whole dollars, rounded down", async ({ country, prices }) => {
     receive({ [HTTP.HEADER.COUNTRY]: country })
-    const snapshot = await readOrFetchPriceSnapshot()
 
-    expect(LICENSE.TIERS.map((tier) => buyerTierAmount({ snapshot, tier }))).toStrictEqual(
-      prices.map((price) => toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY.CODE })),
+    await expect(Promise.all(LICENSE.TIERS.map((tier) => buyerTierAmount(tier)))).resolves.toStrictEqual(
+      prices.map((price) => ({ price: toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY.CODE }), regional: true })),
     )
   })
 
   it.each(LICENSE.TIERS)(
     "charges the full %s price from Polar where no regional price applies or the buyer turned it off",
     async (tier) => {
-      const full = toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY.CODE })
-      const snapshot = await readOrFetchPriceSnapshot()
+      const full = { price: toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY.CODE }), regional: false }
 
-      expect(buyerTierAmount({ snapshot, tier })).toBe(full)
+      await expect(buyerTierAmount(tier)).resolves.toStrictEqual(full)
 
       receive({ [HTTP.HEADER.COUNTRY]: "US" })
 
-      expect(buyerTierAmount({ snapshot, tier })).toBe(full)
+      await expect(buyerTierAmount(tier)).resolves.toStrictEqual(full)
 
       receive({ [HTTP.HEADER.COUNTRY]: "IN", Cookie: `${LICENSE.PPP.COOKIE}=${LICENSE.PPP.DECLINED}` })
 
-      expect(buyerTierAmount({ snapshot, tier })).toBe(full)
+      await expect(buyerTierAmount(tier)).resolves.toStrictEqual(full)
     },
   )
 
@@ -98,9 +67,7 @@ describe("the tier prices read from Polar", () => {
       products: [{ ...polarProductOf(POLAR_PRODUCT_IDS[LICENSE.TIER.CORE]), isArchived: true }],
     })
 
-    const snapshot = await readOrFetchPriceSnapshot()
-
-    expect(() => buyerTierAmount({ snapshot, tier: LICENSE.TIER.CORE })).toThrow(
+    await expect(buyerTierAmount(LICENSE.TIER.CORE)).rejects.toThrow(
       "The Polar price snapshot holds no price for the core product (POLAR_PRODUCT_IDS.core).",
     )
   })
@@ -161,8 +128,6 @@ describe("the price of an upgrade", () => {
     await expect(upgradePrice({ license, tier: LICENSE.TIER.COMPLETE })).resolves.toStrictEqual({
       amount: COMPLETE_PRICE - CORE_PRICE,
       credit: CORE_PRICE,
-      fromOrder: FIRST_ORDER_ID,
-      fromTier: LICENSE.TIER.CORE,
       price: COMPLETE_PRICE,
     })
   })

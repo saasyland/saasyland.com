@@ -16,6 +16,7 @@ import {
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -28,10 +29,11 @@ import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
-import { listPrice, regionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
+import { LICENSE_TEST_PRICES, TEST_REGIONAL_COUNTRY, listPrice, regionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { CONSENT, buyLicense, currentLicense, deliver, paidOrder, postWebhook } from "~/src/modules/license/__test__/fixtures/webhooks"
 import { LICENSE } from "~/src/modules/license/license.constants"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
+import { POLAR_PRODUCT_IDS, tierPricesFor } from "~/src/modules/license/license.server"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
@@ -40,6 +42,7 @@ import { ORDER } from "~/src/modules/order/order.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 import { signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { present } from "~/src/lib/testing/lib/present"
 import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
 import {
   activatePolarLicenseKey,
@@ -49,6 +52,8 @@ import {
   polarLicenseKeyOf,
   refundPolarOrder,
   revokePolarLicenseKey,
+  seedPolarCatalogue,
+  setPolarProductPrice,
 } from "~/src/lib/testing/mocks/polar"
 import { polarCheckouts } from "~/src/lib/testing/mocks/polar-checkouts"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
@@ -172,6 +177,34 @@ describe("checkout prices, referrals and refusals", () => {
 
       expect(checkout).toMatchObject({ discount_id: null, net_amount: regionalPrice({ country, tier: LICENSE.TIER.AGENCY }) })
       expect(checkout.net_amount % toMinorUnits({ amount: 1, currency: DEFAULT_CURRENCY.CODE })).toBe(0)
+    },
+  )
+
+  it.each([
+    { basisPoints: 3000, change: "price", price: 300, regional: 210 },
+    { basisPoints: 1000, change: "regional discount", price: LICENSE_TEST_PRICES[LICENSE.TIER.CORE], regional: 224 },
+  ])(
+    "asks a regional buyer for the price on the card once the $change changes in Polar, without a change in the code",
+    async ({ basisPoints, price, regional }) => {
+      const buyer = await signUpAndVerify()
+      const productId = POLAR_PRODUCT_IDS[LICENSE.TIER.CORE]
+      const discount = present(
+        LICENSE_POLAR_CATALOGUE.discounts.find(({ metadata }) =>
+          metadata[POLAR.DISCOUNT.METADATA.REGIONAL_COUNTRIES].includes(TEST_REGIONAL_COUNTRY),
+        ),
+      )
+      seedPolarCatalogue({ discounts: [{ ...discount, basisPoints }], licenseKeyBenefits: [], products: [] })
+      setPolarProductPrice({ amount: toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY.CODE }), productId })
+      const snapshot = await refreshPriceSnapshot()
+
+      const checkout = await startCheckout({ buyer, country: TEST_REGIONAL_COUNTRY, tier: LICENSE.TIER.CORE })
+
+      expect(tierPricesFor({ country: TEST_REGIONAL_COUNTRY, snapshot })?.tiers).toMatchObject({ [LICENSE.TIER.CORE]: { regional } })
+      expect(checkout).toMatchObject({
+        allow_discount_codes: false,
+        net_amount: toMinorUnits({ amount: regional, currency: DEFAULT_CURRENCY.CODE }),
+        product_id: productId,
+      })
     },
   )
 

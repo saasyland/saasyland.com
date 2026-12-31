@@ -5,12 +5,9 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-import { PRICING } from "~/src/modules/_core/constants/pricing"
-import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { buyerTierPrice, upgradePrice } from "~/src/modules/license/license.checkout"
+import { buyerTierAmount, upgradePrice } from "~/src/modules/license/license.checkout"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
 import type { License } from "~/src/modules/license/license.types"
@@ -29,42 +26,38 @@ const adHocPrices = ({
 }: {
   readonly amount: number
   readonly productId: models.Product["id"]
-}): Pick<models.CheckoutCreate, "prices"> => ({
-  prices: { [productId]: [{ amount_type: POLAR.FIXED_PRICE, price_amount: amount, price_currency: POLAR.PRICE.CURRENCY }] },
+}): NonNullable<Order["checkoutTerms"]["prices"]> => ({
+  [productId]: [{ amount_type: POLAR.FIXED_PRICE, price_amount: amount, price_currency: POLAR.PRICE.CURRENCY }],
 })
 
-const fullPrice = (tier: License["startCheckout"]["tier"]): number =>
-  toMinorUnits({ amount: PRICING.TIER_PRICES[tier], currency: DEFAULT_CURRENCY.CODE })
-
-const tierPrice = async ({
+const checkoutTerms = async ({
   current,
   tier,
 }: {
   readonly current: License["select"] | undefined
   readonly tier: License["startCheckout"]["tier"]
-}) => {
-  if (canUpgrade(current, tier)) {
-    const upgrade = await upgradePrice({ license: current, tier })
+}): Promise<Order["checkoutTerms"]> => {
+  const productId = POLAR_PRODUCT_IDS[tier]
 
-    return { amount: upgrade.amount, discountable: false, metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }) }
+  if (canUpgrade(current, tier)) {
+    const { amount } = await upgradePrice({ license: current, tier })
+    const prices = adHocPrices({ amount, productId })
+
+    const metadata = upgradeMetadata({ order: current.polarOrderId, tier: current.tier })
+
+    return { allow_discount_codes: false, metadata, prices }
   }
 
-  const amount = toMinorUnits({ amount: buyerTierPrice(tier), currency: DEFAULT_CURRENCY.CODE })
+  const { price, regional } = await buyerTierAmount(tier)
 
-  return { amount, discountable: amount === fullPrice(tier), metadata: {} }
+  if (regional) {
+    const prices = adHocPrices({ amount: price, productId })
+
+    return { allow_discount_codes: false, metadata: {}, prices }
+  }
+
+  return { allow_discount_codes: true, metadata: {} }
 }
-
-const checkoutTerms = ({
-  tier,
-  tierPrice: { amount, discountable, metadata },
-}: {
-  readonly tier: License["startCheckout"]["tier"]
-  readonly tierPrice: Awaited<ReturnType<typeof tierPrice>>
-}): Order["checkoutTerms"] => ({
-  allow_discount_codes: discountable,
-  metadata,
-  ...(amount !== fullPrice(tier) && adHocPrices({ amount, productId: POLAR_PRODUCT_IDS[tier] })),
-})
 
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT }), authorized()])
@@ -77,18 +70,11 @@ export const startCheckout = createServerFn({ method: "POST" })
     }
 
     const purchase = new URLSearchParams({ ...(redirect && { redirect }), tier })
-    const price = await tierPrice({ current, tier })
+    const successPath = `${ROUTES.APP.INDEX}?${purchase.toString()}`
+    const checkoutRequest = { locale, productId: POLAR_PRODUCT_IDS[tier], returnPath, successPath }
+    const terms = await checkoutTerms({ current, tier })
 
-    return createCheckout({
-      checkoutRequest: {
-        locale,
-        productId: POLAR_PRODUCT_IDS[tier],
-        returnPath,
-        successPath: `${ROUTES.APP.INDEX}?${purchase.toString()}`,
-      },
-      terms: checkoutTerms({ tier, tierPrice: price }),
-      user: context.auth.user,
-    })
+    return createCheckout({ checkoutRequest, terms, user: context.auth.user })
   })
 
 export const startCheckoutMutation = mutationOptions({

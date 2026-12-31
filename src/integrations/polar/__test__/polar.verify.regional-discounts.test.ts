@@ -72,7 +72,7 @@ describe("verifyPolar on the regional discounts", () => {
       organisation: { discounts: [fixedOnly, ...others] },
       problems: [
         `${label(fixedOnly)} takes a fixed amount off; a regional discount takes a percentage.`,
-        `No regional discount takes 20% off for ${band.countries.join(", ")}, the LICENSE.PPP.TIERS band the licence checkout charges.`,
+        `No regional discount takes 20% off for ${band.countries.join(", ")}, a band of LICENSE.PPP.TIERS.`,
       ],
     })
   })
@@ -113,12 +113,10 @@ describe("verifyPolar on the regional discounts", () => {
     })
   })
 
-  it("reports a band the licence checkout charges that has no regional discount in Polar", async () => {
+  it("reports a band of LICENSE.PPP.TIERS that has no regional discount in Polar", async () => {
     await expectPreviewProblems({
       organisation: { discounts: REGIONAL_DISCOUNTS.slice(0, -1) },
-      problems: [
-        `No regional discount takes 50% off for ${poorest.countries.join(", ")}, the LICENSE.PPP.TIERS band the licence checkout charges.`,
-      ],
+      problems: [`No regional discount takes 50% off for ${poorest.countries.join(", ")}, a band of LICENSE.PPP.TIERS.`],
     })
   })
 })

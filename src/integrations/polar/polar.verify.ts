@@ -336,7 +336,7 @@ const sameCountries = ({ first, second }: { readonly first: readonly string[]; r
   return first.length === second.length && first.every((country) => expected.has(country))
 }
 
-const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
+const missingBandProblems = (bands: readonly RegionalBand[]): string[] =>
   LICENSE.PPP.TIERS.flatMap(({ countries, multiplier }) => {
     const percent = Math.round((1 - multiplier) * LICENSE.PPP.PERCENT)
     const basisPoints = (percent * POLAR.BASIS_POINTS.PER_WHOLE) / LICENSE.PPP.PERCENT
@@ -345,12 +345,7 @@ const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
         "basis_points" in discount && discount.basis_points === basisPoints && sameCountries({ first: band.countries, second: countries }),
     )
 
-    return failing([
-      [
-        !matching,
-        `No regional discount takes ${percent}% off for ${countries.join(", ")}, the LICENSE.PPP.TIERS band the licence checkout charges.`,
-      ],
-    ])
+    return failing([[!matching, `No regional discount takes ${percent}% off for ${countries.join(", ")}, a band of LICENSE.PPP.TIERS.`]])
   })
 
 const regionalProblems = ({
@@ -366,7 +361,7 @@ const regionalProblems = ({
   return [
     ...bands.flatMap((band) => bandProblems({ productIds, regionalBand: band })),
     ...overlapProblems(bands),
-    ...checkoutBandProblems(bands),
+    ...missingBandProblems(bands),
   ]
 }
 

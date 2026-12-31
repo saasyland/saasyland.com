@@ -7,15 +7,12 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { readOrFetchPriceSnapshot } from "~/src/integrations/polar/polar.prices"
-import type { Polar } from "~/src/integrations/polar/polar.types"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
-import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 import { LICENSE } from "~/src/modules/license/license.constants"
-import { pppMultiplierKey, regionalPrice } from "~/src/modules/license/license.pricing"
 import { POLAR_PRODUCT_IDS, tierAmount } from "~/src/modules/license/license.server"
 import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
@@ -26,31 +23,20 @@ import { polarOrderAmounts } from "~/src/modules/order/order.utils"
 import { totalOf } from "~/src/lib/collections/total"
 import { readCookie } from "~/src/lib/http/cookie"
 
-const hasDeclined = (): boolean =>
-  readCookie({ header: getRequest().headers.get("Cookie"), name: LICENSE.PPP.COOKIE }) === LICENSE.PPP.DECLINED
+export const buyerTierAmount = async (tier: License["select"]["tier"]) => {
+  const { headers } = getRequest()
 
-const buyerMultiplierKey = (): number => {
-  if (hasDeclined()) {
-    return LICENSE.PPP.PERCENT
-  }
+  const declined = readCookie({ header: headers.get("Cookie"), name: LICENSE.PPP.COOKIE }) === LICENSE.PPP.DECLINED
 
-  return pppMultiplierKey(requestCountry(getRequest().headers))
-}
+  const snapshot = await readOrFetchPriceSnapshot()
 
-export const buyerTierPrice = (tier: License["select"]["tier"]): number =>
-  regionalPrice({ amount: PRICING.TIER_PRICES[tier], multiplierKey: buyerMultiplierKey() })
-
-export const buyerTierAmount = ({
-  snapshot,
-  tier,
-}: {
-  readonly snapshot: Polar["priceSnapshot"]
-  readonly tier: License["select"]["tier"]
-}): number => {
-  const amount = tierAmount({ country: requestCountry(getRequest().headers), regional: !hasDeclined(), snapshot, tier })
-
+  const amount = tierAmount({ country: requestCountry(headers), regional: !declined, snapshot, tier })
   if (amount) {
-    return toMinorUnits({ amount: amount.offer?.price ?? amount.regular, currency: amount.currency })
+    const { currency, offer, regular } = amount
+    const price = toMinorUnits({ amount: offer?.price ?? regular, currency })
+    const regional = Boolean(offer)
+
+    return { price, regional }
   }
 
   throw new Error(`The Polar price snapshot holds no price for the ${tier} product (POLAR_PRODUCT_IDS.${tier}).`)
@@ -65,8 +51,9 @@ const paidAtPrice = ({
 }: License["chargedAmounts"]): number => {
   const charged = subtotalAmount - discountAmount
   const includedTax = charged - netAmount
+  const refunded = refundedAmount + Math.min(refundedTaxAmount, includedTax)
 
-  return charged - refundedAmount - Math.min(refundedTaxAmount, includedTax)
+  return charged - refunded
 }
 
 const revoked = revokedOrder(order.id)
@@ -102,8 +89,9 @@ const chargedAmounts = async (copy: Awaited<ReturnType<typeof licenseOrders>>[nu
   }
 
   const live = await polar.orders.get(copy.id)
+  const amounts = polarOrderAmounts(live)
 
-  return { ...polarOrderAmounts(live), discountAmount: live.discount_amount, refundedAmount: live.refunded_amount }
+  return { ...amounts, discountAmount: live.discount_amount, refundedAmount: live.refunded_amount }
 }
 
 const licenseCredit = async (polarCustomerId: License["select"]["polarCustomerId"]): Promise<number> => {
@@ -124,15 +112,12 @@ export const upgradePrice = async ({
   readonly license: License["upgradable"]
   readonly tier: License["select"]["tier"]
 }) => {
-  const [snapshot, credit] = await Promise.all([readOrFetchPriceSnapshot(), licenseCredit(license.polarCustomerId)])
-  const price = buyerTierAmount({ snapshot, tier })
-  const remaining = price - credit
+  const [{ price }, credit] = await Promise.all([buyerTierAmount(tier), licenseCredit(license.polarCustomerId)])
+  const amount = price - credit
 
-  return {
-    amount: remaining < POLAR.PRICE.MINIMUM_AMOUNT ? 0 : remaining,
-    credit,
-    fromOrder: license.polarOrderId,
-    fromTier: license.tier,
-    price,
+  if (amount >= POLAR.PRICE.MINIMUM_AMOUNT) {
+    return { amount, credit, price }
   }
+
+  return { amount: 0, credit, price }
 }

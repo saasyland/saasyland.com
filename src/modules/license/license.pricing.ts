@@ -11,17 +11,6 @@ import { writeCookie } from "~/src/lib/browser/write-cookie"
 import { decodeJson } from "~/src/lib/encoding/decode-json"
 import { readCookie } from "~/src/lib/http/cookie"
 
-const PPP_MULTIPLIERS: ReadonlyMap<string, number> = new Map(
-  LICENSE.PPP.TIERS.flatMap(({ countries, multiplier }) => countries.map((country) => [country, multiplier] as const)),
-)
-
-const getPppMultiplier = (countryCode: string | undefined): number => PPP_MULTIPLIERS.get(countryCode?.toUpperCase() ?? "") ?? 1
-
-export const pppMultiplierKey = (countryCode: string | undefined): number => Math.round(getPppMultiplier(countryCode) * LICENSE.PPP.PERCENT)
-
-export const regionalPrice = ({ amount, multiplierKey }: { readonly amount: number; readonly multiplierKey: number }): number =>
-  Math.floor((amount * multiplierKey) / LICENSE.PPP.PERCENT)
-
 export const parseTierPrices = (stamp: string) => {
   const [prices] = decodeJson({ schema: licenseZodSchemas.tierPrices, text: stamp })
 

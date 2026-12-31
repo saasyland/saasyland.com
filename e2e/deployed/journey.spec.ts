@@ -10,8 +10,8 @@ import { CLI } from "~/src/modules/_core/constants/cli"
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
+import { testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE } from "~/src/modules/license/license.constants"
-import { pppMultiplierKey, regionalPrice as roundedRegionalPrice } from "~/src/modules/license/license.pricing"
 import type { License } from "~/src/modules/license/license.types"
 import { ORDER } from "~/src/modules/order/order.constants"
 import type { User } from "~/src/modules/user/user.types"
@@ -118,10 +118,7 @@ const regionalPrice = async ({
   const response = await request.get("/cdn-cgi/trace")
   const trace = await response.text()
 
-  return roundedRegionalPrice({
-    amount: PRICING.TIER_PRICES[tier],
-    multiplierKey: pppMultiplierKey(RUNNER_COUNTRY.exec(trace)?.groups?.["country"]),
-  })
+  return testRegionalPrice({ country: RUNNER_COUNTRY.exec(trace)?.groups?.["country"] ?? "", price: PRICING.TIER_PRICES[tier] })
 }
 
 const ciRepository = ({ journey, slot }: { readonly journey: Journey; readonly slot: number }): string =>

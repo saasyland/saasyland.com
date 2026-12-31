@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers"
 
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { readPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
@@ -8,6 +8,7 @@ import { readOrFetchPriceSnapshot, refreshPriceSnapshot } from "~/src/integratio
 import type { Polar } from "~/src/integrations/polar/polar.types"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Testing } from "~/src/modules/_core/types/testing"
 
@@ -164,6 +165,18 @@ describe("the Polar price snapshot", () => {
 
     expect(snapshot.products).toContainEqual({ amount: 4900, currency: DEFAULT_CURRENCY.CODE, id: KIT.id })
     await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
+  })
+
+  it("reads Polar for a reader that needs prices while KV does not answer, and logs the failure", async () => {
+    const failure = new Error("KV GET failed: 503")
+    vi.spyOn(env.CACHE, "get").mockRejectedValueOnce(failure)
+    const logged = vi.spyOn(console, "error").mockReturnValue()
+    seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
+
+    const snapshot = await readOrFetchPriceSnapshot()
+
+    expect(snapshot.products).toContainEqual({ amount: 4900, currency: DEFAULT_CURRENCY.CODE, id: KIT.id })
+    expect(logged.mock.calls).toStrictEqual([[{ event: LOG_EVENT.POLAR.PRICE_SNAPSHOT }, failure]])
   })
 
   it("throws for a reader that needs prices when no snapshot is stored and Polar refuses", async () => {

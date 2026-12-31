@@ -66,7 +66,7 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 9. Coverage stays at 100%; delete unreachable branches. Every user and admin flow is in `e2e/data/<feature>.flows.ts` with its test or why it has none (`bun run check:flows`).
 10. Every change, whatever it is, leaves the docs, skills, README, blog posts, roadmap and site copy up to date, correct and consistent in every locale; nothing claims what is outdated or untrue. Run `bun run readme:media` after a landing change, and add `content/changelog/<number>.<locale>.mdx` in every locale under the pull request's number.
 11. Branches `<type>/<issue>-<short-name>`, titles `(#<issue>)`, commits `Refs #<issue>`, descriptions `Closes #<issue>` in the [template](content/docs/conventions/issues-and-pull-requests.en-US.mdx) ([git workflow](content/docs/conventions/git-workflow.en-US.mdx#issue-links)). Conventional commits: no typed emoji, `--no-verify` or AI attribution; technical reasons, never conversations or approvals. Rebase, never merge; push `--force-with-lease`.
-12. Stay on the latest releases at least three days old with `bun run deps:update`; carry an upstream bug as a `bun patch` and report it, never pin back.
+12. Take the latest releases at least three days old, security fixes sooner, with `bun run deps:update`; patch an upstream bug with `bun patch`, report it, never pin back.
 
 ## Human review required
 

@@ -38,13 +38,6 @@ const remoteTag = zod.object({ commit: zod.string(), name: zod.string() })
 
 const scriptTool = zod.object({ name: zod.string(), version: zod.string() })
 
-const semver = zod.object({
-  major: zod.coerce.number(),
-  minor: zod.coerce.number(),
-  patch: zod.coerce.number(),
-  prerelease: zod.string().optional(),
-})
-
 const skillName = zod.object({ name: zod.string() })
 
 const skillNames = zod.object({ names: zod.string() })
@@ -62,7 +55,6 @@ export const dependenciesZodSchemas = {
   releaseAge,
   remoteTag,
   scriptTool,
-  semver,
   skillName,
   skillNames,
   skillsLock,

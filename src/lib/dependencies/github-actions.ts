@@ -1,5 +1,6 @@
 import { globSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { rsort } from "semver"
 import type * as zod from "zod"
 
 import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
@@ -8,7 +9,6 @@ import { TEXT } from "~/src/modules/_core/constants/text"
 import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 import { dependenciesZodSchemas } from "~/src/modules/_core/zod/dependencies"
 
-import { newestVersion } from "~/src/lib/dependencies/packages"
 import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
 
 const WORKFLOW_FILES: readonly string[] = [".github/workflows/*.yml", ".github/actions/**/action.yml"]
@@ -100,7 +100,8 @@ export const releaseFromTags = ({
       .filter(([name]) => DEPENDENCIES.GITHUB_ACTION.RELEASE_TAG.test(name))
       .map(([name, commit]) => [name.replace(VERSION_PREFIX, ""), { commit, version: name }]),
   )
-  const release = releases.get(newestVersion([...releases.keys()]))
+  const [newest = ""] = rsort([...releases.keys()])
+  const release = releases.get(newest)
 
   if (release) {
     return release

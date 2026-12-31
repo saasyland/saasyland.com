@@ -13,6 +13,7 @@ const RESEND = "resend"
 const BETTER_AUTH = "better-auth"
 const PASSED = 0
 const FAILED = 1
+const AUDIT_FIX_COMMAND = [...DEPENDENCIES.AUDIT_FIX_SCRIPT]
 const SKILLS_UPDATE_COMMAND = [...SKILLS.UPDATE_SCRIPT]
 
 const dependency = ({
@@ -35,9 +36,10 @@ const PINNED = dependency({ name: BETTER_AUTH, spec: "1.7.27", version: "1.7.27"
 const TOOLCHAIN = dependency({ name: DEPENDENCIES.VITE_PLUS, spec: "1.7.0", version: "1.7.0" })
 
 describe(updateCommands, () => {
-  it("moves every range to its latest release, leaves the pins and then updates the agent skills", () => {
+  it("moves every range to its latest release, leaves the pins, then takes the fixes of advisories and updates the agent skills", () => {
     expect(updateCommands({ dependencies: [RANGE, PINNED, TOOLCHAIN], latestVitePlus: "1.7.0" })).toStrictEqual([
       ["update", "--latest", RESEND],
+      AUDIT_FIX_COMMAND,
       SKILLS_UPDATE_COMMAND,
     ])
   })
@@ -46,12 +48,13 @@ describe(updateCommands, () => {
     expect(updateCommands({ dependencies: [RANGE, TOOLCHAIN], latestVitePlus: "1.8.0" })).toStrictEqual([
       ["x", `--package=${DEPENDENCIES.VITE_PLUS}@1.8.0`, "vp", "migrate", ...DEPENDENCIES.MIGRATE_OPTIONS],
       ["update", "--latest", RESEND],
+      AUDIT_FIX_COMMAND,
       SKILLS_UPDATE_COMMAND,
     ])
   })
 
   it("never runs a bare bun update, which would move the pins too", () => {
-    expect(updateCommands({ dependencies: [PINNED], latestVitePlus: "1.8.0" })).toStrictEqual([SKILLS_UPDATE_COMMAND])
+    expect(updateCommands({ dependencies: [PINNED], latestVitePlus: "1.8.0" })).toStrictEqual([AUDIT_FIX_COMMAND, SKILLS_UPDATE_COMMAND])
   })
 })
 
@@ -96,7 +99,7 @@ describe(updateDependencies, () => {
       actions: [{ from: "v7", name: CHECKOUT, to: "v7.0.1" }],
       pinned: [`${BETTER_AUTH} is pinned to 1.7.27; 1.7.30 is out. Read why it is pinned in the Dependencies docs before moving it.`],
     })
-    expect(run.mock.calls).toStrictEqual([[["update", "--latest", RESEND]], [SKILLS_UPDATE_COMMAND]])
+    expect(run.mock.calls).toStrictEqual([[["update", "--latest", RESEND]], [AUDIT_FIX_COMMAND], [SKILLS_UPDATE_COMMAND]])
     expect(readFileSync(join(root, WORKFLOW), "utf8")).toBe(`steps:\n  - uses: ${CHECKOUT}@${CHECKOUT_COMMIT} # v7.0.1\n`)
   })
 

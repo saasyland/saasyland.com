@@ -1,4 +1,5 @@
 export const DEPENDENCIES = {
+  AUDIT_FIX_SCRIPT: ["run", "deps:audit", "fix"],
   FILE: {
     BUNFIG: "bunfig.toml",
     BUN_LOCK: "bun.lock",

@@ -2,6 +2,25 @@ import * as zod from "zod"
 
 import { GITHUB } from "~/src/integrations/github/github.constants"
 
+const vulnerability = zod
+  .object({
+    first_patched_version: zod.string().nullable(),
+    package: zod.object({ ecosystem: zod.string(), name: zod.string() }),
+    vulnerable_version_range: zod.string(),
+  })
+  .transform(({ first_patched_version: fix, package: { ecosystem, name }, vulnerable_version_range: range }) => ({
+    ecosystem,
+    fix,
+    name,
+    range: range.replaceAll(",", ""),
+  }))
+
+const advisory = zod
+  .object({ html_url: zod.url(), vulnerabilities: zod.array(vulnerability) })
+  .transform(({ html_url: url, vulnerabilities }) => ({ url, vulnerabilities }))
+
+const advisories = zod.array(advisory)
+
 const starCount = zod.int().nonnegative()
 
 const cachedStarCount = zod.object({ count: starCount })
@@ -65,6 +84,7 @@ const tokenResponse = zod
 const pullRequests = zod.array(pullRequest)
 
 export const githubZodSchemas = {
+  advisories,
   cachedStarCount,
   cachedToken,
   checkRun,

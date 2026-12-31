@@ -380,6 +380,15 @@ describe(CI_WORKFLOW, () => {
     expect(check.indexOf(DEPENDENCY_SCAN)).toBeGreaterThan(check.indexOf("run: bun run check"))
   })
 
+  it("sets GH_TOKEN in the check job only for the step that reads the advisories of young releases", () => {
+    const check = jobOf({ id: "check", workflow: CI })
+
+    expect(check.split("github.token")).toHaveLength(2)
+    expect(check).toContain(
+      `        env:\n          GH_TOKEN: ${expression("github.token")}\n        run: |\n          git fetch --depth=1 --no-tags origin main\n          bun run deps:age FETCH_HEAD\n`,
+    )
+  })
+
   it("writes the CycloneDX SBOM of the production dependencies in every run and uploads it", () => {
     const sbom = jobOf({ id: "sbom", workflow: CI })
 

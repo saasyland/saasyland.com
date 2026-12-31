@@ -142,6 +142,11 @@ describe(isNewer, () => {
     expect(isNewer({ candidate: "0.1.0-beta.4", current: "0.1.0-beta.5" })).toBe(false)
   })
 
+  it("compares two prereleases of one version by their numbers", () => {
+    expect(isNewer({ candidate: "0.1.0-beta.10", current: "0.1.0-beta.9" })).toBe(true)
+    expect(isNewer({ candidate: "0.1.0-rc.1", current: "0.1.0-beta.9" })).toBe(true)
+  })
+
   it("reports any other version when either one is not semver", () => {
     expect(isNewer({ candidate: "next", current: "1.0.0" })).toBe(true)
     expect(isNewer({ candidate: "next", current: "next" })).toBe(false)

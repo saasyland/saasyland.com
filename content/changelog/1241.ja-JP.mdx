@@ -1,0 +1,1 @@
+- セキュリティ: 公開済みのアドバイザリーを修正するリリースは、最低限の経過日数を待たなくなりました。`bun run deps:update` は `bun run deps:audit fix` も実行し、脆弱な各パッケージについて修正済みの最も低いバージョンをインストールします。`bun run deps:age` が新しいリリースを通すのは、GitHub のアドバイザリーデータベースが、置き換えるバージョンの最初の修正として挙げている場合だけです。ほかのリリースはこれまでどおり待ちます。`minimumReleaseAgeExcludes` のエントリには、正確なバージョンを 1 つ指定できるようになりました。[依存関係](/docs/conventions/dependencies#release-age)を参照してください。

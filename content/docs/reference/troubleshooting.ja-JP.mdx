@@ -63,9 +63,9 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **`lists every rule that the installed eslint-plugin-sonarjs recommends, and no other` が失敗する。** `eslint-plugin-sonarjs` のアップグレードで、推奨ルールが追加または削除されています。テストが出力する差分に、そのルールの名前があります。新しいルールは `src/integrations/sonarqube/sonarqube.constants.ts` の `SONARQUBE.RULES` に、型が必要なら `SONARQUBE.STAND_INS` に追加し、なくなったルールは取り除いてください（[SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)）。
 
-**`deps:audit` が失敗する。** `bun audit` が、依存関係にセキュリティアドバイザリーを見つけました。それを持ち込むパッケージを更新してください。まだ修正がない場合に限り、`package.json` の `deps:audit` スクリプトに `--ignore=<GHSA-id>` で例外を追加します（[例外](/docs/conventions/dependencies#audit-exceptions)）。
+**`deps:audit` が失敗する。** `bun audit` が、依存関係にセキュリティアドバイザリーを見つけました。`bun run deps:audit fix` を実行すると、修正済みのバージョンがインストールされます。別のパッケージが妨げていると Bun が表示した場合は、そのパッケージを更新するか、脆弱なパッケージのバージョンを `overrides` で引き上げてください（[セキュリティアドバイザリー](/docs/conventions/dependencies#security-advisories)）。まだ修正がない場合に限り、`package.json` の `deps:audit` スクリプトに `--ignore=<GHSA-id>` で例外を追加します（[例外](/docs/conventions/dependencies#audit-exceptions)）。
 
-**`deps:age` が失敗する。** `bun.lock`、または `package.json` でツールを `bunx` で実行するスクリプトが、`bunfig.toml` の `minimumReleaseAge` より新しいリリースを追加しています。各行は、そのリリースと公開日時を示します。十分な日数がたつまで待ってから、チェックを再実行してください。`minimumReleaseAgeExcludes` に入れるのは、待てないセキュリティ修正だけです（[リリースの経過日数](/docs/conventions/dependencies#release-age)）。
+**`deps:age` が失敗する。** `bun.lock`、または `package.json` でツールを `bunx` で実行するスクリプトが、`bunfig.toml` の `minimumReleaseAge` より新しいリリースを追加しています。各行は、そのリリースと公開日時を示します。十分な日数がたつまで待ってから、チェックを再実行してください。アドバイザリーを最初に修正するリリースは、待たずに通ります。`minimumReleaseAgeExcludes` に入れるのは、まだアドバイザリーがないものなど、それ以外の待てない修正だけです（[リリースの経過日数](/docs/conventions/dependencies#release-age)）。`gh api failed` は、チェックがアドバイザリーを読み取れなかったことを示します。`gh auth login` でサインインしてから、再実行してください。
 
 **`check:comments` が失敗する。** 各行はファイル、行、列を示します。コメントは 1 行で、最大 <RepositoryFact name="linkCommentWords" /> 語の後に、理由がある場所へのリンク（`https://` の URL または `/docs/` のパス）を置きます。チェックを無効にするディレクティブは決して許されず、ワークフローに書けるのは、コミットに固定したアクションの後ろのバージョンタグだけです（[コメント](/docs/conventions/code-style#comments)）。
 

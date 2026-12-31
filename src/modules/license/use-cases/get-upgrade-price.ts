@@ -30,17 +30,12 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
     const priced = await attemptAsync(() => upgradePrice({ license, tier }))
 
     if (priced.ok) {
-      const { amount, credit, fromTier, price } = priced.value
+      const amount = fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: priced.value.amount })
+      const credit = fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: priced.value.credit })
+      const price = fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: priced.value.price })
+      const upgrade = { amount, credit, fromTier: license.tier, price }
 
-      return {
-        outcome: READ_OUTCOME.READY,
-        upgrade: {
-          amount: fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: amount }),
-          credit: fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: credit }),
-          fromTier,
-          price: fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: price }),
-        },
-      } as const
+      return { outcome: READ_OUTCOME.READY, upgrade } as const
     }
 
     logger.error({ details: { tier }, error: priced.error, event: LOG_EVENT.LICENSE.UPGRADE_PRICE })

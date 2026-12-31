@@ -6,32 +6,7 @@ import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency
 import { FEATURE } from "~/src/modules/_core/constants/feature"
 import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { LICENSE } from "~/src/modules/license/license.constants"
-import {
-  parseTierPrices,
-  pppMultiplierKey,
-  priceInHours,
-  regionName,
-  regionalPrice,
-  tierFeatureStatuses,
-} from "~/src/modules/license/license.pricing"
-
-describe("the regional bands the licence checkout charges", () => {
-  it.each([
-    { country: "PT", key: 80 },
-    { country: "pl", key: 70 },
-    { country: "IN", key: 60 },
-    { country: "UA", key: 50 },
-    { country: undefined, key: 100 },
-    { country: "US", key: 100 },
-    { country: "XX", key: 100 },
-  ])("keeps $key% of the price for $country", ({ country, key }) => {
-    expect(pppMultiplierKey(country)).toBe(key)
-  })
-
-  it("rounds a regional price down to whole dollars and keeps the full price whole", () => {
-    expect([100, 80, 70, 60, 50].map((key) => regionalPrice({ amount: 249, multiplierKey: key }))).toStrictEqual([249, 199, 174, 149, 124])
-  })
-})
+import { parseTierPrices, priceInHours, regionName, tierFeatureStatuses } from "~/src/modules/license/license.pricing"
 
 describe("the tier prices a page carries", () => {
   const prices = {

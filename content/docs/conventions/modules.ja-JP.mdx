@@ -240,7 +240,7 @@ export interface Lesson {
 | `license.api.ts`                                                                               | CLI ライセンス API の応答。`src/routes/api/cli.v1.*.ts` が提供する                                                                                |
 | `license.bundles.ts`                                                                           | CLI のテンプレートバンドルのアドレスの署名                                                                                                        |
 | `license.checkout.ts`、`order.checkout.ts`                                                     | 購入者がプランやアップグレードに支払う金額と、サイトが開始するすべての Polar のチェックアウト                                                     |
-| `license.pricing.ts`、`license.rewrite.ts`                                                     | 地域別の価格と、それをすべての HTML ページに書き込むドキュメントの書き換え                                                                        |
+| `license.pricing.ts`、`license.rewrite.ts`                                                     | ページが価格を読み取る方法と、価格をすべての HTML ページに書き込むドキュメントの書き換え                                                          |
 | `license.refunds.ts`                                                                           | 購入をまだ返金できるかどうか。純粋な関数                                                                                                          |
 | `license.webhooks.ts`                                                                          | ライセンスの Polar Webhook ハンドラー。`polar.webhooks.ts` から呼び出される                                                                       |
 | `session.document.ts`                                                                          | ページ上の、サインイン済みの訪問者の印。読み取り、変化の追跡、セッションとの同期                                                                  |

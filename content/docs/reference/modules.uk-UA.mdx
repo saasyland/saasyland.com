@@ -38,9 +38,9 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `lesson/lesson.server.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії, і `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
-- `license/license.checkout.ts`: скільки платить покупець поточного запиту: `buyerTierPrice`, ціна нової ліцензії з `PRICING.TIER_PRICES` і регіональної групи покупця, `buyerTierAmount`, ціна вищого плану зі знімка цін Polar, і `upgradePrice`, ціна вищого плану за вирахуванням того, що клієнт уже заплатив за ліцензії
+- `license/license.checkout.ts`: скільки платить покупець поточного запиту: `buyerTierAmount`, ціна плану зі знімка цін Polar за вирахуванням регіональної знижки покупця, і `upgradePrice`, ціна вищого плану за вирахуванням того, що клієнт уже заплатив за ліцензії
 - `license/license.delivery.ts`: `serveBundle`, який відповідає на запити `/bundles/` з R2
-- `license/license.pricing.ts`: регіональні ціни, які стягує оплата ліцензії (`regionalPrice`), ціни, які Worker записує на сторінку, і те, як браузер їх читає (`parseTierPrices`), вибір відвідувача платити повну ціну разом із його слухачами та функції плану за їхнім станом (`tierFeaturesWith`, `tierFeatureStatuses`)
+- `license/license.pricing.ts`: те, як браузер читає ціни, які Worker записує на сторінку (`parseTierPrices`), вибір відвідувача платити повну ціну разом із його слухачами та функції плану за їхнім станом (`tierFeaturesWith`, `tierFeatureStatuses`)
 - `license/license.refunds.ts`: `refundEligibility`, що визначає, чи можна зараз повернути кошти за покупку, за її згодою та першим використанням: першим завантаженням шаблонів або першим платним уроком
 - `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
 - `license/license.server.ts`: продукт Polar кожного плану й навпаки (`POLAR_PRODUCT_IDS`, `licenseTierForProduct`), надання та підвищення ліцензії, які несе замовлення, згода на негайний початок і ціни планів у країні зі знімка цін Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)

@@ -1,8 +1,6 @@
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const OWN_ROLE_CHANGE = { code: "YOU_CANNOT_CHANGE_YOUR_OWN_ROLE", message: "You cannot change your own role" } as const
-
 const PROVIDER = {
   CREDENTIAL: "credential",
   GITHUB: "github",
@@ -28,7 +26,7 @@ export const AUTH = {
   },
   DEFAULT_ROLE: ROLE.CUSTOMER,
   EMAIL_LINK_LIFETIME_HOURS: 1,
-  ERRORS: {
+  ERROR_MESSAGES: {
     ACCESS_DENIED: "signInCancelled",
     ACCOUNT_NOT_LINKED: "accountNotLinked",
     ACCOUNT_TEMPORARILY_LOCKED: "accountLocked",
@@ -45,6 +43,7 @@ export const AUTH = {
     EMAIL_NOT_VERIFIED: "emailNotVerified",
     FAILED_TO_GET_SESSION: "sessionExpired",
     FIELD_NOT_ALLOWED: "invalidInput",
+    INTERNAL_ERROR: "unknownError",
     INVALID_BACKUP_CODE: "invalidBackupCode",
     INVALID_CALLBACK_REQUEST: "socialSignInFailed",
     INVALID_CALLBACK_URL: "requestBlocked",
@@ -91,7 +90,6 @@ export const AUTH = {
     UNABLE_TO_UPDATE_ACCOUNT: "socialSignInFailed",
     UNAUTHORIZED: "sessionExpired",
     UNAUTHORIZED_CLIENT: "socialSignInFailed",
-    UNKNOWN_ERROR: "unknownError",
     UNSUPPORTED_RESPONSE_TYPE: "socialSignInFailed",
     USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "userAlreadyExists",
     USER_NOT_FOUND: "userNotFound",
@@ -110,7 +108,7 @@ export const AUTH = {
     YOU_ARE_NOT_ALLOWED_TO_SET_USERS_PASSWORD: "forbidden",
     YOU_ARE_NOT_ALLOWED_TO_UPDATE_USERS: "forbidden",
     YOU_CANNOT_BAN_YOURSELF: "cannotChangeOwnAccount",
-    [OWN_ROLE_CHANGE.code]: "cannotChangeOwnAccount",
+    YOU_CANNOT_CHANGE_YOUR_OWN_ROLE: "cannotChangeOwnAccount",
     YOU_CANNOT_IMPERSONATE_ADMINS: "cannotImpersonateAdmins",
     YOU_CANNOT_REMOVE_YOURSELF: "cannotChangeOwnAccount",
   },
@@ -164,7 +162,6 @@ export const AUTH = {
       { id: PROVIDER.GOOGLE, name: "Google" },
     ],
   },
-  OWN_ROLE_CHANGE,
   PROVIDER,
   RATE_LIMIT_KEY_PREFIX: "auth:",
   REDIRECT_PARAMETER: "redirect",
@@ -174,7 +171,6 @@ export const AUTH = {
   ROLES: [ROLE.ADMIN, ROLE.EDITOR, ROLE.CUSTOMER],
   SESSION: {
     COOKIE_CACHE_SECONDS: 60,
-    EXPIRED_CODE: "SESSION_EXPIRED",
     READ: {
       CURRENT: "current",
       FRESH: "fresh",

@@ -79,6 +79,8 @@ La sección **Cuenta** empieza con `AccountSummary` (`account-summary.tsx`), dat
 
 Eliminar el usuario borra en cascada sus sesiones, sus métodos de inicio de sesión, su fila de dos factores y su progreso en los cursos; su licencia, las copias de los pedidos y suscripciones de Polar y cualquier declaración de desistimiento conservan sus filas sin usuario, como indica la [Política de privacidad](/privacy), y una licencia activa se revoca antes ([Licencias](/docs/features/licences#records-and-refunds)).
 
+Un administrador no puede eliminar su propia cuenta, para que un sitio no pierda al último. Con el rol `admin`, `DeleteAccountCard` muestra un breve aviso en lugar de las consecuencias y del botón: otro administrador puede eliminar la cuenta o cambiar su rol. `refuseAdminDeletion` en `auth.hooks.ts`, que `auth.server.ts` asigna a `user.deleteUser.beforeDelete`, aplica la misma regla en el servidor. Responde `400` con `YOU_CANNOT_REMOVE_YOURSELF` antes de que se revoque la licencia o termine una sesión, también ante un enlace enviado antes de que la cuenta fuera de administrador y ante una petición enviada directamente a `/api/auth`.
+
 ## Casos de uso
 
 `src/modules/account` es el módulo de la tabla `account` de Better Auth (`account.schema.ts`): una fila por credencial o proveedor OAuth vinculado a un usuario. Los tokens OAuth que contiene están cifrados.

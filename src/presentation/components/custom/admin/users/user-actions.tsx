@@ -10,6 +10,7 @@ import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { removeUserData } from "~/src/integrations/better-auth/auth.session"
 
+import { SESSION } from "~/src/modules/session/session.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
@@ -63,7 +64,10 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
     onError,
 
     onSuccess: async (_result, { role }) => {
-      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL }),
+        queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.USER }),
+      ])
       toast.success(t("actions.feedback.roleSuccess", { name: user.name, role: t(`filters.role.options.${role}`) }))
     },
   })

@@ -80,11 +80,12 @@ const UsersAllPage = (): JSX.Element => {
 | **利用停止を解除**       | なし                    | `unbanUser`（`user: ["ban"]`）                                               |
 | **ユーザーを削除**       | `DeleteUserDialog`      | `deleteUser`（`user: ["delete"]`）                                           |
 
-- ログイン中の管理者自身の行には **ロールを変更**、**ユーザーを利用停止**、**ユーザーを削除** がなく、サーバーも自分自身のアカウントに対するこれらの操作を拒否するため、管理者が自分自身を締め出すことはありません。Better Auth は呼び出し元自身の利用停止や削除を拒否し、`auth.hooks.ts` の `refuseOwnRoleChange`（`/admin/set-role` と、`role` を含む `/admin/update-user` の before フック）は、呼び出し元自身のロールの変更に `YOU_CANNOT_CHANGE_YOUR_OWN_ROLE` を付けた `400` を返します。メニューからの操作でも、`/api/auth` に直接送られたリクエストでも同じです。ロールを変更できるのは管理者だけなので、最後の管理者のロールは変わりません。
+- ログイン中の管理者自身の行には **ロールを変更**、**ユーザーを利用停止**、**ユーザーを削除** がなく、サーバーも自分自身のアカウントに対するこれらの操作を拒否するため、管理者が自分自身を締め出すことはありません。Better Auth は呼び出し元自身の利用停止や削除を拒否し、`auth.hooks.ts` の `refuseOwnRoleChange`（`/admin/set-role` と、`role` を含む `/admin/update-user` の before フック）は、呼び出し元自身のロールの変更に `YOU_CANNOT_CHANGE_YOUR_OWN_ROLE` を付けた `400` を返します。メニューからの操作でも、`/api/auth` に直接送られたリクエストでも同じです。ロールを変更できるのは管理者だけなので、最後の管理者のロールは変わりません。`/app/settings` でも、管理者は自分のアカウントを削除できません（[アカウントの削除](/docs/features/settings#delete-account)）。管理者のロールやアカウントを取り上げられるのは、他の管理者だけです。
+- 管理者を削除、利用停止、または別のロールに変更すると、最初にその管理者がログアウトされます。これらのエンドポイントの before フックである `signOutAdminFirst` が、`endAdminSessions`（`end-admin-sessions.ts`）でセッションを終了させます。これは、呼び出し元自身のセッションが有効な間だけ働く 1 つの SQL 文です。そのため、2 人の管理者が同じ瞬間に互いを操作しても、遅いほうのリクエストはセッションを失って `401` で拒否され、管理者は必ず 1 人残ります。編集者と顧客は、ロールが変わってもセッションを保ちます。
 - **代理ログイン** は、スタッフでも利用停止中でもないユーザーにだけ表示されます。`auth.server.ts` は `admin: ["access"]` を持つすべてのロール（`admin` と `editor`）を `adminRoles` として Better Auth に渡し、Better Auth は `user: ["impersonate-admins"]` がなければこれらのロールへの代理ログインを拒否します（この権限はどのロールにもありません）。また、利用停止中のユーザーにはセッションを与えません。[代理ログイン](/docs/features/impersonation)を参照してください。
 - プロフィールを開いているユーザーを削除すると、`/admin/users/all` に戻ります。
 - **パスワードをリセット** すると、そのユーザーはすべてのデバイスでログアウトし、既定の言語で `PasswordChangedEmail` を受け取ります。アカウントは独自の言語を保存しないためです。`password-change-notice` プラグインの `endSessionsAfterAdminPasswordReset` は、Better Auth の `/admin/set-user-password`（`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`）の後に、どの経路で呼ばれても実行されます。送信に失敗した場合はログに記録され、セッションはそれでも終了します。
-- 成功するたびに `USER.QUERY_KEYS.ALL`（セッションの場合は `SESSION.QUERY_KEYS.USER`）を無効化してトーストを表示し、権限不足を含むエラーは `useErrorMessage` を通して表示します。利用停止はユーザーのセッションを終了させるため、`SESSION.QUERY_KEYS.USER` も無効化します。いずれかのアクションの実行中は、メニューボタンが処理中であることを示し、押しても反応しません。例外はなりすましログインで、管理者のキャッシュデータを破棄して `/app` を開きます。
+- 成功するたびに `USER.QUERY_KEYS.ALL`（セッションの場合は `SESSION.QUERY_KEYS.USER`）を無効化してトーストを表示し、権限不足を含むエラーは `useErrorMessage` を通して表示します。利用停止とロールの変更は、ユーザーのセッションを終了させることがあるため、`SESSION.QUERY_KEYS.USER` も無効化します。いずれかのアクションの実行中は、メニューボタンが処理中であることを示し、押しても反応しません。例外はなりすましログインで、管理者のキャッシュデータを破棄して `/app` を開きます。
 
 各サーバー関数は `auth.middleware.ts` の `authorized(...)` で自身の権限をチェックします。`user` と `session` のステートメントは Better Auth の `defaultStatements` で、`admin` ロールは Better Auth の `adminAc` を持つため、`src/integrations/better-auth/auth.access.ts` の `APP_STATEMENTS` は管理画面そのもののために `admin` と `settings` を、[監査ログ](#audit-log)のために `auditLog` を追加します。ほかのステートメントである `analytics`、`blog`、`category`、`course`、`license`、`newsletter`、`order`、`page`、`product`、`video` は、ほかの画面を保護します。`/admin` のガードは `admin: ["access"]` を持つロールだけを通し、各ページの `beforeLoad` はそのページ自身のステートメントを要求します。ユーザーのページには `user: ["list"]` が必要なため、編集者がそこに到達することはありません（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。
 
@@ -110,7 +111,7 @@ const UsersAllPage = (): JSX.Element => {
 リンクは `/auth/invite?token=…`（`src/routes/auth.invite.tsx`）を開きます。`getInvitation` は招待先のアドレス、ロール、リンクのステータス（`INVITATION.STATUS`）を返し、ページには次のいずれかが表示されます。
 
 - **保留中で、ログインしていない場合:** アドレス、名前、パスワードを表示します。`acceptInvitation`（トークンの利用と同じレート制限）はこれらを使い、Better Auth の `createUser` で、ロールを付与し、アドレスを確認済みにしたアカウントを作成してから、訪問者をログインさせ、ロールに応じて `/admin` または `/app` を開きます。パスワードには、管理者が作成する新しいユーザーと同じポリシーと Have I Been Pwned のチェックが適用されます。**Google で続行** または **GitHub で続行** を使うと、ログインした状態で同じページに戻ります。
-- **保留中で、招待先のアドレスでログインしている場合:** **招待を承諾する** を表示します。`claimInvitation`（ログイン必須、トークンの利用と同じレート制限）がアカウントにロールと確認済みのアドレスを与えます。
+- **保留中で、招待先のアドレスでログインしている場合:** **招待を承諾する** を表示します。`claimInvitation`（ログイン必須、トークンの利用と同じレート制限）がアカウントにロールと確認済みのアドレスを与えます。管理者がすでに別のロールを与えたアカウントは、そのロールを保ちます。ページにはそのロールが表示され、招待を承諾しても変わりません。例外は、管理者がロールを `customer` に戻したアカウントです。招待が開いている間は招待のロールが与えられるため、招待も取り消してください。
 - **保留中で、別のアドレスでログインしている場合:** 両方のアドレスと **ログアウト** を表示します。
 - **期限切れ、取り消し済み、承諾済み、または不明な場合:** 何が起きたかと、ログインする方法を表示します。
 

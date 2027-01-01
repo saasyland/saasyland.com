@@ -27,7 +27,7 @@
   "tooManyAttempts": "Zbyt wiele nieudanych prób. Zaloguj się ponownie, aby kontynuować.",
   "tooManyRequests": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
   "twoFactorAlreadyEnabled": "Uwierzytelnianie dwuskładnikowe jest już włączone.",
-  "twoFactorNotEnabled": "Uwierzytelnianie dwuskładnikowe nie jest włączone dla tego konta.",
+  "twoFactorNotEnabled": "Najpierw włącz uwierzytelnianie dwuskładnikowe.",
   "unknownError": "Coś poszło nie tak. Spróbuj ponownie.",
   "userAlreadyExists": "Konto z tym adresem e-mail już istnieje.",
   "userNotFound": "Nie znaleziono tego konta.",

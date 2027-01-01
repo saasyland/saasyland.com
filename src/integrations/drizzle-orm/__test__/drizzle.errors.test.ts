@@ -14,8 +14,8 @@ describe(saveUnique, () => {
   it("turns a unique constraint failure in the error or any of its causes into a conflict", async () => {
     const wrapped = new Error("Failed query", { cause: new Error("wrapped", { cause: UNIQUE_FAILURE }) })
 
-    await expect(saveUnique(() => Promise.reject(UNIQUE_FAILURE))).rejects.toThrow(ERROR_CODES.CONFLICT)
-    await expect(saveUnique(() => Promise.reject(wrapped))).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(saveUnique(() => Promise.reject(UNIQUE_FAILURE))).rejects.toThrow(ERROR_CODES.CONFLICT.code)
+    await expect(saveUnique(() => Promise.reject(wrapped))).rejects.toThrow(ERROR_CODES.CONFLICT.code)
   })
 
   it("throws any other failure unchanged", async () => {

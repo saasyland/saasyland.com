@@ -86,7 +86,7 @@ describe("requestCurrentOrderInvoice", () => {
     vi.spyOn(console, "error").mockReturnValue()
     placeInPolar({ ...BILLING_DETAILS, is_invoice_generated: false, status: POLAR.ORDER_STATUS.PENDING })
 
-    await expect(requestInvoice(PAID_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
+    await expect(requestInvoice(PAID_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR.code })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`is ${POLAR.ORDER_STATUS.PENDING}`)])
   })
 
@@ -94,13 +94,13 @@ describe("requestCurrentOrderInvoice", () => {
     signInAs({ id: BUYER_ID })
     const fetchSpy = vi.spyOn(globalThis, "fetch")
 
-    await expect(requestInvoice(PENDING_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(requestInvoice(PENDING_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND.code })
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it("refuses a visitor who is not signed in", async () => {
     signOut()
 
-    await expect(requestInvoice(PAID_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(requestInvoice(PAID_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

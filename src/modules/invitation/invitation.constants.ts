@@ -1,7 +1,6 @@
 import { TIME } from "~/src/modules/_core/constants/time"
 
 export const INVITATION = {
-  ACCOUNT_EXISTS: { code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL", message: "User already exists. Use another email." },
   EMAIL_PURPOSE: {
     INVITATION: "invitation",
   },
@@ -13,7 +12,6 @@ export const INVITATION = {
     RESEND: ["invitation", "resendInvitation"],
     REVOKE: ["invitation", "revokeInvitation"],
   },
-  NOT_OPEN: { code: "INVITATION_NOT_OPEN", message: "The invitation is no longer open" },
   PLUGIN_ID: "invitation",
   QUERY_KEYS: {
     ALL: ["invitation"],

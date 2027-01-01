@@ -10,6 +10,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { TIME } from "~/src/modules/_core/constants/time"
@@ -532,7 +533,7 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     await signUp({ body: earlier })
     aMinuteLater()
 
-    await expect(signUp({ body: { ...earlier, password: BREACHED_PASSWORD } })).rejects.toThrow(AUTH.ERRORS.PASSWORD_COMPROMISED)
+    await expect(signUp({ body: { ...earlier, password: BREACHED_PASSWORD } })).rejects.toThrow(ERROR_CODES.PASSWORD_COMPROMISED.code)
 
     await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP.STATUS.FORBIDDEN)
   })

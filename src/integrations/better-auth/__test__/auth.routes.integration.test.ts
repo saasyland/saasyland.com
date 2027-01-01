@@ -168,7 +168,7 @@ describe("route guards over the cached session", () => {
     await expect(requireSignedIn(context)).rejects.toHaveProperty(
       "options",
       expect.objectContaining({
-        search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: ROUTES.APP.SETTINGS.INDEX },
+        search: { error: ERROR_CODES.SESSION_EXPIRED.code, redirect: ROUTES.APP.SETTINGS.INDEX },
         to: ROUTES.AUTH.SIGN_IN,
       }),
     )
@@ -482,7 +482,7 @@ describe("the background check of a stale cached session", () => {
     await expect(requireSignedIn({ ...context, cause: "stay" })).rejects.toHaveProperty(
       "options",
       expect.objectContaining({
-        search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: ROUTES.ADMIN.COURSES.INDEX },
+        search: { error: ERROR_CODES.SESSION_EXPIRED.code, redirect: ROUTES.ADMIN.COURSES.INDEX },
         to: ROUTES.AUTH.SIGN_IN,
       }),
     )
@@ -556,13 +556,13 @@ describe("a server function that refuses the cached session", () => {
     queryClient.setQueryData(SESSION.QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
     const watched = guardedRouter()
     signedOut()
-    await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient, router: watched })
+    await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED.code), queryClient, router: watched })
 
     expect(watched.invalidate).toHaveBeenCalledOnce()
     await expect(requireAdmin(context)).rejects.toHaveProperty(
       "options",
       expect.objectContaining({
-        search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: ROUTES.ADMIN.COURSES.INDEX },
+        search: { error: ERROR_CODES.SESSION_EXPIRED.code, redirect: ROUTES.ADMIN.COURSES.INDEX },
         to: ROUTES.AUTH.SIGN_IN,
       }),
     )
@@ -573,7 +573,7 @@ describe("a server function that refuses the cached session", () => {
     const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
     session(AUTH.ROLE.CUSTOMER)
-    await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN), queryClient: context.context.queryClient, router: watched })
+    await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN.code), queryClient: context.context.queryClient, router: watched })
 
     expect(watched.invalidate).toHaveBeenCalledOnce()
     await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
@@ -582,7 +582,7 @@ describe("a server function that refuses the cached session", () => {
   it("leaves the page alone when the session is unchanged, so a refusal can never loop", async () => {
     const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
-    await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN), queryClient: context.context.queryClient, router: watched })
+    await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN.code), queryClient: context.context.queryClient, router: watched })
 
     expect(sessionRequest).toHaveBeenCalledTimes(2)
     expect(watched.invalidate).not.toHaveBeenCalled()
@@ -596,7 +596,11 @@ describe("a server function that refuses the cached session", () => {
     const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
     sessionRequest.mockRejectedValue(new Error("Session service unavailable"))
-    await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient: context.context.queryClient, router: watched })
+    await recheckRefusedSession({
+      error: new Error(ERROR_CODES.UNAUTHORIZED.code),
+      queryClient: context.context.queryClient,
+      router: watched,
+    })
 
     expect(watched.invalidate).not.toHaveBeenCalled()
     await expect(requireAdmin(context)).resolves.toHaveProperty("session.user.role", AUTH.ROLE.ADMIN)
@@ -605,7 +609,11 @@ describe("a server function that refuses the cached session", () => {
   it("ignores every other error", async () => {
     const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
-    await recheckRefusedSession({ error: new Error(ERROR_CODES.INTERNAL_ERROR), queryClient: context.context.queryClient, router: watched })
+    await recheckRefusedSession({
+      error: new Error(ERROR_CODES.INTERNAL_ERROR.code),
+      queryClient: context.context.queryClient,
+      router: watched,
+    })
 
     expect(sessionRequest).toHaveBeenCalledOnce()
     expect(watched.invalidate).not.toHaveBeenCalled()
@@ -615,7 +623,11 @@ describe("a server function that refuses the cached session", () => {
     const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = { ...guardedRouter(), isServer: true }
     signedOut()
-    await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient: context.context.queryClient, router: watched })
+    await recheckRefusedSession({
+      error: new Error(ERROR_CODES.UNAUTHORIZED.code),
+      queryClient: context.context.queryClient,
+      router: watched,
+    })
 
     expect(sessionRequest).toHaveBeenCalledOnce()
     expect(watched.invalidate).not.toHaveBeenCalled()

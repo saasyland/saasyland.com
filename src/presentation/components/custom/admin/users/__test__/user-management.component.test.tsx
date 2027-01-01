@@ -407,7 +407,7 @@ describe("changing a user's role", () => {
     })
 
     expect(setRole).toHaveBeenCalledWith({ role: AUTH.ROLE.ADMIN, userId: ada.id }, expect.anything())
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
+    expect(invalidateQueries.mock.calls).toStrictEqual([[{ queryKey: USER.QUERY_KEYS.ALL }], [{ queryKey: SESSION.QUERY_KEYS.USER }]])
   })
 
   it.each([

@@ -146,7 +146,7 @@ describe("course cover card", () => {
   })
 
   it("explains an upload that failed and keeps the chosen image", async () => {
-    vi.spyOn(uploadCourseCoverMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    vi.spyOn(uploadCourseCoverMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
     const { user } = await renderCard()
 
     await user.upload(fileInput(), PHOTO)
@@ -205,7 +205,7 @@ describe("course cover card with a stored cover", () => {
   })
 
   it("explains a removal that failed", async () => {
-    vi.spyOn(removeCourseCoverMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(removeCourseCoverMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderCard({ ...PUBLISHED_COURSE, cover: COVER })
 
     await user.click(screen.getByRole("button", { name: labels.cover.remove }))

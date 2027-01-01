@@ -1,32 +1,40 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { BASE_ERROR_CODES } from "better-auth"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
+  browserRequest,
   emailLink,
+  emailToken,
   findUser,
+  promoteToAdmin,
   sessionCookie,
   signUpAndVerify,
+  signedInAdmin,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { session } from "~/src/modules/session/session.schema"
+import { confirmAccountDeletionMutation } from "~/src/modules/user/use-cases/confirm-account-deletion"
 import { user } from "~/src/modules/user/user.schema"
 
 import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation } from "~/src/lib/testing/lib/query"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
 import { ROUTES } from "~/src/routes"
 
+const DELETION_CALLBACK = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.DELETE_USER_CALLBACK}`
 const NEW_PASSWORD = "ChangedSecret1!x"
 
 const countryOfSession = async (headers: Headers): Promise<string | null | undefined> => {
@@ -69,7 +77,7 @@ describe("password change notice", () => {
         body: { currentPassword: "WrongSecret1!x", newPassword: NEW_PASSWORD, revokeOtherSessions: true },
         headers,
       }),
-    ).rejects.toThrow("Invalid password")
+    ).rejects.toThrow(ERROR_CODES.INVALID_PASSWORD.message)
 
     await flushWaitUntil()
 
@@ -99,7 +107,7 @@ describe("set password", () => {
 
     await expect(
       auth.api.setPassword({ body: { newPassword: BREACHED_PASSWORD.padEnd(NEW_PASSWORD.length, "1") }, headers }),
-    ).rejects.toThrow(BASE_ERROR_CODES.PASSWORD_ALREADY_SET.message)
+    ).rejects.toThrow(ERROR_CODES.PASSWORD_ALREADY_SET.message)
   })
 })
 
@@ -130,6 +138,17 @@ describe("session location", () => {
   })
 })
 
+const askForDeletion = async ({ account, headers }: Awaited<ReturnType<typeof signUpAndVerify>>): Promise<string> => {
+  await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
+  await flushWaitUntil()
+
+  return emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email })
+}
+
+const demoteEveryAdmin = async (): Promise<void> => {
+  await db.update(user).set({ role: AUTH.DEFAULT_ROLE }).where(eq(user.role, AUTH.ROLE.ADMIN))
+}
+
 describe("account deletion", () => {
   it("emails a link to the confirmation page and deletes the account only with its token", async () => {
     const { account, headers } = await signUpAndVerify()
@@ -140,7 +159,7 @@ describe("account deletion", () => {
 
     expect(link.pathname).toBe(`/pl-PL${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}`)
 
-    await expect(auth.api.deleteUser({ body: { token: "not-the-token" }, headers })).rejects.toThrow(BASE_ERROR_CODES.INVALID_TOKEN.message)
+    await expect(auth.api.deleteUser({ body: { token: "not-the-token" }, headers })).rejects.toThrow(ERROR_CODES.INVALID_TOKEN.message)
     await expect(findUser(account.email)).resolves.toMatchObject({ email: account.email })
 
     await auth.api.deleteUser({ body: { token: present(link.searchParams.get("token")) }, headers })
@@ -154,11 +173,68 @@ describe("account deletion", () => {
 
     await expect(
       auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: "WrongSecret1!x" }, headers }),
-    ).rejects.toThrow("Invalid password")
+    ).rejects.toThrow(ERROR_CODES.INVALID_PASSWORD.message)
 
     await flushWaitUntil()
 
     expect(getSentEmails(account.email)).toHaveLength(sent)
+  })
+
+  it("refuses the only admin, on the confirmation page and on Better Auth's callback, and keeps the account signed in", async () => {
+    await demoteEveryAdmin()
+    const admin = await signedInAdmin()
+
+    vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
+
+    await expect(
+      executeMutation({ options: confirmAccountDeletionMutation, variables: { token: await askForDeletion(admin) } }),
+    ).rejects.toThrow(ERROR_CODES.YOU_CANNOT_REMOVE_YOURSELF.code)
+
+    const search = new URLSearchParams({ token: await askForDeletion(admin) })
+    const response = await auth.handler(
+      browserRequest({ init: { headers: admin.headers }, pathname: `${DELETION_CALLBACK}?${search.toString()}` }),
+    )
+
+    expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
+    await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.YOU_CANNOT_REMOVE_YOURSELF.code })
+    await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.ADMIN })
+    await expect(auth.api.getSession({ headers: admin.headers })).resolves.toMatchObject({ user: { id: admin.userId } })
+  })
+
+  it("refuses an admin while there are others, so two who confirm together never leave the site without one", async () => {
+    await demoteEveryAdmin()
+    const admins = [await signedInAdmin(), await signedInAdmin()]
+    const requests = await Promise.all(admins.map(async (admin) => ({ headers: admin.headers, token: await askForDeletion(admin) })))
+
+    await Promise.all(
+      requests.map(({ headers, token }) =>
+        expect(auth.api.deleteUser({ body: { token }, headers })).rejects.toMatchObject({
+          body: { code: ERROR_CODES.YOU_CANNOT_REMOVE_YOURSELF.code },
+        }),
+      ),
+    )
+
+    await expect(db.$count(user, eq(user.role, AUTH.ROLE.ADMIN))).resolves.toBe(admins.length)
+  })
+
+  it("refuses a customer who became an admin after asking for the link", async () => {
+    const customer = await signUpAndVerify()
+    const token = await askForDeletion(customer)
+    await promoteToAdmin({ userId: customer.userId })
+
+    await expect(auth.api.deleteUser({ body: { token }, headers: customer.headers })).rejects.toMatchObject({
+      body: { code: ERROR_CODES.YOU_CANNOT_REMOVE_YOURSELF.code },
+    })
+    await expect(findUser(customer.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.ADMIN })
+  })
+
+  it("deletes the account of an editor", async () => {
+    const editor = await signUpAndVerify()
+    await db.update(user).set({ role: AUTH.ROLE.EDITOR }).where(eq(user.id, editor.userId))
+
+    await auth.api.deleteUser({ body: { token: await askForDeletion(editor) }, headers: editor.headers })
+
+    await expect(db.select().from(user).where(eq(user.id, editor.userId))).resolves.toStrictEqual([])
   })
 })
 
@@ -168,7 +244,7 @@ describe("connected accounts", () => {
     const [credential] = await auth.api.listUserAccounts({ headers })
 
     await expect(auth.api.unlinkAccount({ body: { accountId: present(credential?.id) }, headers })).rejects.toThrow(
-      "You can't unlink your last account",
+      ERROR_CODES.FAILED_TO_UNLINK_LAST_ACCOUNT.message,
     )
   })
 })

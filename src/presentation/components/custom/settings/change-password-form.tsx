@@ -9,6 +9,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 
@@ -44,8 +45,11 @@ export const ChangePasswordForm = ({ confirmation }: { readonly confirmation: Re
       confirmation.clear()
       changePassword.mutate(value, {
         onError: (error) => {
-          if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
-            showFieldError({ fieldError: { controlId: "newPassword", field: "newPassword", message: error.message }, form: formApi })
+          if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
+            showFieldError({
+              fieldError: { controlId: "newPassword", field: "newPassword", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+              form: formApi,
+            })
 
             return
           }

@@ -164,8 +164,8 @@ describe("getOrder", () => {
   it("rejects a caller without the permission to read orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
-    await expect(executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })
 

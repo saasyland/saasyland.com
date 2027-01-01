@@ -59,8 +59,8 @@ describe("current session failures", () => {
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
     await expect(executeQuery(getCurrentSessionQuery)).rejects.toMatchObject({
-      code: ERROR_CODES.INTERNAL_ERROR,
-      message: ERROR_CODES.INTERNAL_ERROR,
+      code: ERROR_CODES.INTERNAL_ERROR.code,
+      message: ERROR_CODES.INTERNAL_ERROR.code,
     })
     expect(logged).toHaveBeenCalledOnce()
   })

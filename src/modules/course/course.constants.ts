@@ -82,7 +82,6 @@ export const COURSE = {
   DOCUMENT_ENTITIES: ["courses", "chapters", "lessons", "links"],
   DOCUMENT_INVALID: { message: "documentInvalid", path: "" },
   DOCUMENT_MAX_LENGTH: 2_000_000,
-  DOCUMENT_MEDIA_TYPE: "application/json",
   EDITOR_SCOPE_ID: "course-editor",
   ICON,
   ICONS: [

@@ -12,6 +12,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
@@ -62,8 +63,11 @@ export const AcceptInvitationForm = ({ email }: { readonly email: Invitation["se
         { ...value, token },
         {
           onError: (error) => {
-            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
-              showFieldError({ fieldError: { controlId: "invite-password", field: "password", message: error.message }, form: formApi })
+            if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
+              showFieldError({
+                fieldError: { controlId: "invite-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                form: formApi,
+              })
 
               return
             }

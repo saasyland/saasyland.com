@@ -234,12 +234,12 @@ describe("get-orders ranges and choices", () => {
   it("rejects a caller without the permission to read orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects an editor", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: ADMIN_ID, role: AUTH.ROLE.EDITOR }))
 
-    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

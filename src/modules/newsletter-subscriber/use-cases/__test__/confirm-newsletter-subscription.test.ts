@@ -114,6 +114,6 @@ describe("confirmNewsletterSubscription", () => {
   })
 
   it("refuses a token of the wrong length", async () => {
-    await expect(confirm("short")).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(confirm("short")).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
   })
 })

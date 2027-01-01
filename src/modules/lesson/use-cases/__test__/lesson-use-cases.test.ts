@@ -40,7 +40,7 @@ describe("getLessonPlayback", () => {
   it("asks a visitor to sign in for an account lesson", async () => {
     signOut()
 
-    await expect(playback("sessions")).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(playback("sessions")).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 
   it("lets any account watch an account lesson", async () => {
@@ -52,7 +52,7 @@ describe("getLessonPlayback", () => {
   it("refuses a paid lesson to an account without course access", async () => {
     signInAs({ id: USERS.VISITOR })
 
-    await expect(playback("billing")).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(playback("billing")).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it.each([
@@ -71,14 +71,14 @@ describe("getLessonPlayback", () => {
   ])("reports $name as not found", async ({ slug }) => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(playback(slug)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(playback(slug)).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("reports a lesson of an unpublished course as not found", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: "unreleased", lessonSlug: "boundaries" }))).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 })
@@ -128,7 +128,7 @@ describe("saveLessonProgress", () => {
         options: saveLessonProgressMutation,
         variables: { completed: false, lessonId: LESSON_IDS.PREVIEW, positionMs: 0 },
       }),
-    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 
   it("refuses a lesson the viewer cannot watch", async () => {
@@ -136,7 +136,7 @@ describe("saveLessonProgress", () => {
 
     await expect(
       executeMutation({ options: saveLessonProgressMutation, variables: { completed: true, lessonId: LESSON_IDS.PAID, positionMs: 0 } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(progressOf(LESSON_IDS.PAID)).resolves.toBeUndefined()
   })
 
@@ -145,6 +145,6 @@ describe("saveLessonProgress", () => {
 
     await expect(
       executeMutation({ options: saveLessonProgressMutation, variables: { completed: false, lessonId, positionMs: 0 } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 })

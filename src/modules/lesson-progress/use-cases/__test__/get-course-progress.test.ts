@@ -58,12 +58,12 @@ describe("getCourseProgress", () => {
   it("rejects a caller without the permission to read courses", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(courseProgressQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(courseProgressQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects a signed-out caller", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
-    await expect(executeQuery(courseProgressQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(courseProgressQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

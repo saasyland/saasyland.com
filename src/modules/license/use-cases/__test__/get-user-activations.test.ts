@@ -97,13 +97,15 @@ describe("getUserActivations", () => {
 
     expect(query.staleTime).toBe(LICENSE.ACTIVATIONS_STALE_MS)
     expect(query.queryKey).toStrictEqual([...LICENSE.QUERY_KEYS.USER_ACTIVATIONS, { userIds: [BUYER_ID] }])
-    await expect(executeQuery(userActivationsQuery({ userIds: [] }))).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
-    await expect(executeQuery(userActivationsQuery({ userIds: tooMany }))).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
+    await expect(executeQuery(userActivationsQuery({ userIds: [] }))).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
+    await expect(executeQuery(userActivationsQuery({ userIds: tooMany }))).rejects.toMatchObject({
+      code: ERROR_CODES.VALIDATION_ERROR.code,
+    })
   })
 
   it("rejects a caller without the permission to read users", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(userActivationsQuery({ userIds: [BUYER_ID] }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(userActivationsQuery({ userIds: [BUYER_ID] }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

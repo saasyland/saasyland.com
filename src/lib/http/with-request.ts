@@ -4,23 +4,18 @@ import * as zod from "zod"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
-import type { ErrorCodes } from "~/src/modules/_core/types/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
-const TRANSLATION_KEY_CODES: ReadonlySet<ErrorCodes["code"]> = new Set([ERROR_CODES.AUTH_API_ERROR])
-
-const publicMessage = ({ code, message }: AppError): string => (TRANSLATION_KEY_CODES.has(code) ? message : code)
-
 const publicError = (error: Error): AppError => {
   if (error instanceof AppError) {
-    return new AppError(error.code, publicMessage(error))
+    return error
   }
 
   if (error instanceof zod.ZodError) {
-    return new AppError(ERROR_CODES.VALIDATION)
+    return new AppError(ERROR_CODES.VALIDATION_ERROR)
   }
 
   logger.error({ error, event: LOG_EVENT.SERVER_FUNCTION.REQUEST })

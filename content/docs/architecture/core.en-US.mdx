@@ -38,7 +38,7 @@ Its four folders are the four kinds of file a module has: `constants/` holds val
 | `constants/email-domains.ts`       | `EMAIL_DOMAINS`, the mailbox providers' domains that the auth forms suggest when an address looks mistyped                                                                                                                                      |
 | `constants/encoding.ts`            | `ENCODING`: the lengths of a byte and of a digit written in hexadecimal                                                                                                                                                                         |
 | `constants/environment.ts`         | `ENVIRONMENT`: the names of the environments, the deployed hosts and the origin of each                                                                                                                                                         |
-| `constants/error-codes.ts`         | `ERROR_CODES`, the codes a server function may answer with                                                                                                                                                                                      |
+| `constants/error-codes.ts`         | `ERROR_CODES`, the one table of error codes: every code of Better Auth and the few that only this project has                                                                                                                                   |
 | `constants/feature.ts`             | `FEATURE`: the statuses, sources and groups a catalogue entry can have                                                                                                                                                                          |
 | `constants/feature-catalogue.ts`   | `FEATURE_CATALOGUE`: the groups and entries of the features page, each with its status and source                                                                                                                                               |
 | `constants/file-size.ts`           | `FILE_SIZE`: the units of file size, `BYTES_PER_KILOBYTE`, `BYTES_PER_MEGABYTE`, `BYTES_PER_GIGABYTE` and `BYTES_PER_MEBIBYTE`                                                                                                                  |
@@ -132,7 +132,7 @@ The locale catalogue lists every known locale; the locales the application serve
 | `types/dashboard.ts`            | `Dashboard`: a statistic, a panel and a section with its queries                                                                             |
 | `types/dependencies.ts`         | `Dependencies`: a dependency with its versions, the release of a GitHub Action and a locked skill                                            |
 | `types/environment.ts`          | `Environment`: the names of the environments                                                                                                 |
-| `types/error-codes.ts`          | `ErrorCodes`: the codes themselves                                                                                                           |
+| `types/error-codes.ts`          | `ErrorCodes`: a code, and an entry of the table                                                                                              |
 | `types/feature.ts`              | `Feature`: a status, a source and a group                                                                                                    |
 | `types/feature-catalogue.ts`    | `FeatureCatalogue`: a group of the features page                                                                                             |
 | `types/file-format.ts`          | `FileFormat`: the content type and extension of an uploaded file                                                                             |
@@ -223,7 +223,7 @@ The locale catalogue lists every known locale; the locales the application serve
 
 ## Errors
 
-`ERROR_CODES` in `constants/error-codes.ts` is the one list of codes, and `AppError` in `utils/errors.ts` the one error class, which takes a code and a message that defaults to the code. [Server functions and errors](/docs/conventions/server-functions#errors) says when each code is thrown, how `withRequest` turns any other error into one of them and how the browser translates it.
+`ERROR_CODES` in `constants/error-codes.ts` is the one table of codes, and `AppError` in `utils/errors.ts` the one error class, which takes an entry of the table and says only its code. [Server functions and errors](/docs/conventions/server-functions#errors) says when each code is thrown, how `withRequest` turns any other error into one of them and how the browser translates it.
 
 ## Related pages
 

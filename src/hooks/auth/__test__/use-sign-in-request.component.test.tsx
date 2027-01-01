@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import type { signIn } from "~/src/integrations/better-auth/auth.client"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { useSignInRequest } from "~/src/hooks/auth/use-sign-in-request"
@@ -28,7 +29,7 @@ describe(useSignInRequest, () => {
   it("shows no failure on the way to the page that confirms the address, which says what is missing", async () => {
     signInEmail.mockResolvedValue({
       data: null,
-      error: { code: "EMAIL_NOT_VERIFIED", message: "Confirm it first", status: HTTP.STATUS.FORBIDDEN, statusText: "Forbidden" },
+      error: { ...ERROR_CODES.EMAIL_NOT_VERIFIED, status: HTTP.STATUS.FORBIDDEN, statusText: "Forbidden" },
     })
     const queryClient = new QueryClient()
     const router = createTestRouter({ path: ROUTES.AUTH.SIGN_IN })

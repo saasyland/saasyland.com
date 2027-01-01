@@ -82,7 +82,7 @@ describe("getVideos", () => {
   it("is closed to customers", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getVideosQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(getVideosQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -99,13 +99,13 @@ describe("getVideoPlayback", () => {
   it("reports a video that does not exist", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    await expect(executeQuery(videoPlaybackQuery({ videoId: MISSING_ID }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeQuery(videoPlaybackQuery({ videoId: MISSING_ID }))).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("is closed to customers", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(videoPlaybackQuery({ videoId: FIRST_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(videoPlaybackQuery({ videoId: FIRST_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -163,7 +163,7 @@ describe("deleteVideo", () => {
     const remove = vi.spyOn(env.MEDIA, "delete")
 
     await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
     expect(remove).not.toHaveBeenCalled()
   })
@@ -171,7 +171,9 @@ describe("deleteVideo", () => {
   it("is closed to customers", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN.code,
+    )
     await expect(db.select({ id: video.id }).from(video)).resolves.toHaveLength(2)
   })
 })

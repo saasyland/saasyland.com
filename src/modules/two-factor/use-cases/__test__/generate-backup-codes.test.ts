@@ -25,7 +25,7 @@ describe("generateBackupCodes", () => {
     signOut()
 
     await expect(executeMutation({ options: generateBackupCodesMutation, variables: { password: "SecretPass1!" } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

@@ -75,7 +75,7 @@ describe("updatePreferences", () => {
 
   it("refuses a visitor who is not signed in", async () => {
     await expect(executeMutation({ options: updatePreferencesMutation, variables: { timezone: CHOSEN_TIMEZONE } })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

@@ -89,6 +89,6 @@ describe("getCurrentOrders", () => {
   it("refuses a visitor who is not signed in", async () => {
     signOut()
 
-    await expect(executeQuery(currentOrdersQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(currentOrdersQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

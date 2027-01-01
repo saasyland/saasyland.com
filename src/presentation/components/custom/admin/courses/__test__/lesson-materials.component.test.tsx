@@ -166,7 +166,7 @@ describe("the order of a lesson's materials", () => {
   })
 
   it("keeps the order of a saved move when the lesson cannot be loaded again", async () => {
-    readEditor.mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
+    readEditor.mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR.code))
     const { queryClient, user } = await renderMaterials()
 
     await moveSlidesDown(user)
@@ -221,7 +221,7 @@ describe("the order of a lesson's materials", () => {
   })
 
   it("puts a material back as soon as its move fails, before the lesson has loaded again", async () => {
-    vi.spyOn(reorderLessonAttachmentsMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(reorderLessonAttachmentsMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     readEditor.mockReturnValue(Promise.withResolvers<Course["editor"]>().promise)
     const { user } = await renderMaterials()
 

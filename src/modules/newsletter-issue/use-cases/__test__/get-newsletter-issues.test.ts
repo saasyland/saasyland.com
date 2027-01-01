@@ -103,6 +103,6 @@ describe("getNewsletterIssues", () => {
   it("rejects a caller who may not open the admin", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getNewsletterIssuesPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getNewsletterIssuesPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

@@ -2,11 +2,12 @@ import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 import { describe, expect, it } from "vite-plus/test"
 
-import { emailToken, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { emailToken, promoteToAdmin, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
@@ -90,6 +91,22 @@ describe("licence records of a deleted account", () => {
       userId: null,
     })
     await expect(keptWithdrawal(withdrawalId)).resolves.toStrictEqual({ licenseId, userId: null })
+  })
+
+  it("leaves an admin's licence active when the deletion of their own account is refused", async () => {
+    const { account, headers, licenseId, userId } = await licensedAccount(LICENSE.STATUS.ACTIVE)
+    await promoteToAdmin({ userId })
+
+    await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
+    await flushWaitUntil()
+
+    await expect(
+      auth.api.deleteUser({
+        body: { token: emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email }) },
+        headers,
+      }),
+    ).rejects.toMatchObject({ body: { code: ERROR_CODES.YOU_CANNOT_REMOVE_YOURSELF.code } })
+    await expect(keptLicense(licenseId)).resolves.toMatchObject({ status: LICENSE.STATUS.ACTIVE, userId })
   })
 
   it("keeps a refunded licence refunded, with no account, when an admin deletes the account", async () => {

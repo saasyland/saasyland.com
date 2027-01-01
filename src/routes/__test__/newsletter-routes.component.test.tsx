@@ -93,7 +93,7 @@ describe("the newsletter confirmation page", () => {
   })
 
   it("explains a failure next to the button and confirms on the next press", async () => {
-    const confirm = confirming().mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS)).mockResolvedValue({ confirmed: true })
+    const confirm = confirming().mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code)).mockResolvedValue({ confirmed: true })
     const { user } = await open(CONFIRM_LINK)
     const button = screen.getByRole("button", { name: confirmMessages.prompt.action })
 

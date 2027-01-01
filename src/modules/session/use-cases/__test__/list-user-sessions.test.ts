@@ -110,6 +110,6 @@ describe("listUserSessions", () => {
   it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("returns a domain error when the caller's role is %s", async (role) => {
     signInAs({ id: ADMIN_USER_ID, role })
 
-    await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

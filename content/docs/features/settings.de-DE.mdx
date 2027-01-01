@@ -79,6 +79,8 @@ Der Bereich **Konto** beginnt mit `AccountSummary` (`account-summary.tsx`), Anga
 
 Das Löschen des Benutzers löscht per Kaskade auch seine Sitzungen, Anmeldemethoden, die Zwei-Faktor-Zeile und den Kursfortschritt; seine Lizenz, die Kopien der Bestellungen und Abonnements von Polar und eine etwaige Widerrufserklärung behalten ihre Zeilen ohne Benutzer, wie es die [Datenschutzerklärung](/privacy) beschreibt, und eine aktive Lizenz wird vorher widerrufen ([Lizenzen](/docs/features/licences#records-and-refunds)).
 
+Ein Admin kann sein eigenes Konto nicht löschen, damit eine Website nicht ihren letzten Admin verliert. Bei der Rolle `admin` zeigt `DeleteAccountCard` statt der Folgen und der Schaltfläche einen kurzen Hinweis: Ein anderer Admin kann das Konto löschen oder seine Rolle ändern. Dieselbe Regel setzt auf dem Server `refuseAdminDeletion` in `auth.hooks.ts` durch, das `auth.server.ts` als `user.deleteUser.beforeDelete` einträgt. Es antwortet mit `400` und `YOU_CANNOT_REMOVE_YOURSELF`, bevor die Lizenz widerrufen wird oder eine Sitzung endet, auch bei einem Link, der verschickt wurde, bevor das Konto die Admin-Rolle bekam, und bei einer Anfrage direkt an `/api/auth`.
+
 ## Anwendungsfälle
 
 `src/modules/account` verwaltet die Better-Auth-Tabelle `account` (`account.schema.ts`): eine Zeile pro Zugangsdatum oder OAuth-Anbieter, der mit einem Benutzer verknüpft ist. Die darin gespeicherten OAuth-Tokens sind verschlüsselt.

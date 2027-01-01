@@ -42,7 +42,7 @@ describe("an admin's own role", () => {
       const response = await auth.handler(postJson({ body, browser: { cookie: admin.cookie }, pathname: path }))
 
       expect(response.status, path).toBe(HTTP.STATUS.BAD_REQUEST)
-      await expect(response.json()).resolves.toMatchObject({ code: AUTH.OWN_ROLE_CHANGE.code })
+      await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.YOU_CANNOT_CHANGE_YOUR_OWN_ROLE.code })
     })
 
     await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.ADMIN })
@@ -54,10 +54,7 @@ describe("an admin's own role", () => {
 
     await expect(
       executeMutation({ options: setUserRoleMutation, variables: { role: AUTH.ROLE.CUSTOMER, userId: admin.userId } }),
-    ).rejects.toMatchObject({
-      code: ERROR_CODES.AUTH_API_ERROR,
-      message: AUTH.ERRORS[AUTH.OWN_ROLE_CHANGE.code],
-    })
+    ).rejects.toThrow(ERROR_CODES.YOU_CANNOT_CHANGE_YOUR_OWN_ROLE.code)
     await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.ADMIN })
   })
 
@@ -119,7 +116,7 @@ describe("the role an admin sets", () => {
     )
 
     expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
-    await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
+    await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
     await expect(findUser(target.account.email)).resolves.toMatchObject({ role: AUTH.DEFAULT_ROLE })
   })
 })

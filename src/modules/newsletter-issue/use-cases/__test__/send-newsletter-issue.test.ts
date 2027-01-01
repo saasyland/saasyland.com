@@ -133,7 +133,7 @@ describe("createNewsletterIssue", () => {
     await createIssue()
     const saved = await readIssue()
 
-    await expect(createIssue(changed)).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(createIssue(changed)).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     await expect(readIssue()).resolves.toStrictEqual(saved)
   })
 })
@@ -274,7 +274,7 @@ describe("send-newsletter-issue when something stands in its way", () => {
     vi.spyOn(console, "error").mockReturnValue()
     failNextResendDelivery()
 
-    await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
+    await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR.code })
     await expect(readIssue()).resolves.toMatchObject({ leaseExpiresAt: null, sentCount: 0, status: NEWSLETTER_ISSUE.STATUS.SENDING })
 
     await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toMatchObject({
@@ -285,13 +285,13 @@ describe("send-newsletter-issue when something stands in its way", () => {
   })
 
   it("answers not found for an issue that does not exist", async () => {
-    await expect(sendNewsletterIssue({ data: { issueId: "missing" } })).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
+    await expect(sendNewsletterIssue({ data: { issueId: "missing" } })).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND.code })
   })
 
   it("rejects a caller who may not open the admin", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
-    await expect(createIssue()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(createIssue()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

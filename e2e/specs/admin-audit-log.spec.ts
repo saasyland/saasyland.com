@@ -142,8 +142,8 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: signedIn })
   await using visitor = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
   for (const [requester, refusal] of [
-    [signedIn, ERROR_CODES.FORBIDDEN],
-    [visitor, ERROR_CODES.UNAUTHORIZED],
+    [signedIn, ERROR_CODES.FORBIDDEN.code],
+    [visitor, ERROR_CODES.UNAUTHORIZED.code],
   ] as const) {
     const response = await requester.get(request.url(), { headers: { ...headersWithoutCookies(request), origin } })
     expect(await serverErrorCode(response)).toBe(refusal)

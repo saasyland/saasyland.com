@@ -156,8 +156,11 @@ Quando o servidor rejeita um campo, o erro fica abaixo desse campo, e não em um
 
 ```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
           onError: (error) => {
-            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
-              showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
+            if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
+              showFieldError({
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                form: formApi,
+              })
             }
           },
 ```

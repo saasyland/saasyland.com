@@ -50,7 +50,7 @@ describe("revokeUserSession", () => {
 
   it("rejects an empty session id", async () => {
     await expect(executeMutation({ options: revokeUserSessionMutation, variables: { sessionId: "" } })).rejects.toMatchObject({
-      code: ERROR_CODES.VALIDATION,
+      code: ERROR_CODES.VALIDATION_ERROR.code,
     })
   })
 
@@ -59,7 +59,7 @@ describe("revokeUserSession", () => {
     const revokeUserSession = vi.spyOn(auth.api, "revokeUserSession")
 
     await expect(executeMutation({ options: revokeUserSessionMutation, variables: { sessionId: "target-session" } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
     expect(revokeUserSession).not.toHaveBeenCalled()
   })

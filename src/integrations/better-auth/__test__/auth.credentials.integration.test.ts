@@ -11,6 +11,7 @@ import {
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
@@ -56,7 +57,9 @@ describe("auth email and password credentials", () => {
     const account = await signUp()
     await verifyEmail({ recipient: account.email })
 
-    await expect(signIn({ email: account.email, password: "WrongPassword1!" })).rejects.toThrow("Invalid email or password")
+    await expect(signIn({ email: account.email, password: "WrongPassword1!" })).rejects.toThrow(
+      ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.message,
+    )
   })
 
   it("signs out and clears the active session", async () => {
@@ -72,7 +75,7 @@ describe("auth email and password credentials", () => {
   it("blocks sign-in when email verification is required but not completed", async () => {
     const account = await signUp()
 
-    await expect(signIn(account)).rejects.toThrow("Email not verified")
+    await expect(signIn(account)).rejects.toThrow(ERROR_CODES.EMAIL_NOT_VERIFIED.message)
   })
 })
 

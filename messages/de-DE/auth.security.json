@@ -113,6 +113,7 @@
   "delete": {
     "title": "Konto löschen",
     "description": "Lösche dein Konto und die damit gespeicherten Daten endgültig.",
+    "admin": "Als Admin kannst du dein eigenes Konto nicht löschen. Ein anderer Admin kann es löschen oder deine Rolle ändern, damit du es selbst löschen kannst.",
     "consequences": "Wenn du dein Konto löschst, wirst du überall abgemeldet, und dein Profil, deine Anmeldemethoden, deine Einstellungen zur Zwei-Faktor-Authentifizierung und dein Kursfortschritt werden entfernt.",
     "start": "Konto löschen",
     "dialogTitle": "Dein Konto löschen?",

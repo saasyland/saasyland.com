@@ -89,5 +89,5 @@ test("an editor turns on two-factor authentication before the console opens, wor
   })
 
   const refused = await editor.context.request.get(ordersRead.url(), { headers: { ...headersWithoutCookies(ordersRead), origin } })
-  expect(await serverErrorCode(refused)).toBe(ERROR_CODES.FORBIDDEN)
+  expect(await serverErrorCode(refused)).toBe(ERROR_CODES.FORBIDDEN.code)
 })

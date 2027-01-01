@@ -1,5 +1,4 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -9,6 +8,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
@@ -35,7 +35,7 @@ describe("impersonating staff", () => {
       vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
 
       await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })).rejects.toThrow(
-        AUTH.ERRORS.YOU_CANNOT_IMPERSONATE_ADMINS,
+        ERROR_CODES.YOU_CANNOT_IMPERSONATE_ADMINS.code,
       )
 
       const response = await auth.handler(
@@ -43,7 +43,7 @@ describe("impersonating staff", () => {
       )
 
       expect(response.status).toBe(HTTP.STATUS.FORBIDDEN)
-      await expect(response.json()).resolves.toMatchObject({ code: ADMIN_ERROR_CODES.YOU_CANNOT_IMPERSONATE_ADMINS.code })
+      await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.YOU_CANNOT_IMPERSONATE_ADMINS.code })
       await expect(auth.api.listUserSessions({ body: { userId: target.userId }, headers: admin.headers })).resolves.toMatchObject({
         sessions: [{ impersonatedBy: null }],
       })

@@ -67,13 +67,13 @@ describe("getCategories", () => {
   it("rejects when the caller is not an admin", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects when the caller is signed out", async () => {
     signOut()
 
-    await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 
   it("returns the remaining page and keeps the database total", async () => {

@@ -156,7 +156,7 @@ describe("exporting courses", () => {
   })
 
   it("explains an export that failed", async () => {
-    exportCourses.mockRejectedValueOnce(new Error(ERROR_CODES.FORBIDDEN))
+    exportCourses.mockRejectedValueOnce(new Error(ERROR_CODES.FORBIDDEN.code))
     const { user } = renderTransfer()
 
     await user.click(screen.getByRole("button", { name: transfer.exportAll }))
@@ -267,7 +267,7 @@ describe("importing courses", () => {
   })
 
   it("keeps the dialog open when the check fails, and starts over when reopened", async () => {
-    importCourses.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    importCourses.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
     const { user } = renderTransfer()
     let dialog = await openImport(user)
     await chooseFile(user)

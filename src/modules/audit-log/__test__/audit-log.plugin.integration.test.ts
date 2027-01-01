@@ -1,4 +1,3 @@
-import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { asc, eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
@@ -15,6 +14,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { TIME } from "~/src/modules/_core/constants/time"
@@ -92,7 +92,7 @@ describe("the audit log plugin", () => {
     const admin = await adminInCountry()
 
     await expect(auth.api.banUser({ body: { userId: admin.userId }, headers: admin.headers })).rejects.toThrow(
-      ADMIN_ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
+      ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
     )
 
     await expect(entriesAbout(admin.userId)).resolves.toStrictEqual([])

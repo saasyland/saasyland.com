@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT, GOOGLE_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
@@ -145,7 +146,7 @@ describe("changing the password of an account that has one", () => {
   })
 
   it("shows a password found in a known data breach on the new password field and focuses it", async () => {
-    changePasswordMock.mockRejectedValueOnce(new Error(AUTH.ERRORS.PASSWORD_COMPROMISED))
+    changePasswordMock.mockRejectedValueOnce(new Error(ERROR_CODES.PASSWORD_COMPROMISED.code))
     const { user } = renderSettings({ ui: <PasswordCard /> })
     await fillPasswords({ user })
     await user.click(screen.getByRole("button", { name: labels.update }))
@@ -219,7 +220,7 @@ describe("setting a password on an account that signs in with a provider", () =>
   })
 
   it("shows a breached password on the field instead of a toast", async () => {
-    setPasswordMock.mockRejectedValueOnce(new Error(AUTH.ERRORS.PASSWORD_COMPROMISED))
+    setPasswordMock.mockRejectedValueOnce(new Error(ERROR_CODES.PASSWORD_COMPROMISED.code))
     const { user } = renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <PasswordCard /> })
     await fill({ field: screen.getByLabelText(labels.new), text: NEW_PASSWORD, user })
     await user.click(screen.getByRole("button", { name: labels.set }))

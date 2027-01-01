@@ -82,7 +82,7 @@ describe("admin course editor", () => {
   })
 
   it("explains a failed save", async () => {
-    vi.spyOn(updateCourseMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(updateCourseMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await user.click(screen.getByRole("button", { name: labels.form.save }))

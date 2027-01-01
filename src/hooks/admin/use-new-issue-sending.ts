@@ -30,7 +30,7 @@ export const useNewIssueSending = () => {
     ...createNewsletterIssueMutation,
 
     onError: (error) => {
-      if (error.message === ERROR_CODES.CONFLICT) {
+      if (error.message === ERROR_CODES.CONFLICT.code) {
         toast.error(t("feedback.conflict"), { duration: NEWSLETTER_ISSUE.CONFLICT_TOAST_SECONDS * TIME.MILLISECONDS_PER_SECOND })
       } else {
         toast.error(errorMessage(error))

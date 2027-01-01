@@ -1,16 +1,9 @@
 import { useTranslations } from "use-intl/react"
 
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
-
-const ERROR_NAMESPACES = new Map<string, string>([
-  ...Object.values(AUTH.ERRORS).map((key) => [key, NAMESPACES.AUTH.ERRORS] as const),
-  ...Object.values(ERROR_CODES).map((code) => [code, "errors.codes"] as const),
-])
 
 const VALIDATION_ERROR_NAMES = new Set(["ValidationError", "ZodError"])
 
@@ -18,15 +11,16 @@ export const useErrorMessage = (): ((error: Error) => string) => {
   const t = useTranslations()
 
   return ({ message, name }) => {
-    const namespace = ERROR_NAMESPACES.get(message)
-    if (namespace) {
-      return t(`${namespace}.${message}`, { email: CONTACT_EMAIL })
-    }
-
     if (VALIDATION_ERROR_NAMES.has(name)) {
-      return t("errors.codes.VALIDATION")
+      return t("errors.codes.VALIDATION_ERROR")
     }
 
-    return t("errors.codes.INTERNAL_ERROR")
+    const candidates = [
+      { key: message, namespace: "errors.codes" },
+      { key: authErrorKey({ code: message }), namespace: NAMESPACES.AUTH.ERRORS },
+    ]
+    const translated = candidates.find(({ key, namespace }) => t.has(`${namespace}.${key}`))
+
+    return translated ? t(`${translated.namespace}.${translated.key}`, { email: CONTACT_EMAIL }) : t("errors.codes.INTERNAL_ERROR")
   }
 }

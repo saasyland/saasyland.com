@@ -6,6 +6,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { SEO } from "~/src/modules/_core/constants/seo"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
@@ -152,12 +153,12 @@ describe("sessions that ended", () => {
     })
 
     expect(router.state.location.searchStr).toBe(
-      `?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}&error=${AUTH.SESSION.EXPIRED_CODE}`,
+      `?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}&error=${ERROR_CODES.SESSION_EXPIRED.code}`,
     )
   })
 
   it("says the session ended without naming a page when the link carries no return path", async () => {
-    await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}?error=${AUTH.SESSION.EXPIRED_CODE}` })
+    await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}?error=${ERROR_CODES.SESSION_EXPIRED.code}` })
 
     expect(screen.getByRole("status")).toHaveTextContent(signInMessages.sessionEnded)
   })

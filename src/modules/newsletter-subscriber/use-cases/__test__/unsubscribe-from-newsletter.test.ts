@@ -55,7 +55,7 @@ describe("unsubscribeFromNewsletter", () => {
 
   it("refuses a token of the wrong length", async () => {
     await expect(executeMutation({ options: unsubscribeFromNewsletterMutation, variables: { token: "short" } })).rejects.toThrow(
-      ERROR_CODES.VALIDATION,
+      ERROR_CODES.VALIDATION_ERROR.code,
     )
 
     await expect(storedStatuses()).resolves.toStrictEqual([SUBSCRIBED, SUBSCRIBED])

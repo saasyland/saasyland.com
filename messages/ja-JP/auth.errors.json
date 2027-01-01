@@ -27,7 +27,7 @@
   "tooManyAttempts": "コードの入力に何度も失敗しました。続行するには、もう一度ログインしてください。",
   "tooManyRequests": "試行回数が多すぎます。しばらく待ってから、もう一度お試しください。",
   "twoFactorAlreadyEnabled": "二段階認証はすでに有効になっています。",
-  "twoFactorNotEnabled": "このアカウントでは二段階認証が有効になっていません。",
+  "twoFactorNotEnabled": "先に二段階認証を有効にしてください。",
   "unknownError": "問題が発生しました。もう一度お試しください。",
   "userAlreadyExists": "このメールアドレスのアカウントはすでに存在します。",
   "userNotFound": "アカウントが見つかりませんでした。",

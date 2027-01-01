@@ -11,7 +11,7 @@ export const useSlugConflict = ({ controlId, message }: { readonly controlId: st
   const errorMessage = useErrorMessage()
 
   return ({ error, form }: { readonly error: Error; readonly form: Form<"slug">["fieldErrorTarget"] }): void => {
-    if (error.message === ERROR_CODES.CONFLICT) {
+    if (error.message === ERROR_CODES.CONFLICT.code) {
       showFieldError({ fieldError: { controlId, field: "slug", message }, form })
 
       return

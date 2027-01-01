@@ -63,7 +63,7 @@ const holdSaves = (): (() => void) => {
         return
       }
 
-      reject(new Error(ERROR_CODES.CONFLICT))
+      reject(new Error(ERROR_CODES.CONFLICT.code))
     })
 
     return promise
@@ -136,7 +136,7 @@ describe("curriculum order", () => {
   })
 
   it("moves a chapter with its lessons and puts the order back when the server refuses it", async () => {
-    reordering().mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
+    reordering().mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT.code))
     const { user } = await renderCurriculum()
 
     await moveRow({
@@ -238,7 +238,7 @@ describe("curriculum moves the server refuses while another one waits", () => {
     await moveSessions(user)
     await moveBoundariesAfterSessions(user)
     act(() => {
-      first.reject(new Error(ERROR_CODES.CONFLICT))
+      first.reject(new Error(ERROR_CODES.CONFLICT.code))
     })
     await waitFor(() => {
       expect(reorderCurriculumMutation.mutationFn).toHaveBeenCalledTimes(2)
@@ -258,7 +258,7 @@ describe("curriculum moves the server refuses while another one waits", () => {
 
   it("shows the order the server holds once every move is refused", async () => {
     const first = Promise.withResolvers<never>()
-    const refusal = new Error(ERROR_CODES.CONFLICT)
+    const refusal = new Error(ERROR_CODES.CONFLICT.code)
     reordering().mockReturnValueOnce(first.promise).mockRejectedValueOnce(refusal)
     const { queryClient, user } = await renderCurriculum()
 
@@ -283,7 +283,7 @@ describe("curriculum moves when the course cannot be read again", () => {
   it("shows the order from before the move as soon as its save fails, and keeps it when the read fails too", async () => {
     const read = Promise.withResolvers<never>()
     readEditor.mockReturnValueOnce(read.promise)
-    reordering().mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
+    reordering().mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT.code))
     const { queryClient, user } = await renderCurriculum()
 
     await moveSessions(user)
@@ -311,7 +311,7 @@ describe("curriculum moves when the course cannot be read again", () => {
 
     await moveSessions(user)
     await moveBoundariesAfterSessions(user)
-    reordering().mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
+    reordering().mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT.code))
     releaseSave()
     await waitFor(() => {
       expect(queryClient.isMutating()).toBe(0)

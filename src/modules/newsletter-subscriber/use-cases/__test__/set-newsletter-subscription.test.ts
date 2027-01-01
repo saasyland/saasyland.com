@@ -87,7 +87,7 @@ describe("setNewsletterSubscription", () => {
   it("refuses to add an address the account has not confirmed and stores nothing", async () => {
     signInAs({ emailVerified: false })
 
-    await expect(setSubscription(true)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(setSubscription(true)).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
 
     await expect(db.select().from(newsletterSubscriber)).resolves.toStrictEqual([])
   })
@@ -95,6 +95,6 @@ describe("setNewsletterSubscription", () => {
   it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(setSubscription(true)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(setSubscription(true)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })

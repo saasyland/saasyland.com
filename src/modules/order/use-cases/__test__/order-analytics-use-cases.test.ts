@@ -104,7 +104,7 @@ describe("getSalesFunnel", () => {
   it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
     signInAs({ id: ADMIN_ID, role })
 
-    await expect(executeQuery(salesFunnelQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(salesFunnelQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })
 
@@ -122,7 +122,9 @@ describe("getChurn", () => {
   it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
     signInAs({ id: ADMIN_ID, role })
 
-    await expect(executeQuery(churnQuery({ range: TIME_SERIES.RANGE.LAST_7_DAYS }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(churnQuery({ range: TIME_SERIES.RANGE.LAST_7_DAYS }))).rejects.toMatchObject({
+      code: ERROR_CODES.FORBIDDEN.code,
+    })
   })
 })
 
@@ -160,6 +162,6 @@ describe("getBuyerRetention", () => {
   it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
     signInAs({ id: ADMIN_ID, role })
 
-    await expect(executeQuery(buyerRetentionQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(buyerRetentionQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

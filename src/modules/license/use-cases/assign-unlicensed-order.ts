@@ -70,7 +70,7 @@ const linkCustomer = async ({
   }
 
   const linked = await attemptExpected({
-    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.UNPROCESSABLE_CONTENT), reason: ERROR_CODES.CUSTOMER_LINKED }],
+    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.UNPROCESSABLE_CONTENT), reason: ERROR_CODES.CUSTOMER_LINKED.code }],
     run: () => polar.customers.update(customerId, { external_id: userId }),
   })
 
@@ -78,7 +78,7 @@ const linkCustomer = async ({
     return
   }
 
-  throw new AppError(linked.reason)
+  throw new AppError(ERROR_CODES[linked.reason])
 }
 
 const issuedGrant = async ({ customer_id: customerId, id }: models.Order) => {

@@ -14,6 +14,7 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import { TIME } from "~/src/modules/_core/constants/time"
@@ -94,7 +95,9 @@ describe("auth email verification", () => {
   })
 
   it("rejects an invalid verification token", async () => {
-    await expect(auth.api.verifyEmail({ headers: browserHeaders(), query: { token: "invalid-token" } })).rejects.toThrow("Invalid token")
+    await expect(auth.api.verifyEmail({ headers: browserHeaders(), query: { token: "invalid-token" } })).rejects.toThrow(
+      ERROR_CODES.INVALID_TOKEN.message,
+    )
   })
 })
 

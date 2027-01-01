@@ -57,7 +57,7 @@ describe("createChapter", () => {
 
     await expect(
       executeMutation({ options: createChapterMutation, variables: { courseId: MISSING_ID, summary: {}, title: TITLE } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("is for staff only", async () => {
@@ -65,7 +65,7 @@ describe("createChapter", () => {
 
     await expect(
       executeMutation({ options: createChapterMutation, variables: { courseId: IDS.COURSE, summary: {}, title: TITLE } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -98,7 +98,7 @@ describe("updateChapter", () => {
 
     await expect(
       executeMutation({ options: updateChapterMutation, variables: { chapterId: MISSING_ID, summary: {}, title: TITLE } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 })
 
@@ -116,7 +116,7 @@ describe("deleteChapter", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: deleteChapterMutation, variables: { chapterId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 })

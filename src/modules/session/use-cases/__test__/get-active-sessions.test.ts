@@ -79,6 +79,6 @@ describe("getActiveSessions", () => {
   it("rejects when the caller is signed out", async () => {
     signOut()
 
-    await expect(executeQuery(getActiveSessionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(getActiveSessionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

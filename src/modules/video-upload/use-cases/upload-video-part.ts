@@ -36,7 +36,7 @@ export const uploadVideoPart = createServerFn({ method: "POST" })
       return { partNumber }
     }
 
-    throw new AppError(ERROR_CODES.VALIDATION)
+    throw new AppError(ERROR_CODES.VALIDATION_ERROR)
   })
 
 export const uploadVideoPartMutation = mutationOptions({

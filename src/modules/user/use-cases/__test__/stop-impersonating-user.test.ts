@@ -55,7 +55,7 @@ describe("stopImpersonatingUser", () => {
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
     await expect(executeMutation({ options: stopImpersonatingUserMutation, variables: undefined })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
+      ERROR_CODES.UNAUTHORIZED.code,
     )
   })
 })

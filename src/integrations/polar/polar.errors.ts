@@ -11,7 +11,7 @@ export const isPolarStatus = (error: Error, ...statuses: readonly number[]): err
 
 export const askPolar = async <TResponse>(ask: () => Promise<TResponse>): Promise<TResponse> => {
   const answered = await attemptExpected({
-    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.NOT_FOUND), reason: ERROR_CODES.NOT_FOUND }],
+    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.NOT_FOUND), reason: ERROR_CODES.NOT_FOUND.code }],
     run: ask,
   })
 
@@ -19,5 +19,5 @@ export const askPolar = async <TResponse>(ask: () => Promise<TResponse>): Promis
     return answered.value
   }
 
-  throw new AppError(answered.reason)
+  throw new AppError(ERROR_CODES[answered.reason])
 }

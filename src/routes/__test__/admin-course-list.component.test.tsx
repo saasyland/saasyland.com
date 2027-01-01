@@ -167,7 +167,7 @@ describe("admin course deletion", () => {
   })
 
   it("explains a failed deletion", async () => {
-    vi.spyOn(deleteCoursesMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(deleteCoursesMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderCourseList()
 
     await openCourseMenu({ title: "The walkthrough", user })
@@ -198,7 +198,7 @@ describe("admin course order", () => {
   })
 
   it("explains a failed move and puts the course back", async () => {
-    vi.spyOn(moveCourseMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    vi.spyOn(moveCourseMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = await renderCourseList()
 
     const [handle] = screen.getAllByRole("button", { name: gridLabels.rows.handle })

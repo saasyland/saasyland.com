@@ -192,7 +192,7 @@ describe("withdrawal form", () => {
   })
 
   it("keeps the statement on screen and says why when sending fails", async () => {
-    submitMock.mockRejectedValue(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    submitMock.mockRejectedValue(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
     const { user } = renderForm({ defaultValues: STATEMENT })
     await user.click(confirm())
 

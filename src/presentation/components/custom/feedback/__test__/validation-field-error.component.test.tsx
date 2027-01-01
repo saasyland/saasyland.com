@@ -48,7 +48,7 @@ describe("validationFieldError", () => {
   it("falls back to the generic validation message when the namespace has no translation for the error", () => {
     renderWithMessages(<ValidationFieldError id="email-error" message="notATranslatedCode" namespace={NAMESPACE} />)
 
-    expect(screen.getByText(errorsMessages.codes.VALIDATION)).toHaveAttribute("id", "email-error")
+    expect(screen.getByText(errorsMessages.codes.VALIDATION_ERROR)).toHaveAttribute("id", "email-error")
     expect(screen.queryByText(/notATranslatedCode/u)).not.toBeInTheDocument()
   })
 })

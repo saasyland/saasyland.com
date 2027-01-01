@@ -2,6 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -24,18 +25,24 @@ export const claimInvitation = createServerFn({ method: "POST" })
     const acceptedAt = new Date()
     const tokenHash = await sha256Hex(data.token)
     const email = context.auth.user.email.toLowerCase()
+    const userId = context.auth.user.id
 
-    const rows = await db
+    const invitations = await db
       .update(invitation)
-      .set({ acceptedAt, acceptedBy: context.auth.user.id })
+      .set({ acceptedAt, acceptedBy: userId })
       .where(and(openInvitation({ now: acceptedAt, tokenHash }), eq(invitation.email, email)))
       .returning({ role: invitation.role })
-    const claimed = foundRow(rows)
+    const { role } = foundRow(invitations)
 
-    await db.update(user).set({ emailVerified: true, role: claimed.role }).where(eq(user.id, context.auth.user.id))
+    const ownAccount = eq(user.id, userId)
+    const withDefaultRole = and(ownAccount, eq(user.role, AUTH.DEFAULT_ROLE))
+    const [, accounts] = await db.batch([
+      db.update(user).set({ role }).where(withDefaultRole),
+      db.update(user).set({ emailVerified: true }).where(ownAccount).returning({ role: user.role }),
+    ])
     await auth.api.getSession({ headers: context.requestHeaders, query: { disableCookieCache: true } })
 
-    return claimed
+    return foundRow(accounts)
   })
 
 export const claimInvitationMutation = mutationOptions({

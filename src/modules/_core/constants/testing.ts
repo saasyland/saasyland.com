@@ -15,6 +15,13 @@ export const TESTING = {
   FAILED_TABLE_HEADER: "x-test-failed-table",
   FAILING_TABLE_HEADER: "x-test-failing-table",
   GITHUB_APP_SECRETS: { GITHUB_APP_ID: "1000001", GITHUB_APP_INSTALLATION_ID: "2000002" },
+  OAUTH_REDIRECT_ERROR: {
+    ACCESS_DENIED: "access_denied",
+    ACCOUNT_NOT_LINKED: "account_not_linked",
+    STATE_MISMATCH: "state_mismatch",
+    STATE_NOT_FOUND: "state_not_found",
+    UNABLE_TO_LINK_ACCOUNT: "unable_to_link_account",
+  },
   PARTIAL_CLONE_FILTER: { BLOBS: "blob:none", TREES: "tree:0" },
   POLAR_API_VERSION: "2026-10",
   POLAR_CURRENCY: {

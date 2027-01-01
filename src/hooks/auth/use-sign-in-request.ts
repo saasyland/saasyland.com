@@ -9,6 +9,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import type { Account } from "~/src/modules/account/account.types"
 
 import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
@@ -22,19 +23,18 @@ const failureOf = ({
   isError,
 }: Pick<UseMutationResult<Awaited<ReturnType<typeof signInEmail>>>, "data" | "isError">): Auth["errorKey"] | undefined => {
   if (isError) {
-    return AUTH.ERRORS.UNKNOWN_ERROR
+    return AUTH.ERROR_MESSAGES.INTERNAL_ERROR
   }
 
   if (!data?.error) {
     return
   }
 
-  const reason = authErrorKey(data.error)
-  if (reason === AUTH.ERRORS.EMAIL_NOT_VERIFIED) {
+  if (data.error.code === ERROR_CODES.EMAIL_NOT_VERIFIED.code) {
     return
   }
 
-  return reason
+  return authErrorKey(data.error)
 }
 
 export const useSignInRequest = () => {
@@ -48,7 +48,7 @@ export const useSignInRequest = () => {
 
     onSuccess: async ({ data, error }, { email }) => {
       if (error) {
-        if (authErrorKey(error) === AUTH.ERRORS.EMAIL_NOT_VERIFIED) {
+        if (error.code === ERROR_CODES.EMAIL_NOT_VERIFIED.code) {
           await router.navigate({ search: { email, unverified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
         }
 

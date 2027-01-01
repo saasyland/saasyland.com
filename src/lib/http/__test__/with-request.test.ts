@@ -38,7 +38,7 @@ describe("the request middleware", () => {
         throw new DrizzleQueryError("select * from user where email = ?", [EMAIL], new Error("D1 is unavailable"))
       })
 
-    await expect(action()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(action()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
 
     expect(logged).toHaveBeenCalledOnce()
     expect(inspect(logged.mock.calls)).toContain("select * from user where email = ?")

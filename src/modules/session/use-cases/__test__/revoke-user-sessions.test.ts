@@ -31,7 +31,7 @@ describe("revokeUserSessions", () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: revokeUserSessionsMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })

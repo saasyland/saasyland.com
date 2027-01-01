@@ -107,7 +107,9 @@ export const SignInForm = (): JSX.Element => {
                     {t("pages.auth.sign-in.form.password")}
                   </FieldLabel>
                   <form.Subscribe selector={(state) => state.values.email}>
-                    {(email) => <SignInForgotPasswordLink email={email} isEmphasized={failure === AUTH.ERRORS.INVALID_EMAIL_OR_PASSWORD} />}
+                    {(email) => (
+                      <SignInForgotPasswordLink email={email} isEmphasized={failure === AUTH.ERROR_MESSAGES.INVALID_EMAIL_OR_PASSWORD} />
+                    )}
                   </form.Subscribe>
                 </div>
                 <PasswordInput

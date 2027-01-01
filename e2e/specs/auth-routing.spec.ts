@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { SESSION } from "~/src/modules/session/session.constants"
 
@@ -115,7 +114,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
     (url) =>
       url.pathname === ROUTES.AUTH.SIGN_IN &&
       url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX &&
-      url.searchParams.get("error") === AUTH.SESSION.EXPIRED_CODE,
+      url.searchParams.get("error") === ERROR_CODES.SESSION_EXPIRED.code,
   )
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
@@ -162,7 +161,7 @@ test("a workspace link pressed after hovering it, which already found the ended 
     (url) =>
       url.pathname === ROUTES.AUTH.SIGN_IN &&
       url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX &&
-      url.searchParams.get("error") === AUTH.SESSION.EXPIRED_CODE,
+      url.searchParams.get("error") === ERROR_CODES.SESSION_EXPIRED.code,
   )
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
@@ -205,7 +204,7 @@ test("a workspace read refused because the session ended elsewhere sends the vis
     (url) =>
       url.pathname === ROUTES.AUTH.SIGN_IN &&
       url.searchParams.get("redirect") === ROUTES.APP.INDEX &&
-      url.searchParams.get("error") === AUTH.SESSION.EXPIRED_CODE,
+      url.searchParams.get("error") === ERROR_CODES.SESSION_EXPIRED.code,
   )
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Overview.")

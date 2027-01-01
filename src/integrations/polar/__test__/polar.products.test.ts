@@ -253,13 +253,13 @@ describe("the catalogue of the organisation", () => {
   it("rejects a caller without the permission to read products", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(polarProductsQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(polarProductsQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects a signed-out caller", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
-    await expect(executeQuery(polarProductsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(polarProductsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })
 
@@ -298,7 +298,9 @@ describe("polar product changes", () => {
     const product = { description: "An add-on", name: "Catalogue add-on", price: 19, visibility: POLAR.PRODUCT.STATUS.PUBLIC, ...field }
 
     expect(productZodSchemas.createProduct.safeParse(product).error?.issues.map((issue) => issue.message)).toStrictEqual([message])
-    await expect(executeMutation({ options: createPolarProductMutation, variables: product })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: createPolarProductMutation, variables: product })).rejects.toThrow(
+      ERROR_CODES.VALIDATION_ERROR.code,
+    )
   })
 
   it("renames, describes and hides a product in Polar", async () => {
@@ -344,10 +346,10 @@ describe("polar product changes", () => {
           visibility: POLAR.PRODUCT.STATUS.DRAFT,
         },
       }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(
       executeMutation({ options: archivePolarProductMutation, variables: { archived: true, productId: TIER.id } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it("archives a product and restores it", async () => {
@@ -366,7 +368,7 @@ describe("polar product changes", () => {
   it("says a product Polar no longer has is not found", async () => {
     await expect(
       executeMutation({ options: archivePolarProductMutation, variables: { archived: true, productId: MISSING_PRODUCT_ID } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("passes on any other refusal from Polar", async () => {
@@ -377,7 +379,7 @@ describe("polar product changes", () => {
         options: updatePolarProductMutation,
         variables: { description: "Every module", name: KIT.name, productId: KIT.id },
       }),
-    ).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    ).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR.SCOPE.PRODUCTS_WRITE} scope`)])
   })
 
@@ -405,6 +407,6 @@ describe("polar product changes", () => {
   ])("refuses a change from a caller who may only read products", async ({ mutation }) => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(mutation()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(mutation()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

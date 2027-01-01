@@ -4,6 +4,7 @@ import { postJson } from "~/src/integrations/better-auth/__test__/fixtures/auth.
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import type { Testing } from "~/src/modules/_core/types/testing"
 
@@ -29,7 +30,7 @@ const post = async ({ body, path }: { readonly body: Testing["jsonObject"]; read
 
 const expectRejected = async (response: Response): Promise<void> => {
   expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
-  await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
+  await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
 }
 
 const signUpBody = (overrides: Testing["jsonObject"] = {}) => ({
@@ -54,7 +55,7 @@ describe("auth input policy on Better Auth's own endpoints", () => {
     const response = await post({ body: signUpBody({ password: BREACHED_PASSWORD }), path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
 
     expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
-    await expect(response.json()).resolves.toMatchObject({ code: "PASSWORD_COMPROMISED" })
+    await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.PASSWORD_COMPROMISED.code })
   })
 
   it.each([

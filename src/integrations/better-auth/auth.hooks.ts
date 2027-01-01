@@ -4,6 +4,7 @@ import type { AuthContext, HookEndpointContext } from "better-auth"
 import { APIError, createAuthMiddleware, createEmailVerificationToken, getSessionFromCtx } from "better-auth/api"
 import { deleteSessionCookie } from "better-auth/cookies"
 import { generateRandomString } from "better-auth/crypto"
+import type { UserWithRole } from "better-auth/plugins/admin"
 import { eq } from "drizzle-orm"
 import type * as zod from "zod"
 
@@ -25,6 +26,7 @@ import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { license } from "~/src/modules/license/license.schema"
 import { order } from "~/src/modules/order/order.schema"
+import { endAdminSessions } from "~/src/modules/session/use-cases/end-admin-sessions"
 import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import type { User } from "~/src/modules/user/user.types"
@@ -41,7 +43,7 @@ export const enforceInputPolicy = createAuthMiddleware(async ({ body, path }) =>
   const result = await authZodSchemas.requestBodies[path]?.safeParseAsync(body)
 
   if (result?.success === false) {
-    throw APIError.from("BAD_REQUEST", { code: "VALIDATION_ERROR", message: "The request does not meet the input policy" })
+    throw APIError.from(HTTP.STATUS.BAD_REQUEST, ERROR_CODES.VALIDATION_ERROR)
   }
 })
 
@@ -233,14 +235,11 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
       event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
       method: ctx.path,
       outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
-      reason: ERROR_CODES.TWO_FACTOR_REQUIRED,
+      reason: ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code,
       userId: session.data.user.id,
     })
 
-    throw APIError.from("FORBIDDEN", {
-      code: ERROR_CODES.TWO_FACTOR_REQUIRED,
-      message: "Turn on two-factor authentication before you use the admin console",
-    })
+    throw APIError.from(HTTP.STATUS.FORBIDDEN, ERROR_CODES.TWO_FACTOR_NOT_ENABLED)
   }
 })
 
@@ -252,15 +251,34 @@ export const refuseOwnRoleChange = createAuthMiddleware(async (ctx) => {
   const session = await getSessionFromCtx(ctx)
 
   if (session?.user.id === authZodSchemas.userTarget.parse(ctx.body).userId) {
-    throw APIError.from("BAD_REQUEST", AUTH.OWN_ROLE_CHANGE)
+    throw APIError.from(HTTP.STATUS.BAD_REQUEST, ERROR_CODES.YOU_CANNOT_CHANGE_YOUR_OWN_ROLE)
   }
 })
+
+export const takesAccess = (context: HookEndpointContext): boolean =>
+  context.path === ROUTES.API.AUTH.ADMIN_BAN_USER || context.path === ROUTES.API.AUTH.ADMIN_REMOVE_USER || changesRole(context)
+
+export const signOutAdminFirst = createAuthMiddleware(async (ctx) => {
+  const caller = await getSessionFromCtx(ctx)
+
+  if (caller) {
+    await endAdminSessions({ callerSessionId: caller.session.id, userId: authZodSchemas.userTarget.parse(ctx.body).userId })
+  }
+})
+
+export const refuseAdminDeletion = ({ role }: Pick<UserWithRole, "id" | "role">): Promise<void> => {
+  if (role === AUTH.ROLE.ADMIN) {
+    throw APIError.from(HTTP.STATUS.BAD_REQUEST, ERROR_CODES.YOU_CANNOT_REMOVE_YOURSELF)
+  }
+
+  return Promise.resolve()
+}
 
 export const requireVerifiedEmail = createAuthMiddleware(async (ctx) => {
   const session = await getSessionFromCtx(ctx, { disableCookieCache: isWriteRequest(ctx) })
 
   if (session?.user.emailVerified === false) {
-    throw APIError.from("FORBIDDEN", { code: "EMAIL_NOT_VERIFIED", message: "Confirm the email address of this account first" })
+    throw APIError.from(HTTP.STATUS.FORBIDDEN, ERROR_CODES.EMAIL_NOT_VERIFIED)
   }
 })
 

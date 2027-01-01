@@ -90,12 +90,14 @@ const SIGN_IN_LINK = present(/<link>(?<text>[^<]+)<\/link>/u.exec(HAS_ACCOUNT)?.
 
 const linkTo = ({
   email = INVITED,
+  role = AUTH.ROLE.CUSTOMER,
   status,
 }: {
   readonly email?: User["select"]["email"]
+  readonly role?: Invitation["select"]["role"]
   readonly status: Invitation["status"]
 }): Invitation["link"] => ({
-  invitation: { email, role: AUTH.ROLE.CUSTOMER, status },
+  invitation: { email, role, status },
 })
 
 const PENDING = linkTo({ status: INVITATION.STATUS.PENDING })
@@ -296,7 +298,7 @@ describe("a signed-out invitee", () => {
   })
 
   it("shows a password found in a known data breach on the password field", async () => {
-    accept.mockRejectedValueOnce(new Error(AUTH.ERRORS.PASSWORD_COMPROMISED))
+    accept.mockRejectedValueOnce(new Error(ERROR_CODES.PASSWORD_COMPROMISED.code))
     const { navigate, user } = await renderInvite()
     await user.click(await fillForm(user))
 
@@ -352,6 +354,18 @@ describe("a signed-in invitee", () => {
 
     expect(claim).toHaveBeenCalledWith({ token: TOKEN }, expect.anything())
     expect(navigate).toHaveBeenCalledWith({ replace: true, to: ROUTES.AUTH.CALLBACK })
+  })
+
+  it("names the invited role to a customer, who gets it by accepting", async () => {
+    await renderInvite({ link: linkTo({ role: AUTH.ROLE.EDITOR, status: INVITATION.STATUS.PENDING }), session: signedIn })
+
+    expect(screen.getByText(t("claim.description", { email: INVITED, role: labels.roles.editor }))).toBeVisible()
+  })
+
+  it("names the role that an admin gave the account, which accepting the invitation keeps", async () => {
+    await renderInvite({ session: createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }) })
+
+    expect(screen.getByText(t("claim.description", { email: INVITED, role: labels.roles.admin }))).toBeVisible()
   })
 
   it("reports a failed acceptance and shows what became of the invitation", async () => {

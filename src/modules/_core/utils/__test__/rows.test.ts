@@ -11,6 +11,6 @@ describe(foundRow, () => {
   })
 
   it("answers NOT_FOUND when the query found no row", () => {
-    expect(() => foundRow([])).toThrow(ERROR_CODES.NOT_FOUND)
+    expect(() => foundRow([])).toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 })

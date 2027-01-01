@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
 
 import { fill } from "~/src/lib/testing/lib/fill"
@@ -103,7 +104,7 @@ describe("sign up form", () => {
   })
 
   it("shows a password found in a known data breach on the password field instead of a toast", async () => {
-    vi.spyOn(signUpWithPasswordMutation, "mutationFn").mockRejectedValue(new Error(AUTH.ERRORS.PASSWORD_COMPROMISED))
+    vi.spyOn(signUpWithPasswordMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.PASSWORD_COMPROMISED.code))
     const { router, user } = await renderPage({ path: ROUTES.AUTH.SIGN_UP })
     const password = screen.getByLabelText(form.password)
 

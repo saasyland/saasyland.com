@@ -3,6 +3,7 @@ import type { APIRequestContext, Page } from "@playwright/test"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { SEO } from "~/src/modules/_core/constants/seo"
 import { TIME } from "~/src/modules/_core/constants/time"
@@ -421,7 +422,7 @@ test.describe("the verify page", () => {
     await expect(page).toHaveURL(
       (url) =>
         url.pathname === "/pl-PL/auth/verify-email" &&
-        url.searchParams.get("error") === "INVALID_TOKEN" &&
+        url.searchParams.get("error") === ERROR_CODES.INVALID_TOKEN.code &&
         !url.searchParams.has("callbackURL"),
     )
     await expect(page.getByRole("heading", { level: 1, name: "Ten link już nie działa" })).toBeVisible()

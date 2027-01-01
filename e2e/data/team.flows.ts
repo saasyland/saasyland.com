@@ -70,6 +70,19 @@ export const TEAM_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "invitation-keeps-role",
+    outcome:
+      "An invitee whom an admin gave another role before they accepted the invitation keeps that role: the invitation page names it, and accepting only closes the invitation",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-invitations.spec.ts",
+        title: "an invitee whom an admin made an editor in the meantime accepts an older invitation as a customer and stays an editor",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-roles",
     outcome: "The admin defines a role with its permissions and gives it to a user",
     reason: "The roles are admin, editor and customer in auth.access.ts; there is no role editor.",

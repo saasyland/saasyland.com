@@ -136,7 +136,7 @@ describe("business profile card", () => {
   })
 
   it("explains a save that failed", async () => {
-    mocks.update.mockRejectedValueOnce(new Error(ERROR_CODES.FORBIDDEN))
+    mocks.update.mockRejectedValueOnce(new Error(ERROR_CODES.FORBIDDEN.code))
     const { user } = renderCard({ card: "profile" })
 
     await user.click(screen.getByRole("button", { name: business.save }))
@@ -262,7 +262,7 @@ describe("when the business logo cannot be read or saved, and once it is stored"
   })
 
   it("explains an upload that failed and keeps the chosen image", async () => {
-    mocks.upload.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    mocks.upload.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS.code))
     const { user } = renderCard({ card: "logo" })
 
     await user.upload(fileInput(), PHOTO)
@@ -298,7 +298,7 @@ describe("when the business logo cannot be read or saved, and once it is stored"
   })
 
   it("explains a removal that failed", async () => {
-    mocks.remove.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
+    mocks.remove.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND.code))
     const { user } = renderCard({ card: "logo", profile: adminBusinessProfile({ logo: LOGO }) })
 
     await user.click(screen.getByRole("button", { name: logoMessages.remove }))

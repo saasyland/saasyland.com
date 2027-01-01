@@ -116,7 +116,7 @@ describe("subscribeToNewsletter", () => {
 
     await expect(
       executeMutation({ options: subscribeToNewsletterMutation, variables: { email: ADDRESS, locale: I18N.SUPPORTED_LOCALE.EN_US } }),
-    ).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    ).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
   })
 
   it("rejects an address that is not an email and sends nothing", async () => {
@@ -125,7 +125,7 @@ describe("subscribeToNewsletter", () => {
         options: subscribeToNewsletterMutation,
         variables: { email: "not-an-email", locale: I18N.SUPPORTED_LOCALE.EN_US },
       }),
-    ).rejects.toThrow(ERROR_CODES.VALIDATION)
+    ).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(getSentEmails()).toStrictEqual([])
   })
 
@@ -165,7 +165,7 @@ describe("subscribeToNewsletter", () => {
 
     await expect(
       executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: I18N.SUPPORTED_LOCALE.EN_US } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it("rejects an untrusted deployment before storing a subscriber or sending email", async () => {
@@ -173,7 +173,7 @@ describe("subscribeToNewsletter", () => {
 
     await expect(
       executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: I18N.SUPPORTED_LOCALE.EN_US } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(readSubscriber()).resolves.toBeUndefined()
     expect(getSentEmails()).toStrictEqual([])
   })

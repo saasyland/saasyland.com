@@ -5,7 +5,7 @@ import { Download } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { COURSE } from "~/src/modules/course/course.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import type { Course } from "~/src/modules/course/course.types"
 import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
 
@@ -34,7 +34,7 @@ export const ExportCoursesButton = ({ course }: ExportCoursesButtonProps): JSX.E
 
     onSuccess: (document) => {
       const fileName = `${course?.slug ?? "courses"}-${isoDate(new Date())}.json`
-      downloadFile({ content: jsonFileText(document), fileName, type: COURSE.DOCUMENT_MEDIA_TYPE })
+      downloadFile({ content: jsonFileText(document), fileName, type: HTTP.CONTENT_TYPE.JSON })
       toast.success(t("exported", { fileName }))
     },
   })

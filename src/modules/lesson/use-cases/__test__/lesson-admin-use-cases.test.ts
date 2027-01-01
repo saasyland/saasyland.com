@@ -110,14 +110,14 @@ describe("createLesson", () => {
 
     await expect(
       executeMutation({ options: createLessonMutation, variables: { ...FIELDS, chapterId: IDS.CHAPTER_ONE, slug: "billing" } }),
-    ).rejects.toThrow(ERROR_CODES.CONFLICT)
+    ).rejects.toThrow(ERROR_CODES.CONFLICT.code)
   })
 
   it("rejects a missing chapter", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: createLessonMutation, variables: { ...FIELDS, chapterId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 
@@ -125,7 +125,7 @@ describe("createLesson", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: createLessonMutation, variables: { ...FIELDS, chapterId: IDS.CHAPTER_ONE } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })
@@ -152,14 +152,14 @@ describe("updateLesson", () => {
 
     await expect(
       executeMutation({ options: updateLessonMutation, variables: { ...CONTENT, lessonId: LESSON_IDS.PAID, slug: "sessions" } }),
-    ).rejects.toThrow(ERROR_CODES.CONFLICT)
+    ).rejects.toThrow(ERROR_CODES.CONFLICT.code)
   })
 
   it("rejects a missing lesson", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: updateLessonMutation, variables: { ...CONTENT, lessonId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 })
@@ -189,7 +189,7 @@ describe("replaceLessonVideo", () => {
   ])("rejects $name", async ({ input }) => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeMutation({ options: replaceLessonVideoMutation, variables: input })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: replaceLessonVideoMutation, variables: input })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(lessonRow(LESSON_IDS.PAID)).resolves.toMatchObject({ videoId: IDS.VIDEO })
   })
 
@@ -198,7 +198,7 @@ describe("replaceLessonVideo", () => {
 
     await expect(
       executeMutation({ options: replaceLessonVideoMutation, variables: { lessonId: LESSON_IDS.PAID, videoId: IDS.VIDEO } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -228,13 +228,13 @@ describe("setLessonFormat", () => {
 
     await expect(
       executeMutation({ options: setLessonFormatMutation, variables: { format: LESSON.FORMAT.TEXT, lessonId: LESSON_IDS.PAID } }),
-    ).rejects.toThrow(ERROR_CODES.CONFLICT)
+    ).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     await expect(
       executeMutation({
         options: setLessonFormatMutation,
         variables: { format: LESSON.FORMAT.TEXT, lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO },
       }),
-    ).rejects.toThrow(ERROR_CODES.CONFLICT)
+    ).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     await expect(lessonRow(LESSON_IDS.PAID)).resolves.toMatchObject({ format: LESSON.FORMAT.VIDEO })
   })
 
@@ -243,7 +243,7 @@ describe("setLessonFormat", () => {
 
     await expect(
       executeMutation({ options: setLessonFormatMutation, variables: { format: LESSON.FORMAT.VIDEO, lessonId: MISSING_ID } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("is for staff only", async () => {
@@ -251,7 +251,7 @@ describe("setLessonFormat", () => {
 
     await expect(
       executeMutation({ options: setLessonFormatMutation, variables: { format: LESSON.FORMAT.TEXT, lessonId: LESSON_IDS.PAID } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -293,14 +293,16 @@ describe("removeLessonVideo", () => {
   ])("rejects $name", async ({ lessonId }) => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeMutation({ options: removeLessonVideoMutation, variables: { lessonId } })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: removeLessonVideoMutation, variables: { lessonId } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND.code,
+    )
   })
 
   it("needs the video delete permission", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: removeLessonVideoMutation, variables: { lessonId: LESSON_IDS.PAID } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })
@@ -320,7 +322,7 @@ describe("deleteLesson", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: deleteLessonMutation, variables: { lessonId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 })

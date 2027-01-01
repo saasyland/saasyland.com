@@ -34,7 +34,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
     const target = await signUpAndVerify()
 
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: admin.headers })).rejects.toMatchObject({
-      body: { code: ERROR_CODES.TWO_FACTOR_REQUIRED },
+      body: { code: ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code },
     })
     await expect(findUser(target.account.email)).resolves.toMatchObject({ banned: false })
   })
@@ -53,7 +53,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
     const target = await signUpAndVerify()
 
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: customer.headers })).rejects.toMatchObject({
-      body: { code: "YOU_ARE_NOT_ALLOWED_TO_BAN_USERS" },
+      body: { code: ERROR_CODES.YOU_ARE_NOT_ALLOWED_TO_BAN_USERS.code },
     })
   })
 

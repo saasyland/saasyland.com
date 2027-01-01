@@ -79,6 +79,8 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ユーザーを削除すると、そのセッション、ログイン方法、二段階認証の行、コースの進捗も連鎖して削除されます。ライセンス、Polar の注文とサブスクリプションのコピー、および撤回の意思表示は、[プライバシーポリシー](/privacy)のとおり、ユーザーを外したまま行が残り、有効なライセンスは先に取り消されます（[ライセンス](/docs/features/licences#records-and-refunds)）。
 
+サイトから最後の管理者がいなくならないように、管理者は自分のアカウントを削除できません。`admin` ロールの場合、`DeleteAccountCard` は削除の影響とボタンの代わりに、他の管理者がアカウントを削除するかロールを変更できることを短く伝えます。サーバーでは、`auth.server.ts` が `user.deleteUser.beforeDelete` に設定する `auth.hooks.ts` の `refuseAdminDeletion` が同じ規則を守ります。ライセンスの失効やセッションの終了より前に、`YOU_CANNOT_REMOVE_YOURSELF` を付けた `400` を返します。アカウントが管理者になる前に送られたリンクでも、`/api/auth` に直接送られたリクエストでも同じです。
+
 ## ユースケース
 
 `src/modules/account` は Better Auth の `account` テーブル（`account.schema.ts`）を所有します。ユーザーに紐づく認証情報または OAuth プロバイダーごとに 1 行あり、その中の OAuth トークンは暗号化されています。

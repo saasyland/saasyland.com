@@ -72,7 +72,7 @@ describe("the Worker when a part of it fails", () => {
       )
 
       expect(response.status).toBe(HTTP.STATUS.INTERNAL_SERVER_ERROR)
-      await expect(response.json()).resolves.toStrictEqual({ error: ERROR_CODES.INTERNAL_ERROR })
+      await expect(response.json()).resolves.toStrictEqual({ error: ERROR_CODES.INTERNAL_ERROR.code })
       expect(headersOf(response)).toStrictEqual(EXPECTED_HEADERS)
       expect(logged).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ method: HTTP.METHOD.GET, path }), failure)
     },
@@ -116,6 +116,6 @@ describe("the Worker when a part of it fails", () => {
       new Request("https://localhost/images/missing.png", { headers: { [HTTP.FETCH_METADATA.DEST]: "image" } }),
     )
 
-    await expect(response.json()).resolves.toStrictEqual({ error: ERROR_CODES.INTERNAL_ERROR })
+    await expect(response.json()).resolves.toStrictEqual({ error: ERROR_CODES.INTERNAL_ERROR.code })
   })
 })

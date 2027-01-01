@@ -35,14 +35,14 @@ describe("createCategory", () => {
   it("refuses a customer and stores nothing", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
     await expect(db.select().from(category)).resolves.toStrictEqual([])
   })
 
   it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })
 ```

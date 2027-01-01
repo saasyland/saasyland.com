@@ -19,6 +19,7 @@ import { POLAR } from "~/src/integrations/polar/polar.constants"
 import type { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Testing } from "~/src/modules/_core/types/testing"
@@ -135,7 +136,7 @@ describe("the Polar plugin", () => {
     const refused = await portal(unconfirmed.headers)
 
     expect(refused.status).toBe(HTTP.STATUS.FORBIDDEN)
-    await expect(refused.json()).resolves.toMatchObject({ code: "EMAIL_NOT_VERIFIED" })
+    await expect(refused.json()).resolves.toMatchObject({ code: ERROR_CODES.EMAIL_NOT_VERIFIED.code })
 
     const signedOut = await portal(browserHeaders())
 

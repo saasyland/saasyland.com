@@ -176,7 +176,7 @@ describe("assignUnlicensedOrder", () => {
     await holdLicense(held)
     const order = guestOrder()
 
-    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.ACCOUNT_LICENSED)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.ACCOUNT_LICENSED.code)
 
     await expect(linkedAccount(order.id)).resolves.toBeNull()
     await expect(heldLicense()).resolves.toMatchObject({ polarOrderId: "ord_held" })
@@ -187,7 +187,7 @@ describe("assignUnlicensedOrder", () => {
     const order = guestOrder()
     setPolarCustomerExternalId({ customerId: order.customer_id, externalId: OTHER_ID })
 
-    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CUSTOMER_LINKED)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CUSTOMER_LINKED.code)
 
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining("Customer external ID cannot be updated.")])
     await expect(heldLicense()).resolves.toBeUndefined()
@@ -197,7 +197,7 @@ describe("assignUnlicensedOrder", () => {
     createPolarOrder({ externalCustomerId: BUYER_ID, productId: env.POLAR_PRODUCT_ID_AGENCY })
     const order = guestOrder()
 
-    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CUSTOMER_LINKED)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CUSTOMER_LINKED.code)
 
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining("A customer with this external ID already exists.")])
     expect(confirmations(BUYER.email)).toStrictEqual([])
@@ -207,14 +207,14 @@ describe("assignUnlicensedOrder", () => {
     const order = guestOrder()
     refundPolarOrder({ amount: order.net_amount, orderId: order.id })
 
-    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CONFLICT.code)
   })
 
   it("answers CONFLICT for an order whose licence was revoked, which grants nothing", async () => {
     const order = guestOrder()
     await db.insert(revokedLicenseOrder).values({ polarOrderId: order.id, userId: OTHER_ID })
 
-    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CONFLICT.code)
     expect(confirmations(BUYER.email)).toStrictEqual([])
   })
 
@@ -225,7 +225,7 @@ describe("assignUnlicensedOrder", () => {
   ])("answers NOT_FOUND for $what", async ({ order, userId }) => {
     seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
 
-    await expect(assign({ orderId: order(), userId })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(assign({ orderId: order(), userId })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(auditEntries()).resolves.toStrictEqual([])
   })
 
@@ -237,13 +237,13 @@ describe("assignUnlicensedOrder", () => {
     const order = guestOrder()
     revokePolarScope(scope)
 
-    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${scope} scope`)])
   })
 
   it("refuses an editor, who may not assign licences", async () => {
     signIn(AUTH.ROLE.EDITOR)
 
-    await expect(assign({ orderId: guestOrder().id })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(assign({ orderId: guestOrder().id })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

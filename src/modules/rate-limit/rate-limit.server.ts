@@ -204,11 +204,11 @@ export const holdLock = async <TValue>({
   readonly id: string
   readonly lock: RateLimit["lock"]
   readonly run: () => Promise<TValue>
-}): Promise<Result<TValue, typeof ERROR_CODES.CONFLICT>> => {
+}): Promise<Result<TValue, typeof ERROR_CODES.CONFLICT.code>> => {
   const counter = lockCounter({ id, lock })
 
   if (!(await take({ attemptsLeft: lock.ATTEMPTS, counter, pollMs: lock.POLL_MS }))) {
-    return { error: new AppError(ERROR_CODES.CONFLICT), ok: false, reason: ERROR_CODES.CONFLICT }
+    return { error: new AppError(ERROR_CODES.CONFLICT), ok: false, reason: ERROR_CODES.CONFLICT.code }
   }
 
   const held = await attemptAsync(run)

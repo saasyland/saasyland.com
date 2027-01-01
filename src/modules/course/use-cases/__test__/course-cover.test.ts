@@ -122,7 +122,7 @@ describe("uploadCourseCover", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload({ courseId: IDS.COURSE, entries })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(upload({ courseId: IDS.COURSE, entries })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -130,7 +130,7 @@ describe("uploadCourseCover", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(upload({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -141,7 +141,7 @@ describe("uploadCourseCover", () => {
     const remove = vi.spyOn(env.MEDIA, "delete")
     vi.spyOn(env.MEDIA, "put").mockRejectedValueOnce(new Error("R2 is unavailable"))
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
     await expect(storedCover()).resolves.toBe(cover)
     expect(remove).toHaveBeenCalledOnce()
     expect(remove.mock.calls[0]?.[0]).not.toContain(cover)
@@ -155,7 +155,7 @@ describe("uploadCourseCover", () => {
       throw new Error("D1 is unavailable")
     })
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR.code)
     expect(remove).not.toHaveBeenCalled()
   })
 
@@ -170,7 +170,7 @@ describe("uploadCourseCover", () => {
       return put(key, value, options)
     })
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
 
     const left = await Promise.all(keys.map((key) => env.MEDIA.head(key)))
 
@@ -181,13 +181,13 @@ describe("uploadCourseCover", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     await Array.fromAsync({ length: COURSE.COVER.UPLOAD_RATE_LIMIT.max }, () => upload())
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 
   it("requires the course update permission", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -218,7 +218,7 @@ describe("removeCourseCover", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 
@@ -226,7 +226,7 @@ describe("removeCourseCover", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: IDS.COURSE } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })

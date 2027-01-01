@@ -286,7 +286,7 @@ describe("managing billing in Polar's customer portal", () => {
     await user.click(screen.getByRole("button", { name: messages.manage }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(authErrorsMessages[AUTH.ERRORS.UNKNOWN_ERROR])
+      expect(toast.error).toHaveBeenCalledWith(authErrorsMessages[AUTH.ERROR_MESSAGES.INTERNAL_ERROR])
     })
 
     expect(globalThis.location.hash).toBe("")

@@ -126,6 +126,20 @@ export const AUTH_WORKSPACE_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
+    id: "delete-account-admin",
+    outcome:
+      "An admin finds no deletion in the Account section of /app/settings, in any language: it says that another admin can delete the account or change its role",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "settings-sections.spec.ts",
+        title:
+          "settings sections › an admin's Account section in the workspace offers no deletion and says who can delete the account, on a 360 px phone in every locale",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ACCOUNT,
     id: "display-time-zone",
     outcome: "A saved time zone moves every time shown in /app and names the zone, and Detect from this browser picks the browser's zone",
     status: FLOW_STATUS.COVERED,

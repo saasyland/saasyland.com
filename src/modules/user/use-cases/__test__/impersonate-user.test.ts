@@ -41,7 +41,7 @@ describe("impersonateUser", () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
+      ERROR_CODES.FORBIDDEN.code,
     )
   })
 })

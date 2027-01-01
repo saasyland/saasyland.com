@@ -37,7 +37,7 @@ export const completeVideoUpload = createServerFn({ method: "POST" })
       return { uploadId }
     }
 
-    throw new AppError(ERROR_CODES.VALIDATION)
+    throw new AppError(ERROR_CODES.VALIDATION_ERROR)
   })
 
 export const completeVideoUploadMutation = mutationOptions({

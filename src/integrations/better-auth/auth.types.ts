@@ -11,7 +11,7 @@ import type { Session } from "~/src/modules/session/session.types"
 export interface Auth {
   activeSession: Pick<Session["select"], "country" | "createdAt" | "expiresAt" | "id" | "ipAddress" | "updatedAt" | "userAgent">
   authSearch: zod.infer<typeof authZodSchemas.authSearch>
-  errorKey: (typeof AUTH.ERRORS)[keyof typeof AUTH.ERRORS]
+  errorKey: (typeof AUTH.ERROR_MESSAGES)[keyof typeof AUTH.ERROR_MESSAGES]
   oauthCredentials: { readonly clientId: string; readonly clientSecret: string }
   permission: RoleAuthorizeRequest<typeof ac.statements>
   role: (typeof AUTH.ROLE)[keyof typeof AUTH.ROLE]

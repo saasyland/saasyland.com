@@ -10,6 +10,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 
 import { useSignUp } from "~/src/hooks/auth/use-sign-up"
@@ -52,8 +53,11 @@ export const SignUpForm = (): JSX.Element => {
         { ...value, callbackURL: router.buildLocation({ to: ROUTES.AUTH.CALLBACK }).publicHref },
         {
           onError: (error) => {
-            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
-              showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
+            if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
+              showFieldError({
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                form: formApi,
+              })
             }
           },
         },
@@ -161,7 +165,7 @@ export const SignUpForm = (): JSX.Element => {
         {(password) => <PasswordRequirements id="sign-up-password-requirements" password={password} />}
       </form.Subscribe>
 
-      {signUp.error && signUp.error.message !== AUTH.ERRORS.PASSWORD_COMPROMISED && <AuthError message={errorMessage(signUp.error)} />}
+      {signUp.error && signUp.error.message !== ERROR_CODES.PASSWORD_COMPROMISED.code && <AuthError message={errorMessage(signUp.error)} />}
 
       <Button
         aria-label={t("pages.auth.sign-up.form.submit")}

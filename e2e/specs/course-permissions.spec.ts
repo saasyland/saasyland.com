@@ -75,12 +75,12 @@ for (const { area, modules } of [
     expect(functions.length).toBeGreaterThan(0)
 
     await using visitor = await playwright.request.newContext({ baseURL: origin })
-    await expectRefused({ code: ERROR_CODES.UNAUTHORIZED, functions, origin, request: visitor })
+    await expectRefused({ code: ERROR_CODES.UNAUTHORIZED.code, functions, origin, request: visitor })
 
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await expectRefused({
-      code: ERROR_CODES.FORBIDDEN,
+      code: ERROR_CODES.FORBIDDEN.code,
       functions: functions.filter(({ name }) => !SIGNED_IN_READS.has(name)),
       origin,
       request: page.request,

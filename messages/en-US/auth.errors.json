@@ -27,7 +27,7 @@
   "tooManyAttempts": "Too many incorrect attempts. Please sign in again to continue.",
   "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
   "twoFactorAlreadyEnabled": "Two-factor authentication is already turned on.",
-  "twoFactorNotEnabled": "Two-factor authentication isn't turned on for this account.",
+  "twoFactorNotEnabled": "Turn on two-factor authentication first.",
   "unknownError": "Something went wrong. Please try again.",
   "userAlreadyExists": "An account with this email address already exists.",
   "userNotFound": "We couldn't find that account.",

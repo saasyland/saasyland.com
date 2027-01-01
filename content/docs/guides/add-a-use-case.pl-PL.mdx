@@ -105,7 +105,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` mapuje klucze błędów uwierzytelniania na `auth.errors.<key>`, kody błędów na `errors.codes.<CODE>`, a wszystko nieznane na `errors.codes.INTERNAL_ERROR`. Unieważniaj tylko moduły, których dane zmienia mutacja.
+`useErrorMessage` mapuje kod na `errors.codes.<CODE>`, kod Better Auth na `auth.errors.<key>`, a wszystko nieznane na `errors.codes.INTERNAL_ERROR`. Unieważniaj tylko moduły, których dane zmienia mutacja.
 
 ## Przetestuj go
 

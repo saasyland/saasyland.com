@@ -105,7 +105,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` associe les clés d’erreur d’authentification à `auth.errors.<key>`, les codes d’erreur à `errors.codes.<CODE>` et tout le reste à `errors.codes.INTERNAL_ERROR`. N’invalidez que les modules dont la mutation modifie les données.
+`useErrorMessage` associe un code à `errors.codes.<CODE>`, un code de Better Auth à `auth.errors.<key>` et tout le reste à `errors.codes.INTERNAL_ERROR`. N’invalidez que les modules dont la mutation modifie les données.
 
 ## Le tester
 

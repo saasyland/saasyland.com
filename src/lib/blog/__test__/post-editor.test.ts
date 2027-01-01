@@ -133,14 +133,14 @@ describe("getPostEditor", () => {
   it("refuses a customer the editor, saving, publishing and the publishing status", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(postEditorQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(postEditorQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
     await expect(save({ files: { [I18N.SUPPORTED_LOCALE.EN_US]: post({ title: "Customer" }) } })).rejects.toMatchObject({
-      code: ERROR_CODES.FORBIDDEN,
+      code: ERROR_CODES.FORBIDDEN.code,
     })
     await expect(executeMutation({ options: publishPostMutation, variables: { head: "0".repeat(40), slug: SLUG } })).rejects.toMatchObject({
-      code: ERROR_CODES.FORBIDDEN,
+      code: ERROR_CODES.FORBIDDEN.code,
     })
-    await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })
 
@@ -209,7 +209,7 @@ describe("savePostDraft", () => {
     failNextGitHubBranchMove(HTTP.STATUS.SERVICE_UNAVAILABLE)
 
     await expect(save({ files: { [I18N.SUPPORTED_LOCALE.EN_US]: post({ title: "Outage" }) }, head })).rejects.toMatchObject({
-      code: ERROR_CODES.INTERNAL_ERROR,
+      code: ERROR_CODES.INTERNAL_ERROR.code,
     })
     expect(takeProviderRefusals()).toHaveLength(2)
   })

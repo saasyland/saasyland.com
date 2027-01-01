@@ -145,10 +145,10 @@ describe("getAuditLog", () => {
   it("refuses an account without the audit log permission", async () => {
     signInAs({ id: CUSTOMER.id, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
 
     signInAs({ id: CUSTOMER.id, role: AUTH.ROLE.EDITOR })
 
-    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

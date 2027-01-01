@@ -79,6 +79,8 @@ Przycisk **Usuń konto** otwiera okno dialogowe, które prosi o obecne hasło, a
 
 Usunięcie użytkownika kaskadowo usuwa jego sesje, sposoby logowania, wiersz uwierzytelniania dwuskładnikowego i postępy w kursach; jego licencja, kopie zamówień i subskrypcji z Polara oraz ewentualne oświadczenie o odstąpieniu od umowy zachowują swoje wiersze bez użytkownika, jak podaje [Polityka prywatności](/privacy), a aktywna licencja jest najpierw cofana ([Licencje](/docs/features/licences#records-and-refunds)).
 
+Administrator nie może usunąć własnego konta, żeby serwis nie stracił ostatniego. Przy roli `admin` komponent `DeleteAccountCard` pokazuje zamiast skutków i przycisku krótką informację: konto może usunąć inny administrator, może też zmienić jego rolę. Tej samej zasady pilnuje na serwerze `refuseAdminDeletion` z `auth.hooks.ts`, które `auth.server.ts` ustawia jako `user.deleteUser.beforeDelete`. Odpowiada kodem `400` z `YOU_CANNOT_REMOVE_YOURSELF`, zanim licencja zostanie unieważniona, a sesja się skończy, także przy linku wysłanym, zanim konto dostało rolę administratora, i przy żądaniu wysłanym bezpośrednio do `/api/auth`.
+
 ## Przypadki użycia
 
 `src/modules/account` odpowiada za tabelę `account` z Better Auth (`account.schema.ts`): jeden wiersz na każde dane logowania lub dostawcę OAuth powiązanego z użytkownikiem. Przechowywane w niej tokeny OAuth są szyfrowane.

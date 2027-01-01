@@ -7,6 +7,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Testing } from "~/src/modules/_core/types/testing"
@@ -79,7 +80,7 @@ describe("validated user timezone", () => {
     const response = await postAuth({ body: { timezone: INVALID_TIMEZONE }, cookie, path: ROUTES.API.AUTH.UPDATE_USER })
 
     expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
-    await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
+    await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
     await expect(readTimezone(userId)).resolves.toBe(I18N.DEFAULT_TIMEZONE)
   })
 
@@ -87,7 +88,7 @@ describe("validated user timezone", () => {
     const { cookie, userId } = await createSignedInUser()
 
     await expect(auth.api.updateUser({ body: { timezone: null }, headers: new Headers({ cookie, host: HOST }) })).rejects.toMatchObject({
-      body: { code: "VALIDATION_ERROR" },
+      body: { code: ERROR_CODES.VALIDATION_ERROR.code },
       statusCode: HTTP.STATUS.BAD_REQUEST,
     })
     await expect(readTimezone(userId)).resolves.toBe(I18N.DEFAULT_TIMEZONE)
@@ -107,7 +108,7 @@ describe("validated user timezone", () => {
     })
 
     expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
-    await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
+    await expect(response.json()).resolves.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR.code })
     await expect(db.select().from(user).where(eq(user.email, email))).resolves.toHaveLength(0)
   })
 

@@ -109,7 +109,7 @@ describe("startVideoUpload", () => {
     expect(second.uploadId).not.toBe(first.uploadId)
     await expect(uploadRow(first.uploadId)).resolves.toBeUndefined()
     await expect(sendPart({ bytes: VIDEO_UPLOAD.PART.BYTES, partNumber: 1, uploadId: first.uploadId })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 
@@ -129,7 +129,7 @@ describe("startVideoUpload", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     await makeTextLesson(LESSON_IDS.PAID_WITHOUT_VIDEO)
 
-    await expect(start()).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(start()).rejects.toThrow(ERROR_CODES.CONFLICT.code)
   })
 
   it.each([
@@ -139,26 +139,26 @@ describe("startVideoUpload", () => {
   ])("refuses $name", async ({ input }) => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(start(input)).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(start(input)).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
   })
 
   it("rejects a missing lesson", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(start({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(start({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("limits how often one address starts an upload", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     await Array.fromAsync({ length: VIDEO_UPLOAD.RATE_LIMIT.max }, () => start())
 
-    await expect(start()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(start()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 
   it("requires the course update permission", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(start()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(start()).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -182,7 +182,7 @@ describe("uploadVideoPart", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const { uploadId } = await start()
 
-    await expect(sendPart({ bytes, partNumber, uploadId })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(sendPart({ bytes, partNumber, uploadId })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
     await expect(uploadRow(uploadId)).resolves.toMatchObject({ parts: {} })
   })
 
@@ -190,13 +190,13 @@ describe("uploadVideoPart", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const uploadId = await uploadWhole()
 
-    await expect(sendPart({ bytes: TAIL_BYTES, partNumber: 2, uploadId })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(sendPart({ bytes: TAIL_BYTES, partNumber: 2, uploadId })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
   })
 
   it("requires the course update permission", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(sendPart({ bytes: TAIL_BYTES, partNumber: 1, uploadId: MISSING_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(sendPart({ bytes: TAIL_BYTES, partNumber: 1, uploadId: MISSING_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 
@@ -215,7 +215,9 @@ describe("completeVideoUpload", () => {
     const { uploadId } = await start()
     await sendPart({ bytes: VIDEO_UPLOAD.PART.BYTES, partNumber: 1, uploadId })
 
-    await expect(executeMutation({ options: completeVideoUploadMutation, variables: { uploadId } })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: completeVideoUploadMutation, variables: { uploadId } })).rejects.toThrow(
+      ERROR_CODES.VALIDATION_ERROR.code,
+    )
     await expect(uploadRow(uploadId)).resolves.toMatchObject({ status: VIDEO_UPLOAD.STATUS.UPLOADING })
   })
 
@@ -223,7 +225,7 @@ describe("completeVideoUpload", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: completeVideoUploadMutation, variables: { uploadId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 })
@@ -271,7 +273,7 @@ describe("cancelVideoUpload", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: cancelVideoUploadMutation, variables: { uploadId: MISSING_ID } })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND.code,
     )
   })
 })
@@ -294,7 +296,9 @@ describe("retryVideoUpload", () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const uploadId = await uploadWhole()
 
-    await expect(executeMutation({ options: retryVideoUploadMutation, variables: { uploadId } })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: retryVideoUploadMutation, variables: { uploadId } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND.code,
+    )
   })
 })
 

@@ -85,8 +85,8 @@ describe("publishing from the post editor", () => {
   })
 
   it("reports an error from the server for saving and publishing", async () => {
-    vi.spyOn(savePostDraftMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
-    vi.spyOn(publishPostMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
+    vi.spyOn(savePostDraftMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR.code))
+    vi.spyOn(publishPostMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR.code))
     const { user } = await renderPostEditor()
 
     await user.click(screen.getByRole("button", { name: editor.publish }))

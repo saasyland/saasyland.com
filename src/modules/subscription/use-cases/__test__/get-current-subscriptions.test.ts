@@ -80,6 +80,6 @@ describe("getCurrentSubscriptions", () => {
   it("refuses a visitor who is not signed in", async () => {
     signOut()
 
-    await expect(executeQuery(currentSubscriptionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(currentSubscriptionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

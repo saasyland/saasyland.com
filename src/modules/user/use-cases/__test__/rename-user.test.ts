@@ -34,7 +34,7 @@ describe("renameUser", () => {
     const adminUpdateUser = vi.spyOn(auth.api, "adminUpdateUser")
 
     await expect(executeMutation({ options: renameUserMutation, variables: { name: "", userId: TARGET_USER_ID } })).rejects.toThrow(
-      ERROR_CODES.VALIDATION,
+      ERROR_CODES.VALIDATION_ERROR.code,
     )
 
     expect(adminUpdateUser).not.toHaveBeenCalled()
@@ -46,7 +46,7 @@ describe("renameUser", () => {
 
     await expect(
       executeMutation({ options: renameUserMutation, variables: { name: "Updated Name", userId: TARGET_USER_ID } }),
-    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
 
     expect(adminUpdateUser).not.toHaveBeenCalled()
   })

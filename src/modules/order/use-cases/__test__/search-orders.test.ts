@@ -67,6 +67,6 @@ describe("searchOrders", () => {
   it("refuses a caller who may not read orders", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(searchOrdersQuery({ text: "ord" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(searchOrdersQuery({ text: "ord" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

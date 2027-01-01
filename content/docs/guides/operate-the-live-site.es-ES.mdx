@@ -95,7 +95,7 @@ Polar repite una entrega fallida, con 10 intentos en total, y desactiva el endpo
 2. En **Deliveries**, busca las que fallaron o, después de una restauración, todas las posteriores a ese minuto. Polar las conserva 90 días.
 3. Selecciona cada una y elige **Redeliver**, empezando por la más antigua: una clave de licencia se rechaza mientras no esté registrada la compra a la que pertenece.
 
-Un evento que llega dos veces no cambia nada la segunda vez ([Pagos](/docs/features/payments#webhooks)). Solo la confirmación de compra puede llegarle otra vez al comprador, si el pedido se vuelve a entregar más de 24 horas después.
+Un evento que llega dos veces no cambia nada la segunda vez ([Pagos](/docs/features/payments#webhooks)). Solo un correo que envía el evento, como la confirmación de compra o el aviso de reembolso, puede salir otra vez, si el evento se vuelve a entregar más de 24 horas después.
 
 ## Cuando un proveedor no responde [#when-a-provider-is-down]
 

@@ -86,7 +86,7 @@ export const sendVerifyEmail = async ({
 }
 ```
 
-`sendEmail` (`src/integrations/resend/resend.utils.ts`) sends through Resend from `RESEND_EMAIL_FROM` unless `from` is given, passes the idempotency key so a retry never sends twice, and throws when Resend returns an error. The error names the subject, the purpose and Resend's reason, with the recipient's address replaced by `RESEND.RECIPIENT_PLACEHOLDER` wherever that reason repeats it, so a logged failure names no customer.
+`sendEmail` (`src/integrations/resend/resend.utils.ts`) sends through Resend from `RESEND_EMAIL_FROM` unless `from` is given, passes the idempotency key so a retry never sends twice, and throws when Resend returns an error. The error names the subject, the purpose and Resend's reason, with the recipient's address replaced by `RESEND.RECIPIENT_PLACEHOLDER` wherever that reason repeats it, so a logged failure names no customer. Only a key that comes back with another text or address does not throw: Resend already has the first email, so `sendEmail` logs `email.already-sent` and returns. Two emails that must both arrive therefore must never share a purpose and a token.
 
 The verification email keys each send with `crypto.randomUUID()`, as the existing-account and password-changed emails do: Better Auth signs its verification tokens with whole-second timestamps, so a sign-up and a sign-in in the same second carry the same token, and Resend would treat the second email as a retry of the first.
 

@@ -34,7 +34,7 @@ O trabalho fica em um caso de uso desse módulo, que recebe o registro da Polar,
     .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
 ```
 
-- **Dê a um e-mail o id do registro como token de idempotência**, para que um evento repetido não envie um segundo e-mail ([Enviar um e-mail](/docs/guides/email-templates)).
+- **Dê a um e-mail o id do registro como token de idempotência**, para que um evento repetido não envie um segundo e-mail ([Enviar um e-mail](/docs/guides/email-templates)). Sempre que puder, tire o texto do evento, porque o que a conta tem pode mudar entre duas entregas. Se o texto tiver mudado até lá, `sendEmail` considera o e-mail enviado.
 - **Deixe um erro chegar a quem chamou o caso de uso.** O endpoint então responde 500, e a Polar entrega o evento de novo.
 
 ## 3. Adicione-o à lista

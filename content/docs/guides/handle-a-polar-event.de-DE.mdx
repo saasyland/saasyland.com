@@ -34,7 +34,7 @@ Die Arbeit gehört in einen Use-Case dieses Moduls, der den Datensatz von Polar 
     .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
 ```
 
-- **Gib einer E-Mail die ID des Datensatzes als Idempotenz-Token**, damit ein wiederholtes Ereignis keine zweite E-Mail sendet ([E-Mail senden](/docs/guides/email-templates)).
+- **Gib einer E-Mail die ID des Datensatzes als Idempotenz-Token**, damit ein wiederholtes Ereignis keine zweite E-Mail sendet ([E-Mail senden](/docs/guides/email-templates)). Nimm ihren Text möglichst aus dem Ereignis, denn was das Konto hat, kann sich zwischen zwei Zustellungen ändern. Hat sich der Text bis dahin geändert, behandelt `sendEmail` die E-Mail als gesendet.
 - **Lass einen Fehler bis zum Aufrufer durch.** Der Endpunkt antwortet dann mit 500, und Polar stellt das Ereignis erneut zu.
 
 ## 3. In die Liste eintragen

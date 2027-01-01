@@ -34,7 +34,7 @@ Praca należy do przypadku użycia tego modułu, który przyjmuje rekord z Polar
     .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
 ```
 
-- **Podaj id rekordu jako token idempotencji e-maila**, żeby powtórzone zdarzenie nie wysłało drugiej wiadomości ([Wysyłanie e-maila](/docs/guides/email-templates)).
+- **Podaj id rekordu jako token idempotencji e-maila**, żeby powtórzone zdarzenie nie wysłało drugiej wiadomości ([Wysyłanie e-maila](/docs/guides/email-templates)). Jego treść w miarę możliwości bierz ze zdarzenia, bo to, co ma konto, może się zmienić między dwoma dostarczeniami. Jeśli treść się zmieniła, `sendEmail` uznaje e-mail za wysłany.
 - **Pozwól, żeby błąd dotarł do wywołującego.** Endpoint odpowie wtedy kodem 500, a Polar dostarczy zdarzenie ponownie.
 
 ## 3. Dodaj go do listy

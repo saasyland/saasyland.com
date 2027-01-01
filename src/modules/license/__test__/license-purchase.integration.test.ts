@@ -31,7 +31,15 @@ import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
 import { LICENSE_TEST_PRICES, TEST_REGIONAL_COUNTRY, listPrice, regionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { CONSENT, buyLicense, currentLicense, deliver, paidOrder, postWebhook } from "~/src/modules/license/__test__/fixtures/webhooks"
+import {
+  CONSENT,
+  buyLicense,
+  currentLicense,
+  deliver,
+  emailSubjects,
+  paidOrder,
+  postWebhook,
+} from "~/src/modules/license/__test__/fixtures/webhooks"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { POLAR_PRODUCT_IDS, tierPricesFor } from "~/src/modules/license/license.server"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
@@ -56,6 +64,7 @@ import {
   setPolarProductPrice,
 } from "~/src/lib/testing/mocks/polar"
 import { polarCheckouts } from "~/src/lib/testing/mocks/polar-checkouts"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -497,6 +506,20 @@ describe("Polar webhook delivery order", () => {
     const redelivered = await currentLicense(buyer)
 
     expect(redelivered).toStrictEqual({ ...recorded, updatedAt: redelivered?.updatedAt })
+  })
+
+  it("accepts an order that Polar delivers again after the buyer has changed their address, without a second confirmation", async () => {
+    const { buyer, order } = await buyLicense()
+    const newAddress = `new-${buyer.account.email}`
+    await db.update(user).set({ email: newAddress }).where(eq(user.id, buyer.userId))
+    const warn = vi.spyOn(console, "warn").mockReturnValue()
+
+    await expect(deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP.STATUS.OK)
+
+    expect(emailSubjects({ email: buyer.account.email, purpose: LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION })).toHaveLength(1)
+    expect(getSentEmails(newAddress)).toStrictEqual([])
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({ event: LOG_EVENT.EMAIL.ALREADY_SENT }))
+    expect(takeProviderRefusals()).toHaveLength(1)
   })
 
   it("keeps a newer purchase when an older paid order arrives late", async () => {

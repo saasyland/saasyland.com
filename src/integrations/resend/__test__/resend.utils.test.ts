@@ -15,6 +15,7 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import verifyMessages from "~/messages/pl-PL/emails.verify-email.json"
@@ -31,11 +32,21 @@ const sha256 = (value: string): string => createHash("sha256").update(value).dig
 
 describe(sendEmail, () => {
   it("keys the request on its purpose and a SHA-256 digest of the token, so a retry is not sent twice", async () => {
-    const id = await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
-    const retried = await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
 
-    expect(retried).toBe(id)
-    expect(getSentEmails(RECIPIENT)).toStrictEqual([expect.objectContaining({ id, idempotencyKey: `${PURPOSE}/${sha256("token-1")}` })])
+    expect(getSentEmails(RECIPIENT)).toStrictEqual([expect.objectContaining({ idempotencyKey: `${PURPOSE}/${sha256("token-1")}` })])
+  })
+
+  it("takes an email whose text has changed since Resend sent it as sent, and logs its key", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue()
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-11" } })
+
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-11" }, subject: "Changed" })
+
+    expect(getSentEmails(RECIPIENT).map(({ subject }) => subject)).toStrictEqual([message.subject])
+    expect(warn).toHaveBeenCalledWith({ event: LOG_EVENT.EMAIL.ALREADY_SENT, key: `${PURPOSE}/${sha256("token-11")}` })
+    expect(takeProviderRefusals()).toHaveLength(1)
   })
 
   it("stays within Resend's idempotency key limit however long the token is", async () => {

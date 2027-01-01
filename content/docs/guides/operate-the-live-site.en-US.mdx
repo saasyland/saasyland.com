@@ -95,7 +95,7 @@ Polar repeats a failed delivery, 10 attempts in all, and switches the endpoint o
 2. Under **Deliveries**, find the failed ones, or after a restore all of them since that minute. Polar keeps them for 90 days.
 3. Select each one and choose **Redeliver**, the oldest first: a licence key is refused while the purchase it belongs to is not recorded.
 
-An event that arrives twice changes nothing the second time ([Payments](/docs/features/payments#webhooks)). Only the purchase confirmation can reach a buyer again, when the order is delivered again more than 24 hours later.
+An event that arrives twice changes nothing the second time ([Payments](/docs/features/payments#webhooks)). Only an email that the event sends, such as the purchase confirmation or the refund notice, can go out again, when the event is delivered again more than 24 hours later.
 
 ## When a provider is down
 

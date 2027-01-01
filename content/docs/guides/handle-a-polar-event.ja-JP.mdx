@@ -34,7 +34,7 @@ Polar は、注文、サブスクリプション、製品、ライセンスキ�
     .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
 ```
 
-- **メールには、レコードの ID を冪等性のトークンとして渡します。** 同じイベントがもう一度届いても、2 通目のメールは送られません（[メールを送信する](/docs/guides/email-templates)）。
+- **メールには、レコードの ID を冪等性のトークンとして渡します。** 同じイベントがもう一度届いても、2 通目のメールは送られません（[メールを送信する](/docs/guides/email-templates)）。アカウントの状態は 2 回の配信の間に変わることがあるため、本文はできるだけイベントの内容から作ります。その間に本文が変わった場合、`sendEmail` はメールを送信済みとして扱います。
 - **エラーは呼び出し元まで届くようにします。** エンドポイントが 500 を返し、Polar がイベントを再送します。
 
 ## 3. 一覧に加える

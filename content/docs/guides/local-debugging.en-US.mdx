@@ -35,6 +35,7 @@ bun run dev
 - `license.order.no-account` and `license.benefit-grant.no-account` name a paid order or a licence grant from Polar that matches no account, `license.disputes.failed` an order whose disputes `POLAR_ACCESS_TOKEN` may not list, and `polar.discounts.failed`, `polar.products.failed` and `polar.customer-email.failed` a Polar request that failed, with its error. `polar.price-snapshot.failed` means that KV could not return the price snapshot.
 - `rate-limit.storage.failed` means D1 was unreachable during a rate-limit check; the request was rejected.
 - `license.api.failed` means that a CLI licence API request failed on the server, for example because D1 or Polar did, and the CLI got `serviceUnavailable`. The entry holds the error with its cause and its stack, and `[licence key]` in place of the caller's key.
+- `email.already-sent` means that an email went to Resend again under the same idempotency key but with another text or address, for example because Polar delivered an order again after the buyer had changed their email address. Resend has the first email and sends no second one. The entry holds the key.
 - The other event names are in `src/modules/_core/constants/log-event.ts`. Each one begins with the part that failed, as in `auth.email.failed`, `email.batch.refused`, `r2.delete.failed` and `page.render.failed`.
 - `No messages/<locale>/<namespace>.json` means a route declares a namespace that has no file for that locale.
 

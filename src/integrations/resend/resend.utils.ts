@@ -65,17 +65,22 @@ export const sendEmail = async ({
   readonly from?: string
   readonly idempotency: EmailIdempotency
   readonly replyTo?: string
-}): Promise<string> => {
-  const { data, error } = await resendClient().emails.send(
+}): Promise<void> => {
+  const key = await idempotencyKey(idempotency)
+  const { error } = await resendClient().emails.send(
     { from, react: await translated({ locale, namespace, react }), replyTo: replyTo ?? (await supportAddress()), subject, to },
-    { idempotencyKey: await idempotencyKey(idempotency) },
+    { idempotencyKey: key },
   )
+
+  if (error?.name === RESEND.ERROR.INVALID_IDEMPOTENT_REQUEST) {
+    logger.warn({ details: { key }, event: LOG_EVENT.EMAIL.ALREADY_SENT })
+
+    return
+  }
 
   if (error) {
     throw new Error(`Failed to send "${subject}" for ${idempotency.purpose}: ${error.message.replaceAll(to, RESEND.RECIPIENT_PLACEHOLDER)}`)
   }
-
-  return data.id
 }
 
 export const sendBatchEmails = async ({

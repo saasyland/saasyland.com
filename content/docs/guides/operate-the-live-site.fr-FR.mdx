@@ -95,7 +95,7 @@ Polar répète une livraison échouée, soit 10 tentatives en tout, et désactiv
 2. Sous **Deliveries**, trouvez celles qui ont échoué ou, après une restauration, toutes celles qui datent d’après cette minute. Polar les garde 90 jours.
 3. Sélectionnez chacune d’elles et choisissez **Redeliver**, en commençant par la plus ancienne : une clé de licence est refusée tant que l’achat correspondant n’est pas enregistré.
 
-Un événement qui arrive deux fois ne change rien la seconde fois ([Paiements](/docs/features/payments#webhooks)). Seule la confirmation d’achat peut parvenir une nouvelle fois à l’acheteur, quand la commande est livrée de nouveau plus de 24 heures après.
+Un événement qui arrive deux fois ne change rien la seconde fois ([Paiements](/docs/features/payments#webhooks)). Seul un e-mail que l’événement envoie, comme la confirmation d’achat ou l’avis de remboursement, peut partir une nouvelle fois, quand l’événement est livré de nouveau plus de 24 heures après.
 
 ## Quand un fournisseur est en panne [#when-a-provider-is-down]
 

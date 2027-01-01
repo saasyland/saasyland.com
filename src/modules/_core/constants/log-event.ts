@@ -9,7 +9,7 @@ export const LOG_EVENT = {
     OTHER_SESSIONS: "auth.other-sessions.failed",
     REQUEST: "auth.request.failed",
   },
-  EMAIL: { BATCH: "email.batch.refused" },
+  EMAIL: { ALREADY_SENT: "email.already-sent", BATCH: "email.batch.refused" },
   GITHUB: { STAR_COUNT: "github.star-count.failed" },
   LICENSE: {
     API: "license.api.failed",

@@ -26,15 +26,10 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const RECIPIENT = "buyer@example.test"
-const BUYER = { email: RECIPIENT, id: "buyer-1" }
+const BUYER = { email: RECIPIENT }
 const ORDER_ID = "6f1c2c4e-0f63-4a4b-9a7e-1f6d2f0c9b11"
 const INVOICE_NUMBER = "SAASYLAND-0001"
 const ORIGIN = "http://127.0.0.1:3000"
-
-vi.mock(import("~/src/modules/license/use-cases/holds-course-license"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  holdsCourseLicense: (userId: string) => Promise.resolve(userId === BUYER.id),
-}))
 
 const order = (fields: Partial<models.Order> = {}) => ({
   created_at: "2026-09-24T10:00:00.000Z",
@@ -98,15 +93,14 @@ describe("the purchase confirmation", () => {
     expect(html).toContain(`href="${ORIGIN}${ROUTES.COURSES.INDEX}"`)
   })
 
-  it("leaves out the courses for a buyer whose licence does not include them", async () => {
-    await sendPurchaseConfirmationEmail({
-      order: order(),
-      recipient: { email: RECIPIENT, id: "buyer-2" },
-      tier: LICENSE.TIER.CORE,
-      withdrawalConsent: true,
-    })
+  it.each([
+    { isLinked: false, tier: LICENSE.TIER.CORE },
+    { isLinked: true, tier: LICENSE.TIER.COMPLETE },
+    { isLinked: true, tier: LICENSE.TIER.AGENCY },
+  ])("links the courses only when the tier of the order includes them: $tier, $isLinked", async ({ isLinked, tier }) => {
+    await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier, withdrawalConsent: true })
 
-    expect(onlyEmail(RECIPIENT).text).not.toContain(coursesStep.text)
+    expect(onlyEmail(RECIPIENT).text.includes(coursesStep.text)).toBe(isLinked)
   })
 
   it("confirms the statutory right of withdrawal when the order carries no consent", async () => {

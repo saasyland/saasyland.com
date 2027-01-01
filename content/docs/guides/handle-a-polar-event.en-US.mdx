@@ -34,7 +34,7 @@ The work goes into a use case of that module, which takes Polar's record, as `re
     .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
 ```
 
-- **Give an email the ID of the record as its idempotency token**, so that a repeated event sends no second email ([Email templates](/docs/guides/email-templates)).
+- **Give an email the ID of the record as its idempotency token**, so that a repeated event sends no second email ([Email templates](/docs/guides/email-templates)). Take its text from the event where you can, because what the account holds can change between two deliveries. When the text has changed by then, `sendEmail` takes the email as sent.
 - **Let an error reach the caller.** The endpoint then answers 500, and Polar delivers the event again.
 
 ## 3. Add it to the list

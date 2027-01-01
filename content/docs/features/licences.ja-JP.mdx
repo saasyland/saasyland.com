@@ -133,10 +133,10 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR.CUST
 - **撤回権**: `custom_field_data` に同意が含まれている場合、メールは、購入者が即時提供を求め、撤回権を失うことを了承したことを改めて示し、そのためこの注文には撤回権が適用されないことを伝えます。同意がない場合、メールは、購入者が注文日から <RepositoryFact name="refundWithdrawalDays" unit="day" /> 以内に撤回できることを伝えます。
 - **返金**: 初回使用前の全額返金の期限 `refundDeadline`（`license.refunds.ts`）です。購入時刻に `REFUND_TERMS.WITHDRAWAL_DAYS` を加えた日付で、`refundEligibility` が使うのと同じ日付です。返金ポリシーのとおり、全額返金には CLI でプロジェクトを生成しておらず、有料レッスンも開いていないことが必要です。
 - **リンク**: メールの言語のライセンスページ、[CLI ガイド](/docs/cli)、利用規約、商用ライセンス、返金ポリシー、[撤回機能](#withdrawal-function)です。撤回機能へは、撤回権と返金についての文からリンクします。リンク先は Webhook を受け取ったホストです。ボタンの下には、メールクライアントがボタンを隠す読者のために、`EmailFallbackLink` がライセンスページのアドレスを書き出します。
-- **はじめに**: 注文の下のブロックです。キーがあるライセンスページへのボタン、`CLI.SETUP_LINES` のコマンド <RepositoryFact name="cliSetupCommands" />、CLI ガイドへのリンクを含み、コースを利用できる購入者（`holdsCourseLicense`）にはコースへのリンク（名前空間 `purchase-email.courses`）も含みます。 `PRICING.TIER_SUPPORT_PERKS`（`src/modules/_core/constants/pricing.ts`）にあるプランでは、`pages.license.supportPerks` の文言でプランに含まれるサポートを加えます。Complete と Agency には優先サポート、Agency にはアーキテクチャ相談の予約方法を、本文で示す件名付きの `CONTACT_EMAIL` へのメールリンクとともに載せます。
+- **はじめに**: 注文の下のブロックです。キーがあるライセンスページへのボタン、`CLI.SETUP_LINES` のコマンド <RepositoryFact name="cliSetupCommands" />、CLI ガイドへのリンクを含み、`LICENSE.COURSE_TIERS` にあるプランではコースへのリンク（名前空間 `purchase-email.courses`）も含みます。 `PRICING.TIER_SUPPORT_PERKS`（`src/modules/_core/constants/pricing.ts`）にあるプランでは、`pages.license.supportPerks` の文言でプランに含まれるサポートを加えます。Complete と Agency には優先サポート、Agency にはアーキテクチャ相談の予約方法を、本文で示す件名付きの `CONTACT_EMAIL` へのメールリンクとともに載せます。
 - **ブランド**: 認証のメールと同じく、`EmailBrandHeader` がメールの上にサイト名を置きます。
 
-日付は UTC で表示します。冪等性キーは `LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION`（`license.constants.ts`）と Polar の注文 ID の組み合わせなので、Polar が `order.paid` を何度配信しても、Resend が送るメールは注文ごとに 1 通です。また、メールは注文、アカウントのアドレス、アカウントにコースへのアクセス権があるかどうかから組み立てるため、これらが変わらない限り、再配信でも同じリクエストが送られます。アカウントやプランに対応しない注文には、確認メールを送りません。アカウントのないライセンスの注文については、代わりにサイト宛てにアラートを送ります（[アカウントに対応しない注文](#orders-that-match-no-account)を参照）。[トランザクションメール](/docs/features/email)を参照してください。
+日付は UTC で表示します。冪等性キーは `LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION`（`license.constants.ts`）と Polar の注文 ID の組み合わせです。Resend はキーを 24 時間保持するため、その間に `order.paid` が何度配信されても、送られるメールは 1 通だけです。本文は注文だけで決まるので、2 回の配信の間にアップグレードがあっても変わりません。その間にアカウントのアドレスが変わった場合や、サイトの新しいバージョンでメールの文面が変わった場合は、`sendEmail` がメールを送信済みとして扱うため、イベントは失敗しません。アカウントやプランに対応しない注文には、確認メールを送りません。アカウントのないライセンスの注文については、代わりにサイト宛てにアラートを送ります（[アカウントに対応しない注文](#orders-that-match-no-account)を参照）。[トランザクションメール](/docs/features/email)を参照してください。
 
 ## 返金と取り消しの通知 [#refund-and-revocation-notices]
 
@@ -148,7 +148,7 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR.CUST
 - **取り消し**: ライセンスが無効になり、キーが使えなくなったことを伝え、生成したアプリケーションへの影響を説明する商用ライセンスへのリンクを添えます。
 - **言語とリンク**: 購入確認メールと同じく注文の `metadata.locale` を使い、ない場合は英語です。ライセンスページへのボタンと、その下の `EmailFallbackLink`、連絡先アドレスを含みます。
 
-冪等性キーは `LICENSE.EMAIL_PURPOSE.REFUND_NOTICE` または `LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE`（`license.constants.ts`）と Polar の注文 ID の組み合わせなので、Polar がイベントを何度配信しても、Resend が送る通知は注文ごとに種類別に 1 通です。メールの送信に失敗するとハンドラーも失敗し、Polar がイベントを再配信します。2 回目の `revokeLicense` は何も変更しません。
+冪等性キーは `LICENSE.EMAIL_PURPOSE.REFUND_NOTICE` または `LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE`（`license.constants.ts`）と Polar の注文 ID の組み合わせです。Resend がキーを保持する 24 時間以内であれば、Polar がイベントを何度配信しても、送られる通知は注文ごとに種類別に 1 通です。メールの送信に失敗するとハンドラーも失敗し、Polar がイベントを再配信します。2 回目の `revokeLicense` は何も変更しません。
 
 終了したアップグレードの注文には、専用の通知があります。`revertLicenseUpgrade` の後、`endLicenseOrder` は `sendUpgradeRevocationEmail`（`src/modules/license/use-cases/send-upgrade-revocation-email.ts`）を呼び出します。これは、アカウントのライセンスが有効で、アップグレード元の注文で購入されたままで、以前のプランに戻っている場合に限り、同じ `LicenseRevocationEmail` を、`LICENSE.UPGRADE_NOTICE` がステータスに応じて指定するメッセージ（`upgradeRefunded` または `upgradeRevoked`）で、アップグレードのチェックアウトの言語でレンダリングします。アップグレードの注文と、返金の場合はその返金額を示し、ライセンスが以前のプランとその内容に戻ったこと、キーはそのプランの `LICENSE.ACTIVATION_LIMITS` の上限まで引き続き使えることを伝えます。冪等性キーは `LICENSE.EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE` または `LICENSE.EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE` とアップグレードの Polar 注文 ID です。取り消されたアップグレードでも、その注文を Polar が返金していれば、返金の通知が両方を兼ねるため、2 通目の通知は送られません。その間に再びアップグレード、返金、置き換えされたライセンスには、通知は送られません。
 

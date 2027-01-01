@@ -34,7 +34,7 @@ Il lavoro va in un caso d’uso di quel modulo, che riceve il record di Polar, c
     .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
 ```
 
-- **Dai a un’email l’id del record come token di idempotenza**, così un evento ripetuto non invia una seconda email ([Inviare un’email](/docs/guides/email-templates)).
+- **Dai a un’email l’id del record come token di idempotenza**, così un evento ripetuto non invia una seconda email ([Inviare un’email](/docs/guides/email-templates)). Quando puoi, prendi il testo dall’evento, perché ciò che l’account ha può cambiare tra due consegne. Se nel frattempo il testo è cambiato, `sendEmail` considera l’email già inviata.
 - **Lascia che un errore arrivi al chiamante.** L’endpoint risponde allora 500 e Polar consegna di nuovo l’evento.
 
 ## 3. Aggiungilo all’elenco

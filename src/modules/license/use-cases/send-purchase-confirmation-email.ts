@@ -17,7 +17,6 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 import { refundDeadline } from "~/src/modules/license/license.refunds"
 import { localizedTierName } from "~/src/modules/license/license.server"
 import type { License } from "~/src/modules/license/license.types"
-import { holdsCourseLicense } from "~/src/modules/license/use-cases/holds-course-license"
 import { orderLocale } from "~/src/modules/order/order.server"
 import type { User } from "~/src/modules/user/user.types"
 
@@ -28,8 +27,10 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { PurchaseConfirmationEmail } from "~/src/presentation/emails/purchase-confirmation-email"
 import { ROUTES } from "~/src/routes"
 
-const nextSteps = async ({ locale, userId }: { readonly locale: I18n["locale"]; readonly userId: User["select"]["id"] }) => {
-  if (await holdsCourseLicense(userId)) {
+const COURSE_TIERS: ReadonlySet<License["select"]["tier"]> = new Set(LICENSE.COURSE_TIERS)
+
+const courseSteps = async ({ locale, tier }: { readonly locale: I18n["locale"]; readonly tier: License["select"]["tier"] }) => {
+  if (COURSE_TIERS.has(tier)) {
     const t = await loadTranslator({ locale, namespace: NAMESPACES.PURCHASE_EMAIL.COURSES })
 
     return [{ link: t("link"), text: t("text"), url: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.COURSES.INDEX }) }]
@@ -81,7 +82,7 @@ export const sendPurchaseConfirmationEmail = async ({
 }: Readonly<{
   readonly delivery?: string
   readonly order: Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
-  readonly recipient: Readonly<Pick<User["select"], "email" | "id">>
+  readonly recipient: Readonly<Pick<User["select"], "email">>
   readonly tier: License["select"]["tier"]
   readonly withdrawalConsent: boolean
 }>): Promise<void> => {
@@ -92,7 +93,7 @@ export const sendPurchaseConfirmationEmail = async ({
     loadTranslator({ locale, namespace: NAMESPACES.EMAILS.PURCHASE_CONFIRMATION_EMAIL }),
     localizedTierName({ locale, tier }),
   ])
-  const steps = [...(await nextSteps({ locale, userId: recipient.id })), ...(await supportSteps({ locale, tier, tierName }))]
+  const steps = [...(await courseSteps({ locale, tier })), ...(await supportSteps({ locale, tier, tierName }))]
 
   await sendEmail({
     idempotency: { purpose: LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: delivery ?? order.id },

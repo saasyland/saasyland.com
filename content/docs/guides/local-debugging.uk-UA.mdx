@@ -35,6 +35,7 @@ bun run dev
 - `license.order.no-account` і `license.benefit-grant.no-account` називають оплачене замовлення або надання ліцензії з Polar, що не відповідає жодному обліковому запису, `license.disputes.failed` — замовлення, суперечки якого `POLAR_ACCESS_TOKEN` не може перелічити, а `polar.discounts.failed`, `polar.products.failed` і `polar.customer-email.failed` — невдалий запит до Polar разом із помилкою. `polar.price-snapshot.failed` означає, що KV не зміг повернути знімок цін.
 - `rate-limit.storage.failed` означає, що D1 був недоступний під час перевірки обмеження запитів; запит відхилено.
 - `license.api.failed` означає, що запит до API ліцензій для CLI завершився помилкою на сервері, наприклад через збій D1 або Polar, і CLI отримав `serviceUnavailable`. Запис містить помилку з причиною та стеком викликів, а замість ключа того, хто викликає, — `[licence key]`.
+- `email.already-sent` означає, що лист потрапив до Resend ще раз із тим самим ключем ідемпотентності, але з іншим текстом або іншою адресою, наприклад тому, що Polar доставив замовлення повторно, коли покупець уже змінив електронну адресу. Resend має перший лист і не надсилає другого. Запис містить ключ.
 - Решта назв подій є в `src/modules/_core/constants/log-event.ts`. Кожна починається з частини, яка дала збій, наприклад `auth.email.failed`, `email.batch.refused`, `r2.delete.failed` і `page.render.failed`.
 - `No messages/<locale>/<namespace>.json` означає, що маршрут оголошує простір імен без файлу для цієї мови.
 

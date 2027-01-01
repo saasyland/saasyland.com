@@ -35,6 +35,7 @@ bun run dev
 - `license.order.no-account` と `license.benefit-grant.no-account` は、どのアカウントにも結び付かない Polar の支払い済み注文またはライセンスの付与を示します。`license.disputes.failed` は `POLAR_ACCESS_TOKEN` が異議申し立てを一覧できない注文を、`polar.discounts.failed`、`polar.products.failed`、`polar.customer-email.failed` は失敗した Polar へのリクエストとそのエラーを示します。`polar.price-snapshot.failed` は、KV が価格スナップショットを返せなかったことを示します。
 - `rate-limit.storage.failed` は、レート制限のチェック中に D1 に到達できなかったことを意味します。そのリクエストは拒否されています。
 - `license.api.failed` は、CLI ライセンス API へのリクエストが、たとえば D1 や Polar の失敗によってサーバー側で失敗し、CLI が `serviceUnavailable` を受け取ったことを意味します。このエントリーには、エラーとその原因、スタックが含まれ、呼び出し元のキーは `[licence key]` に置き換わっています。
+- `email.already-sent` は、同じ冪等性キーのメールが、別の本文や宛先でもう一度 Resend に送られたことを意味します。たとえば、購入者がメールアドレスを変更した後に、Polar が注文を再配信した場合です。Resend は最初のメールを受け取っており、2 通目は送りません。エントリにはキーが含まれます。
 - そのほかのイベント名は `src/modules/_core/constants/log-event.ts` にあります。どれも失敗した部分の名前で始まります。たとえば `auth.email.failed`、`email.batch.refused`、`r2.delete.failed`、`page.render.failed` です。
 - `No messages/<locale>/<namespace>.json` は、そのロケールのファイルが存在しない名前空間を、ルートが宣言していることを意味します。
 

@@ -34,7 +34,7 @@ Le travail va dans un cas d’usage de ce module, qui reçoit l’enregistrement
     .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
 ```
 
-- **Donnez à un e-mail l’identifiant de l’enregistrement comme jeton d’idempotence**, pour qu’un événement répété n’envoie pas un second e-mail ([Envoyer un e-mail](/docs/guides/email-templates)).
+- **Donnez à un e-mail l’identifiant de l’enregistrement comme jeton d’idempotence**, pour qu’un événement répété n’envoie pas un second e-mail ([Envoyer un e-mail](/docs/guides/email-templates)). Tirez son texte de l’événement chaque fois que possible, car ce que le compte possède peut changer entre deux livraisons. Si le texte a changé entre-temps, `sendEmail` considère l’e-mail comme envoyé.
 - **Laissez une erreur remonter jusqu’à l’appelant.** Le point de terminaison répond alors 500, et Polar livre de nouveau l’événement.
 
 ## 3. Ajoutez-le à la liste

@@ -4,6 +4,7 @@ import type { CreateEmailResponseSuccess, ErrorResponse } from "resend"
 import * as zod from "zod"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
+import { RESEND } from "~/src/integrations/resend/resend.constants"
 
 import { HTTP } from "~/src/modules/_core/constants/http"
 import type { Testing } from "~/src/modules/_core/types/testing"
@@ -83,7 +84,7 @@ const deliver = async ({ request, schema }: { readonly request: Request; readonl
   if (previous && previous.body !== body) {
     return refuseDelivery({
       message: "Same idempotency key used with a different request payload.",
-      name: "invalid_idempotent_request",
+      name: RESEND.ERROR.INVALID_IDEMPOTENT_REQUEST,
       statusCode: HTTP.STATUS.CONFLICT,
     })
   }

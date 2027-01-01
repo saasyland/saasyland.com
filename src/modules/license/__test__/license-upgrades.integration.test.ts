@@ -248,6 +248,20 @@ describe("the upgrade of a licence", () => {
     await expect(currentLicense(buyer)).resolves.toMatchObject({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.AGENCY })
   })
 
+  it("accepts the first order when Polar delivers it again after the upgrade, and confirms neither purchase twice", async () => {
+    const { buyer, order } = await buyLicense({ tier: LICENSE.TIER.CORE })
+    const upgrade = await upgradeTo({ buyer, tier: LICENSE.TIER.COMPLETE })
+    await deliver({ data: upgrade.order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })
+
+    await expect(deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP.STATUS.OK)
+
+    await expect(currentLicense(buyer)).resolves.toMatchObject({ polarOrderId: order.id, tier: LICENSE.TIER.COMPLETE })
+    expect(emailSubjects({ email: buyer.account.email, purpose: LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION })).toStrictEqual([
+      "Your SaaSy Land Core licence",
+      "Your SaaSy Land Complete licence",
+    ])
+  })
+
   it("returns the licence to its earlier tier and machine limit when the upgrade is refunded in full, and tells the buyer", async () => {
     const { buyer, grant } = await buyLicense({ tier: LICENSE.TIER.CORE })
     const upgrade = await upgradeTo({ buyer, tier: LICENSE.TIER.COMPLETE })

@@ -59,6 +59,11 @@ export const AUTH_ADMIN_FLOWS = [
         spec: "admin-users.spec.ts",
         title: "admin adds a user, renames them and makes them an admin, who opens the console once two-factor authentication is on",
       },
+      {
+        spec: "admin-users.spec.ts",
+        title:
+          "a new user's profile opens without a request for the list the admin leaves, and the list shows the user when the admin goes back",
+      },
     ],
   },
   {

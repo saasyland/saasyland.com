@@ -4,36 +4,39 @@ description: "Better Auth admin impersonation: an admin signs in as a customer f
 metaTitle: "Admin impersonation of a customer account"
 ---
 
-The Better Auth `admin` plugin provides impersonation, and `src/modules/user/use-cases` wraps it:
+The Better Auth `admin` plugin provides impersonation, and the use cases in `src/modules/user/use-cases` call it through `authClient`:
 
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
-export const impersonateUser = createServerFn({ method: "POST" })
-  .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
-  .handler(async ({ context, data }) => {
-    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
-  })
+export const impersonateUserMutation = mutationOptions({
+  mutationFn: async (data: User["userIdInput"], { client }) => {
+    await settleQueries(client)
+
+    return authClient.admin.impersonateUser(data)
+  },
+
+  mutationKey: USER.MUTATION_KEYS.IMPERSONATE,
+})
 ```
 
-`stopImpersonatingUser` needs only a signed-in session. Both files export mutation options (`impersonateUserMutation`, `stopImpersonatingUserMutation`).
+`stopImpersonatingUserMutation` needs only a signed-in session.
 
 ## Start
 
-**Impersonate** in the actions menu of a user ([Users (admin)](/docs/features/users-admin)), on `/admin/users/all` or on the user's profile, calls `impersonateUser`. Better Auth creates a session for the user marked with `impersonatedBy`, keeps the admin's session token in a signed `admin_session` cookie and switches the session cookie to the new session; `tanstackStartCookies()` carries both cookies on the server function's response. The menu then removes the admin's data from the query cache with `removeUserData`, clears the router cache and opens `/app`.
+**Impersonate** in the actions menu of a user ([Users (admin)](/docs/features/users-admin)), on `/admin/users/all` or on the user's profile, runs `impersonateUserMutation`. Better Auth creates a session for the user marked with `impersonatedBy`, keeps the admin's session token in a signed `admin_session` cookie and switches the session cookie to the new session; the endpoint's response carries both cookies. The menu then marks the session as old with `expireSession` and opens `/app`, and `followSession` removes the admin's data from the cache.
 
 The item appears only for a user who is neither staff nor banned. `auth.server.ts` passes every role that holds `admin: ["access"]`, `admin` and `editor`, to Better Auth as `adminRoles`, and Better Auth refuses to impersonate a user with one of those roles unless the caller holds `user: ["impersonate-admins"]`, which no role in `auth.access.ts` grants; its session hook refuses a session to a banned user. `auth.server.ts` sets no `impersonationSessionDuration`, so the session lasts as long as Better Auth's default allows.
 
 ## Banner and stop
 
-`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) sits above the header of the `/app` layout. It reads `getCurrentSessionQuery` and renders only when the session has `impersonatedBy`: a region labelled from `components.custom.impersonation-banner.json` that names the impersonated user and their email, and a **Stop impersonating** button. The button calls `stopImpersonatingUser`, which deletes the impersonation session and restores the admin's session from the `admin_session` cookie; the banner then removes the user's data from the cache and opens that user's profile in `/admin/users`.
+`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) sits above the header of the `/app` layout. It reads `currentSessionQuery` and renders only when the session has `impersonatedBy`: a region labelled from `components.custom.impersonation-banner.json` that names the impersonated user and their email, and a **Stop impersonating** button. `StopImpersonatingButton` runs `stopImpersonatingUserMutation`, which deletes the impersonation session and restores the admin's session from the `admin_session` cookie, then marks the session as old and opens that user's profile in `/admin/users`.
 
-Both mutations first wait for `settleQueries` (`src/integrations/tanstack-query/query.settle.ts`), which resolves once no query is fetching, and only then call the server. A read still in flight carries the cookie of the session being left. If it reached the server after `stopImpersonatingUser` had deleted the impersonation session, Better Auth would answer it by expiring the session cookie, and an answer that arrived after the stop's own response would remove the admin's restored cookie and sign the admin out. The email verification check, which repeats while an impersonated customer has not confirmed their address, is such a read.
+Both mutations first wait for `settleQueries` (`src/integrations/tanstack-query/query.settle.ts`), which resolves once no query is fetching, and only then call Better Auth. A read still in flight carries the cookie of the session being left. If it reached the server after the stop had deleted the impersonation session, Better Auth would answer it by expiring the session cookie, and an answer that arrived after the stop's own response would remove the admin's restored cookie and sign the admin out. The email verification check, which repeats while an impersonated customer has not confirmed their address, is such a read.
 
 ## Sessions
 
 - `getActiveSessions` leaves impersonation sessions out of the settings session list, and Better Auth's own `list-sessions` endpoint does the same.
 - The sessions card on a user's profile lists them, so an admin can revoke an impersonation session that another admin left open.
-- The route guards remove the previous user's data from the query cache when the session user changes, so every navigation after starting or stopping loads the right user's data.
+- `followSession` removes the previous user's data from the query cache when the signed-in user changes, so the pages after starting or stopping load the right user's data.
 
 Starting and ending an impersonation each add an entry to the [audit log](/docs/features/users-admin#audit-log) under the admin who impersonated, whether the menu, the banner or a request sent straight to Better Auth's endpoints made the change. An impersonation session that expires records no end. One that an admin revokes from the sessions card, or that a sign-out deletes before it expires, records it.
 

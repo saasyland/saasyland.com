@@ -13,7 +13,7 @@ import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 const MESSAGES = {
   auth: {
     errors: {
-      invalidPassword: "Invalid password.",
+      INVALID_PASSWORD: "Invalid password.",
     },
   },
   errors: {

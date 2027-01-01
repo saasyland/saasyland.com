@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
 import { useHasPassword } from "~/src/hooks/auth/use-has-password"
 import { useFormConfirmation } from "~/src/hooks/forms/use-form-confirmation"
@@ -24,7 +24,7 @@ export const PasswordCard = (): JSX.Element => {
   const format = useFormat()
   const confirmation = useFormConfirmation()
 
-  const accounts = useSuspenseQuery(listAccountsQuery).data
+  const accounts = useSuspenseQuery(accountsQuery).data
 
   const hasPassword = useHasPassword()
   const providers = AUTH.OAUTH.PROVIDERS.filter(({ id }) => accounts.some(({ providerId }) => providerId === id)).map(({ name }) => name)

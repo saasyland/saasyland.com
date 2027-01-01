@@ -52,7 +52,7 @@ const AppLayout = (): JSX.Element => (
 
 props が運ぶのは、フォームが編集するレコード（`chapter`）のように、親だけが知っているものに限ります。ラベル、リスト、クエリの結果を自分で読み取れるコンポーネントは、それを props で受け取りません。また、値がそれを使わないコンポーネントを経由して渡されることもありません。`t.rich` 用のリッチテキストのタグマップは、それを使うコンポーネントの隣に置くモジュールレベルの定数にし、描画中にオブジェクトを作ることはしません。
 
-権限は、どこでも 1 つの方法で確認します。コンポーネントは `const can = usePermission()` を呼び出して `can({ order: ["refund"] })` で確認し、リストは `.filter(({ permission }) => can(permission))` でロールが見てよい項目だけを残します。フックを使えないローダーは、`auth.access.ts` の `hasPermission({ permission, role })` を `context.session.user.role` で呼び出します。スタッフとは、`admin: ["access"]` を持つロールのことです。権限は、サーバー関数が `authorized({ order: ["refund"] })` と書くのと同じように呼び出しの中に書き、その上の定数には置きません。結果を props で渡すこともありません。必要とするコンポーネントが自分で確認します。
+権限は、どこでも 1 つの方法で確認します。コンポーネントは `const can = usePermission()` を呼び出して `can({ order: ["refund"] })` で確認し、リストは `.filter(({ permission }) => can(permission))` でロールが見てよい項目だけを残します。メニューは `const canOpen = useCanOpen()` を呼び出し、`.filter(({ to }) => canOpen(to))` でロールが開けるページだけを残します。その判定には、各ページが `staticData` に指定した `permission` が使われます。フックを使えないローダーは、`auth.access.ts` の `hasPermission({ permission, role })` を `context.session.user.role` で呼び出します。スタッフとは、`admin: ["access"]` を持つロールのことです。権限は、サーバー関数が `authorized({ order: ["refund"] })` と書くのと同じように呼び出しの中に書き、その上の定数には置きません。結果を props で渡すこともありません。必要とするコンポーネントが自分で確認します。
 
 ### コンポーネントが受け取るもの [#what-a-component-takes]
 

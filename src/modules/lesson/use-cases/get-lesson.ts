@@ -23,7 +23,7 @@ import { attachmentFileNameOf } from "~/src/modules/lesson-attachment/lesson-att
 import { opensPurchase } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveStoredViewer } from "~/src/modules/lesson/lesson.server"
+import { resolveViewer } from "~/src/modules/lesson/lesson.server"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { isPlayable, locateLesson } from "~/src/modules/lesson/lesson.utils"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
@@ -107,7 +107,7 @@ const signStream = async (stream: {
 export const getLesson = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Lesson["getLesson"]) => lessonZodSchemas.getLesson.parse(input))
-  .handler(async ({ data: { courseSlug, lessonSlug, locale, preload } }) => {
+  .handler(async ({ context, data: { courseSlug, lessonSlug, locale, preload } }) => {
     const [row] = await db
       .select()
       .from(course)
@@ -118,7 +118,7 @@ export const getLesson = createServerFn({ method: "GET" })
       throw notFound()
     }
 
-    const viewer = await resolveStoredViewer()
+    const viewer = await resolveViewer({ headers: context.requestHeaders, query: { disableCookieCache: true } })
 
     const [outline, [details], attachments] = await Promise.all([
       readCourseOutline({ locale, row, viewer }),

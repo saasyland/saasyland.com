@@ -1,23 +1,22 @@
-import { BetterFetchError, type ErrorContext } from "@better-fetch/fetch"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import type { authClient } from "~/src/integrations/better-auth/auth.client"
+import type { authClient } from "~/src/integrations/better-auth/auth.browser"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP } from "~/src/modules/_core/constants/http"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { TESTING } from "~/src/modules/_core/constants/testing"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT, GOOGLE_ACCOUNT, SETTINGS_DATE } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { ConnectedAccountsCard } from "~/src/presentation/components/custom/settings/connected-accounts-card"
@@ -33,7 +32,7 @@ type Unlinked = Awaited<ReturnType<NonNullable<typeof unlinkAccountMutation.muta
 const linkSocialMock = vi.hoisted(() => vi.fn<typeof authClient.linkSocial>())
 const unlinkMock = vi.hoisted(() => vi.fn<NonNullable<typeof unlinkAccountMutation.mutationFn>>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/better-auth/auth.browser"), async (importOriginal) => {
   const actual = await importOriginal()
 
   return { ...actual, authClient: { ...actual.authClient, linkSocial: linkSocialMock } }
@@ -44,7 +43,7 @@ vi.mock(import("~/src/modules/account/use-cases/unlink-account"), () => ({
 
 const labels = authSecurityMessages.accounts
 const [GITHUB, GOOGLE] = AUTH.OAUTH.PROVIDERS
-const LINKED: Linked = { data: { redirect: true, status: true, url: "https://github.com/login/oauth/authorize" }, error: null }
+const LINKED: Linked = { redirect: true, url: "https://github.com/login/oauth/authorize" }
 const UNLINKED: Unlinked = { status: true }
 
 const rowOf = (provider: string): HTMLElement => {
@@ -61,23 +60,6 @@ const disconnectLabel = (provider: string): string => formattedText({ message: l
 
 const dialogButton = (name: string): HTMLElement => within(screen.getByRole("alertdialog")).getByRole("button", { name })
 const connectLabel = (provider: string): string => formattedText({ message: labels.connectLabel, values: { provider } })
-
-const linkErrorContext = (): ErrorContext => {
-  const body = { code: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT, message: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT }
-  const error = Object.assign(new BetterFetchError(HTTP.STATUS.BAD_REQUEST, "Bad Request", body), body)
-
-  return {
-    error,
-    request: {
-      body: undefined,
-      headers: new Headers(),
-      method: "POST",
-      signal: new AbortController().signal,
-      url: createTestRequestUrl(ROUTES.API.AUTH.BASE),
-    },
-    response: new Response(null, { status: error.status }),
-  }
-}
 
 beforeEach(() => {
   linkSocialMock.mockReset().mockResolvedValue(LINKED)
@@ -123,8 +105,8 @@ describe("connected accounts", () => {
   })
 
   it.each([
-    { code: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT, message: authErrorsMessages[AUTH.ERROR_MESSAGES.UNABLE_TO_LINK_ACCOUNT] },
-    { code: "not_a_better_auth_code", message: authErrorsMessages[AUTH.ERROR_MESSAGES.INTERNAL_ERROR] },
+    { code: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT, message: errorsMessages.codes.INTERNAL_ERROR },
+    { code: "not_a_better_auth_code", message: errorsMessages.codes.INTERNAL_ERROR },
   ])("explains a failed connection that returned with ?error=$code", ({ code, message }) => {
     renderSettings({
       path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.CONNECTED_ACCOUNTS}&error=${code}`,
@@ -177,24 +159,12 @@ describe("connecting a provider", () => {
   })
 
   it("reports a connection the server refuses", async () => {
-    linkSocialMock.mockImplementationOnce(async ({ fetchOptions }) => {
-      await fetchOptions?.onError?.(linkErrorContext())
-
-      return {
-        data: null,
-        error: {
-          code: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT,
-          message: TESTING.OAUTH_REDIRECT_ERROR.UNABLE_TO_LINK_ACCOUNT,
-          status: HTTP.STATUS.BAD_REQUEST,
-          statusText: "Bad Request",
-        },
-      }
-    })
+    linkSocialMock.mockRejectedValueOnce(new AppError(ERROR_CODES.INVALID_ORIGIN))
     const { user } = renderSettings({ ui: <ConnectedAccountsCard /> })
     await user.click(within(rowOf(GITHUB.name)).getByRole("button", { name: connectLabel(GITHUB.name) }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(authErrorsMessages[AUTH.ERROR_MESSAGES.UNABLE_TO_LINK_ACCOUNT])
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(authErrorsMessages.INVALID_ORIGIN)
     })
   })
 })

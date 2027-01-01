@@ -11,10 +11,10 @@ metaTitle: "Słowniczek pojęć używanych w dokumentacji"
 - **Integracja:** folder w `src/integrations`, który konfiguruje jednego dostawcę, na przykład Better Auth lub Resend.
 - **Trasa layoutu:** trasa, która renderuje `Outlet` dla tras podrzędnych i deklaruje współdzielone `sharedNamespaces`, na przykład `admin.tsx`.
 - **Prefiks języka:** segment ścieżki `/<locale>` dla każdego języka poza en-US, na przykład `/pl-PL`.
-- **Middleware:** funkcja uruchamiana przed handlerem funkcji serwerowej: `withRequest`, `authorized` lub `withRateLimit`.
+- **Middleware:** funkcja uruchamiana przed handlerem funkcji serwerowej: `withRequest`, `signedIn`, `authorized` lub `withRateLimit`.
 - **Tryb:** jeden z trybów `development`, `test`, `preview` lub `production`, przekazywany do Vite przez `--mode`; `cloudflare.config.ts` zwraca dla każdego Workera z własnymi bindingami i sekretami.
 - **Moduł:** folder w `src/modules`, do którego należy jedna tabela bazy danych i jej przypadki użycia.
-- **Opcje mutacji:** obiekt `mutationOptions` eksportowany obok funkcji serwerowej, która zmienia dane.
+- **Opcje mutacji:** obiekt `mutationOptions` przypadku użycia, który zmienia dane przez funkcję serwerową albo `authClient`.
 - **Przestrzeń nazw:** jeden plik tłumaczeń, identyfikowany nazwą pliku, na przykład `pages.admin.users`.
 - **Trasa strony:** trasa, która renderuje stronę i deklaruje jedną stałą `namespace`.
 - **Prerendering:** renderowanie stron publicznych do HTML w czasie builda, dzięki czemu Worker może serwować je jako zasoby statyczne.

@@ -11,7 +11,7 @@ metaDescription: "Підписники та їх експорт у CSV, випу
 
 `/admin/newsletter` (`src/routes/admin.newsletter.index.tsx`) показує кожен рядок `newsletter_subscriber` у `DataGrid` ([Сітка даних](/docs/ui/data-grid)) зі стовпцями з `useNewsletterSubscriberColumns` (`newsletter-subscriber-columns.tsx`).
 
-- `listNewsletterSubscribersPageQuery` викликає `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Посторінковий перегляд, сортування, пошук за email і фільтри працюють на сервері й перевіряються `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
+- `newsletterSubscribersPageQuery` викликає `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Посторінковий перегляд, сортування, пошук за email і фільтри працюють на сервері й перевіряються `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Кожен рядок показує адресу, статус (очікує підтвердження, підтверджено або відписано), коли адреса підписалася, коли підтвердила підписку і мову, якою їй пишуть листи. Звідки вона підписалася (футер, блог або застосунок), можна показати з меню «Стовпці». Фільтри — це статуси, мови, джерело підписки та дні підписки й підтвердження.
 - Експорт записує в CSV рядки, які знаходять пошук і фільтри, або позначені рядки. Клітинка, що починається з `=`, `+`, `-`, `@`, табуляції чи повернення каретки, отримує на початку апостроф (`csvOf` у `src/integrations/tanstack-table/table.csv.ts`), тож електронна таблиця покаже адресу на кшталт `=cmd@example.com` як текст, а не виконає її як формулу.
 
@@ -55,7 +55,7 @@ metaDescription: "Підписники та їх експорт у CSV, випу
 
 ## У кабінеті клієнта [#in-the-workspace]
 
-Клієнт, який увійшов, вмикає і вимикає щоденник розробки у розділі «Параметри» сторінки `/app/settings`, де `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) іде після картки «Параметри» ([Налаштування облікового запису](/docs/features/settings#newsletter)). Loader сторінки попередньо завантажує `getNewsletterSubscriptionQuery`, який повідомляє, чи підписана адреса облікового запису, а перемикач викликає `setNewsletterSubscription` з мовою сторінки. Обидві виконують `authorized()` і беруть адресу із сесії, тож обліковий запис змінює лише власну підписку.
+Клієнт, який увійшов, вмикає і вимикає щоденник розробки у розділі «Параметри» сторінки `/app/settings`, де `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) іде після картки «Параметри» ([Налаштування облікового запису](/docs/features/settings#newsletter)). Loader сторінки попередньо завантажує `newsletterSubscriptionQuery`, який повідомляє, чи підписана адреса облікового запису, а перемикач викликає `setNewsletterSubscription` з мовою сторінки. Обидві виконують `signedIn` і беруть адресу із сесії, тож обліковий запис змінює лише власну підписку.
 
 - Увімкнення одразу підписує адресу з джерелом `app`, без листа з підтвердженням, бо обліковий запис уже підтвердив адресу. Поки її не підтверджено, перемикач не може ввімкнути щоденник розробки й просить спершу підтвердити адресу, а `setNewsletterSubscription` відмовляє з `FORBIDDEN`.
 - Вимкнення відписує адресу й записує, коли це сталося, як і посилання для відписки, незалежно від того, чи адресу підтверджено.

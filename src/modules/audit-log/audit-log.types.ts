@@ -11,17 +11,15 @@ export interface AuditLog {
   event: Omit<typeof auditLog.$inferInsert, "createdAt" | "id" | "updatedAt">
   listRow: Awaited<ReturnType<typeof getAuditLog>>["rows"][number]
   target: (typeof AUDIT_LOG.TARGET)[keyof typeof AUDIT_LOG.TARGET]
+  securityOutcome: (typeof AUDIT_LOG.SECURITY_OUTCOME)[keyof typeof AUDIT_LOG.SECURITY_OUTCOME]
   account: zod.output<typeof auditLogZodSchemas.account>
-  auditedUser: zod.output<typeof auditLogZodSchemas.auditedUser>
-  ban: zod.output<typeof auditLogZodSchemas.ban>
+  adminCall: zod.output<typeof auditLogZodSchemas.adminCall>
+  adminRequest: zod.output<typeof auditLogZodSchemas.adminRequest>
   callbackParams: zod.output<typeof auditLogZodSchemas.callbackParams>
   endedSession: zod.output<typeof auditLogZodSchemas.endedSession>
   errorRedirect: zod.output<typeof auditLogZodSchemas.errorRedirect>
   getAuditLog: zod.input<typeof auditLogZodSchemas.getAuditLog>
-  impersonation: zod.output<typeof auditLogZodSchemas.impersonation>
   impersonator: zod.output<typeof auditLogZodSchemas.impersonator>
-  updatedBan: zod.output<typeof auditLogZodSchemas.updatedBan>
-  updateUser: zod.output<typeof auditLogZodSchemas.updateUser>
-  withAuditedUser: zod.output<typeof auditLogZodSchemas.withAuditedUser>
+  temporaryBan: zod.output<typeof auditLogZodSchemas.temporaryBan>
   withUser: zod.output<typeof auditLogZodSchemas.withUser>
 }

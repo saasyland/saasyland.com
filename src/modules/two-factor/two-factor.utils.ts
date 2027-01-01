@@ -1,6 +1,12 @@
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
+
 import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 
 import { attempt } from "~/src/lib/errors/result"
+
+export const needsTwoFactor = ({ role, twoFactorEnabled }: Pick<Auth["sessionUser"], "role" | "twoFactorEnabled">): boolean =>
+  !twoFactorEnabled && hasPermission({ permission: { admin: ["access"] }, role })
 
 export const extractTotpSecret = (totpUri: string): string => {
   const url = attempt(() => new URL(totpUri))

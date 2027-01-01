@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
-import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
+import { usersSearchQuery } from "~/src/modules/user/use-cases/search-users"
 
 import {
   Combobox,
@@ -27,7 +27,7 @@ export const AssignOrderAccountField = ({ field }: { readonly field: Form["strin
   const id = useId()
   const [text, setText] = useState("")
 
-  const { data = [] } = useQuery(searchUsersQuery({ text }))
+  const { data = [] } = useQuery(usersSearchQuery({ text }))
 
   return (
     <Field data-invalid={isFieldInvalid(field)}>

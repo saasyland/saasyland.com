@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
@@ -21,7 +21,7 @@ interface ConnectedAccountRowProps {
 export const ConnectedAccountRow = ({ provider }: ConnectedAccountRowProps): JSX.Element => {
   const t = useTranslations("auth.security.accounts")
 
-  const account = useSuspenseQuery(listAccountsQuery).data.find(({ providerId }) => providerId === provider.id)
+  const account = useSuspenseQuery(accountsQuery).data.find(({ providerId }) => providerId === provider.id)
 
   return (
     <li>

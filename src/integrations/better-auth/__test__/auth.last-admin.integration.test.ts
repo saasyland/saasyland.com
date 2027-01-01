@@ -19,10 +19,9 @@ import { ROUTES } from "~/src/routes"
 type Admin = Pick<Awaited<ReturnType<typeof signedInAdmin>>, "cookie" | "userId">
 
 const WAYS = [
-  { body: {}, path: ROUTES.API.AUTH.ADMIN_REMOVE_USER },
-  { body: {}, path: ROUTES.API.AUTH.ADMIN_BAN_USER },
-  { body: { role: AUTH.ROLE.CUSTOMER }, path: ROUTES.API.AUTH.ADMIN_SET_ROLE },
-  { body: { data: { role: AUTH.ROLE.EDITOR } }, path: ROUTES.API.AUTH.ADMIN_UPDATE_USER },
+  { body: {}, ownAccount: HTTP.STATUS.BAD_REQUEST, path: ROUTES.API.AUTH.ADMIN_REMOVE_USER },
+  { body: {}, ownAccount: HTTP.STATUS.BAD_REQUEST, path: ROUTES.API.AUTH.ADMIN_BAN_USER },
+  { body: { role: AUTH.ROLE.CUSTOMER }, ownAccount: HTTP.STATUS.FORBIDDEN, path: ROUTES.API.AUTH.ADMIN_SET_ROLE },
 ] as const
 
 const send = ({
@@ -32,7 +31,7 @@ const send = ({
 }: {
   readonly caller: Pick<Admin, "cookie">
   readonly target: Pick<Admin, "userId">
-  readonly way: (typeof WAYS)[number]
+  readonly way: Pick<(typeof WAYS)[number], "body" | "path">
 }): Promise<Response> =>
   auth.handler(
     postJson({ body: { ...body, userId: target.userId }, browser: { cookie: caller.cookie }, pathname: `${ROUTES.API.AUTH.BASE}${path}` }),
@@ -116,7 +115,7 @@ describe("the sessions of an account that an admin acts on", () => {
       send({ caller: admin, target: admin, way }),
     ])
 
-    expect(refused.map(({ status }) => status)).toStrictEqual([HTTP.STATUS.FORBIDDEN, HTTP.STATUS.UNAUTHORIZED, HTTP.STATUS.BAD_REQUEST])
+    expect(refused.map(({ status }) => status)).toStrictEqual([HTTP.STATUS.FORBIDDEN, HTTP.STATUS.UNAUTHORIZED, way.ownAccount])
     await expect(countSessions(admin.userId)).resolves.toBe(1)
   })
 

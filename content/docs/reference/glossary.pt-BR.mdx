@@ -11,10 +11,10 @@ metaTitle: "Glossário dos termos usados na documentação"
 - **Integração:** uma pasta em `src/integrations` que configura um fornecedor, como o Better Auth ou o Resend.
 - **Rota de layout:** uma rota que renderiza um `Outlet` para as rotas filhas e declara `sharedNamespaces` compartilhados, por exemplo `admin.tsx`.
 - **Prefixo de locale:** o segmento de caminho `/<locale>` usado por todos os locales exceto o en-US, por exemplo `/pl-PL`.
-- **Middleware:** uma função que roda antes do handler de uma função de servidor: `withRequest`, `authorized` ou `withRateLimit`.
+- **Middleware:** uma função que roda antes do handler de uma função de servidor: `withRequest`, `signedIn`, `authorized` ou `withRateLimit`.
 - **Modo:** um dos modos `development`, `test`, `preview` ou `production`, passado ao Vite com `--mode`; o `cloudflare.config.ts` devolve para cada um deles um Worker com seus próprios bindings e secrets.
 - **Módulo:** uma pasta em `src/modules` que é dona de uma tabela do banco de dados e dos casos de uso dela.
-- **Mutation options:** o objeto `mutationOptions` exportado ao lado de uma função de servidor que altera dados.
+- **Mutation options:** o objeto `mutationOptions` de um caso de uso que altera dados, por meio de uma função de servidor ou do `authClient`.
 - **Namespace:** um arquivo de tradução, identificado pelo nome do arquivo, por exemplo `pages.admin.users`.
 - **Rota de página:** uma rota que renderiza uma página e declara um único `namespace`.
 - **Pré-renderização:** a renderização das páginas públicas em HTML durante o build, para que o Worker possa servi-las como assets estáticos.

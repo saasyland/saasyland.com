@@ -16,8 +16,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 Більшість модулів містять лише `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` і `use-cases/`. Деякі мають також `<table>.form.ts` зі значеннями, з яких починаються їхні форми, `<table>.server.ts` з функціями, які їхні сценарії використання спільно використовують на сервері, або файл для однієї великої теми:
 
 - `account/account.server.ts`: `accountEmailLinks`, посилання для входу й скидання пароля в локалі callback-адреси листа облікового запису
-- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і записують блокування, розблокування, зміни ролей, початок і завершення входу від імені та видалення облікових записів
-- `audit-log/audit-log.security.ts`: `logSecurityEvent`, що записує в логи Worker один структурований запис про вхід, двофакторний код, відхилену перевірку дозволів або адміністративну дію, і `securityLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і викликають його для входів, двофакторних кодів та адміністративних дій
+- `audit-log/audit-log.security.ts`: `logSecurityEvent`, що записує в логи Worker один структурований запис про вхід, двофакторний код, відхилену перевірку дозволів або невдалий адміністративний виклик; плагін `security-log` (`auth.plugins.security-log.ts`) викликає його для входів, двофакторних кодів та невдалих адміністративних викликів
 - `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, що відповідає на запити `/media/logos/` з edge-кешу або з R2
 - `course/course.cover.ts`: ключі R2, розміри й формати обкладинки, її форма завантаження та зображення, яке показує сторінка курсу (`courseCoverImage`)
 - `course/course.curriculum.ts`: програма курсу як один список рядків розділів і уроків, місця, куди можна перетягнути розділ або урок, і порядок після переміщення (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); чистий
@@ -29,13 +28,12 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `course/course.seo.ts`: структуровані дані, зображення для поширення та заголовки сторінок курсів і уроків
 - `course/course.server.ts`: `readCourseOutline`, розділи й уроки опублікованого курсу для глядача, спільні для `get-course` і `get-lesson`; `readCourseRows`, усі курси з їхніми розділами, уроками, матеріалами та завантаженнями; `titleOrSlugContains`, умова пошуку за назвою курсу кожною мовою та за його slug; і `removeCoverObjects`, яка видаляє з R2 замінену або прибрану обкладинку
 - `course/course.sync.ts`: `syncCourses`, яку `scripts/sync-courses.ts` виконує, щоб скопіювати опубліковані курси з однієї бази D1 в іншу
-- `invitation/invitation.plugin.ts`: `invitationPlugin`, серверний ендпоінт Better Auth, який створює запрошений обліковий запис, використовує запрошення й починає сесію
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, який відповідає на запити `/media/downloads/` з R2
 - `lesson-attachment/lesson-attachment.download.ts`: підписані шляхи для завантаження (`signDownload`, `verifyDownload`)
 - `lesson-attachment/lesson-attachment.server.ts`: урок, до якого потрапляє новий файл чи посилання (`attachmentTarget`), посилання й файли уроку та видалення з R2 файлів видалених уроків
 - `lesson/lesson.access.ts`: `hasLessonAccess`, тобто хто може відкрити урок, `mustConfirmEmail`, тобто чи мусить глядач спершу підтвердити свою адресу, і `opensPurchase`, тобто чи є його відкриття першим використанням ліцензії
 - `lesson/lesson.form.ts`: початкові значення форм уроку, для нового уроку (`newLessonValues`) і для збереженого (`lessonFormValues`)
-- `lesson/lesson.server.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії, і `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`
+- `lesson/lesson.server.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії; `getLesson` і `getLessonPlayback` передають йому `disableCookieCache`, тож він читає сесію в D1
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.checkout.ts`: скільки платить покупець поточного запиту: `buyerTierAmount`, ціна плану зі знімка цін Polar за вирахуванням регіональної знижки покупця, і `upgradePrice`, ціна вищого плану за вирахуванням того, що клієнт уже заплатив за ліцензії
@@ -50,8 +48,9 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `order/order.form.ts`: форма повернення коштів в адмінпанелі: її початкові значення і повернення, яке описує введений текст (`newRefund`, `refundTerms`)
 - `order/order.server.ts`: те, що сервер читає із замовлення: його мову, суму без податку, платіжну країну, знижку та адресу в панелі Polar; рядки виторгу та їхню суму в кожній валюті; `orderDisputes`, платіжні спори, які Polar фіксує щодо замовлення, від найновіших; і `ownedOrderInvoice`, яка відповідає `NOT_FOUND` на замовлення, що не належить обліковому запису, а інакше читає з Polar, чи виставлено до нього рахунок-фактуру
 - `product/product.form.ts`: форма продукту в адмінпанелі: її початкові значення і продукт, який описує введений текст (`newProductValues`, `productTerms`)
+- `rate-limit/rate-limit.middleware.ts`: `withRateLimit`, middleware, що обмежує серверну функцію для кожного клієнта, і `clientAddress`, адреса, за якою він рахує
 - `rate-limit/rate-limit.server.ts`: обмежувач частоти запитів у D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` і `rateLimitBatch` рахують запити відносно `RATE_LIMIT.LIMITS`, `releaseRateLimit` звільняє ключ, а `withinRecipientRateLimit` обмежує кількість листів, які одна адреса отримує за годину; і `holdLock`, який дає працювати над записом лише одному запиту за раз і потім знімає блокування, разом із `lockCounter`, лічильником у таблиці `rate_limit`, що утримує це блокування
-- `session/session.document.ts`: `isMarkedSignedIn`, який читає позначку в браузері, `subscribeToSessionMark`, який повідомляє `useVisitorWorkspace`, коли позначка з’являється чи зникає, і `markSessionOnDocument`, слухач кешу запитів у `getRouter`, що ставить позначку, коли запит сесії отримує сесію, і знімає її, коли не отримує жодної
+- `session/session.document.ts`: `isMarkedSignedIn`, який читає позначку в браузері, і `subscribeToSessionMark`, який повідомляє `useVisitorWorkspace`, коли позначка з’являється чи зникає
 - `session/session.server.ts`: `capSessionExpiry`, яка завершує кожну сесію через сталий час після входу, `markSession`, перезапис документа, який встановлює `data-session` (`SESSION.ATTRIBUTE`) на `<html>` для запиту з cookie сесії та надсилає цю сторінку з <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, яка шукає cookie, не читаючи бази даних; `SESSION.ATTRIBUTE` і назви cookie в тому вигляді, у якому їх задає Better Auth (`SESSION.COOKIE_NAMES`), лежать у `session.constants.ts`, тож код браузера й браузерні тести імпортують їх без типів Worker
 - `verification/verification.server.ts`: `verifyEmailLink`, лише серверне посилання на сторінку підтвердження, яке містять лист підтвердження та лист повторної реєстрації, мовою сторінки, на яку воно повертає
 - `video-upload/video-upload.encoder.ts`: запити, які кодувальник виконує для завантаження (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), спільні для `scripts/encode-videos.ts` і тестового Worker браузерних тестів
@@ -67,6 +66,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 
 ## Звичайні серверні сценарії використання
 
+Ці сценарії використання викликають ендпоінти Better Auth із браузера через `authClient`, тож вони теж не мають серверної функції: <RepositoryFact name="betterAuthUseCases" />.
 Ці сценарії використання — асинхронні функції без RPC-ендпоінта. Їх викликають хуки Better Auth, обробники вебхуків Polar або інші сценарії використання: <RepositoryFact name="plainUseCases" />.
 
 ## Пов’язані сторінки

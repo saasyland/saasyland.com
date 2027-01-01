@@ -24,7 +24,7 @@ export const getUser = createServerFn({ method: "GET" })
     throw notFound()
   })
 
-export const getUserQuery = (input: User["userIdInput"]) =>
+export const userQuery = (input: User["userIdInput"]) =>
   queryOptions({
     queryFn: () => getUser({ data: input }),
     queryKey: [...USER.QUERY_KEYS.DETAIL, input],

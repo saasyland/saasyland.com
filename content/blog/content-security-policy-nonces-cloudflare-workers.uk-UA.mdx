@@ -261,7 +261,7 @@ const render = async (request: Request): Promise<Response> => {
 
 Контекст типізовано один раз, тож усюди, де сервер його читає, відомо, що nonce — це рядок:
 
-```ts title="src/types/router.d.ts"
+```ts title="src/types/router.ts"
 declare module "@tanstack/react-router" {
   interface Register {
     server: { requestContext: { nonce: string } }
@@ -270,6 +270,7 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespace?: string
+    permission?: Auth["permission"]
     sharedNamespaces?: readonly string[]
     underHeader?: boolean
   }

@@ -3,7 +3,7 @@ import { type RegisteredRouter, createRouter } from "@tanstack/react-router"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 import { getGlobalStartContext } from "@tanstack/react-start"
 
-import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
+import { followSession, recheckRefusedSession } from "~/src/integrations/better-auth/auth.session"
 import { QUERY } from "~/src/integrations/tanstack-query/query.constants"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -12,7 +12,6 @@ import "~/src/integrations/zod/zod.config"
 
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
-import { markSessionOnDocument } from "~/src/modules/session/session.document"
 
 import { preloadHeaderPages } from "~/src/lib/navigation/header-preload"
 import { moveFocusAfterNavigation } from "~/src/lib/navigation/navigation-focus"
@@ -30,13 +29,7 @@ interface ListenerContext {
 
 const QUERY_ERROR_HANDLERS: readonly ((context: ListenerContext & { readonly error: Error }) => Promise<void>)[] = [recheckRefusedSession]
 
-const QUERY_CACHE_LISTENERS: readonly ((context: ListenerContext) => void)[] = [
-  recordUserDataOwner,
-  rerouteRevalidatedSession,
-  markSessionOnDocument,
-]
-
-const PAGE_PRELOADS: readonly ((context: ListenerContext) => void)[] = [preloadHeaderPages, preloadWorkspacePages]
+const BROWSER_LISTENERS: readonly ((context: ListenerContext) => void)[] = [followSession, preloadHeaderPages, preloadWorkspacePages]
 
 export const getRouter = () => {
   const startContext = getGlobalStartContext()
@@ -79,17 +72,15 @@ export const getRouter = () => {
     ssr: startContext ? { nonce: startContext.nonce } : {},
   })
 
-  queryClient.getQueryCache().subscribe(() => {
-    for (const listen of QUERY_CACHE_LISTENERS) {
-      listen({ queryClient, router })
-    }
-  })
-
   setupRouterSsrQueryIntegration({ queryClient, router })
   moveFocusAfterNavigation(router)
 
-  for (const preloadPages of PAGE_PRELOADS) {
-    preloadPages({ queryClient, router })
+  if (router.isServer) {
+    return router
+  }
+
+  for (const listen of BROWSER_LISTENERS) {
+    listen({ queryClient, router })
   }
 
   return router

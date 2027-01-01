@@ -22,7 +22,7 @@ import forgotPasswordMessages from "~/messages/en-US/pages.auth.forgot-password.
 import { ROUTES } from "~/src/routes"
 
 const EMAIL = "ada@example.test"
-const SENT = { sent: true } as const
+const SENT = { message: "If this email exists in our system, check your email for the reset link", status: true }
 const { form, sent } = forgotPasswordMessages
 
 const submitEmail = async (user: UserEvent): Promise<void> => {

@@ -6,7 +6,7 @@ import type * as zod from "zod"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { authorized, clientAddress, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized, signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -18,8 +18,8 @@ import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { clientAddress, withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.server"
-import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import { getUser } from "~/src/modules/user/use-cases/get-user"
 import { getUsers } from "~/src/modules/user/use-cases/get-users"
 
@@ -49,10 +49,10 @@ describe("server function request middleware", () => {
     await expect(action()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code, message: ERROR_CODES.FORBIDDEN.code })
   })
 
-  it("answers with the code of Better Auth behind authorized and withRateLimit", async () => {
+  it("answers with the code of Better Auth", async () => {
     signInAs()
     const action = createServerFn()
-      .middleware([authorized()])
+      .middleware([signedIn])
       .handler(() => {
         throw APIError.from(HTTP.STATUS.BAD_REQUEST, ERROR_CODES.INVALID_PASSWORD)
       })
@@ -106,27 +106,46 @@ describe("server function request middleware", () => {
 })
 
 describe("authorization middleware", () => {
-  it("reads the route's session from the cookie and shares one read from session storage across a request's permission checks", async () => {
-    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin"))
-    const session = createAuthSessionFixture({ role: AUTH.ROLE.ADMIN })
+  it.each([
+    { disableCookieCache: false, method: HTTP.METHOD.GET, name: "a signed-in read may use the session of the cookie" },
+    { disableCookieCache: true, method: HTTP.METHOD.POST, name: "a signed-in write reads the session from the database" },
+  ])("$name", async ({ disableCookieCache, method }) => {
+    const headers = new Headers({ cookie: "session" })
+    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app", { headers }))
+    const session = createAuthSessionFixture()
     const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
-    await getCurrentSession()
-    const action = createServerFn()
-      .middleware([authorized({ user: ["list"] }), authorized({ session: ["list"] })])
+    const action = createServerFn({ method })
+      .middleware([signedIn])
       .handler(({ context }) => context.auth.user.id)
 
     await expect(action()).resolves.toBe(session.user.id)
-    expect(getSession).toHaveBeenCalledTimes(2)
-    expect(getSession).toHaveBeenNthCalledWith(1, expect.objectContaining({ query: { disableCookieCache: false } }))
-    expect(getSession).toHaveBeenNthCalledWith(2, expect.objectContaining({ query: { disableCookieCache: true } }))
+    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers, query: { disableCookieCache } })
   })
 
-  it("rejects signed-out callers", async () => {
+  it.each([HTTP.METHOD.GET, HTTP.METHOD.POST])("a %s that needs a permission reads the session from the database", async (method) => {
+    const headers = new Headers({ cookie: "session" })
+    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin", { headers }))
+    const session = createAuthSessionFixture({ role: AUTH.ROLE.ADMIN })
+    const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
+    const action = createServerFn({ method })
+      .middleware([authorized({ user: ["list"] })])
+      .handler(({ context }) => context.auth.user.id)
+
+    await expect(action()).resolves.toBe(session.user.id)
+    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers, query: { disableCookieCache: true } })
+  })
+
+  it("rejects signed-out callers, with a permission to check or without one", async () => {
     signOut()
 
     await expect(
       createServerFn()
-        .middleware([authorized()])
+        .middleware([signedIn])
+        .handler(() => "secret")(),
+    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
+    await expect(
+      createServerFn()
+        .middleware([authorized({ user: ["list"] })])
         .handler(() => "secret")(),
     ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
@@ -189,17 +208,17 @@ describe("authorization middleware", () => {
 
     await expect(
       createServerFn()
-        .middleware([authorized()])
+        .middleware([signedIn])
         .handler(() => "own account")(),
     ).resolves.toBe("own account")
   })
 
-  it("only requires a session when permission is omitted", async () => {
+  it("lets every role through where being signed in is enough", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(
       createServerFn()
-        .middleware([authorized()])
+        .middleware([signedIn])
         .handler(() => "secret")(),
     ).resolves.toBe("secret")
   })

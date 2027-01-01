@@ -4,9 +4,11 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 import type { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
 import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
@@ -37,7 +39,6 @@ const backupCode = "recover123"
 const setup = () => {
   const router = createTestRouter({ path: ROUTES.AUTH.TWO_FACTOR })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
-  const clearCache = vi.spyOn(router, "clearCache")
   const result = renderWithRouter({
     router,
     ui: (
@@ -46,9 +47,9 @@ const setup = () => {
       </IntlProvider>
     ),
   })
-  result.queryClient.setQueryData(["private-session"], { userId: "user-1" })
+  result.queryClient.setQueryData(currentSessionQuery.queryKey, null)
 
-  return { ...result, clearCache, navigate, user: userEvent.setup({ delay: null }) }
+  return { ...result, navigate, user: userEvent.setup({ delay: null }) }
 }
 
 beforeEach(() => {
@@ -102,11 +103,11 @@ describe("two-factor verification", () => {
   })
 
   it.each(METHODS)(
-    "keeps $method pending, then clears private caches before redirecting after verification",
+    "keeps $method pending, then marks the cached session as old before redirecting after verification",
     async ({ entry, field, open, verify }) => {
-      const request = Promise.withResolvers<void>()
+      const request = Promise.withResolvers<Awaited<ReturnType<typeof verifyTotp>>>()
       verify.mockReturnValueOnce(request.promise)
-      const { user, queryClient, navigate, clearCache } = setup()
+      const { user, queryClient, navigate } = setup()
       await open(user)
 
       await user.type(screen.getByLabelText(field), entry)
@@ -118,15 +119,14 @@ describe("two-factor verification", () => {
       expect(navigate).not.toHaveBeenCalled()
 
       await act(async () => {
-        request.resolve()
+        request.resolve({ token: "session-token", user: createAuthSessionFixture().user })
         await request.promise
       })
       await waitFor(() => {
         expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ replace: true, to: ROUTES.AUTH.CALLBACK }))
       })
 
-      expect(queryClient.getQueryData(["private-session"])).toBeUndefined()
-      expect(clearCache).toHaveBeenCalledOnce()
+      expect(queryClient.getQueryState(currentSessionQuery.queryKey)).toHaveProperty("isInvalidated", true)
       expect(toast.success).toHaveBeenCalledWith(labels.success)
     },
   )

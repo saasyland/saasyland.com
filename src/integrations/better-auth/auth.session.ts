@@ -1,44 +1,67 @@
-import type { Query, QueryClient } from "@tanstack/react-query"
-import { createIsomorphicFn, createServerOnlyFn } from "@tanstack/react-start"
-import { getRequest } from "@tanstack/react-start/server"
-import { getSessionCookie } from "better-auth/cookies"
+import { type QueryClient, QueryObserver, hashKey, notifyManager } from "@tanstack/react-query"
+import type { RegisteredRouter } from "@tanstack/react-router"
 
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { SESSION } from "~/src/modules/session/session.constants"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { HTTP } from "~/src/modules/_core/constants/http"
+const SESSION_HASH = hashKey(SESSION.QUERY_KEYS.CURRENT)
 
-const cachedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
-const storedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
+const REFUSALS = new Set<string>([ERROR_CODES.FORBIDDEN.code, ERROR_CODES.UNAUTHORIZED.code])
 
-const readSession = ({ fromStorage, request }: { readonly fromStorage: boolean; readonly request: Request }) => {
-  const sessions = fromStorage ? storedSessions : cachedSessions
-
-  const read = sessions.get(request)
-  if (read) {
-    return read
-  }
-
-  const session = auth.api.getSession({ headers: request.headers, query: { disableCookieCache: fromStorage } })
-  sessions.set(request, session)
-
-  return session
-}
-
-export const getRequestSession = createServerOnlyFn((request: Request) =>
-  readSession({ fromStorage: request.method !== HTTP.METHOD.GET, request }),
-)
-
-export const getStoredRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: true, request }))
-
-export const hasSessionCookie = createIsomorphicFn()
-  .server(() => Boolean(getSessionCookie(getRequest(), { cookiePrefix: auth.options.advanced.cookiePrefix })))
-  .client(() => false)
-
-const isUserData = ({ meta }: Pick<Query, "meta">): boolean => meta?.public !== true
-
-export const removeUserData = (queryClient: QueryClient): void => {
+const removeAccountData = (queryClient: QueryClient): void => {
   queryClient.getMutationCache().clear()
-  queryClient.removeQueries({ predicate: isUserData })
+  queryClient.removeQueries({ predicate: ({ meta, queryHash }) => !meta?.public && queryHash !== SESSION_HASH })
 }
 
-export const refreshUserData = (queryClient: QueryClient): Promise<void> => queryClient.invalidateQueries({ predicate: isUserData })
+const reloadRoutes = async (router: Pick<RegisteredRouter, "clearCache" | "invalidate">): Promise<void> => {
+  await router.invalidate()
+  router.clearCache()
+}
+
+export const followSession = ({
+  queryClient,
+  router,
+}: {
+  readonly queryClient: QueryClient
+  readonly router: Pick<RegisteredRouter, "clearCache" | "invalidate">
+}): void => {
+  const account = new QueryObserver(queryClient, {
+    ...currentSessionQuery,
+    enabled: false,
+    notifyOnChangeProps: ["data"],
+    select: (session) => session && { id: session.user.id, role: session.user.role },
+  })
+
+  account.subscribe(({ data }) => {
+    const isAnotherAccount = account.getCurrentQuery().state.dataUpdateCount > 1
+
+    document.documentElement.toggleAttribute(SESSION.ATTRIBUTE, Boolean(data))
+
+    if (isAnotherAccount) {
+      removeAccountData(queryClient)
+      notifyManager.schedule(() => {
+        void reloadRoutes(router)
+      })
+    }
+  })
+}
+
+export const expireSession = async (queryClient: QueryClient): Promise<void> => {
+  await queryClient.cancelQueries({ queryKey: SESSION.QUERY_KEYS.CURRENT })
+  await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.CURRENT, refetchType: "none" })
+}
+
+export const recheckRefusedSession = async ({
+  error,
+  queryClient,
+  router,
+}: {
+  readonly error: Error
+  readonly queryClient: QueryClient
+  readonly router: Pick<RegisteredRouter, "isServer">
+}): Promise<void> => {
+  if (REFUSALS.has(error.message) && !router.isServer) {
+    await new QueryObserver(queryClient, { ...currentSessionQuery, enabled: false }).refetch()
+  }
+}

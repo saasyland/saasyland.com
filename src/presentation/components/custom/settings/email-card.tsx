@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
@@ -15,8 +15,8 @@ import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/s
 export const EmailCard = (): JSX.Element => {
   const t = useTranslations("auth.security.email")
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
-  const isVerified = user?.emailVerified === true
+  const user = useSuspenseQuery(currentSessionQuery).data?.user
+  const isVerified = Boolean(user?.emailVerified)
 
   return (
     <Field className={SETTINGS_ROW_CLASS} orientation="responsive">

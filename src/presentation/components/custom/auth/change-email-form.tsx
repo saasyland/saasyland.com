@@ -14,7 +14,7 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
@@ -35,7 +35,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
 
   const router = useRouter()
 
-  const currentUser = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const currentUser = useSuspenseQuery(currentSessionQuery).data?.user
 
   const changeEmail = useMutation({
     ...changeEmailMutation,
@@ -45,14 +45,14 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
     },
 
     onSuccess: async (_, { newEmail }) => {
-      if (currentUser?.emailVerified === true) {
+      if (currentUser?.emailVerified) {
         toast.success(t("confirmationSent", { email: currentUser.email, newEmail }))
         onDone()
 
         return
       }
 
-      const session = await queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
+      const session = await queryClient.query({ ...currentSessionQuery, staleTime: 0 })
       if (session?.user.email === newEmail.trim().toLowerCase()) {
         toast.success(t("changed", { email: session.user.email }))
         onDone()
@@ -70,7 +70,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
 
     onSubmit: ({ value }) => {
       const callback = router.buildLocation({
-        search: { ...(currentUser?.emailVerified === true && { redirect: router.state.location.publicHref }) },
+        search: { ...(currentUser?.emailVerified && { redirect: router.state.location.publicHref }) },
         to: ROUTES.AUTH.CALLBACK,
       })
       changeEmail.mutate({ callbackURL: callback.publicHref, newEmail: value.newEmail })

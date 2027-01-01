@@ -11,7 +11,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { Testing } from "~/src/modules/_core/types/testing"
 import { SETTINGS_DATE } from "~/src/modules/account/__test__/fixtures/linked-accounts"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import type { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
 import type { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
 
@@ -72,7 +72,7 @@ const renderSessions = ({ sessions, ...options }: Testing["settingsPage"] & { re
     ...options,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getActiveSessionsQuery.queryKey, [...sessions], { updatedAt: SETTINGS_DATE.getTime() })
+      queryClient.setQueryData(activeSessionsQuery.queryKey, [...sessions], { updatedAt: SETTINGS_DATE.getTime() })
     },
 
     ui: <SessionsCard />,

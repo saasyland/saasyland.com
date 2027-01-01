@@ -55,8 +55,8 @@ const readLessons = (courseIds: readonly string[]) =>
 export const getCourseShowcase = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
-  .handler(async ({ data: { locale } }) => {
-    const [courses, viewer] = await Promise.all([readCourses(), resolveViewer()])
+  .handler(async ({ context, data: { locale } }) => {
+    const [courses, viewer] = await Promise.all([readCourses(), resolveViewer({ headers: context.requestHeaders })])
     const lessons = await readLessons(courses.map(({ id }) => id))
     const lessonsByCourse = Map.groupBy(lessons, (entry) => entry.courseId)
 

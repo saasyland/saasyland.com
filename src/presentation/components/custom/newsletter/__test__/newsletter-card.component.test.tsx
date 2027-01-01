@@ -12,9 +12,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
+import { newsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import type { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { renderWithRouter } from "~/src/lib/testing/render/render"
 
@@ -32,10 +32,10 @@ vi.mock(import("~/src/modules/newsletter-subscriber/use-cases/set-newsletter-sub
 
 const renderCard = ({ isSubscribed = false, session = createAuthSessionFixture() } = {}) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-  queryClient.setQueryData(getNewsletterSubscriptionQuery.queryKey, { isSubscribed })
-  vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(session)
-  const subscriptionRequest = vi.spyOn(getNewsletterSubscriptionQuery, "queryFn").mockResolvedValue({ isSubscribed })
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
+  queryClient.setQueryData(newsletterSubscriptionQuery.queryKey, { isSubscribed })
+  vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(session)
+  const subscriptionRequest = vi.spyOn(newsletterSubscriptionQuery, "queryFn").mockResolvedValue({ isSubscribed })
   renderWithRouter({
     queryClient,
     ui: (
@@ -75,7 +75,7 @@ describe("newsletter card", () => {
     })
 
     expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: true, locale: I18N.SUPPORTED_LOCALE.EN_US }, expect.anything())
-    expect(subscriptionRequest).toHaveBeenCalledWith(expect.objectContaining({ queryKey: getNewsletterSubscriptionQuery.queryKey }))
+    expect(subscriptionRequest).toHaveBeenCalledWith(expect.objectContaining({ queryKey: newsletterSubscriptionQuery.queryKey }))
     expect(buildLogSwitch()).toBeChecked()
     expect(buildLogSwitch()).toBeEnabled()
   })

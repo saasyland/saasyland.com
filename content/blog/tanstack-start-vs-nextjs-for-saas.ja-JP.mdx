@@ -111,7 +111,7 @@ _最終確認日：2026年11月20日。TanStack Start、Next.js、Vercel、Cloud
 - **CVE-2025-55182、2025年12月。** React は「React Server Components における、認証不要のリモートコード実行の脆弱性」を公表し、CVSS 10.0 と評価されました。影響は Server Components をサポートするすべてのフレームワークとバンドラーに及び、その中には `next`、`react-router`、`@vitejs/plugin-rsc` も含まれていました。Next.js では 15.x と 16.x の App Router のアプリが影響を受け、Pages Router のアプリは影響を受けませんでした。TanStack Start はリストに含まれていませんでした。Server Components がオプトインだからですが、その実験的なセットアップは `@vitejs/plugin-rsc` を使っています。
 - **CVE-2026-102989、2026年9月。** TanStack は「TanStack Start のサーバー関数のレスポンス処理における、重大な反射型クロスサイトスクリプティング（XSS）の脆弱性」を公表しました。影響を受けたのは `@tanstack/react-start` 1.143.12 以降で、`@tanstack/react-start` 1.168.60 で修正されました。
 
-どちらのフレームワークも脆弱性と無縁ではなく、新しいフレームワークほど攻撃にさらされてきた期間は短くなります。SaaS を守るのは、すべてのサーバー関数での認可チェックと、数日以内にアップデートする習慣です。saasyland.com では、すべてのサーバー関数が `auth.middleware.ts` のミドルウェアのうちその関数に合うもの、たとえばログイン済みのユーザーや権限には `authorized(...)` を実行しており、[サーバー関数の規約](/docs/conventions/server-functions)では、ルートガードを決して認可として扱わない理由を説明しています。
+どちらのフレームワークも脆弱性と無縁ではなく、新しいフレームワークほど攻撃にさらされてきた期間は短くなります。SaaS を守るのは、すべてのサーバー関数での認可チェックと、数日以内にアップデートする習慣です。saasyland.com では、すべてのサーバー関数が `auth.middleware.ts` のミドルウェアのうちその関数に合うもの、ログイン済みのユーザーには `signedIn`、権限には `authorized(...)` を実行しており、[サーバー関数の規約](/docs/conventions/server-functions)では、ルートガードを決して認可として扱わない理由を説明しています。
 
 ## ホスティング：Vercel、Node サーバー、Cloudflare Workers
 

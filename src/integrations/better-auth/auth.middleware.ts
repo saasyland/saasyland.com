@@ -1,50 +1,21 @@
-import { createMiddleware, createServerOnlyFn } from "@tanstack/react-start"
-import { getRequest } from "@tanstack/react-start/server"
-import { getIP, isAPIError } from "better-auth/api"
+import { createMiddleware } from "@tanstack/react-start"
+import { isAPIError } from "better-auth/api"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authError } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
-import type { ErrorCodes } from "~/src/modules/_core/types/error-codes"
-import { requestCountry } from "~/src/modules/_core/utils/country"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
-import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
-import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.server"
-import type { User } from "~/src/modules/user/user.types"
+import { logPermissionRefusal } from "~/src/modules/audit-log/audit-log.security"
+import { needsTwoFactor } from "~/src/modules/two-factor/two-factor.utils"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { withRequest } from "~/src/lib/http/with-request"
 
-export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? AUTH.UNKNOWN_CLIENT)
-
-const permissionRefusal = ({
-  refusal,
-  request,
-  userId,
-}: {
-  readonly refusal: ErrorCodes["entry"]
-  readonly request: Request
-  readonly userId: User["select"]["id"]
-}): AppError => {
-  logSecurityEvent({
-    country: requestCountry(request.headers),
-    event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
-    outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
-    reason: refusal.code,
-    userId,
-  })
-
-  return new AppError(refusal)
-}
-
-const withAuthErrors = createMiddleware({ type: "function" })
+export const withAuthErrors = createMiddleware({ type: "function" })
   .middleware([withRequest])
   .server(async ({ next }) => {
     const result = await attemptAsync(() => next())
@@ -53,51 +24,50 @@ const withAuthErrors = createMiddleware({ type: "function" })
       return result.value
     }
 
-    throw isAPIError(result.error) ? new AppError(authError(result.error)) : result.error
+    if (isAPIError(result.error)) {
+      throw authError({ code: result.error.body?.code, status: result.error.statusCode })
+    }
+
+    throw result.error
   })
 
-export const authorized = (permission?: Auth["permission"]) =>
-  createMiddleware({ type: "function" })
-    .middleware([withAuthErrors])
-    .server(async ({ next }) => {
-      const readSession = permission ? getStoredRequestSession : getRequestSession
-
-      const request = getRequest()
-
-      const session = await readSession(request)
-      if (!session) {
-        throw new AppError(ERROR_CODES.UNAUTHORIZED)
-      }
-
-      const { role, twoFactorEnabled } = session.user
-      if (permission && !hasPermission({ permission, role })) {
-        throw permissionRefusal({ refusal: ERROR_CODES.FORBIDDEN, request, userId: session.user.id })
-      }
-
-      if (permission && twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
-        throw permissionRefusal({ refusal: ERROR_CODES.TWO_FACTOR_NOT_ENABLED, request, userId: session.user.id })
-      }
-
-      return next({ context: { auth: session } })
+export const signedIn = createMiddleware({ type: "function" })
+  .middleware([withAuthErrors])
+  .server(async ({ context, method, next }) => {
+    const session = await auth.api.getSession({
+      headers: context.requestHeaders,
+      query: { disableCookieCache: method === HTTP.METHOD.POST },
     })
 
-export const withRateLimit = ({
-  max,
-  mutationKey,
-  window,
-}: {
-  readonly max: number
-  readonly mutationKey: readonly string[]
-  readonly window: number
-}) =>
+    if (session) {
+      return next({ context: { auth: session } })
+    }
+
+    throw new AppError(ERROR_CODES.UNAUTHORIZED)
+  })
+
+export const authorized = (permission: Auth["permission"]) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ context, next }) => {
-      if (
-        await withinRateLimit({ key: [...mutationKey, clientAddress(context.requestHeaders)].join(":"), limit: max, windowSeconds: window })
-      ) {
-        return next()
+      const headers = context.requestHeaders
+      const session = await auth.api.getSession({ headers, query: { disableCookieCache: true } })
+
+      if (session && needsTwoFactor(session.user)) {
+        logPermissionRefusal({ headers, reason: ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code, userId: session.user.id })
+
+        throw new AppError(ERROR_CODES.TWO_FACTOR_NOT_ENABLED)
       }
 
-      throw new AppError(ERROR_CODES.TOO_MANY_REQUESTS)
+      if (session && hasPermission({ permission, role: session.user.role })) {
+        return next({ context: { auth: session } })
+      }
+
+      if (session) {
+        logPermissionRefusal({ headers, reason: ERROR_CODES.FORBIDDEN.code, userId: session.user.id })
+
+        throw new AppError(ERROR_CODES.FORBIDDEN)
+      }
+
+      throw new AppError(ERROR_CODES.UNAUTHORIZED)
     })

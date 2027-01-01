@@ -6,7 +6,7 @@ import { IntlProvider, useMessages } from "use-intl/react"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { requireAdmin, requirePermission } from "~/src/integrations/better-auth/auth.routes"
+import { requireAdmin, requireSignedIn } from "~/src/integrations/better-auth/auth.guards"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { combineMessages, messagesQuery, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -41,9 +41,9 @@ const LandingPreviewPage = (): JSX.Element => {
 export const Route = createFileRoute("/_site/_marketing/preview/landing")({
   ssr: false,
 
-  beforeLoad: async (context) => {
-    await requireAdmin(context)
-    requirePermission({ page: ["update"] })(context)
+  beforeLoad: async (options) => {
+    const { session } = await requireSignedIn(options)
+    requireAdmin({ ...options, user: session.user })
   },
 
   component: LandingPreviewPage,
@@ -54,5 +54,5 @@ export const Route = createFileRoute("/_site/_marketing/preview/landing")({
   },
 
   pendingComponent: HomePending,
-  staticData: { underHeader: true },
+  staticData: { permission: { page: ["update"] }, underHeader: true },
 })

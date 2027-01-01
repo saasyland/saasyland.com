@@ -17,7 +17,7 @@ import { withRequest } from "~/src/lib/http/with-request"
 export const getCourse = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Course["getCourse"]) => courseZodSchemas.getCourse.parse(input))
-  .handler(async ({ data: { locale, slug } }) => {
+  .handler(async ({ context, data: { locale, slug } }) => {
     const [row] = await db
       .select()
       .from(course)
@@ -25,7 +25,7 @@ export const getCourse = createServerFn({ method: "GET" })
       .limit(1)
 
     if (row) {
-      return readCourseOutline({ locale, row, viewer: await resolveViewer() })
+      return readCourseOutline({ locale, row, viewer: await resolveViewer({ headers: context.requestHeaders }) })
     }
 
     throw notFound()

@@ -1,8 +1,5 @@
 import { useTranslations } from "use-intl/react"
 
-import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
-import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
-
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
 const VALIDATION_ERROR_NAMES = new Set(["ValidationError", "ZodError"])
@@ -15,12 +12,14 @@ export const useErrorMessage = (): ((error: Error) => string) => {
       return t("errors.codes.VALIDATION_ERROR")
     }
 
-    const candidates = [
-      { key: message, namespace: "errors.codes" },
-      { key: authErrorKey({ code: message }), namespace: NAMESPACES.AUTH.ERRORS },
-    ]
-    const translated = candidates.find(({ key, namespace }) => t.has(`${namespace}.${key}`))
+    if (t.has(`errors.codes.${message}`)) {
+      return t(`errors.codes.${message}`, { email: CONTACT_EMAIL })
+    }
 
-    return translated ? t(`${translated.namespace}.${translated.key}`, { email: CONTACT_EMAIL }) : t("errors.codes.INTERNAL_ERROR")
+    if (t.has(`auth.errors.${message}`)) {
+      return t(`auth.errors.${message}`, { email: CONTACT_EMAIL })
+    }
+
+    return t("errors.codes.INTERNAL_ERROR")
   }
 }

@@ -162,7 +162,7 @@ Two questions decide most of an auth setup’s long-term cost. **Where do the us
 
 **How to check.** Find a protected action, such as deleting a user in the admin, and follow it to the server. The check should be in the server function or API handler, before any data is read or written. Then look for the flows that are tedious to build and easy to forget: email verification, password reset, revoking sessions after a password change, two-factor with backup codes, and account deletion.
 
-**What we do.** Every server function in the reference app runs a middleware before its handler starts: a public read gets only the request’s headers, and every other function reads the session and, where it needs one, checks the permission. The [roles and permissions guide](/docs/guides/roles-and-permissions) shows how permissions are declared. Sign-in includes email verification, password reset, GitHub and Google, and two-factor with backup codes.
+**What we do.** Every server function in the reference app runs a middleware before its handler starts: a public read gets only the request’s headers, and every other function reads the session and, where it needs one, checks the permission. Deleting a user in the admin goes to Better Auth’s own endpoint, which checks the permission on the server. The [roles and permissions guide](/docs/guides/roles-and-permissions) shows how permissions are declared. Sign-in includes email verification, password reset, GitHub and Google, and two-factor with backup codes.
 
 ## 6. Billing: the paths a demo never shows
 

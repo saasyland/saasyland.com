@@ -29,7 +29,7 @@ export const searchUsers = createServerFn({ method: "GET" })
     return rows.map(({ email, id, name }) => ({ detail: email, id, title: name, to: `${ROUTES.ADMIN.USERS.INDEX}/${id}` }))
   })
 
-export const searchUsersQuery = ({ text }: User["searchUsers"]) =>
+export const usersSearchQuery = ({ text }: User["searchUsers"]) =>
   queryOptions({
     enabled: searchZodSchemas.search.safeParse({ text }).success,
     placeholderData: keepPreviousData,

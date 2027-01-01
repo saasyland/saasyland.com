@@ -5,7 +5,7 @@ metaTitle: "権限マトリクス：ロールと権限ステートメント"
 metaDescription: "ロールごとの権限ステートメントと、それらをチェックするサーバー関数を一覧にした、アクセス制御のリファレンスです。"
 ---
 
-`src/integrations/better-auth/auth.access.ts` は、権限ステートメントを `APP_STATEMENTS` で宣言してロールに付与し、そこから Better Auth のアクセス制御を組み立てます（[ロールと権限](/docs/guides/roles-and-permissions)を参照）。同じ定義が、サーバー（`authorized`、ルートガード）と Better Auth のクライアントの両方で使われます。
+`src/integrations/better-auth/auth.access.ts` は、権限ステートメントを `APP_STATEMENTS` で宣言してロールに付与し、そこから Better Auth のアクセス制御を組み立てます（[ロールと権限](/docs/guides/roles-and-permissions)を参照）。同じ定義が、サーバー（`authorized`、Better Auth の `admin` プラグイン、ルートガード）と Better Auth のクライアントの両方で使われます。
 
 ## ロール
 
@@ -29,33 +29,33 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 
 ## 権限がチェックされる場所
 
-`src/modules/*/use-cases/` のすべてのユースケースをファイル名で、`src/lib` と `src/integrations` にあるそれ以外のすべてのサーバー関数をエクスポート名で、実行する `authorized` 呼び出しごとに示します。`authorized()` はセッションだけを求め、権限は求めません。
+`src/modules/*/use-cases/` のすべてのユースケースをファイル名で、`src/lib` と `src/integrations` にあるそれ以外のすべてのサーバー関数をエクスポート名で、実行する `authorized` 呼び出しごとに示します。`signedIn` はセッションだけを求め、権限は求めません。
 
 <RepositoryTable name="permissionChecks" columns={["ミドルウェア", "ユースケース"]} />
 
-`authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.server.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
+`authorized` も `signedIn` も使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.server.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
 
-<RepositoryFact name="uncheckedStatements" /> をチェックするサーバー関数はありません。`/preview/landing` のルートは `requirePermission` で
-`page: ["update"]` をチェックします。
+次のユースケースは `authClient` を通して Better Auth のエンドポイントを呼び出し、呼び出し元はエンドポイント自身が確認します：<RepositoryFact name="betterAuthUseCases" />。このうちの管理操作の権限は、Better Auth の `admin` プラグインが同じ `ac` と `ROLES` に基づいてチェックし、`staff-two-factor` プラグインは二段階認証のないスタッフには実行を拒否します。
+
+<RepositoryFact name="uncheckedStatements" /> をチェックするサーバー関数はありません。`/preview/landing` のルートは `page: ["update"]` を
+`permission` に指定しており、`requireAdmin` がこれを確認します。
 
 ## 権限をチェックする
 
 サーバー関数では、`authorized({ category: ["read"] })` のようにミドルウェアを使います。それ以外のコードでは、ルートガードと同じように `hasPermission` を呼び出します。
 
-```ts title="src/integrations/better-auth/auth.routes.ts"
-export const requireAdmin = async (context: ProtectedRouteContext) => {
-  const result = await requireSignedIn(context)
-
-  const { role, twoFactorEnabled } = result.session.user
-  if (!hasPermission({ permission: { admin: ["access"] }, role })) {
-    throw redirect({ replace: true, to: ROUTES.APP.INDEX })
+```ts title="src/integrations/better-auth/auth.guards.ts"
+export const requireAdmin = ({ location, matches, user }: Pick<Auth["guard"], "location" | "matches" | "user">): void => {
+  if (needsTwoFactor(user)) {
+    throw redirect({ replace: true, search: { redirect: location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
   }
 
-  if (twoFactorEnabled === true) {
-    return result
+  const permissions: Auth["permission"][] = [{ admin: ["access"] }, ...pagePermissions(matches)]
+  if (permissions.every((permission) => hasPermission({ permission, role: user.role }))) {
+    return
   }
 
-  throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  throw redirect({ replace: true, to: workspaceOf(user.role) })
 }
 ```
 

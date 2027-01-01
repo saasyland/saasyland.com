@@ -23,7 +23,7 @@ const MINUTES_BETWEEN_REQUESTS = 10
 const MINUTES_LEFT_IN_THE_HOUR = 30
 
 interface Sent {
-  readonly sent: true
+  readonly status: boolean
 }
 
 const wrapper = ({ children }: { readonly children: ReactNode }) => (
@@ -39,7 +39,7 @@ const wrapper = ({ children }: { readonly children: ReactNode }) => (
 )
 
 const renderResend = () => {
-  const mutationFn = vi.fn<(input: typeof INPUT) => Promise<Sent>>().mockResolvedValue({ sent: true })
+  const mutationFn = vi.fn<(input: typeof INPUT) => Promise<Sent>>().mockResolvedValue({ status: true })
   const { result } = renderHook(() => useEmailLinkResend({ mutationFn, mutationKey: VERIFICATION.MUTATION_KEYS.SEND_EMAIL }), { wrapper })
 
   const sendAndWait = async (input: typeof INPUT): Promise<void> => {
@@ -72,7 +72,7 @@ describe(useEmailLinkResend, () => {
     })
 
     await act(async () => {
-      request.resolve({ sent: true })
+      request.resolve({ status: true })
       await request.promise
     })
     await waitFor(() => {

@@ -1,19 +1,13 @@
 import * as zod from "zod"
 
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
 const verifyBackupCode = zod.object({
-  code: zod
-    .string()
-    .min(AUTH.LIMITS.backupCodeMinLength, { error: "backupCodeRequired" })
-    .max(AUTH.LIMITS.backupCodeMaxLength, { error: "backupCodeMaxLength" }),
+  code: authZodSchemas.backupCode,
 })
 
 const verifyTotp = zod.object({
-  code: zod
-    .string()
-    .min(AUTH.LIMITS.twoFactorCodeLength, { error: "twoFactorCodeRequired" })
-    .max(AUTH.LIMITS.twoFactorCodeLength, { error: "twoFactorCodeLength" }),
+  code: authZodSchemas.twoFactorCode,
 })
 
 export const twoFactorZodSchemas = {

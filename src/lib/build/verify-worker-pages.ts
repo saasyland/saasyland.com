@@ -9,15 +9,12 @@ import { readMigrations } from "~/src/integrations/drizzle-orm/drizzle.migration
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { HTTP } from "~/src/modules/_core/constants/http"
-import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
 import { buildZodSchemas } from "~/src/modules/_core/zod/build"
 
 import { administratorCookie } from "~/src/lib/build/administrator-session"
 
 import { testEnvironment } from "~/e2e/data/test-environment"
 import { ROUTES } from "~/src/routes"
-
-const ORIGINS = { ...ENVIRONMENT.SITE_ORIGINS, [ENVIRONMENT.NAME.TEST]: LOCAL_SERVER.ORIGIN }
 
 const visitorCookie = () => Promise.resolve("")
 
@@ -40,7 +37,7 @@ const WORKER_RENDERED_PAGES: readonly {
 ]
 
 interface BuiltWorker {
-  readonly environment: keyof typeof ORIGINS
+  readonly environment: keyof typeof ENVIRONMENT.SITE_ORIGINS
   readonly mainModule: string
   readonly root: string
 }
@@ -83,7 +80,7 @@ export const verifyWorkerPages = async ({ environment, mainModule, root }: Built
   await migrateDatabase({ DB: env.DB, root })
 
   const server = await miniflare.ready
-  const { host } = new URL(ORIGINS[environment])
+  const { host } = new URL(ENVIRONMENT.SITE_ORIGINS[environment])
 
   const answers = await Promise.all(
     WORKER_RENDERED_PAGES.map(async ({ cookieOf, pages, status }) => {

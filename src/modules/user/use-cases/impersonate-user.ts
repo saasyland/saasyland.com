@@ -1,26 +1,16 @@
 import { mutationOptions } from "@tanstack/react-query"
-import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { authClient } from "~/src/integrations/better-auth/auth.browser"
 import { settleQueries } from "~/src/integrations/tanstack-query/query.settle"
 
 import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
-
-export const impersonateUser = createServerFn({ method: "POST" })
-  .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
-  .handler(async ({ context, data }) => {
-    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
-  })
 
 export const impersonateUserMutation = mutationOptions({
   mutationFn: async (data: User["userIdInput"], { client }) => {
     await settleQueries(client)
 
-    return impersonateUser({ data })
+    return authClient.admin.impersonateUser(data)
   },
 
   mutationKey: USER.MUTATION_KEYS.IMPERSONATE,

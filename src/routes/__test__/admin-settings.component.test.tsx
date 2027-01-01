@@ -3,8 +3,9 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { renderPage } from "~/src/lib/testing/render/page"
 
@@ -32,32 +33,36 @@ describe("admin settings", () => {
     expect(screen.queryByRole("button", { name: /delete/iu })).toBeNull()
   })
 
-  it("shows the admin's own saved time zone and no newsletter switch, and UTC once the session ends", async () => {
-    const { queryClient } = await renderSettings(SETTINGS.TAB.PREFERENCES)
+  it("shows the admin's own saved time zone and no newsletter switch", async () => {
+    await renderSettings(SETTINGS.TAB.PREFERENCES)
     const timezone = screen.getByRole("combobox", { name: preferencesMessages.timezone.label })
 
     expect(timezone).toHaveValue(timezones["Europe/Warsaw"])
     expect(screen.queryByRole("switch")).toBeNull()
-
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
-
-    await waitFor(() => {
-      expect(timezone).toHaveValue(timezones.UTC)
-    })
-
     expect(screen.getByRole("tab", { name: settingsMessages.sections.security.title })).toHaveAttribute(
       "href",
       `${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS.TAB.SECURITY}`,
     )
   })
 
-  it("keeps the security controls on the page once the session ends", async () => {
-    const { queryClient } = await renderSettings(SETTINGS.TAB.SECURITY)
+  it.each([SETTINGS.TAB.PREFERENCES, SETTINGS.TAB.SECURITY])(
+    "leaves the %s section for the sign-in page, with the notice that the session ended, once it ends",
+    async (tab) => {
+      const { queryClient, router } = await renderSettings(tab)
+      queryClient.setQueryData(currentSessionQuery.queryKey, null)
 
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
+      await waitFor(() => {
+        expect(router.state.location).toMatchObject({
+          pathname: ROUTES.AUTH.SIGN_IN,
+          search: { error: ERROR_CODES.SESSION_EXPIRED.code, redirect: `${ROUTES.ADMIN.SETTINGS}?tab=${tab}` },
+        })
+      })
+    },
+  )
 
-    await expect(screen.findByRole("button", { name: securityMessages.twoFactor.enable })).resolves.toBeVisible()
-    expect(screen.getByRole("tab", { name: settingsMessages.sections.security.title })).toHaveAttribute("aria-selected", "true")
+  it("offers a password change to an administrator who signs in with a password", async () => {
+    await renderSettings(SETTINGS.TAB.SECURITY)
+
     expect(screen.getByLabelText(securityMessages.password.current)).toHaveValue("")
   })
 

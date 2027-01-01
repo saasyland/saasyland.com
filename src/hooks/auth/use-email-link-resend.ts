@@ -15,7 +15,7 @@ import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 const addressOf = (email: User["select"]["email"]): string => email.trim().toLowerCase()
 
 export const useEmailLinkResend = <Input extends Pick<User["select"], "email">>(
-  link: Pick<UseMutationOptions<{ readonly sent: true }, Error, Input>, "mutationFn" | "mutationKey">,
+  link: Pick<UseMutationOptions<{ readonly status: boolean }, Error, Input>, "mutationFn" | "mutationKey">,
 ) => {
   const errorMessage = useErrorMessage()
   const [outcome, setOutcome] = useState<Verification["resendOutcome"]>({ status: VERIFICATION.RESEND.STATUS.IDLE })

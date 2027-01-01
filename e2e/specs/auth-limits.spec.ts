@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
@@ -12,7 +11,6 @@ import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders, ownAddress } from "~/e2e/fixtures/address"
 import { expect, readSession, test } from "~/e2e/fixtures/auth"
 import { getSentEmails } from "~/e2e/fixtures/emails"
-import { builtServerFunction, callServerFunction } from "~/e2e/fixtures/server-functions"
 import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import type { BasePage } from "~/e2e/pages/base-page"
@@ -22,7 +20,12 @@ import errors from "~/messages/en-US/errors.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
 const OTHER_ORIGIN = "https://attacker.example"
-const SENSITIVE_FUNCTIONS = ["signUpWithPassword", "requestPasswordReset", "sendVerificationEmail", "verifyTotp"] as const
+const SENSITIVE_PATHS = [
+  ROUTES.API.AUTH.SIGN_UP_EMAIL,
+  ROUTES.API.AUTH.REQUEST_PASSWORD_RESET,
+  ROUTES.API.AUTH.SEND_VERIFICATION_EMAIL,
+  ROUTES.API.AUTH.TWO_FACTOR_VERIFY_TOTP,
+] as const
 const ATTEMPTS_PAST_THE_LIMIT = 10
 
 const emailsOf = async ({
@@ -80,20 +83,23 @@ test.describe("auth limits", () => {
     page,
   }) => {
     const exhausted = ownAddress()
-    for (const name of SENSITIVE_FUNCTIONS) {
-      const serverFunction = await builtServerFunction(name)
-      const answers: string[] = []
+    for (const path of SENSITIVE_PATHS) {
+      const answerFor = async (address: string): Promise<number> => {
+        const response = await page.request.post(`${ROUTES.API.AUTH.BASE}${path}`, {
+          data: {},
+          headers: { [HTTP.HEADER.IP_ADDRESS]: address, Origin: origin },
+        })
+
+        return response.status()
+      }
+      const answers: number[] = []
       for (let attempt = 0; attempt < ATTEMPTS_PAST_THE_LIMIT; attempt += 1) {
-        answers.push(
-          await callServerFunction({ request: page.request, serverFunction, serverFunctionCall: { address: exhausted, origin } }),
-        )
+        answers.push(await answerFor(exhausted))
       }
 
-      expect(answers.at(0), name).not.toContain(ERROR_CODES.TOO_MANY_REQUESTS.code)
-      expect(answers.at(-1), name).toContain(ERROR_CODES.TOO_MANY_REQUESTS.code)
-      expect(await callServerFunction({ request: page.request, serverFunction, serverFunctionCall: { origin } }), name).not.toContain(
-        ERROR_CODES.TOO_MANY_REQUESTS.code,
-      )
+      expect(answers.at(0), path).not.toBe(HTTP.STATUS.TOO_MANY_REQUESTS)
+      expect(answers.at(-1), path).toBe(HTTP.STATUS.TOO_MANY_REQUESTS)
+      expect(await answerFor(ownAddress()), path).not.toBe(HTTP.STATUS.TOO_MANY_REQUESTS)
     }
 
     await askForResetLink({ address: exhausted, authPage, email: `reset-limit.${crypto.randomUUID()}@example.test`, page })

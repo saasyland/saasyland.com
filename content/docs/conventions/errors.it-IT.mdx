@@ -79,7 +79,7 @@ Ogni punto di ingresso ha un solo posto che riceve ciò che nessuno si aspettava
 
 | Punto di ingresso                     | Boundary                                                                                                              |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Una server function                   | `withRequest` in `src/lib/http/with-request.ts`, eseguito anche da `authorized` e `withRateLimit`                     |
+| Una server function                   | `withRequest` in `src/lib/http/with-request.ts`, eseguito anche da `signedIn`, `authorized` e `withRateLimit`         |
 | Better Auth e l’API licenze della CLI | `auth.handler.ts` e `license.api.ts`, che rispondono nel formato letto dai loro client                                |
 | Qualsiasi altra richiesta al Worker   | `appResponse` in `src/integrations/cloudflare-workers/workers.app-response.ts`                                        |
 | Un’attività pianificata               | `runScheduledTasks` in `workers.scheduled-tasks.ts`; le altre attività della pianificazione vengono eseguite comunque |
@@ -127,7 +127,7 @@ Ogni voce di log dell’app passa da `logger` di `src/lib/errors/logger.ts`, e l
 ## Che cosa legge una persona [#messages]
 
 - I log e i messaggi degli errori lanciati sono per gli sviluppatori, quindi sono in inglese e non vengono mai tradotti né mostrati.
-- Al browser arriva solo un codice. `useErrorMessage()` di `src/hooks/intl/use-error-message.ts` lo trasforma nella lingua del visitatore, a partire da `errors.codes` o `auth.errors`. Un codice nuovo richiede il suo messaggio in ogni lingua.
+- Al browser arriva solo un codice, sia da una server function sia da `authClient`. `useErrorMessage()` di `src/hooks/intl/use-error-message.ts` lo trasforma nella lingua del visitatore, a partire da `errors.codes` o `auth.errors`. Un codice nuovo richiede il suo messaggio in ogni lingua.
 - Un form, un pulsante o qualsiasi altra mutation lo mostra con `toast.error(errorMessage(error))`. Nessun componente mostra `error.message`. Un pulsante che copia chiama `copyText` di `src/lib/browser/copy-text.ts`, che mostra se la copia è riuscita o no.
 - Un `Result` contiene l’errore originale, quindi nessuna server function ne restituisce uno. Un rifiuto è un `AppError`, che la pagina mostra come sopra. Una risposta con più stati indica il suo in un solo campo, `outcome`, con una costante: `READ_OUTCOME` per ciò che un provider può non dare, `GITHUB.POST_SAVE` per un post salvato. La pagina confronta quel campo e non cerca mai una proprietà che hanno solo alcune risposte.
 

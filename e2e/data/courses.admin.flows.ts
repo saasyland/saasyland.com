@@ -197,7 +197,14 @@ export const COURSES_ADMIN_FLOWS = [
     outcome:
       "The admin creates a published course with a chapter and a free lesson, puts a video from the library on it, and a visitor plays that lesson",
     status: FLOW_STATUS.COVERED,
-    tests: [BUILD_COURSE],
+    tests: [
+      BUILD_COURSE,
+      {
+        spec: "course-admin.spec.ts",
+        title:
+          "a new course's editor opens without a request for the list the administrator left, and the list shows the course when it is opened again",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,

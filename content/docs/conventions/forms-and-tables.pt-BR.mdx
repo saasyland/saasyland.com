@@ -66,7 +66,7 @@ Todo formulário segue o [guia de TanStack Form do shadcn](https://ui.shadcn.com
       <UnsavedChangesDialog form={form} />
 ```
 
-- **O schema é o schema do servidor.** O validador é o schema com que a função de servidor faz a análise, como `accountZodSchemas.changeName` em `name-card.tsx`, ou o schema do formulário que o módulo monta a partir dos mesmos campos, como `chapterZodSchemas.chapterForm`, usado por `chapter-dialog.tsx` e estendido por `createChapter`. Um componente ou hook nunca monta um schema: ele fica no `<table>.zod.ts` do módulo. Um formulário cujos itens de lista têm ids valida com `courseZodSchemas.courseForm`, que o módulo monta a partir dos mesmos campos e que remove os ids ao fazer a análise ([Listas de campos](#lists-of-fields)). Nunca escreva um segundo schema só para o formulário.
+- **O schema é o schema do servidor.** O validador é o schema com que o servidor faz a verificação, em uma função de servidor ou em `authZodSchemas.requestBodies`, como `accountZodSchemas.changeName` em `name-card.tsx`, ou o schema do formulário que o módulo monta a partir dos mesmos campos, como `chapterZodSchemas.chapterForm`, usado por `chapter-dialog.tsx` e estendido por `createChapter`. Um componente ou hook nunca monta um schema: ele fica no `<table>.zod.ts` do módulo. Um formulário cujos itens de lista têm ids valida com `courseZodSchemas.courseForm`, que o módulo monta a partir dos mesmos campos e que remove os ids ao fazer a análise ([Listas de campos](#lists-of-fields)). Nunca escreva um segundo schema só para o formulário.
 - **O arquivo do formulário lê o que é digitado no idioma do leitor.** Um valor é digitado como o idioma o escreve, em alemão `1.189,50 €`, então `refundTerms`, em `src/modules/order/order.form.ts`, transforma os textos do formulário na entrada da função de servidor, e o validador confere o resultado com o schema do servidor: `fieldErrorsOf(refundSchema.safeParse(refundTerms(…)))`. Um arquivo `.zod.ts` nunca faz isso: o Worker carrega alguns dos schemas a cada inicialização a frio, e os analisadores de `@internationalized` viriam junto. `src/__test__/type-and-schema-files.test.ts` recusa um arquivo de schemas que os importe.
 - **Um validador, `onChange`.** O TanStack Form o executa a cada alteração e de novo no envio. Não adicione uma cópia em `onSubmit`: um erro do validador de envio só desaparece quando o próprio campo dele muda, então um erro entre campos como `passwordsMustMatch` continuava vermelho depois que o outro campo era corrigido.
 - **Valide o campo que o visitante deixa.** `listeners: { onBlur: validateOnBlur }` executa o mesmo validador quando um campo perde o foco, então um campo pelo qual o visitante apenas passou recebe o seu erro nesse momento, e não numa tecla digitada mais tarde em outro campo.
@@ -158,7 +158,7 @@ Quando o servidor rejeita um campo, o erro fica abaixo desse campo, e não em um
           onError: (error) => {
             if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
               showFieldError({
-                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.FIELD_ERROR.PASSWORD_COMPROMISED },
                 form: formApi,
               })
             }
@@ -211,7 +211,7 @@ const OrdersPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={ORDER_GRID_ID}
         label={t("title")}
-        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}
         search={t("filters.search")}
         selectable
       />

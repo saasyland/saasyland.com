@@ -7,8 +7,9 @@ description: "ルート、サーバー関数、データ、シークレットに
 
 ## アクセス
 
-- [ ] 非公開のページは、ガード付きのレイアウトの下にあります：`beforeLoad` で `requireAdmin`（`/admin`）または `requireSignedIn`（`/app`）。独自のステートメントが必要な管理ページは、そのステートメントを渡して `requirePermission` を実行します。
-- [ ] 保護されたすべてのサーバー関数に、`authorized(permission)` または `authorized()` があります。ルートガードは RPC 呼び出しを保護しません。
+- [ ] 非公開のページは、ガード付きのレイアウトの下にあります：`beforeLoad` で `requireAdmin`（`/admin`）または `requireSignedIn`（`/app`）。独自のステートメントが必要な管理ページは、そのステートメントを `staticData` の `permission` に指定します。
+- [ ] 保護されたすべてのサーバー関数に、`authorized(permission)` または `signedIn` があります。ルートガードは RPC 呼び出しを保護しません。
+- [ ] Better Auth のエンドポイントだけで完結する操作は `authClient` を通り、その権限、入力、制限はエンドポイント側にあります。`ac` と `ROLES`、`authZodSchemas.requestBodies`、`rateLimit.customRules` です。
 - [ ] サーバー関数に独自の CSRF トークンは要りません。`src/start.ts` は、ブラウザーが同じオリジンからのものと示さないサーバー関数へのリクエスト（`Sec-Fetch-Site`、なければ `Origin` か `Referer`）を、隣のサブドメインからのものも含めて `403` で拒否します。サーバー関数以外でブラウザーが Cookie 付きで呼ぶルートは、Better Auth のエンドポイントと同じく、自分でオリジンを確認します。
 - [ ] 呼び出し元自身のデータに対する操作は、ユーザーを入力からではなく、`context.auth.user.id` から取得しています。
 - [ ] 新しい権限は `APP_STATEMENTS`（`src/integrations/better-auth/auth.access.ts`）にあり、それを必要とするロールにだけ付与されています。
@@ -19,13 +20,13 @@ description: "ルート、サーバー関数、データ、シークレットに
 - [ ] すべてのサーバー関数に、モジュールの Zod スキーマでパースする `.validator` があります。
 - [ ] API ハンドラーは、クエリとボディを使う前に検証しています。
 - [ ] リダイレクト先は内部パスです。`auth.zod.ts` の `authZodSchemas.callbackPath` は単一の `/` で始まるパスだけを受け付けます（`//` や `/\` は不可）。認証ページの `redirect` 検索パラメーター、サインアップ、メールアドレス変更がこれを使います。パスのどこかにある制御文字やバックスラッシュも、URL パーサーが取り除いたり `/` として読んだりするため拒否します。
-- [ ] フォームのルールは Better Auth のエンドポイントでも守られています。パスワード、名前、メール、画像、ロールを設定するエンドポイントごとに、`auth.zod.ts` の `authZodSchemas.requestBodies` にスキーマを追加します。
+- [ ] フォームのルールは Better Auth のエンドポイントでも守られています。ブラウザーが入力を付けて呼び出すエンドポイントごとに、`auth.zod.ts` の `authZodSchemas.requestBodies` にスキーマを追加します。
 
 ## 悪用への対策
 
 - [ ] メールを送信する、コードを確認する、またはトークンを消費する操作は、名前の付いた上限を指定した `withRateLimit` を使っています。上限は `RATE_LIMIT.LIMITS.SENSITIVE`、`RATE_LIMIT.LIMITS.TOKEN`、または独自の上限を持つ操作ではモジュール自身の定数（`INVITATION.RATE_LIMIT` など）です。
 - [ ] サイトが依頼に応じてアドレスに送るメール（確認リンク、パスワードリセット、ニュースレターの確認、招待など）は、送信前に `rate-limit.server.ts` の受信者ごとの上限を通ります。上限は種類ごと、アドレスごとに 1 時間あたり <RepositoryFact name="recipientEmailsPerHour" /> 通で、アドレスのハッシュで数えます。どの送信も `withinRecipientRateLimit` を確認し、上限を超えた場合も通常どおり応答して、メールは送信しません。そのため、応答からアドレスにアカウントがあるかどうかはわかりません。再送信フォームとリセットフォームは、自分が送った依頼だけをもとに、いつ再試行できるかを表示します。
-- [ ] レートリミッターは、操作とクライアント IP（`cf-connecting-ip`）ごとのカウンターを D1 に保存し、ストレージが利用できない場合はリクエストを拒否します。Better Auth 自身のエンドポイントも同じストレージを使います。
+- [ ] レートリミッターは、操作とクライアント IP（`cf-connecting-ip`）ごとのカウンターを D1 に保存し、ストレージが利用できない場合はリクエストを拒否します。Better Auth 自身のエンドポイントも同じストレージを使い、その制限は `rateLimit.customRules` にあります。
 - [ ] メールは、べき等性キー付きで送信されています。
 
 ## エラー
@@ -46,9 +47,9 @@ description: "ルート、サーバー関数、データ、シークレットに
 これらは `auth.server.ts` で設定されています。設定を変更する際も、維持してください。
 
 - [ ] `requireEmailVerification: true` と `revokeSessionsOnPasswordReset: true`。
-- [ ] ローカルモード以外で使われる `AUTH.COOKIES.DEPLOYED`（`authCookiesForMode`）と、環境のホストに限定された `baseURL.allowedHosts`。
+- [ ] ローカルモード以外で使われる `AUTH.COOKIES.DEPLOYED`と、環境のホストに限定された `baseURL.allowedHosts`。
 - [ ] `encryptOAuthTokens: true` と `verification.storeIdentifier: "hashed"`。
-- [ ] サインイン、サインアウト、およびユーザーが変わったときのガードは、`meta: { public: true }` が付いていないすべてのクエリとすべてのミューテーションを削除し、セッションを読む公開クエリはありません。
+- [ ] 別のアカウントがサインインすると、`followSession` が `meta: { public: true }` の付いていないすべてのクエリとすべてのミューテーションを削除し、セッションを読む公開クエリはありません。
 
 ## Webhook と出力
 

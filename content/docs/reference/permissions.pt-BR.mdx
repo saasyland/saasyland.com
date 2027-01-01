@@ -3,7 +3,7 @@ title: "Matriz de permissões"
 description: "Papéis, declarações de permissão e as funções de servidor que as verificam."
 ---
 
-`src/integrations/better-auth/auth.access.ts` define as declarações de permissão em `APP_STATEMENTS`, as concede aos papéis e monta a partir delas o controle de acesso do Better Auth (veja [Papéis e permissões](/docs/guides/roles-and-permissions)). As mesmas definições são usadas pelo servidor (`authorized`, guards de rota) e pelo cliente do Better Auth.
+`src/integrations/better-auth/auth.access.ts` define as declarações de permissão em `APP_STATEMENTS`, as concede aos papéis e monta a partir delas o controle de acesso do Better Auth (veja [Papéis e permissões](/docs/guides/roles-and-permissions)). As mesmas definições são usadas pelo servidor (`authorized`, o plugin `admin` do Better Auth, guards de rota) e pelo cliente do Better Auth.
 
 ## Papéis
 
@@ -27,32 +27,32 @@ Declarações do Better Auth concedidas aos admins (`adminAc.statements`):
 
 ## Onde as permissões são verificadas
 
-Cada caso de uso de `src/modules/*/use-cases/`, pelo nome do arquivo, e cada outra função de servidor de `src/lib` e `src/integrations`, pelo nome que exporta, pela chamada `authorized` que executa; `authorized()` exige uma sessão e nenhuma permissão:
+Cada caso de uso de `src/modules/*/use-cases/`, pelo nome do arquivo, e cada outra função de servidor de `src/lib` e `src/integrations`, pelo nome que exporta, pela chamada `authorized` que executa; `signedIn` exige uma sessão e nenhuma permissão:
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Casos de uso"]} />
 
-As funções de servidor sem `authorized` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora das funções de servidor, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `hasPermission`, e `resolveViewer` (`lesson.server.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
+As funções de servidor sem `authorized` nem `signedIn` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora das funções de servidor, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `hasPermission`, e `resolveViewer` (`lesson.server.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
 
-Nenhuma função de servidor verifica <RepositoryFact name="uncheckedStatements" />; a rota `/preview/landing` verifica `page: ["update"]` com `requirePermission`.
+Estes casos de uso chamam os endpoints do Better Auth pelo `authClient`, onde o próprio endpoint verifica quem chama: <RepositoryFact name="betterAuthUseCases" />. O plugin `admin` do Better Auth verifica, entre eles, a permissão de cada ação de administração a partir dos mesmos `ac` e `ROLES`, e o plugin `staff-two-factor` a recusa à equipe sem autenticação de dois fatores.
+
+Nenhuma função de servidor verifica <RepositoryFact name="uncheckedStatements" />; a rota `/preview/landing` indica `page: ["update"]` como seu `permission`, que `requireAdmin` verifica.
 
 ## Verificando uma permissão
 
 As funções de servidor usam o middleware, por exemplo `authorized({ category: ["read"] })`. O restante do código chama `hasPermission`, como fazem os guards de rota:
 
-```ts title="src/integrations/better-auth/auth.routes.ts"
-export const requireAdmin = async (context: ProtectedRouteContext) => {
-  const result = await requireSignedIn(context)
-
-  const { role, twoFactorEnabled } = result.session.user
-  if (!hasPermission({ permission: { admin: ["access"] }, role })) {
-    throw redirect({ replace: true, to: ROUTES.APP.INDEX })
+```ts title="src/integrations/better-auth/auth.guards.ts"
+export const requireAdmin = ({ location, matches, user }: Pick<Auth["guard"], "location" | "matches" | "user">): void => {
+  if (needsTwoFactor(user)) {
+    throw redirect({ replace: true, search: { redirect: location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
   }
 
-  if (twoFactorEnabled === true) {
-    return result
+  const permissions: Auth["permission"][] = [{ admin: ["access"] }, ...pagePermissions(matches)]
+  if (permissions.every((permission) => hasPermission({ permission, role: user.role }))) {
+    return
   }
 
-  throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  throw redirect({ replace: true, to: workspaceOf(user.role) })
 }
 ```
 

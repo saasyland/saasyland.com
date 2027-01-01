@@ -4,12 +4,12 @@ import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import type { signIn } from "~/src/integrations/better-auth/auth.client"
+import type { authClient } from "~/src/integrations/better-auth/auth.browser"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-import { HTTP } from "~/src/modules/_core/constants/http"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { AppError } from "~/src/modules/_core/utils/errors"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
@@ -19,26 +19,31 @@ import authErrorsMessages from "~/messages/en-US/auth.errors.json"
 import authFormMessages from "~/messages/en-US/auth.form.json"
 import authOauthMessages from "~/messages/en-US/auth.oauth.json"
 import authValidationMessages from "~/messages/en-US/auth.validations.json"
+import errorsMessages from "~/messages/en-US/errors.json"
 import signInMessages from "~/messages/en-US/pages.auth.sign-in.json"
 import { ROUTES } from "~/src/routes"
 
 const EMAIL = "ada@example.test"
 const PASSWORD = "correct horse battery"
 const RETURN_TO = ROUTES.WITHDRAWAL
-const TWO_FACTOR = { data: { twoFactorRedirect: true }, error: null }
+const SIGNED_IN = { redirect: false, token: "test-token", user: createAuthSessionFixture().user }
+const TWO_FACTOR = { ...SIGNED_IN, twoFactorRedirect: true }
 const { form } = signInMessages
 
-const signInEmail = vi.hoisted(() => vi.fn<typeof signIn.email>())
+const signInEmail = vi.hoisted(() => vi.fn<typeof authClient.signIn.email>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/better-auth/auth.browser"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, signIn: { ...actual.signIn, email: signInEmail } }
+  return {
+    ...actual,
+    authClient: {
+      ...actual.authClient,
+      getLastUsedLoginMethod: actual.authClient.getLastUsedLoginMethod,
+      signIn: { ...actual.authClient.signIn, email: signInEmail },
+    },
+  }
 })
-
-const refuseSignIn = (error: { readonly code: string; readonly status: number }): void => {
-  signInEmail.mockResolvedValueOnce({ data: null, error: { ...error, message: "Sign in rejected", statusText: "Rejected" } })
-}
 
 const submitSignIn = async (user: UserEvent): Promise<void> => {
   await fill({ field: screen.getByLabelText(form.email), text: EMAIL, user })
@@ -49,7 +54,7 @@ const submitSignIn = async (user: UserEvent): Promise<void> => {
 beforeEach(() => {
   vi.spyOn(toast, "error").mockReturnValue(0)
   vi.spyOn(toast, "success").mockReturnValue(0)
-  signInEmail.mockResolvedValue({ data: { redirect: false, token: "test-token", user: createAuthSessionFixture().user }, error: null })
+  signInEmail.mockResolvedValue(SIGNED_IN)
 })
 
 describe("sign in form", () => {
@@ -119,7 +124,7 @@ describe("sign in form", () => {
 
 describe("a refused sign-in", () => {
   it("keeps a wrong password on the page as one short message and points to the password reset beside the field", async () => {
-    refuseSignIn({ code: ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.code, status: HTTP.STATUS.UNAUTHORIZED })
+    signInEmail.mockRejectedValueOnce(new AppError(ERROR_CODES.INVALID_EMAIL_OR_PASSWORD))
     const { router, user } = await renderPage({ path: ROUTES.AUTH.SIGN_IN })
     const forgotPassword = screen.getByRole("link", { name: form.forgotPassword })
 
@@ -128,7 +133,7 @@ describe("a refused sign-in", () => {
     await submitSignIn(user)
     const alert = await screen.findByRole("alert")
 
-    expect(alert).toHaveTextContent(authErrorsMessages.invalidEmailOrPassword)
+    expect(alert).toHaveTextContent(authErrorsMessages.INVALID_EMAIL_OR_PASSWORD)
     expect(within(alert).queryByRole("link")).not.toBeInTheDocument()
     expect(within(alert).queryByRole("button")).not.toBeInTheDocument()
     expect(forgotPassword).toHaveClass("text-foreground")
@@ -138,13 +143,13 @@ describe("a refused sign-in", () => {
   })
 
   it("names other refusals without pointing to the password reset, and clears the message on the next attempt", async () => {
-    refuseSignIn({ code: ERROR_CODES.TOO_MANY_REQUESTS.code, status: HTTP.STATUS.TOO_MANY_REQUESTS })
+    signInEmail.mockRejectedValueOnce(new AppError(ERROR_CODES.TOO_MANY_REQUESTS))
     signInEmail.mockResolvedValueOnce(TWO_FACTOR)
     const { user } = await renderPage({ path: ROUTES.AUTH.SIGN_IN })
 
     await submitSignIn(user)
 
-    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(authErrorsMessages.tooManyRequests)
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(errorsMessages.codes.TOO_MANY_REQUESTS)
     expect(screen.getByRole("link", { name: form.forgotPassword })).not.toHaveClass("text-foreground")
 
     await user.click(screen.getByRole("button", { name: form.submit }))
@@ -160,7 +165,7 @@ describe("a refused sign-in", () => {
 
     await submitSignIn(user)
 
-    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(authErrorsMessages.unknownError)
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
     expect(screen.getByRole("button", { name: form.submit })).not.toHaveAttribute("aria-disabled")
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
   })
@@ -170,7 +175,7 @@ describe("a sign-in with a return path", () => {
   const PAGE = `${ROUTES.AUTH.SIGN_IN}?${new URLSearchParams({ redirect: RETURN_TO }).toString()}`
 
   it("continues to the return path and says that the visitor is signed in", async () => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
     const { router, user } = await renderPage({ path: PAGE })
 
     await submitSignIn(user)
@@ -197,7 +202,7 @@ describe("a sign-in with a return path", () => {
   })
 
   it("sends an unconfirmed address to the verify page with the typed email", async () => {
-    refuseSignIn({ code: ERROR_CODES.EMAIL_NOT_VERIFIED.code, status: HTTP.STATUS.FORBIDDEN })
+    signInEmail.mockRejectedValueOnce(new AppError(ERROR_CODES.EMAIL_NOT_VERIFIED))
     const { router, user } = await renderPage({ path: PAGE })
 
     await submitSignIn(user)

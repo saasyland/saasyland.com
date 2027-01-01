@@ -6,7 +6,7 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { moveFocusAfterNavigation } from "~/src/lib/navigation/navigation-focus"
 
@@ -21,13 +21,13 @@ describe("the listeners of the router", () => {
     expect(vi.mocked(moveFocusAfterNavigation).mock.calls).toStrictEqual(routers.map((router) => [router]))
   })
 
-  it("keeps the page's session mark in step with the session in the query cache", () => {
+  it("follows the session in the browser, so the page's mark keeps in step with it", () => {
     const { queryClient } = getRouter().options.context
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
+    queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture())
 
     expect(document.documentElement).toHaveAttribute(SESSION.ATTRIBUTE)
 
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createMissingAuthSessionResult())
+    queryClient.setQueryData(currentSessionQuery.queryKey, createMissingAuthSessionResult())
 
     expect(document.documentElement).not.toHaveAttribute(SESSION.ATTRIBUTE)
   })

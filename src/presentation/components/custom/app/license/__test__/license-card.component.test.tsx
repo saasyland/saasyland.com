@@ -15,7 +15,7 @@ import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { renderWithRouter } from "~/src/lib/testing/render/render"
@@ -47,7 +47,7 @@ const renderCard = ({
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
   queryClient.setQueryData(LICENSE.QUERY_KEYS.KEY, { isPending, key })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
+  queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture())
 
   return renderWithRouter({
     queryClient,

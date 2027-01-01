@@ -65,6 +65,7 @@ const TOTP_URI = `otpauth://totp/${encodeURIComponent(APP_NAME)}?secret=${SETUP_
 const FIRST_BACKUP_CODE = "first-backup-code"
 const NEW_BACKUP_CODE = "new-backup-code"
 const ENABLED: Enabled = { backupCodes: [FIRST_BACKUP_CODE, "second-backup-code"], method: TOTP_METHOD, totpURI: TOTP_URI }
+const VERIFIED = { token: "session-token", user: createAuthSessionFixture().user }
 const DISABLED: Disabled = { status: true }
 const REGENERATED: Regenerated = { backupCodes: [NEW_BACKUP_CODE], status: true }
 
@@ -156,7 +157,7 @@ beforeEach(() => {
   enableMock.mockReset().mockResolvedValue(ENABLED)
   disableMock.mockReset().mockResolvedValue(DISABLED)
   regenerateMock.mockReset().mockResolvedValue(REGENERATED)
-  verifyMock.mockReset().mockResolvedValue()
+  verifyMock.mockReset().mockResolvedValue(VERIFIED)
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -492,7 +493,7 @@ describe("two-factor requests that outlive their dialog", () => {
   })
 
   it("refreshes the session but shows no backup codes when the verification finishes after the dialog closed", async () => {
-    const pending = Promise.withResolvers<void>()
+    const pending = Promise.withResolvers<typeof VERIFIED>()
     verifyMock.mockReturnValueOnce(pending.promise)
     const { invalidate, user } = renderCard()
     await fill({ field: await startSetup(user), text: CODE, user })
@@ -501,7 +502,7 @@ describe("two-factor requests that outlive their dialog", () => {
       launchers: [labels.enable],
 
       settle: async () => {
-        pending.resolve()
+        pending.resolve(VERIFIED)
         await pending.promise
       },
 

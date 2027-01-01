@@ -35,7 +35,7 @@ export const searchCourses = createServerFn({ method: "GET" })
     }))
   })
 
-export const searchCoursesQuery = ({ locale, text }: Course["searchCourses"]) =>
+export const coursesSearchQuery = ({ locale, text }: Course["searchCourses"]) =>
   queryOptions({
     enabled: searchZodSchemas.localizedSearch.safeParse({ locale, text }).success,
     placeholderData: keepPreviousData,

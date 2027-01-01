@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { SESSION } from "~/src/modules/session/session.constants"
-import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
+import { userSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { revokeUserSessionMutation } from "~/src/modules/session/use-cases/revoke-user-session"
 
 import { useSessionDeviceName } from "~/src/hooks/auth/use-session-device-name"
@@ -29,7 +29,7 @@ export const UserSessionList = (): JSX.Element => {
   const deviceName = useSessionDeviceName()
 
   const { userId } = route.useParams()
-  const { data, dataUpdatedAt } = useSuspenseQuery(listUserSessionsQuery({ userId }))
+  const { data, dataUpdatedAt } = useSuspenseQuery(userSessionsQuery({ userId }))
 
   const revokeSession = useMutation({
     ...revokeUserSessionMutation,

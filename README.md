@@ -223,7 +223,7 @@ Email and password, GitHub and Google sign-in, two-factor authentication, device
 - TOTP set up from a QR code, with backup codes to copy, download and replace, and session management that names each device's browser, system and country.
 - Changing or setting a password signs out every other device and emails the account.
 - Passwords have a minimum length and no composition rules, and new ones are checked against known data breaches (Have I Been Pwned).
-- Better Auth's own endpoints enforce the same password, name, email and image rules as the forms, and verification and password-reset emails are limited per recipient.
+- Better Auth's own endpoints enforce the same input rules as the forms, and verification and password-reset emails are limited per recipient.
 
 </details>
 
@@ -700,7 +700,7 @@ The rules every change follows, in short; the [conventions](content/docs/convent
 - **Tables** use the `DataGrid`, with a columns hook in an `{entity}-columns.tsx` file that declares each column's filter, default visibility and pinning.
 - **Email templates** contain markup only and read their texts with `useTranslations`; `sendEmail` loads the messages and renders the template.
 - **Validate inputs at the server boundary** and authorize protected functions themselves, in addition to page guards.
-- **Query and mutation keys** are readonly tuples owned by the feature's `*.constants.ts`; include inputs that change the result in the query key. Reuse exported options for cache access, and invalidate only the data a mutation changes.
+- **Query and mutation keys** are readonly tuples owned by a `*.constants.ts`, never a literal, and a query is named `<noun>Query`; include inputs that change the result in the query key. Reuse exported options for cache access, and invalidate only the data a mutation changes.
 - **Failures** are values: `attempt`, `attemptAsync` and `attemptExpected` in `src/lib/errors/result.ts` return a `Result` whose type names what can go wrong, everything else rises to one boundary per entry point, and `logger.error` writes every log entry in one format ([Errors and results](content/docs/conventions/errors.en-US.mdx)).
 - **Domain values** such as statuses, kinds, tiers, roles and provider IDs are named once in a constant object (`PRODUCT.STATUS`, `LICENSE.TIER`, `AUTH.PROVIDER`) in the owning module's or integration's `*.constants.ts`, whose constants stand in alphabetical order, and code, tests and e2e data import it instead of repeating the string.
 - **Dates, amounts and numbers** go through one hook, `useFormat` in [`src/hooks/intl/use-format.ts`](src/hooks/intl/use-format.ts), over the browser's `Intl` and the named formats of `I18N.FORMATS`.
@@ -709,31 +709,32 @@ The rules every change follows, in short; the [conventions](content/docs/convent
 
 ### Authentication and authorization
 
-Better Auth's configuration, roles, permissions and page guards live in [`src/integrations/better-auth/`](src/integrations/better-auth), and every protected server function authorizes itself.
+Better Auth's configuration, roles, permissions and page guards live in [`src/integrations/better-auth/`](src/integrations/better-auth), and every protected server function authorizes itself. A write that Better Auth does on its own, such as a change of password or a ban, goes from the browser to its endpoint, which checks the permission, the input and the rate limit.
 
 <details>
 <summary>Details</summary>
 
 Authentication entry points are in [`src/integrations/better-auth/`](src/integrations/better-auth):
 
-| File                 | Responsibility                                                                                                                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `auth.server.ts`     | Better Auth, providers, every plugin in `plugins`, the auth emails, which the verification, account and user modules send, and allowed hosts.                                                                                              |
-| `auth.access.ts`     | Roles, every permission statement (`APP_STATEMENTS`), and permission checks.                                                                                                                                                               |
-| `auth.hooks.ts`      | Input policy run before Better Auth's own endpoints: the password, name, email and image rules.                                                                                                                                            |
-| `auth.routes.ts`     | Sign-in, console and per-permission page guards, the return path after sign-in, and role-based redirects.                                                                                                                                  |
-| `auth.middleware.ts` | Server-function authorization and rate limiting, which turn a Better Auth API error into an `AppError` with the same code and run the error handling of `src/lib/http/with-request.ts`, and the client address Better Auth's limiter uses. |
-| `auth.session.ts`    | Request-scoped session lookup, the session cookie check and the clearing of cached user data; the session query lives in the session module.                                                                                               |
+| File                 | Responsibility                                                                                                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth.server.ts`     | Better Auth, providers, every plugin in `plugins`, the auth emails, which the verification, account and user modules send, and allowed hosts.                                                      |
+| `auth.access.ts`     | Roles, every permission statement (`APP_STATEMENTS`), and permission checks.                                                                                                                       |
+| `auth.plugins.*.ts`  | Our own Better Auth plugins, one per file: input rules, the audit and security logs, two-factor rules for staff and social sign-in, repeated sign-up and more.                                     |
+| `auth.guards.ts`     | Route guards: a session for the workspace, the permissions of the pages for the console, and where a sign-in leads.                                                                                |
+| `auth.browser.ts`    | `authClient`, which the browser calls for what Better Auth does on its own.                                                                                                                        |
+| `auth.middleware.ts` | Server-function authorization (`signedIn`, `authorized`), which turns a Better Auth API error into an `AppError` with the same code and runs the error handling of `src/lib/http/with-request.ts`. |
+| `auth.session.ts`    | The session in the browser: following the signed-in account, clearing its cached data and reading a refused session again; the session query lives in the session module.                          |
 
 **Sessions, rate limits and email links**
 
-- Authorization shares a fresh session lookup within one HTTP request; a new request checks session storage again.
-- Route guards let a navigation through on a session the browser checked within the last minute (`SESSION.STALE_TIME_MS`) and check it again once it is older, or as soon as a server function answers `UNAUTHORIZED` or `FORBIDDEN`, so a console click waits for no session request.
-- Sign-in and sign-out remove the previous user's cached data, and so do route guards when the authenticated user changes; public queries (`meta: { public: true }`), such as translations, stay cached.
+- Writes and permission checks read the session from D1; other reads accept Better Auth's signed cookie copy for a minute.
+- Route guards let a navigation through on a session the browser checked within the last minute (`SESSION.STALE_TIME_MS`) and read it again in the background once it is older, or as soon as a request is refused with `UNAUTHORIZED` or `FORBIDDEN`, so a console click waits for no session request.
+- When another account signs in or the session ends, the cached data of the account before is removed; public queries (`meta: { public: true }`), such as translations, stay cached.
 - Rate limiting uses atomic D1 operations, writes nothing for a request it refuses and rejects requests when its storage is unavailable. Expired counters are removed in a bounded batch once per counted request; there is no scheduled cleanup Worker.
 - Every email a visitor can trigger, from the address confirmation and the password reset link to the account deletion link, the newsletter confirmation, the withdrawal acknowledgement and the invitation, is also limited to three of each kind per hour for each address, keyed by a SHA-256 of the address. An invitation over the limit is refused, and any other request, the resend and reset requests included, gets its usual answer without the email, so the answer never shows whether an address has an account. The resend and reset forms count their own requests and tell the visitor when they can try again.
 - Email-verification links enter `/auth/verify-email` and redirect to Better Auth's native endpoint; an expired or used link comes back to a page that names its address and leads with a new link.
-- No sign-up opens a session before its address is confirmed. A sign-up for an address whose account is still unconfirmed starts the registration over by Better Auth's rule for accounts whose address nobody has proven: the earlier password, GitHub and Google links, two-factor secret and sessions are removed and the new name and password take their place, so whoever registered the address first cannot sign in. An unconfirmed staff account that an admin created is left alone.
+- No sign-up opens a session before its address is confirmed, and a sign-up for a known address answers like any other. An unconfirmed account that holds nothing but its password gets a link that applies the new name and password when it is opened; every other account gets the email that says it exists.
 - Newsletter confirmation and unsubscribe links open a page that only loads its messages; the action runs when the visitor presses the button, so link scanners cannot confirm or unsubscribe. Success replaces the token URL with a result notice; a failure shows an error and keeps the token for retry.
 
 </details>
@@ -972,7 +973,7 @@ vp exec cf auth login
 bun run admin:grant:production you@example.com
 ```
 
-Sign up on the site with that address and verify it first. [`scripts/grant-admin.ts`](scripts/grant-admin.ts) reads the account with `cf d1 raw` on the mode's database ([`src/integrations/cloudflare-d1/d1.database.ts`](src/integrations/cloudflare-d1/d1.database.ts)), prints it before and after, refuses an unknown, unverified, or banned account, and changes only that account's `role`. It is the only way to create the first admin, and it is safe: only someone who can write to that Cloudflare account's D1 database can run it, with their own `cf auth login`; the application enforces roles on the server (`authorized(...)` on every admin server function; `requireAdmin` and `requirePermission` only guard the pages); and later admins and editors are granted in **Administration → User management** with **Change role** by an existing admin, or invited there with the `admin` or `editor` role.
+Sign up on the site with that address and verify it first. [`scripts/grant-admin.ts`](scripts/grant-admin.ts) reads the account with `cf d1 raw` on the mode's database ([`src/integrations/cloudflare-d1/d1.database.ts`](src/integrations/cloudflare-d1/d1.database.ts)), prints it before and after, refuses an unknown, unverified, or banned account, and changes only that account's `role`. It is the only way to create the first admin, and it is safe: only someone who can write to that Cloudflare account's D1 database can run it, with their own `cf auth login`; the application enforces roles on the server (`authorized(...)` on every admin server function; `requireAdmin` only guards the pages); and later admins and editors are granted in **Administration → User management** with **Change role** by an existing admin, or invited there with the `admin` or `editor` role.
 
 </details>
 

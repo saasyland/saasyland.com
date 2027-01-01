@@ -12,7 +12,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { combineMessages } from "~/src/integrations/use-intl/i18n.messages"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { seedApp } from "~/src/routes/__test__/data/app-pages"
 
@@ -71,7 +71,7 @@ describe(TranslationsProvider, () => {
   })
 
   it("writes dates in the time zone of the account on its own pages, calendar dates on their day, and in UTC again elsewhere", async () => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ timezone: TIMEZONE }))
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ timezone: TIMEZONE }))
     const router = await openPage({ account: { timezone: TIMEZONE }, path: ROUTES.APP.SETTINGS.INDEX, seed: seedApp })
     const { result } = renderTranslations(router)
 
@@ -87,7 +87,7 @@ describe(TranslationsProvider, () => {
     const { result } = renderTranslations(router)
 
     act(() => {
-      router.options.context.queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ timezone: TIMEZONE }))
+      router.options.context.queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ timezone: TIMEZONE }))
     })
 
     expect(result.current.instant).toBe("Jan 1, 2025, 12:00 PM UTC")

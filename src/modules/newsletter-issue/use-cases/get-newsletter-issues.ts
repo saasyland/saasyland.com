@@ -78,7 +78,7 @@ export const getNewsletterIssues = createServerFn({ method: "GET" })
     }
   })
 
-export const getNewsletterIssuesPageQuery = (input: NewsletterIssue["getNewsletterIssues"] = {}) =>
+export const newsletterIssuesPageQuery = (input: NewsletterIssue["getNewsletterIssues"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getNewsletterIssues>>>({
     queryFn: ({ signal }) => getNewsletterIssues({ data: input, signal }),
     queryKey: [...NEWSLETTER_ISSUE.QUERY_KEYS.LIST, newsletterIssueZodSchemas.getNewsletterIssues.parse(input)],

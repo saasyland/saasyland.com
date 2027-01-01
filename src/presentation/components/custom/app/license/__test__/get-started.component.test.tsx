@@ -13,7 +13,7 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { passTime } from "~/src/lib/testing/lib/clock"
 import { present } from "~/src/lib/testing/lib/present"
@@ -76,7 +76,7 @@ const renderChecklist = ({
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
   queryClient.setQueryData(currentLicenseKeyQuery.queryKey, licenseKey)
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
 
   return renderWithRouter({
     queryClient,

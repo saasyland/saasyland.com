@@ -8,7 +8,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -46,7 +46,7 @@ const DELETED = {
 } satisfies AuditLog["insert"]
 
 const idsOf = async (input: AuditLog["getAuditLog"]): Promise<string[]> => {
-  const { rows } = await executeQuery(getAuditLogPageQuery(input))
+  const { rows } = await executeQuery(auditLogPageQuery(input))
 
   return rows.map(({ id }) => id)
 }
@@ -63,7 +63,7 @@ describe("getAuditLog", () => {
   it("returns the moment it read them, from which the dashboard counts how long ago each happened", async () => {
     vi.setSystemTime(READ_AT)
 
-    const { readAt } = await executeQuery(getAuditLogPageQuery())
+    const { readAt } = await executeQuery(auditLogPageQuery())
 
     expect(readAt).toStrictEqual(READ_AT)
   })
@@ -72,13 +72,13 @@ describe("getAuditLog", () => {
     const email = "sales&support@example.test"
     await db.update(user).set({ email }).where(eq(user.id, CUSTOMER.id))
 
-    const { rows } = await executeQuery(getAuditLogPageQuery({ filters: { action: [AUDIT_LOG.ACTION.BAN] } }))
+    const { rows } = await executeQuery(auditLogPageQuery({ filters: { action: [AUDIT_LOG.ACTION.BAN] } }))
 
     expect(rows).toMatchObject([{ actor: { email: ADMIN.email }, target: { email, name: CUSTOMER.name } }])
   })
 
   it("lists every entry newest first with the accounts that still exist, the details and the country", async () => {
-    const { rows, total } = await executeQuery(getAuditLogPageQuery())
+    const { rows, total } = await executeQuery(auditLogPageQuery())
 
     expect(total).toBe(3)
     expect(rows).toStrictEqual([
@@ -145,10 +145,10 @@ describe("getAuditLog", () => {
   it("refuses an account without the audit log permission", async () => {
     signInAs({ id: CUSTOMER.id, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(auditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
 
     signInAs({ id: CUSTOMER.id, role: AUTH.ROLE.EDITOR })
 
-    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(auditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

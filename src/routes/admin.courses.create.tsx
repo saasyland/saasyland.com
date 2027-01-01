@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -24,9 +23,8 @@ const CourseCreatePage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/courses/create")({
-  beforeLoad: requirePermission({ course: ["create"] }),
   component: CourseCreatePage,
   head: pageHead,
   pendingComponent: AdminCourseCreatePending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.CREATE },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.CREATE, permission: { course: ["create"] } },
 })

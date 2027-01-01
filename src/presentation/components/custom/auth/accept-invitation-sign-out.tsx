@@ -4,9 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
-
 import { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
+import { SESSION } from "~/src/modules/session/session.constants"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
@@ -24,7 +23,7 @@ export const AcceptInvitationSignOut = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onSuccess: () => refreshUserData(queryClient),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.CURRENT }),
   })
 
   return (

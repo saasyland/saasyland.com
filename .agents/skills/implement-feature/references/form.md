@@ -17,6 +17,7 @@ Build or change a form on the shadcn TanStack Form pattern, with the module's Zo
 - Build each field as a shadcn `Field` with `FieldLabel` and `Input`, `Textarea` or `Select`. Read `isFieldInvalid(field)` for `data-invalid`, `aria-invalid` and the error element, call `field.handleBlur` in `onBlur`, and point `aria-describedby` at the error's ID.
 - Show errors with `ValidationFieldError` in the module's `<table>.validations` namespace, with the numbers from `<TABLE>.LIMITS`, and make sure the route's layout preloads that namespace.
 - Keep the submit button enabled while the form is incomplete; only the mutation's `isPending` disables it.
+- After a write that leaves the page, invalidate with `refetchType: "none"` and then navigate; a write that stays on the page, a dialog included, awaits the invalidation.
 - In `onSubmit`, call `mutate` from the use case's mutation options. Show a server error with `toast.error(errorMessage(error))`, or under its field with `showFieldError`, and success with a translated `toast.success`.
 - Use shadcn or React Aria controls instead of hand-written `<input>`, `<label>` or `<button>` elements, and keep a field that several forms of one area share in one file, as `course-text-fields.tsx` does.
 - Keep the form out of skeletons: a `*-pending.tsx` file imports neither the form nor the file that holds it.

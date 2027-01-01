@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { isRole } from "~/src/integrations/better-auth/auth.access"
 
-import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
+import { userQuery } from "~/src/modules/user/use-cases/get-user"
 import { USER } from "~/src/modules/user/user.constants"
 import { getUserStatus } from "~/src/modules/user/user.utils"
 
@@ -26,7 +26,7 @@ export const UserDetails = (): JSX.Element => {
   const format = useFormat()
 
   const { userId } = route.useParams()
-  const user = useSuspenseQuery(getUserQuery({ userId })).data
+  const user = useSuspenseQuery(userQuery({ userId })).data
 
   const values: Record<(typeof USER.ADMIN_USER_DETAILS)[number], ReactNode> = {
     createdAt: format.date({ value: user.createdAt }),

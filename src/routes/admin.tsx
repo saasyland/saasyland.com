@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 
-import { requireAdmin } from "~/src/integrations/better-auth/auth.routes"
+import { requireAdmin, requireSignedIn } from "~/src/integrations/better-auth/auth.guards"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
@@ -51,7 +51,14 @@ const AdminLayout = (): JSX.Element => (
 
 export const Route = createFileRoute("/admin")({
   validateSearch: authZodSchemas.authSearch.extend({ tables: searchParamsZodSchemas.tables() }),
-  beforeLoad: async (options) => ({ ...(await requireAdmin(options)), tables: options.search.tables }),
+
+  beforeLoad: async (options) => {
+    const signedIn = await requireSignedIn(options)
+    requireAdmin({ ...options, user: signedIn.session.user })
+
+    return { ...signedIn, tables: options.search.tables }
+  },
+
   component: AdminLayout,
   pendingComponent: AdminPending,
   staticData: {

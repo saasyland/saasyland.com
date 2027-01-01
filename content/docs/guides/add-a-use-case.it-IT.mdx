@@ -6,6 +6,8 @@ metaTitle: "Aggiungere un caso d’uso e la funzione server"
 
 Un caso d’uso è un’operazione su una tabella. Si trova in `src/modules/<table>/use-cases/<operation>.ts` ed esporta la funzione server insieme alle opzioni usate dai componenti. [Server function ed errori](/docs/conventions/server-functions) spiega i mattoni di base.
 
+Una scrittura che Better Auth esegue da solo, come cambiare un nome o bloccare un utente, non richiede una server function: il file esporta solo le opzioni di mutazione, la cui `mutationFn` chiama `authClient`, come fa `ban-user.ts`. Scrivi una server function solo quando aggiunge lavoro proprio.
+
 ## Scrivi una mutation
 
 `src/modules/category/use-cases/create-category.ts`:
@@ -50,16 +52,16 @@ export const createCategoryMutation = mutationOptions({
 Le query esportano opzioni la cui chiave contiene l’input validato, così ogni pagina o filtro ha la propria voce di cache (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts title="src/modules/category/use-cases/get-categories.ts"
-export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
+export const categoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
-export const getCategoriesQuery = getCategoriesPageQuery()
+export const categoriesQuery = categoriesPageQuery()
 ```
 
-Precarica la query nel `Promise.all` del loader della route con `context.queryClient.query({ ...getCategoriesQuery, staleTime: "static" })` e leggila nel componente con `useSuspenseQuery(getCategoriesQuery)`.
+Precarica la query nel `Promise.all` del loader della route con `context.queryClient.query({ ...categoriesQuery, staleTime: "static" })` e leggila nel componente con `useSuspenseQuery(categoriesQuery)`.
 
 ## Gestisci gli errori
 
@@ -105,7 +107,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` associa un codice a `errors.codes.<CODE>`, un codice di Better Auth a `auth.errors.<key>` e tutto ciò che è sconosciuto a `errors.codes.INTERNAL_ERROR`. Invalida solo i moduli i cui dati vengono modificati dalla mutation.
+`useErrorMessage` associa un codice a `errors.codes.<CODE>`, un codice di Better Auth a `auth.errors.<CODE>` e tutto ciò che è sconosciuto a `errors.codes.INTERNAL_ERROR`. Invalida solo i moduli i cui dati vengono modificati dalla mutation.
 
 ## Testalo
 

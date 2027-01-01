@@ -56,7 +56,7 @@ const CoursesPage = (): JSX.Element => {
         onReorder={async ({ offset, row }) => {
           await move.mutateAsync({ courseId: row.id, offset })
         }}
-        query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
+        query={(request) => coursesPageQuery(courseZodSchemas.getCourses.parse(request))}
         search={t("table.search")}
         selectable
       />
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/admin/courses/")({
     const request = courseZodSchemas.getCourses.safeParse(addressRequest({ id: COURSE_GRID_ID, tables }))
 
     if (request.success) {
-      await queryClient.query({ ...getCoursesPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...coursesPageQuery(request.data), staleTime: "static" })
     }
   },
 
@@ -141,16 +141,15 @@ On a request, TanStack Start sends the page up to its unresolved boundaries at o
 
 ```tsx title="src/routes/admin.courses.tsx"
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission({ course: ["read"] }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
+  staticData: { permission: { course: ["read"] }, sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
 - A layout declares the texts that the pages below it share in `staticData.sharedNamespaces`. When it has none, it omits the option.
 - A layout names every namespace its pages and their components need, those of other features included, as entries of `sharedNamespaces`. `/app` lists `pages.license`, `pages.billing`, `pages.withdrawal` and `withdrawal.validations`, because its overview shows the licence summary and the latest orders and its licence page shows the withdrawal card. `/app` and `/admin` also spread `I18N.SIGNED_IN_NAMESPACES`, the copy of the components that only they render, such as the command palette, the shortcuts dialog, the data grid and the settings; `/admin/users` lists `pages.admin.customers`, `pages.admin.users`, `pages.admin.orders` and `pages.admin.users.license`; and `/_site/_marketing` and `/_site/docs` list `auth.validations`, because their footers show the newsletter form, and the marketing layout also `withdrawal.validations`. Leaving a feature out deletes its message files, and the pruning rule deletes each entry that names one of them ([Testing](/docs/conventions/testing#tests-follow-the-features)).
 - The component, when the layout renders one, is named `<Name>Layout` and places an `<Outlet />`.
-- A guard goes in `beforeLoad` on the layout that owns the pages: `requireAdmin` in `admin.tsx`, which also puts `tables` into the context, and `requireSignedIn` in `app.tsx`. The pages below `/auth` differ, so each names its own, such as `redirectIfSignedIn` in `auth.sign-in.tsx`. An admin page or layout that needs its own statement adds `beforeLoad: requirePermission({ course: ["read"] })`, as `admin.courses.tsx` does above, and its menu entry names the same statement ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Guards decide navigation only; every server function still checks its own permission.
+- A guard goes in `beforeLoad` on the layout that owns the pages: `requireAdmin` in `admin.tsx`, which also puts `tables` into the context, and `requireSignedIn` in `app.tsx`. The pages below `/auth` differ, so each names its own, such as `redirectIfSignedIn` in `auth.sign-in.tsx`. An admin page or layout that needs its own statement names it as `permission` in `staticData`, as `admin.courses.tsx` does above, and `requireAdmin` and the menus both read it there ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Guards decide navigation only; every server function still checks its own permission.
 
 ## Option order
 
@@ -236,7 +235,7 @@ A site built without the courses feature has no `ROUTES.COURSES`, so the pruning
 
 A header or footer entry may name a `signedIn` label that replaces its own for a signed-in visitor, and its link then leads to the visitor's workspace: `/admin` for an account with admin access, `/app` for everyone else. `Navigation`, `MobileMenu` and `Footer` read both menus from `useSiteNavigation` (`src/hooks/site/use-site-navigation.ts`), which points the `signedIn` entries at the workspace once it knows it and otherwise returns the lists unchanged. It takes the workspace from the one hook in its `WORKSPACE_HOOKS`, `useVisitorWorkspace` (`src/hooks/site/use-visitor-workspace.ts`), which decides from the role in the session with `hasPermission` and the `admin: ["access"]` permission that `requireAdmin` checks; a project without sign-in has no hook, so its menus stay unchanged.
 
-The label is chosen before any script runs. `SiteEntryLabel` (`src/presentation/components/custom/navigation/site-entry-label.tsx`) renders both labels of such an entry, and the `signed-in` variant in `globals.css` displays **Your account** instead of **Sign in** once `<html>` carries `data-session`. Only the label shown takes up room, so the link is as wide as its own text in every language and spaced like the other header links. The Worker sets that attribute on every HTML page it returns to a request that carries Better Auth's session cookie (`markSession`, see [Caching and SSR](/docs/architecture/caching-and-ssr#prerendering)), so a prerendered page arrives with the right label and no link moves while the page loads. Until the session is known, the link leads to `/auth/sign-in`, which sends a signed-in visitor on to their workspace and shows anyone else the form. After hydration, `useVisitorWorkspace` asks for the session only on a page the Worker marked and points the link at the workspace. `markSessionOnDocument` (`src/modules/session/session.document.ts`), which `getRouter` runs on every change to the query cache, keeps the mark in step with the session: it removes the mark when the session behind the cookie has ended and sets it when the visitor signs in without a reload. A signed-out browser asks for nothing, even though it keeps Better Auth's last-used sign-in method cookie, which outlives sign-out so that the sign-in page can mark the method as **Last used**. Each menu keys its links by their place in the list, so React changes the same link instead of replacing it, and a press that starts while the session loads still lands on it. Until a part of the page has hydrated, `useVisitorWorkspace` returns nothing, because it reads the mark through `useSyncExternalStore`, which answers with the server's value, no mark, while React hydrates: a footer that hydrates after the session has arrived renders the same HTML as the server and switches after it, instead of breaking hydration.
+The label is chosen before any script runs. `SiteEntryLabel` (`src/presentation/components/custom/navigation/site-entry-label.tsx`) renders both labels of such an entry, and the `signed-in` variant in `globals.css` displays **Your account** instead of **Sign in** once `<html>` carries `data-session`. Only the label shown takes up room, so the link is as wide as its own text in every language and spaced like the other header links. The Worker sets that attribute on every HTML page it returns to a request that carries Better Auth's session cookie (`markSession`, see [Caching and SSR](/docs/architecture/caching-and-ssr#prerendering)), so a prerendered page arrives with the right label and no link moves while the page loads. Until the session is known, the link leads to `/auth/sign-in`, which sends a signed-in visitor on to their workspace and shows anyone else the form. After hydration, `useVisitorWorkspace` asks for the session only on a page the Worker marked and points the link at the workspace. `followSession` (`src/integrations/better-auth/auth.session.ts`), which `getRouter` starts in the browser, keeps the mark in step with the session: it removes the mark when the session behind the cookie has ended and sets it when the visitor signs in without a reload. A signed-out browser asks for nothing, even though it keeps Better Auth's last-used sign-in method cookie, which outlives sign-out so that the sign-in page can mark the method as **Last used**. Each menu keys its links by their place in the list, so React changes the same link instead of replacing it, and a press that starts while the session loads still lands on it. Until a part of the page has hydrated, `useVisitorWorkspace` returns nothing, because it reads the mark through `useSyncExternalStore`, which answers with the server's value, no mark, while React hydrates: a footer that hydrates after the session has arrived renders the same HTML as the server and switches after it, instead of breaking hydration.
 
 Every admin entry opens a screen that works on real data, and the landing page counts them all. A screen whose data has no source yet gets no entry (see [Admin dashboard](/docs/features/admin-dashboard#real-data-only)).
 

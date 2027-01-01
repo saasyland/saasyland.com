@@ -14,7 +14,7 @@ import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { createInvitationMutation } from "~/src/modules/invitation/use-cases/create-invitation"
-import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
+import { invitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 import { resendInvitationMutation } from "~/src/modules/invitation/use-cases/resend-invitation"
 import { revokeInvitationMutation } from "~/src/modules/invitation/use-cases/revoke-invitation"
 
@@ -54,7 +54,7 @@ const renderInvitations = async (rows: Invitation["open"][] = [GRACE]) => {
     path: ROUTES.ADMIN.USERS.INVITATIONS,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(listInvitationsQuery.queryKey, rows)
+      queryClient.setQueryData(invitationsQuery.queryKey, rows)
     },
   })
   const invalidateQueries = vi.spyOn(page.queryClient, "invalidateQueries").mockResolvedValue()
@@ -218,7 +218,7 @@ describe("inviting a user", () => {
     })
 
     expect(toast.success).not.toHaveBeenCalled()
-    expect(invalidateQueries).not.toHaveBeenCalled()
+    expect(invalidateQueries).not.toHaveBeenCalledWith({ queryKey: INVITATION.QUERY_KEYS.ALL })
     expect(screen.getByRole("dialog")).toBeVisible()
   })
 

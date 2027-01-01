@@ -52,19 +52,16 @@ export const builtServerFunction = async (name: string): Promise<E2e["serverFunc
 }
 
 export const callServerFunction = async ({
+  origin,
   request,
   serverFunction: { id, method },
-  serverFunctionCall: { address = ownAddress(), origin },
 }: {
+  readonly origin: string
   readonly request: APIRequestContext
   readonly serverFunction: E2e["serverFunction"]
-  readonly serverFunctionCall: {
-    readonly address?: string
-    readonly origin: string
-  }
 }): Promise<string> => {
   const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, {
-    headers: { [HTTP.HEADER.IP_ADDRESS]: address, Origin: origin },
+    headers: { [HTTP.HEADER.IP_ADDRESS]: ownAddress(), Origin: origin },
     method,
   })
 

@@ -3,7 +3,7 @@ title: "TanStack Start HTTP handlers"
 description: "The HTTP endpoints under /api and when to add one instead of a server function."
 ---
 
-The application's own operations are server functions. HTTP handlers exist only where something outside the application's RPC client calls a URL: Better Auth's browser client, OAuth providers, Polar webhooks and the `saasyland` CLI. The docs search needs none: it searches a static index in the browser (see [Docs site](/docs/features/docs-site#search)).
+The application's own operations are server functions, apart from the writes that Better Auth's endpoints do completely, which the browser sends through `authClient`. HTTP handlers exist only where something outside the application's RPC client calls a URL: Better Auth's browser client, OAuth providers, Polar webhooks and the `saasyland` CLI. The docs search needs none: it searches a static index in the browser (see [Docs site](/docs/features/docs-site#search)).
 
 | File                         | Path                                         | Methods           | Handles                                                                                                                                           |
 | ---------------------------- | -------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/auth/$")({
 ## Rules
 
 - Do not add a REST endpoint for an operation that only this application calls. Write a use case with `createServerFn` instead; it gets typed input, middleware and query options.
-- A handler validates its input and checks permissions itself. The server function middleware (`authorized`, `withRateLimit`) does not run for handlers. The CLI licence API counts every request and reads its licence in one D1 batch with `rateLimitBatch` from `src/modules/rate-limit/rate-limit.server.ts`, reads an admitted request with the contract's `readApiRequest` and answers any failure of its own, such as D1 or Polar failing, with the contract's `serviceUnavailable`.
+- A handler validates its input and checks permissions itself. The server function middleware (`signedIn`, `authorized`, `withRateLimit`) does not run for handlers. The CLI licence API counts every request and reads its licence in one D1 batch with `rateLimitBatch` from `src/modules/rate-limit/rate-limit.server.ts`, reads an admitted request with the contract's `readApiRequest` and answers any failure of its own, such as D1 or Polar failing, with the contract's `serviceUnavailable`.
 - Keep vendor-specific verification in the integration. Polar webhook signatures are verified by the Polar plugin inside Better Auth, not by a custom handler.
 - `/api` and `/media` paths are never localized, never prerendered and skip the Worker's locale handling.
 - The Worker skips locale redirects for `/api` and `/_serverFn`. Their URLs carry no locale, so `getCurrentLocale()` returns `en-US` for them on the server; code that needs a locale receives it as input or reads it from a `callbackURL`.

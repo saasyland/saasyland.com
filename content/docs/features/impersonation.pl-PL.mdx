@@ -5,36 +5,39 @@ metaTitle: "Logowanie administratora jako klient"
 metaDescription: "Logowanie jako użytkownik w Better Auth: administrator loguje się jako klient z ekranu użytkowników, a kończy przyciskiem na pasku w panelu klienta."
 ---
 
-Wtyczka `admin` z Better Auth pozwala administratorowi zalogować się jako użytkownik, a `src/modules/user/use-cases` ją opakowuje:
+Wtyczka `admin` z Better Auth pozwala administratorowi zalogować się jako użytkownik, a przypadki użycia z `src/modules/user/use-cases` wywołują ją przez `authClient`:
 
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
-export const impersonateUser = createServerFn({ method: "POST" })
-  .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
-  .handler(async ({ context, data }) => {
-    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
-  })
+export const impersonateUserMutation = mutationOptions({
+  mutationFn: async (data: User["userIdInput"], { client }) => {
+    await settleQueries(client)
+
+    return authClient.admin.impersonateUser(data)
+  },
+
+  mutationKey: USER.MUTATION_KEYS.IMPERSONATE,
+})
 ```
 
-`stopImpersonatingUser` wymaga jedynie zalogowanej sesji. Oba pliki eksportują opcje mutacji (`impersonateUserMutation`, `stopImpersonatingUserMutation`).
+`stopImpersonatingUserMutation` wymaga jedynie zalogowanej sesji.
 
 ## Rozpoczęcie
 
-**Zaloguj się jako użytkownik** w menu akcji użytkownika ([Użytkownicy (panel administracyjny)](/docs/features/users-admin)), na `/admin/users/all` lub w profilu użytkownika, wywołuje `impersonateUser`. Better Auth tworzy dla użytkownika sesję oznaczoną polem `impersonatedBy`, zachowuje token sesji administratora w podpisanym pliku cookie `admin_session` i przełącza plik cookie sesji na nową sesję; `tanstackStartCookies()` dołącza oba pliki cookie do odpowiedzi funkcji serwerowej. Następnie menu usuwa dane administratora z pamięci podręcznej zapytań przez `removeUserData`, czyści pamięć podręczną routera i otwiera `/app`.
+**Zaloguj się jako użytkownik** w menu akcji użytkownika ([Użytkownicy (panel administracyjny)](/docs/features/users-admin)), na `/admin/users/all` lub w profilu użytkownika, uruchamia `impersonateUserMutation`. Better Auth tworzy dla użytkownika sesję oznaczoną polem `impersonatedBy`, zachowuje token sesji administratora w podpisanym pliku cookie `admin_session` i przełącza plik cookie sesji na nową sesję; odpowiedź endpointu zawiera oba pliki cookie. Następnie menu oznacza sesję jako nieaktualną przez `expireSession` i otwiera `/app`, a `followSession` usuwa dane administratora z cache.
 
 Pozycja pojawia się tylko przy użytkowniku, który nie jest ani pracownikiem, ani zablokowany. `auth.server.ts` przekazuje Better Auth jako `adminRoles` każdą rolę z `admin: ["access"]`, czyli `admin` i `editor`, a Better Auth nie pozwala zalogować się jako użytkownik z jedną z tych ról, chyba że wywołujący ma `user: ["impersonate-admins"]`, którego nie przyznaje żadna rola w `auth.access.ts`; hook sesji Better Auth nie tworzy sesji dla zablokowanego użytkownika. `auth.server.ts` nie ustawia `impersonationSessionDuration`, więc sesja trwa tak długo, jak pozwala na to domyślna wartość Better Auth.
 
 ## Pasek i zakończenie
 
-`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) znajduje się nad nagłówkiem layoutu `/app`. Odczytuje `getCurrentSessionQuery` i renderuje się tylko wtedy, gdy sesja ma `impersonatedBy`: to region z etykietą z `components.custom.impersonation-banner.json`, który podaje użytkownika, jako którego zalogował się administrator, i jego e-mail, oraz przycisk **Zakończ logowanie jako użytkownik**. Przycisk wywołuje `stopImpersonatingUser`, który usuwa sesję logowania jako użytkownik i przywraca sesję administratora z pliku cookie `admin_session`; następnie pasek usuwa dane użytkownika z pamięci podręcznej i otwiera profil tego użytkownika w `/admin/users`.
+`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) znajduje się nad nagłówkiem layoutu `/app`. Odczytuje `currentSessionQuery` i renderuje się tylko wtedy, gdy sesja ma `impersonatedBy`: to region z etykietą z `components.custom.impersonation-banner.json`, który podaje użytkownika, jako którego zalogował się administrator, i jego e-mail, oraz przycisk **Zakończ logowanie jako użytkownik**. `StopImpersonatingButton` uruchamia `stopImpersonatingUserMutation`, która usuwa sesję logowania jako użytkownik i przywraca sesję administratora z pliku cookie `admin_session`, po czym oznacza sesję jako nieaktualną i otwiera profil tego użytkownika w `/admin/users`.
 
-Obie mutacje najpierw czekają na `settleQueries` (`src/integrations/tanstack-query/query.settle.ts`), które kończy się, gdy żadne zapytanie się nie wczytuje, i dopiero wtedy wywołują serwer. Odczyt, który jest jeszcze w toku, niesie plik cookie sesji, z której administrator wychodzi. Gdyby dotarł do serwera już po tym, jak `stopImpersonatingUser` usunął sesję logowania jako użytkownik, Better Auth odpowiedziałby na niego, unieważniając plik cookie sesji, a odpowiedź, która dotarłaby po odpowiedzi na zakończenie, usunęłaby przywrócony plik cookie administratora i go wylogowała. Takim odczytem jest sprawdzanie potwierdzenia adresu e-mail, powtarzane, dopóki klient, jako który zalogował się administrator, nie potwierdzi swojego adresu.
+Obie mutacje najpierw czekają na `settleQueries` (`src/integrations/tanstack-query/query.settle.ts`), które kończy się, gdy żadne zapytanie się nie wczytuje, i dopiero wtedy wywołują Better Auth. Odczyt, który jest jeszcze w toku, niesie plik cookie sesji, z której administrator wychodzi. Gdyby dotarł do serwera już po tym, jak zakończenie usunęło sesję logowania jako użytkownik, Better Auth odpowiedziałby na niego, unieważniając plik cookie sesji, a odpowiedź, która dotarłaby po odpowiedzi na zakończenie, usunęłaby przywrócony plik cookie administratora i go wylogowała. Takim odczytem jest sprawdzanie potwierdzenia adresu e-mail, powtarzane, dopóki klient, jako który zalogował się administrator, nie potwierdzi swojego adresu.
 
 ## Sesje
 
 - `getActiveSessions` pomija sesje logowania jako użytkownik na liście sesji w ustawieniach, a własny endpoint `list-sessions` z Better Auth robi to samo.
 - Karta sesji w profilu użytkownika je pokazuje, więc administrator może unieważnić sesję logowania jako użytkownik, którą inny administrator zostawił otwartą.
-- Guardy tras usuwają dane poprzedniego użytkownika z pamięci podręcznej zapytań, gdy zmienia się użytkownik sesji, więc każda nawigacja po rozpoczęciu lub zakończeniu ładuje dane właściwego użytkownika.
+- `followSession` usuwa dane poprzedniego użytkownika z cache zapytań, gdy zmienia się zalogowany użytkownik, więc strony po rozpoczęciu lub zakończeniu ładują dane właściwego użytkownika.
 
 Rozpoczęcie i zakończenie logowania jako użytkownik dodają po jednym wpisie do [dziennika audytu](/docs/features/users-admin#audit-log), a jako wykonawcę zapisują administratora, który zalogował się jako użytkownik – niezależnie od tego, czy zmianę wprowadziło menu, pasek, czy żądanie wysłane bezpośrednio do endpointów Better Auth. Sesja logowania jako użytkownik, która wygasa, nie zapisuje zakończenia. Sesja, którą administrator unieważnia na karcie sesji albo którą wylogowanie usuwa przed wygaśnięciem, zapisuje je.
 

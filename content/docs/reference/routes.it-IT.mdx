@@ -74,17 +74,17 @@ Il layout `/courses` (`_site._marketing.courses.tsx`) si trova nei layout `_site
 
 Il layout `/auth` (`auth.tsx`) non ha una guard; le guard sono sulle singole pagine.
 
-| Percorso                 | Costante                | File di route               | Guard                                                                                    |
-| ------------------------ | ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------- |
-| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                     |
-| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                     |
-| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | nessuna                                                                                  |
-| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | nessuna                                                                                  |
-| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | nessuna                                                                                  |
-| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                                                             |
-| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Reindirizza un `token` all’endpoint di verifica di Better Auth, poi `redirectIfVerified` |
-| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | nessuna                                                                                  |
-| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                                                      |
+| Percorso                 | Costante                | File di route               | Guard                                                                                                                                                      |
+| ------------------------ | ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                                                                                       |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                                                                                       |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | nessuna                                                                                                                                                    |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | nessuna                                                                                                                                                    |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | nessuna                                                                                                                                                    |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireSignedIn`, poi reindirizza alla sua destinazione un utente che non deve configurarlo                                                               |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Reindirizza un `token` all’endpoint di verifica di Better Auth, poi reindirizza alla sua destinazione un visitatore autenticato con l’indirizzo confermato |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | nessuna                                                                                                                                                    |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `requireSignedIn`, poi reindirizza l’utente alla sua destinazione                                                                                          |
 
 ## App cliente
 
@@ -102,7 +102,7 @@ Il layout `/app` (`app.tsx`) usa `requireSignedIn`.
 
 ## Admin
 
-Il layout `/admin` (`admin.tsx`) usa `requireAdmin`, e ogni pagina di amministrazione che richiede una propria dichiarazione esegue `requirePermission` con quella in `beforeLoad`.
+Il layout `/admin` (`admin.tsx`) usa `requireSignedIn` e `requireAdmin`, e ogni pagina di amministrazione che richiede una propria dichiarazione la indica come `permission` in `staticData`.
 
 | Percorso                                     | Costante                   | File di route                                                                        |
 | -------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
@@ -141,7 +141,7 @@ I percorsi API non vengono mai localizzati.
 
 I percorsi dell’API delle licenze della CLI vengono dal suo contratto, `API_BASE_PATH` e `API_ROUTE` in `@saasyland/stack/api`, e `src/routes/api/__test__/cli.v1.test.ts` verifica che il router invii ciascuno di essi al proprio file di route (vedi [API delle licenze della CLI](/docs/features/cli-licence-api)). Ogni altro percorso sotto di essa arriva a `api/cli.v1.$.ts`, che risponde `invalidRequest` nel JSON del contratto.
 
-`ROUTES.API.AUTH` elenca i percorsi degli endpoint propri di Better Auth e di quelli dei suoi plugin di amministrazione e di autenticazione a due fattori, relativi a `/api/auth`; `auth.server.ts` li usa per limitare alcuni endpoint o escluderli dal rate limiting, e `authZodSchemas.requestBodies` in `auth.zod.ts` per validare gli endpoint che impostano una password, un nome, un’email, un’immagine o un ruolo. `ROUTES.API.AUTH.POLAR` elenca i percorsi del plugin Polar: i webhook, che `auth.server.ts` esclude dal rate limiting, e gli endpoint del cliente, che invece limita. L’elenco, come `API.AUTH.CUSTOMER_PORTAL`, sparisce insieme alla funzionalità Polar. `API.AUTH.CUSTOMER_PORTAL` e `API.AUTH.VERIFY_EMAIL` sono percorsi completi di endpoint di Better Auth, costruiti a partire da `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` e `PREVIEW.BASE` non hanno una pagina propria; insieme ad `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` e `COURSES.INDEX` identificano le parti del sito che non vengono mai prerenderizzate (`REQUEST_RENDERED_ROUTES` in `src/routes.ts`, che `isRequestRenderedRoute` legge), e `verify-build.ts` fa fallire una build che ha prerenderizzato una pagina sotto uno di essi. Neanche `AUTHORS.BASE` ha una pagina propria: l’indirizzo di ogni autore inizia con questo percorso.
+`ROUTES.API.AUTH` elenca i percorsi degli endpoint propri di Better Auth e di quelli dei suoi plugin di amministrazione e di autenticazione a due fattori, relativi a `/api/auth`; `auth.server.ts` li usa per limitare alcuni endpoint o escluderli dal rate limiting, e `authZodSchemas.requestBodies` in `auth.zod.ts` per validare l’input degli endpoint che il browser chiama. `ROUTES.API.AUTH.POLAR` elenca i percorsi del plugin Polar: i webhook, che `auth.server.ts` esclude dal rate limiting, e gli endpoint del cliente, che invece limita. L’elenco, come `API.AUTH.CUSTOMER_PORTAL`, sparisce insieme alla funzionalità Polar. `API.AUTH.CUSTOMER_PORTAL` e `API.AUTH.VERIFY_EMAIL` sono percorsi completi di endpoint di Better Auth, costruiti a partire da `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` e `PREVIEW.BASE` non hanno una pagina propria; insieme ad `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` e `COURSES.INDEX` identificano le parti del sito che non vengono mai prerenderizzate (`REQUEST_RENDERED_ROUTES` in `src/routes.ts`, che `isRequestRenderedRoute` legge), e `verify-build.ts` fa fallire una build che ha prerenderizzato una pagina sotto uno di essi. Neanche `AUTHORS.BASE` ha una pagina propria: l’indirizzo di ogni autore inizia con questo percorso.
 
 ## Media
 

@@ -11,7 +11,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
-import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { newsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
@@ -49,7 +49,7 @@ beforeEach(async () => {
 
 describe("listNewsletterSubscribers", () => {
   it("lists every subscriber, newest sign-up first, without their tokens", async () => {
-    await expect(executeQuery(listNewsletterSubscribersPageQuery())).resolves.toStrictEqual({
+    await expect(executeQuery(newsletterSubscribersPageQuery())).resolves.toStrictEqual({
       rows: [
         { ...SUBSCRIBERS[1], subscribedAt: null, unsubscribedAt: null },
         { ...SUBSCRIBERS[0], unsubscribedAt: null },
@@ -59,13 +59,13 @@ describe("listNewsletterSubscribers", () => {
   })
 
   it("searches the email and filters by status, language, source and days on the server", async () => {
-    await expect(executeQuery(listNewsletterSubscribersPageQuery({ search: "ADA@" }))).resolves.toMatchObject({
+    await expect(executeQuery(newsletterSubscribersPageQuery({ search: "ADA@" }))).resolves.toMatchObject({
       rows: [{ id: "ada" }],
       total: 1,
     })
     await expect(
       executeQuery(
-        listNewsletterSubscribersPageQuery({
+        newsletterSubscribersPageQuery({
           filters: {
             createdAt: { to: NOW - TIME.MILLISECONDS_PER_DAY },
             locale: [POLISH],
@@ -76,10 +76,10 @@ describe("listNewsletterSubscribers", () => {
         }),
       ),
     ).resolves.toMatchObject({ rows: [{ id: "ada" }], total: 1 })
-    await expect(executeQuery(listNewsletterSubscribersPageQuery({ sorting: [{ desc: false, id: "email" }] }))).resolves.toMatchObject({
+    await expect(executeQuery(newsletterSubscribersPageQuery({ sorting: [{ desc: false, id: "email" }] }))).resolves.toMatchObject({
       rows: [{ id: "ada" }, { id: "grace" }],
     })
-    await expect(executeQuery(listNewsletterSubscribersPageQuery({ sorting: [{ desc: true, id: "locale" }] }))).resolves.toMatchObject({
+    await expect(executeQuery(newsletterSubscribersPageQuery({ sorting: [{ desc: true, id: "locale" }] }))).resolves.toMatchObject({
       rows: [{ id: "ada" }, { id: "grace" }],
     })
   })
@@ -87,6 +87,6 @@ describe("listNewsletterSubscribers", () => {
   it("rejects a caller who may not open the admin", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(listNewsletterSubscribersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(newsletterSubscribersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

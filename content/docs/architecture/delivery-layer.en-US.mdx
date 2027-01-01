@@ -31,7 +31,7 @@ The `createFileRoute("…")` IDs are string literals maintained by the router ge
 - preloading on intent, and a `defaultPreloadStaleTime` of <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, so TanStack Query, not the router, decides whether a preloaded or revisited page fetches anything again (see [Caching and SSR](/docs/architecture/caching-and-ssr) and [Performance](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - a `rewrite` that removes the locale prefix from incoming URLs and adds it back to generated links
 - SSR query integration through `setupRouterSsrQueryIntegration`
-- the preloads in `PAGE_PRELOADS`, which load the next pages once a visitor has interacted with the page on screen (see [Performance](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
+- the preloads among `BROWSER_LISTENERS`, which load the next pages once a visitor has interacted with the page on screen (see [Performance](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 
 ## After a deploy
 

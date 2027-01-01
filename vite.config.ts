@@ -243,6 +243,10 @@ const RESTRICTED_SYNTAX = {
       "CallExpression[callee.property.name=/^(set|toggle)Attribute$/] > Literal[value='inert']",
     ),
   },
+  LITERAL_KEY: {
+    message: "Keep the key in QUERY_KEYS or MUTATION_KEYS of a constants object, so a read and its invalidation share it.",
+    selector: "Property[key.name=/^(mutation|query)Key$/] > ArrayExpression > Literal",
+  },
   MESSAGE_KEY: {
     message: 'Write each key out, x ? t("a") : t("b"), so a search and the editor find the text.',
     selector:
@@ -273,6 +277,11 @@ const RESTRICTED_SYNTAX = {
       `:matches(:function > BlockStatement, ${LEAVING}) > ${GUARD}:matches(:nth-last-child(2), :not(:last-child):not(!IfStatement:has(> ${NEGATIVE_TEST}) ~ ${GUARD}))`,
       ":function > BlockStatement > IfStatement[alternate=null]:last-child:not(:has(> BlockStatement:has(> ReturnStatement)))",
     )} > ${NEGATIVE_TEST}`,
+  },
+  QUERY_NAME: {
+    message:
+      "Name a query after what it holds, currentSessionQuery or usersPageQuery, and keep get, list and search for the server function.",
+    selector: "VariableDeclarator[id.name=/^(get|list|search)[A-Z].*Query$/]",
   },
   STARTING_STYLE: {
     message:
@@ -373,6 +382,7 @@ const lint = {
       files: TEST_FILES,
       plugins: ["vitest"],
       rules: {
+        "eslint-js/no-restricted-syntax": restrictedSyntax("LITERAL_KEY"),
         "new-cap": ["error", { capIsNewExceptions: ["GET", "POST"] }],
         "no-restricted-imports": ["error", { paths: [RESTRICTED_IMPORTS.FORWARD_REF] }],
         "react/jsx-no-literals": "off",
@@ -641,9 +651,7 @@ const lint = {
     "react/jsx-props-no-spreading": "off",
     "react/only-export-components": [
       "error",
-      {
-        customHOCs: ["createFileRoute", "createLink", "createRootRouteWithContext", "lazyRouteComponent"],
-      },
+      { customHOCs: ["createFileRoute", "createLink", "createRootRouteWithContext", "lazyRouteComponent"] },
     ],
     "react/react-in-jsx-scope": "off",
     "require-await": "off",
@@ -655,6 +663,7 @@ const lint = {
     "typescript/no-explicit-any": "error",
     // Upstream: https://github.com/oxc-project/oxc/issues/19541
     "typescript/no-invalid-void-type": "off",
+    "typescript/no-unnecessary-boolean-literal-compare": ["error", { allowComparingNullableBooleansToTrue: false }],
     "typescript/only-throw-error": [
       "error",
       {
@@ -667,7 +676,10 @@ const lint = {
     "typescript/prefer-readonly-parameter-types": "off",
     "typescript/promise-function-async": "off",
     "typescript/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
-    "typescript/strict-boolean-expressions": ["error", { allowNullableString: true, allowNumber: false, allowString: false }],
+    "typescript/strict-boolean-expressions": [
+      "error",
+      { allowNullableBoolean: true, allowNullableString: true, allowNumber: false, allowString: false },
+    ],
     "unicorn/import-style": ["error", { styles: { "node:path": { named: true } } }],
     "unicorn/no-null": ["error", { checkStrictEquality: true }],
     "unicorn/no-useless-undefined": ["error", { checkArguments: false }],

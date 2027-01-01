@@ -29,7 +29,7 @@ import {
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
-import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
+import { ordersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -38,7 +38,7 @@ import { signInAs } from "~/src/lib/testing/lib/session"
 const NOW = new Date("2026-11-20T15:00:00.000Z")
 
 const idsOf = async (input: Order["getOrders"]): Promise<string[]> => {
-  const { rows } = await executeQuery(getOrdersPageQuery(input))
+  const { rows } = await executeQuery(ordersPageQuery(input))
 
   return rows.map(({ id }) => id)
 }
@@ -54,7 +54,7 @@ beforeEach(async () => {
 
 describe("getOrders", () => {
   it("lists every order newest first with its account, amounts in major units and the total", async () => {
-    const { rows, total } = await executeQuery(getOrdersPageQuery())
+    const { rows, total } = await executeQuery(ordersPageQuery())
 
     expect(total).toBe(ORDERS.length)
     expect(rows.map(({ id }) => id)).toStrictEqual([PAID_CORE.id, PENDING_CORE.id, PARTLY_REFUNDED_AGENCY.id, REFUNDED_GUEST.id])
@@ -120,7 +120,7 @@ describe("getOrders", () => {
         orderRow({ ...TAXED_ORDER.REFUNDED, id: "ord_refunded_with_tax" }),
       ])
 
-    const { rows } = await executeQuery(getOrdersPageQuery({ sorting: [{ desc: true, id: "refundedAmount" }] }))
+    const { rows } = await executeQuery(ordersPageQuery({ sorting: [{ desc: true, id: "refundedAmount" }] }))
 
     expect(rows.map(({ id, refunded }) => [id, refunded.amount])).toStrictEqual([
       ["ord_refunded_with_tax", 123],
@@ -159,7 +159,7 @@ describe("getOrders", () => {
     ])
     await expect(idsOf({ filters: { country: [], product: [], status: [] } })).resolves.toHaveLength(ORDERS.length)
 
-    const { total } = await executeQuery(getOrdersPageQuery({ filters: { product: [CORE_PRODUCT_ID], status: [POLAR.ORDER_STATUS.PAID] } }))
+    const { total } = await executeQuery(ordersPageQuery({ filters: { product: [CORE_PRODUCT_ID], status: [POLAR.ORDER_STATUS.PAID] } }))
 
     expect(total).toBe(1)
   })
@@ -224,22 +224,22 @@ describe("get-orders ranges and choices", () => {
   })
 
   it("refuses a status, country, range or sort column it does not know", () => {
-    expect(() => getOrdersPageQuery({ filters: { country: ["XX"] } })).toThrow(zod.ZodError)
-    expect(() => getOrdersPageQuery({ filters: { status: ["lost"] } })).toThrow(zod.ZodError)
-    expect(() => getOrdersPageQuery({ filters: { placedAt: { from: 0.5 } } })).toThrow(zod.ZodError)
-    expect(() => getOrdersPageQuery({ filters: { totalAmount: { min: Number.POSITIVE_INFINITY } } })).toThrow(zod.ZodError)
-    expect(() => getOrdersPageQuery({ sorting: [{ desc: false, id: "customer" }] })).toThrow(zod.ZodError)
+    expect(() => ordersPageQuery({ filters: { country: ["XX"] } })).toThrow(zod.ZodError)
+    expect(() => ordersPageQuery({ filters: { status: ["lost"] } })).toThrow(zod.ZodError)
+    expect(() => ordersPageQuery({ filters: { placedAt: { from: 0.5 } } })).toThrow(zod.ZodError)
+    expect(() => ordersPageQuery({ filters: { totalAmount: { min: Number.POSITIVE_INFINITY } } })).toThrow(zod.ZodError)
+    expect(() => ordersPageQuery({ sorting: [{ desc: false, id: "customer" }] })).toThrow(zod.ZodError)
   })
 
   it("rejects a caller without the permission to read orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(ordersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects an editor", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: ADMIN_ID, role: AUTH.ROLE.EDITOR }))
 
-    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(ordersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

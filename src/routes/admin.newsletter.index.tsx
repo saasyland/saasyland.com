@@ -7,7 +7,7 @@ import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
-import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { newsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 import { pageHead } from "~/src/lib/seo/page-head"
 
@@ -30,7 +30,7 @@ const NewsletterSubscribersPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={NEWSLETTER_SUBSCRIBER_GRID_ID}
         label={t("title")}
-        query={(request) => listNewsletterSubscribersPageQuery(newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(request))}
+        query={(request) => newsletterSubscribersPageQuery(newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(request))}
         search={t("search")}
         selectable
       />
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/admin/newsletter/")({
     )
 
     if (request.success) {
-      await queryClient.query({ ...listNewsletterSubscribersPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...newsletterSubscribersPageQuery(request.data), staleTime: "static" })
     }
   },
 

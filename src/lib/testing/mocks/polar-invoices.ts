@@ -22,7 +22,7 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
     const orderId = resourceId(match)
 
     const order = orders.get(orderId)
-    if (order?.is_invoice_generated === true) {
+    if (order?.is_invoice_generated) {
       return Promise.resolve(respond({ body: { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice, status: HTTP.STATUS.OK }))
     }
 

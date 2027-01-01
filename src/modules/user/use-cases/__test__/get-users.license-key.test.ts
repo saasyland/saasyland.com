@@ -5,7 +5,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -16,7 +16,7 @@ const OTHER_ID = "01900000-0000-7000-8000-0000000000d2"
 const KEY = "SAASY-CORE-7F3A-91B2-44C0"
 
 const found = async (search: string): Promise<string[]> => {
-  const { rows } = await executeQuery(getUsersPageQuery({ search }))
+  const { rows } = await executeQuery(usersPageQuery({ search }))
 
   return rows.map(({ id }) => id)
 }

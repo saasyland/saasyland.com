@@ -7,10 +7,10 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { SEARCH } from "~/src/modules/_core/constants/search"
 import type { CommandPalette } from "~/src/modules/_core/types/command-palette"
 import type { Search } from "~/src/modules/_core/types/search"
-import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
-import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
-import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
-import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
+import { coursesSearchQuery } from "~/src/modules/course/use-cases/search-courses"
+import { lessonsSearchQuery } from "~/src/modules/lesson/use-cases/search-lessons"
+import { ordersSearchQuery } from "~/src/modules/order/use-cases/search-orders"
+import { usersSearchQuery } from "~/src/modules/user/use-cases/search-users"
 
 import { usePermission } from "~/src/hooks/auth/use-permission"
 
@@ -19,16 +19,16 @@ export const COMMAND_SEARCHES: readonly CommandPalette["search"][] = [
     icon: UserRound,
     label: "navigation.auth.search.users",
     permission: { user: ["list"] },
-    query: ({ text }) => searchUsersQuery({ text }),
+    query: ({ text }) => usersSearchQuery({ text }),
   },
   {
     icon: ReceiptText,
     label: "navigation.payments.search.orders",
     permission: { order: ["read"] },
-    query: ({ text }) => searchOrdersQuery({ text }),
+    query: ({ text }) => ordersSearchQuery({ text }),
   },
-  { icon: GraduationCap, label: "navigation.courses.search.courses", permission: { course: ["read"] }, query: searchCoursesQuery },
-  { icon: BookOpen, label: "navigation.courses.search.lessons", permission: { course: ["read"] }, query: searchLessonsQuery },
+  { icon: GraduationCap, label: "navigation.courses.search.courses", permission: { course: ["read"] }, query: coursesSearchQuery },
+  { icon: BookOpen, label: "navigation.courses.search.lessons", permission: { course: ["read"] }, query: lessonsSearchQuery },
 ]
 
 export const useCommandSearches = ({ query, text }: CommandPalette["adminSearch"]): CommandPalette["adminGroups"] => {

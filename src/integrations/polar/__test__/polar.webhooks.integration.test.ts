@@ -96,7 +96,7 @@ const licencesOf = (userId: string) => db.select().from(license).where(eq(licens
 const copiesOf = (userId: string) => db.select().from(order).where(eq(order.userId, userId))
 
 const emailsOf = ({ purpose, recipient }: { readonly purpose: string; readonly recipient: string }) =>
-  getSentEmails(recipient).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`) === true)
+  getSentEmails(recipient).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`))
 
 const confirmationsTo = (recipient: string) => emailsOf({ purpose: LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION, recipient })
 

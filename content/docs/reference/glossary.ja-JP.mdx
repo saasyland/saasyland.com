@@ -11,10 +11,10 @@ metaDescription: "SaaSy Land のドキュメント全体で使われる用語。
 - **インテグレーション（Integration）**：Better Auth や Resend など、1 つのベンダーを設定する `src/integrations` 内のフォルダー。
 - **レイアウトルート（Layout route）**：子ルートのために `Outlet` を描画し、共有の `sharedNamespaces` を宣言するルート。例：`admin.tsx`。
 - **ロケールプレフィックス（Locale prefix）**：en-US 以外のすべてのロケールに付く `/<locale>` のパスセグメント。例：`/pl-PL`。
-- **ミドルウェア（Middleware）**：サーバー関数のハンドラーより前に実行される関数。`withRequest`、`authorized`、`withRateLimit` があります。
+- **ミドルウェア（Middleware）**：サーバー関数のハンドラーより前に実行される関数。`withRequest`、`signedIn`、`authorized`、`withRateLimit` があります。
 - **モード（Mode）**：`development`、`test`、`preview`、`production` のいずれかで、`--mode` で Vite に渡します。`cloudflare.config.ts` はモードごとに、独自のバインディングとシークレットを持つ Worker を返します。
 - **モジュール（Module）**：1 つのデータベーステーブルとそのユースケースを所有する、`src/modules` 内のフォルダー。
-- **ミューテーションオプション（Mutation options）**：データを変更するサーバー関数と一緒にエクスポートされる `mutationOptions` オブジェクト。
+- **ミューテーションオプション（Mutation options）**：サーバー関数または `authClient` を通してデータを変更するユースケースの `mutationOptions` オブジェクト。
 - **名前空間（Namespace）**：1 つの翻訳ファイル。ファイル名がそのまま名前になります。例：`pages.admin.users`。
 - **ページルート（Page route）**：ページを描画し、`namespace` を 1 つ宣言するルート。
 - **プリレンダリング（Prerendering）**：ビルド時に公開ページを HTML にレンダリングし、Worker が静的アセットとして返せるようにすること。

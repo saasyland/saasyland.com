@@ -1,19 +1,11 @@
 import { mutationOptions } from "@tanstack/react-query"
-import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { authClient } from "~/src/integrations/better-auth/auth.browser"
 
 import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
-
-export const updatePreferences = createServerFn({ method: "POST" })
-  .middleware([authorized()])
-  .validator((input: User["updatePreferences"]) => userZodSchemas.updatePreferences.parse(input))
-  .handler(({ context, data }) => auth.api.updateUser({ body: data, headers: context.requestHeaders }))
 
 export const updatePreferencesMutation = mutationOptions({
-  mutationFn: (data: User["updatePreferences"]) => updatePreferences({ data }),
+  mutationFn: (data: User["updatePreferences"]) => authClient.updateUser(data),
   mutationKey: USER.MUTATION_KEYS.UPDATE_PREFERENCES,
 })

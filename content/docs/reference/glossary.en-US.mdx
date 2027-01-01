@@ -11,10 +11,10 @@ metaTitle: "Glossary of terms used in the docs"
 - **Integration:** a folder in `src/integrations` that configures one vendor, such as Better Auth or Resend.
 - **Layout route:** a route that renders an `Outlet` for its child routes and declares shared `sharedNamespaces`, for example `admin.tsx`.
 - **Locale prefix:** the `/<locale>` path segment for every locale except en-US, for example `/pl-PL`.
-- **Middleware:** a function that runs before a server function handler: `withRequest`, `authorized` or `withRateLimit`.
+- **Middleware:** a function that runs before a server function handler: `withRequest`, `signedIn`, `authorized` or `withRateLimit`.
 - **Mode:** one of `development`, `test`, `preview` or `production`, passed to Vite as `--mode`; `cloudflare.config.ts` returns a Worker with its own bindings and secrets for each.
 - **Module:** a folder in `src/modules` that owns one database table and its use cases.
-- **Mutation options:** the `mutationOptions` object exported next to a server function that changes data.
+- **Mutation options:** the `mutationOptions` object of a use case that changes data, through a server function or `authClient`.
 - **Namespace:** one translation file, named by its file name, for example `pages.admin.users`.
 - **Page route:** a route that renders a page and declares one `namespace`.
 - **Prerendering:** rendering public pages to HTML at build time so the Worker can serve them as static assets.

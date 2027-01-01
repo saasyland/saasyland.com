@@ -11,7 +11,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { createNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import { sendNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/send-newsletter-issue"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 
@@ -45,7 +45,7 @@ const renderCompose = async (total: number) => {
 
     seed: (queryClient) => {
       queryClient.setQueryData(newsletterSubscribersQuery.queryKey, { total })
-      queryClient.setQueryData(getNewsletterIssuesPageQuery().queryKey, { rows: [], total: 0 })
+      queryClient.setQueryData(newsletterIssuesPageQuery().queryKey, { rows: [], total: 0 })
     },
   })
   const invalidateQueries = vi.spyOn(page.queryClient, "invalidateQueries").mockResolvedValue()

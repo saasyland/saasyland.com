@@ -5,11 +5,10 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { GITHUB } from "~/src/integrations/github/github.constants"
-import { getStarCount, starCountQuery, starCountStaleTime } from "~/src/integrations/github/github.star-query"
+import { getStarCount, starCountQuery } from "~/src/integrations/github/github.star-query"
 import { refreshStarCount } from "~/src/integrations/github/github.stars"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
@@ -138,10 +137,7 @@ describe(refreshStarCount, () => {
     await expect(getStarCount()).resolves.toBe(0)
   })
 
-  it("lets the star count go stale after STAR_COUNT.REFRESH_AFTER_MS in a deployed build, and never in the test build, whose GitHub double answers one fixed count", () => {
-    expect(starCountStaleTime(ENVIRONMENT.NAME.PRODUCTION)).toBe(STAR_COUNT.REFRESH_AFTER_MS)
-    expect(starCountStaleTime(ENVIRONMENT.NAME.DEVELOPMENT)).toBe(STAR_COUNT.REFRESH_AFTER_MS)
-    expect(starCountStaleTime(ENVIRONMENT.NAME.TEST)).toBe(Infinity)
-    expect(starCountQuery.staleTime).toBe(starCountStaleTime(import.meta.env.MODE))
+  it("lets the star count go stale after STAR_COUNT.REFRESH_AFTER_MS", () => {
+    expect(starCountQuery.staleTime).toBe(STAR_COUNT.REFRESH_AFTER_MS)
   })
 })

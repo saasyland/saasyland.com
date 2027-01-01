@@ -78,13 +78,13 @@ To, co nie umie zamknąć się samo, trafia przez `defer` na `DisposableStack`, 
 
 Każdy punkt wejścia ma jedno miejsce, które odbiera to, czego nikt się nie spodziewał. Na serwerze zapisuje błąd w logach i odpowiada bez jego szczegółów. W przeglądarce pokazuje, co odwiedzający może zrobić dalej:
 
-| Punkt wejścia                      | Granica błędu                                                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Funkcja serwerowa                  | `withRequest` w `src/lib/http/with-request.ts`, który uruchamiają też `authorized` i `withRateLimit`    |
-| Better Auth i API licencji dla CLI | `auth.handler.ts` i `license.api.ts`, które odpowiadają w formacie czytanym przez ich klientów          |
-| Każde inne żądanie do Workera      | `appResponse` w `src/integrations/cloudflare-workers/workers.app-response.ts`                           |
-| Zadanie zaplanowane                | `runScheduledTasks` w `workers.scheduled-tasks.ts`; pozostałe zadania z harmonogramu i tak się wykonują |
-| Strona w przeglądarce              | Komponent błędu routera, `DefaultError`, oraz granice błędu sekcji                                      |
+| Punkt wejścia                      | Granica błędu                                                                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Funkcja serwerowa                  | `withRequest` w `src/lib/http/with-request.ts`, który uruchamiają też `signedIn`, `authorized` i `withRateLimit` |
+| Better Auth i API licencji dla CLI | `auth.handler.ts` i `license.api.ts`, które odpowiadają w formacie czytanym przez ich klientów                   |
+| Każde inne żądanie do Workera      | `appResponse` w `src/integrations/cloudflare-workers/workers.app-response.ts`                                    |
+| Zadanie zaplanowane                | `runScheduledTasks` w `workers.scheduled-tasks.ts`; pozostałe zadania z harmonogramu i tak się wykonują          |
+| Strona w przeglądarce              | Komponent błędu routera, `DefaultError`, oraz granice błędu sekcji                                               |
 
 ```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
@@ -128,7 +128,7 @@ Każdy wpis w logach aplikacji przechodzi przez `logger` z `src/lib/errors/logge
 ## Co czyta człowiek [#messages]
 
 - Logi i komunikaty rzuconych błędów są dla programistów, więc są po angielsku i nigdy się ich nie tłumaczy ani nie pokazuje.
-- Do przeglądarki trafia tylko kod. `useErrorMessage()` z `src/hooks/intl/use-error-message.ts` zamienia go na tekst w języku odwiedzającego, z `errors.codes` albo `auth.errors`. Nowy kod potrzebuje komunikatu w każdej wersji językowej.
+- Do przeglądarki trafia tylko kod, zarówno z funkcji serwerowej, jak i z `authClient`. `useErrorMessage()` z `src/hooks/intl/use-error-message.ts` zamienia go na tekst w języku odwiedzającego, z `errors.codes` albo `auth.errors`. Nowy kod potrzebuje komunikatu w każdej wersji językowej.
 - Formularz, przycisk i każda inna mutacja pokazują go przez `toast.error(errorMessage(error))`. Żaden komponent nie pokazuje `error.message`. Przycisk, który coś kopiuje, wywołuje `copyText` z `src/lib/browser/copy-text.ts`, a ta funkcja pokazuje, czy się udało.
 - `Result` przechowuje oryginalny błąd, więc żadna funkcja serwerowa go nie zwraca. Odmowa to `AppError`, który strona pokazuje tak, jak opisano wyżej. Odpowiedź, która ma kilka stanów, nazywa swój stan w jednym polu, `outcome`, za pomocą stałej: `READ_OUTCOME` dla tego, czego dostawca może nie podać, `GITHUB.POST_SAVE` dla zapisanego wpisu. Strona porównuje to pole i nigdy nie szuka właściwości, którą mają tylko niektóre odpowiedzi.
 

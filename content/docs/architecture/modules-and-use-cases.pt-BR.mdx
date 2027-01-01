@@ -20,7 +20,7 @@ Os módulos são <RepositoryFact name="modules" />. `license` é dono de duas ta
 
 ## Casos de uso
 
-A maioria dos casos de uso são funções de servidor chamadas pelo navegador. Cada arquivo exporta o `createServerFn` e as respectivas query ou mutation options:
+A maioria dos casos de uso são funções de servidor chamadas pelo navegador. Cada um desses arquivos exporta o `createServerFn` e as respectivas query ou mutation options. Uma escrita que o endpoint do Better Auth faz por completo não tem função de servidor: o seu arquivo exporta apenas as mutation options, cuja `mutationFn` chama o `authClient` ([Better Auth](/docs/integrations/better-auth#server-functions)).
 
 ```ts title="src/modules/course/use-cases/create-course.ts"
 import { mutationOptions } from "@tanstack/react-query"
@@ -58,11 +58,11 @@ export const createCourseMutation = mutationOptions({
 })
 ```
 
-- **O middleware** vem de `src/integrations/better-auth/auth.middleware.ts`. `authorized()` exige uma sessão, `authorized({ course: ["create"] })` também verifica uma permissão e `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` limita as operações públicas.
+- **O middleware** vem de `src/integrations/better-auth/auth.middleware.ts`. Nele, `signedIn` exige uma sessão e `authorized({ course: ["create"] })` também verifica uma permissão; `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })`, de `src/modules/rate-limit/rate-limit.middleware.ts`, limita uma operação.
 - **A validação** analisa a entrada com o schema Zod do módulo antes de o handler rodar.
 - **A titularidade** vem da sessão. Operações sobre os dados do próprio chamador filtram por `context.auth.user.id` e nunca confiam em um ID de usuário vindo da entrada.
-- **Os erros** são lançados como `new AppError(ERROR_CODES.X)`. `saveUnique` transforma um erro de restrição de unicidade, como o slug de um curso que já está em uso, em `CONFLICT`. `authorized` e `withRateLimit` transformam um erro de API do Better Auth em um `AppError` com o mesmo código, e `withRequest` transforma um erro do Zod em `VALIDATION_ERROR`; qualquer outro erro é registrado em log e chega ao cliente como `INTERNAL_ERROR`.
-- **As leituras** exportam `queryOptions` no lugar, por exemplo `getCoursesPageQuery(input)`, que resolve `{ rows, total }` para a tabela de dados.
+- **Os erros** são lançados como `new AppError(ERROR_CODES.X)`. `saveUnique` transforma um erro de restrição de unicidade, como o slug de um curso que já está em uso, em `CONFLICT`. `signedIn` e `authorized` transformam um erro de API do Better Auth em um `AppError` com o mesmo código, e `withRequest` transforma um erro do Zod em `VALIDATION_ERROR`; qualquer outro erro é registrado em log e chega ao cliente como `INTERNAL_ERROR`.
+- **As leituras** exportam `queryOptions` no lugar, por exemplo `coursesPageQuery(input)`, que resolve `{ rows, total }` para a tabela de dados.
 
 Alguns casos de uso são funções assíncronas comuns que rodam apenas no servidor e não têm endpoint RPC, como `send-verify-email.ts` ou `grant-license.ts`. Quem os chama são os hooks do Better Auth e os handlers de webhooks da Polar.
 

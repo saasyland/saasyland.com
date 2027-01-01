@@ -186,7 +186,7 @@ describe("the Sonar rules", () => {
     expect(lint.rules["typescript/require-array-sort-compare"]).toStrictEqual(["error", { ignoreStringArrays: false }])
     expect(lint.rules["typescript/strict-boolean-expressions"]).toStrictEqual([
       "error",
-      { allowNullableString: true, allowNumber: false, allowString: false },
+      { allowNullableBoolean: true, allowNullableString: true, allowNumber: false, allowString: false },
     ])
   })
 

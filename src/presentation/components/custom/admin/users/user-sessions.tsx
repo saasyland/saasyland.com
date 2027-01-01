@@ -6,9 +6,9 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { SESSION } from "~/src/modules/session/session.constants"
-import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
+import { userSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { revokeUserSessionsMutation } from "~/src/modules/session/use-cases/revoke-user-sessions"
-import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
+import { userQuery } from "~/src/modules/user/use-cases/get-user"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
@@ -29,8 +29,8 @@ export const UserSessions = (): JSX.Element => {
   const errorMessage = useErrorMessage()
 
   const { userId } = route.useParams()
-  const user = useSuspenseQuery(getUserQuery({ userId })).data
-  const sessions = useSuspenseQuery(listUserSessionsQuery({ userId })).data
+  const user = useSuspenseQuery(userQuery({ userId })).data
+  const sessions = useSuspenseQuery(userSessionsQuery({ userId })).data
 
   const revokeSessions = useMutation({
     ...revokeUserSessionsMutation,

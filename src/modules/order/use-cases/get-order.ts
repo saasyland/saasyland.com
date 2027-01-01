@@ -62,7 +62,7 @@ export const getOrder = createServerFn({ method: "GET" })
     throw notFound()
   })
 
-export const getOrderQuery = (input: Order["orderIdInput"]) =>
+export const orderQuery = (input: Order["orderIdInput"]) =>
   queryOptions({
     queryFn: () => getOrder({ data: input }),
     queryKey: [...ORDER.QUERY_KEYS.DETAIL, input],

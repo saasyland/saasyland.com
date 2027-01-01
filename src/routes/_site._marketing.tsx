@@ -12,7 +12,7 @@ import { MarketingPending } from "~/src/presentation/components/custom/page/mark
 import { PageFrame } from "~/src/presentation/components/custom/page/page-frame"
 
 const MarketingLayout = (): JSX.Element => {
-  const isUnderHeader = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.underHeader === true) })
+  const isUnderHeader = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.underHeader) })
 
   return (
     <>

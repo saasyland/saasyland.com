@@ -21,7 +21,7 @@ export const localeOfField = (path: string): I18n["locale"] | undefined =>
 
 export const invalidLocales = ({ errorMap, fieldMeta }: LocalizedText["formErrors"]): readonly I18n["locale"][] => {
   const paths = Object.keys(errorMap.onChange ?? {})
-  const invalid = new Set(paths.filter((path) => fieldMeta[path]?.isBlurred === true).map((path) => localeOfField(path)))
+  const invalid = new Set(paths.filter((path) => fieldMeta[path]?.isBlurred).map((path) => localeOfField(path)))
 
   return I18N.SUPPORTED_LOCALES.filter((locale) => invalid.has(locale))
 }

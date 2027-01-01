@@ -44,7 +44,7 @@ export const Route = createFileRoute("/app/license")({
     await Promise.all([
       loadLicenseSummary({ queryClient: context.queryClient }),
       context.queryClient.query({ ...currentLicenseKeyQuery, staleTime: "static" }),
-      context.queryClient.query(catalogueQuery({ locale })),
+      context.queryClient.query({ ...catalogueQuery({ locale }), staleTime: "static" }),
     ])
   },
 

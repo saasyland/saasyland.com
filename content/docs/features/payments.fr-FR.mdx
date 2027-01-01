@@ -7,31 +7,21 @@ metaDescription: "Le plugin Polar de Better Auth : paiement, facturation, porta
 
 Cette page décrit la facturation de saasyland.com lui-même. Dans un projet généré, la facturation dépend de `CLI.BILLING_GENERATION` dans `src/modules/_core/constants/cli.ts`, qui vaut aujourd’hui <RepositoryFact name="billingGeneration" />.
 
-Les paiements passent par Polar avec le plugin `@polar-sh/better-auth`, que `plugins` liste dans `src/integrations/better-auth/auth.server.ts`, suivi d’un plugin à part :
+Les paiements passent par Polar avec le plugin `@polar-sh/better-auth`, que `plugins` liste dans `src/integrations/better-auth/auth.server.ts`, suivi d’un plugin à nous :
 
 ```ts title="src/integrations/better-auth/auth.server.ts"
     polar({
       client: polarCore,
       use: [portal(), webhooks({ onPayload: handlePolarEvent, secret: env.POLAR_WEBHOOK_SECRET })],
     }),
-    {
-      hooks: {
-        before: [
-          {
-            handler: requireVerifiedEmail,
-            matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.POLAR.CUSTOMER) === true,
-          },
-        ],
-      },
-      id: "polar-verified-customer",
-    },
+    verifiedCustomerPlugin(),
 ```
 
 Le plugin ajoute le portail client et les webhooks, que `[ROUTES.API.AUTH.POLAR.WEBHOOKS]: false` dans `rateLimit.customRules` exempte du limiteur de débit de Better Auth, mais pas la création de paiements : son `checkout()` créerait un paiement avec le seul identifiant du compte, si bien que Polar redemanderait son e-mail à un acheteur connecté. Better Auth ne ferme aucun chemin en HTTP : `src/integrations/better-auth/__test__/auth.server.polar.integration.test.ts` vérifie donc que le chemin de paiement du plugin répond 404, et échoue dès que `checkout()` est ajouté au plugin. Les paiements démarrent plutôt dans le module des commandes, avec le SDK Polar (voir [Paiement](#checkout)).
 
-Le deuxième élément, `polar-verified-customer`, est un plugin à part qui exécute `requireVerifiedEmail` (`auth.hooks.ts`) avant chaque endpoint sous `/customer/`, de sorte que le portail client répond `403 EMAIL_NOT_VERIFIED` tant que l’adresse du compte n’est pas confirmée ([Vérification de l’e-mail](/docs/features/email-verification)). Chacun de ces endpoints appelle l’API de Polar, c’est pourquoi `rateLimit.customRules` les limite par client avec `RATE_LIMIT.LIMITS.BILLING` ([Limitation de débit](/docs/features/security#rate-limits)).
+Le deuxième élément, le plugin `verified-customer` (`auth.plugins.verified-customer.ts`), répond à chaque endpoint sous `/customer/` par `403 EMAIL_NOT_VERIFIED` tant que l’adresse du compte n’est pas confirmée ([Vérification de l’e-mail](/docs/features/email-verification)). Chacun de ces endpoints appelle l’API de Polar, c’est pourquoi `rateLimit.customRules` les limite par client avec `RATE_LIMIT.LIMITS.BILLING` ([Limitation de débit](/docs/features/security#rate-limits)).
 
-Un autre plugin à part, `polar-customer-email`, transmet l’adresse modifiée d’un compte au client Polar dont l’identifiant externe est celui du compte (`updatePolarCustomerEmail` dans `src/integrations/polar/polar.customers.ts`). Un compte sans client Polar est ignoré ; tout autre échec est journalisé et n’empêche pas la modification.
+Chaque fois qu’une adresse est confirmée, `emailVerification.afterEmailVerification` la transmet, après la réponse, au client Polar dont l’identifiant externe est celui du compte (`updatePolarCustomerEmail` dans `src/integrations/polar/polar.customers.ts`). Un client que Polar ne connaît pas est ignoré ; tout autre échec est journalisé et n’empêche pas la modification.
 
 `src/integrations/polar/polar.config.ts` crée `polarCore` à partir de `POLAR_ACCESS_TOKEN` et `POLAR_SERVER`, que le plugin utilise, ainsi que `polar`, les services d’attributions d’avantages, de paiements, de clients, de réductions, de litiges, de clés de licence, de commandes, de produits et de remboursements construits dessus. `POLAR_ORGANIZATION_ID` restreint à l’organisation chaque appel à Polar qui nomme une organisation ; [Environnement et bindings](/docs/reference/environment) les énumère. `src/integrations/polar/polar.constants.ts` contient les valeurs propres à Polar : `POLAR.ORDER_STATUS`, `POLAR.SUBSCRIPTION_STATUS`, `POLAR.RECURRING_INTERVAL` et `POLAR.LICENSE_KEY_STATUS`, chacune vérifiée par rapport aux types du SDK, `POLAR.CHECKOUT.ID_PLACEHOLDER`, `POLAR.CUSTOMER_SESSION_TOKEN_PARAM`, ainsi que `POLAR.ID_MAX_LENGTH`, la longueur de chaque colonne qui contient un identifiant Polar. Il ne lit aucun environnement, si bien que le navigateur et la suite de tests dans le navigateur l’importent aussi. Les noms des événements de webhook, `POLAR_WEBHOOK_EVENT`, se trouvent à côté, dans `polar.boot.ts`, que le Worker lit à chaque démarrage à froid ([Polar](/docs/integrations/polar)). Les chemins de Polar, `API.AUTH.POLAR` et `API.AUTH.CUSTOMER_PORTAL`, se trouvent dans `src/routes.ts`. [Configurer Polar](/docs/getting-started/polar-setup) décrit les produits, les clés de licence, la case de consentement, le comportement fiscal, le webhook et le jeton que ce code attend dans Polar, et `bun run polar:verify:<environment>` les vérifie.
 
@@ -50,7 +40,7 @@ Le `startCheckout` de la licence est la seule fonction serveur qui l’appelle 
 
 `PolarCheckoutButton` (`src/presentation/components/custom/billing/polar-checkout-button.tsx`) est le bouton qu’affiche une fonctionnalité dotée de son propre paiement, comme la licence pour ses forfaits ([Licences](/docs/features/licences#checkout)). Il reçoit en `checkout` les options de mutation de la fonctionnalité avec ses propres callbacks, en `variables` une fonction qui ajoute les données de la fonctionnalité à la langue de la page et à `returnPath`, et en `onPaid` ce qu’il faut ouvrir après le paiement. Pendant qu’un paiement démarre, il désactive les autres boutons de la même mutation et affiche `pending` de `components.custom.checkout-button`. Il nomme la fenêtre superposée avec `overlay` du même espace de noms, signale un échec avec `toast.error` une fois les callbacks de la fonctionnalité exécutés. La mutation répond avec un paiement démarré (`Order["startedCheckout"]` dans `order.types.ts`) : une fonctionnalité refuse donc un paiement en levant une erreur.
 
-Le `startCheckout` de la licence exécute `withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT })` avant `authorized()`, ce qui autorise <RepositoryFact name="checkoutsPerMinute" /> paiements par minute et par client : chacun est une requête à l’API de Polar avec le jeton de l’organisation, dont tous les acheteurs partagent la limite de débit.
+Le `startCheckout` de la licence exécute `withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT })` avant `signedIn`, ce qui autorise <RepositoryFact name="checkoutsPerMinute" /> paiements par minute et par client : chacun est une requête à l’API de Polar avec le jeton de l’organisation, dont tous les acheteurs partagent la limite de débit.
 
 ## Webhooks [#webhooks]
 
@@ -115,7 +105,7 @@ Les deux premiers éléments de `POLAR_EVENT_HANDLERS` (voir [Webhooks](#webhook
 - `InvoiceButton` demande la facture de la commande à `requestCurrentOrderInvoice` (`request-current-order-invoice.ts`), qui lit la commande actuelle chez Polar et, une fois que Polar a émis la facture, répond avec son adresse, que le navigateur ouvre. Sinon, elle demande à Polar de générer la facture avec `polar.orders.generateInvoice`, qui ne demande pas d’autre scope que `orders:read`, et le bouton lit `getCurrentOrderInvoice` toutes les `ORDER.INVOICE.POLL_MS` jusqu’à ce que la facture existe, puis l’ouvre ; après `ORDER.INVOICE.POLL_ATTEMPTS` lectures, il indique d’appuyer de nouveau dans une minute. Polar n’émet pas de facture pour une commande sans nom ni adresse de facturation, le bouton indique alors de les ajouter dans **Gérer la facturation**, où le portail client les modifie.
 - **Gérer la facturation** (`ManageBillingButton`) ouvre le portail client ([Portail client](#customer-portal)). Le bouton apparaît dès que le compte a acheté quelque chose, car Polar n’a pas de client pour un compte qui n’a rien acheté, et une fois l’adresse confirmée.
 
-Les quatre fonctions serveur exécutent `authorized()` et ne lisent que le compte de la session, si bien qu’un administrateur voit ici ses propres achats, et ceux de tous les clients dans la console d’administration ([Commandes et clients](/docs/features/orders)). La facture d’une commande qui appartient à un autre compte, ou à aucun, répond `NOT_FOUND` sans interroger Polar. `requestCurrentOrderInvoice` exécute en plus `withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE })` avant `authorized()`, car chaque requête part vers l’API de Polar avec le jeton de l’organisation.
+Les quatre fonctions serveur exécutent `signedIn` et ne lisent que le compte de la session, si bien qu’un administrateur voit ici ses propres achats, et ceux de tous les clients dans la console d’administration ([Commandes et clients](/docs/features/orders)). La facture d’une commande qui appartient à un autre compte, ou à aucun, répond `NOT_FOUND` sans interroger Polar. `requestCurrentOrderInvoice` exécute en plus `withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE })` avant `signedIn`, car chaque requête part vers l’API de Polar avec le jeton de l’organisation.
 
 `AppBillingPending` (`custom/billing/app-billing-pending.tsx`) est le squelette de la page : il lit les commandes et les abonnements en cache et dessine une ligne pour chaque commande et chaque abonnement déjà chargés, et le bouton du portail.
 

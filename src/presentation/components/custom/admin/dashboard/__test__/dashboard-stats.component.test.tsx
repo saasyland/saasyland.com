@@ -16,7 +16,7 @@ import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-ne
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leaving"
@@ -186,7 +186,7 @@ describe("the dashboard's figures", () => {
 
   it("shows an editor only the figures their role may read, in the page and its skeleton", () => {
     const queryClient = adminQueryClient()
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
+    queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
     seed({
       period: TIME_SERIES.RANGE.LAST_30_DAYS,
       queryClient,

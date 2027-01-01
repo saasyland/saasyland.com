@@ -5,7 +5,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { User } from "~/src/modules/user/user.types"
 
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
@@ -37,7 +37,7 @@ const renderUsers = ({
     path,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: [user], total: 1 })
+      queryClient.setQueryData(usersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: [user], total: 1 })
     },
   })
 

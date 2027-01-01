@@ -22,5 +22,6 @@ export const ENVIRONMENT = {
     [NAME.DEVELOPMENT]: LOCAL_SERVER.DEV_ORIGIN,
     [NAME.PREVIEW]: `https://${APP_PREVIEW_DOMAIN}`,
     [NAME.PRODUCTION]: `https://${APP_DOMAIN}`,
+    [NAME.TEST]: LOCAL_SERVER.ORIGIN,
   },
 } as const

@@ -6,13 +6,12 @@ import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
 import { USER } from "~/src/modules/user/user.constants"
 
@@ -25,12 +24,7 @@ import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
 const stop = vi.hoisted(() => vi.fn<NonNullable<typeof stopImpersonatingUserMutation.mutationFn>>())
-const removeUserDataMock = vi.hoisted(() => vi.fn<typeof removeUserData>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  removeUserData: removeUserDataMock,
-}))
 vi.mock(import("~/src/modules/user/use-cases/stop-impersonating-user"), () => ({
   stopImpersonatingUserMutation: { mutationFn: stop, mutationKey: USER.MUTATION_KEYS.STOP_IMPERSONATING },
 }))
@@ -47,7 +41,7 @@ const impersonated = () => {
 
 const renderBanner = (session: ReturnType<typeof createAuthSessionFixture> | null) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
   const result = renderWithRouter({
     queryClient,
     router: createTestRouter({ path: ROUTES.APP.INDEX }),
@@ -91,7 +85,7 @@ describe("impersonation banner", () => {
     })
 
     await act(async () => {
-      pending.resolve({ id: CUSTOMER_ID, name: "Test User" })
+      pending.resolve(createAuthSessionFixture())
       await pending.promise
     })
     await waitFor(() => {
@@ -99,7 +93,7 @@ describe("impersonation banner", () => {
     })
 
     expect(router.state.location.pathname).toBe(`${ROUTES.ADMIN.USERS.INDEX}/${CUSTOMER_ID}`)
-    expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
+    expect(queryClient.getQueryState(currentSessionQuery.queryKey)).toHaveProperty("isInvalidated", true)
   })
 
   it.each([
@@ -107,14 +101,14 @@ describe("impersonation banner", () => {
     ["a missing permission", new AppError(ERROR_CODES.UNAUTHORIZED), errorsMessages.codes.UNAUTHORIZED],
   ])("reports %s and keeps the impersonation going", async (_kind, error, message) => {
     stop.mockRejectedValueOnce(error)
-    const { router, user } = renderBanner(impersonated())
+    const { queryClient, router, user } = renderBanner(impersonated())
     await user.click(screen.getByRole("button", { name: labels.stop }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
 
-    expect(removeUserDataMock).not.toHaveBeenCalled()
+    expect(queryClient.getQueryState(currentSessionQuery.queryKey)).toHaveProperty("isInvalidated", false)
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
     expect(screen.getByRole("region", { name: labels.label })).toBeVisible()
   })

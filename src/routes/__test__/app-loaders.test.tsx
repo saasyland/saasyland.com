@@ -9,7 +9,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
 import { openPage } from "~/src/lib/testing/lib/page"
 
@@ -32,14 +32,14 @@ describe("customer workspace loaders", () => {
     expect(queryClient.getQueryData(currentLicenseQuery.queryKey)).toStrictEqual({ license: undefined })
     expect(queryClient.getQueryState(recentOrdersQuery.queryKey)).toBeDefined()
     expect(queryClient.getQueryState(catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey)).toBeUndefined()
-    expect(queryClient.getQueryState(getActiveSessionsQuery.queryKey)).toBeUndefined()
+    expect(queryClient.getQueryState(activeSessionsQuery.queryKey)).toBeUndefined()
   })
 
   it("reads for the settings only what they show", async () => {
     const router = await openPage({ account: {}, path: ROUTES.APP.SETTINGS.INDEX })
     const { queryClient } = router.options.context
 
-    expect(queryClient.getQueryData(getActiveSessionsQuery.queryKey)).toStrictEqual([])
+    expect(queryClient.getQueryData(activeSessionsQuery.queryKey)).toStrictEqual([])
     expect(queryClient.getQueryState(recentOrdersQuery.queryKey)).toBeUndefined()
   })
 })

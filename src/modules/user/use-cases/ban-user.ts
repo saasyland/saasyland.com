@@ -1,21 +1,11 @@
 import { mutationOptions } from "@tanstack/react-query"
-import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { authClient } from "~/src/integrations/better-auth/auth.browser"
 
 import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
-
-export const banUser = createServerFn({ method: "POST" })
-  .middleware([authorized({ user: ["ban"] })])
-  .validator((input: User["banUser"]) => userZodSchemas.banUser.parse(input))
-  .handler(async ({ context, data }) => {
-    await auth.api.banUser({ body: data, headers: context.requestHeaders })
-  })
 
 export const banUserMutation = mutationOptions({
-  mutationFn: (data: User["banUser"]) => banUser({ data }),
+  mutationFn: (data: User["banUser"]) => authClient.admin.banUser(data),
   mutationKey: USER.MUTATION_KEYS.BAN,
 })

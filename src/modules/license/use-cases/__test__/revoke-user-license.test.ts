@@ -47,9 +47,7 @@ const heldStatus = async () => {
 }
 
 const revocationNotices = () =>
-  getSentEmails(HOLDER_EMAIL).filter(
-    ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE}/`) === true,
-  )
+  getSentEmails(HOLDER_EMAIL).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE}/`))
 
 const signIn = (role: string = AUTH.ROLE.ADMIN): void => {
   signInAs({ id: ADMIN_ID, role })

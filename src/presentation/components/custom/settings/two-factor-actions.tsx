@@ -3,7 +3,7 @@ import { type JSX, useState } from "react"
 import { useIsMutating, useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 
@@ -21,7 +21,7 @@ export const TwoFactorActions = (): JSX.Element | undefined => {
   const [intent, setIntent] = useState<TwoFactor["intent"]>(TWO_FACTOR.INTENT.ENABLE)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
-  const isEnabled = useSuspenseQuery(getCurrentSessionQuery).data?.user.twoFactorEnabled === true
+  const isEnabled = Boolean(useSuspenseQuery(currentSessionQuery).data?.user.twoFactorEnabled)
   const isPending = useIsMutating({ mutationKey: TWO_FACTOR.MUTATION_KEYS.ALL }) > 0
   const hasPassword = useHasPassword()
 

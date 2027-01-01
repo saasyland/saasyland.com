@@ -1,12 +1,12 @@
 import { redirect } from "@tanstack/react-router"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { recheckRefusedSession } from "~/src/integrations/better-auth/auth.routes"
+import { recheckRefusedSession } from "~/src/integrations/better-auth/auth.session"
 
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("~/src/integrations/better-auth/auth.routes"), async (importOriginal) => ({
+vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({
   ...(await importOriginal()),
   recheckRefusedSession: vi.fn<typeof recheckRefusedSession>().mockResolvedValue(undefined),
 }))

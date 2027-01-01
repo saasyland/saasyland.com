@@ -6,7 +6,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
@@ -47,7 +47,7 @@ describe("name card", () => {
     })
 
     expect(changeNameMock).toHaveBeenCalledExactlyOnceWith({ name: "Ada Lovelace" }, expect.anything())
-    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: getCurrentSessionQuery.queryKey })
+    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: currentSessionQuery.queryKey })
   })
 
   it("asks for a name before saving an empty one", async () => {

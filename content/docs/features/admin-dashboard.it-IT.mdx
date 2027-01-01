@@ -7,7 +7,7 @@ metaDescription: "Struttura di /admin e dashboard: indicatori rispetto al period
 
 ## Struttura della console [#admin-shell]
 
-`src/routes/admin.tsx` protegge ogni pagina di amministrazione con `requireAdmin` e precarica i namespace condivisi, e ogni pagina che richiede di più esige la propria dichiarazione con `requirePermission` ([Ruoli e permessi](/docs/guides/roles-and-permissions#pages-and-menus)). Il layout mostra:
+`src/routes/admin.tsx` protegge ogni pagina di amministrazione con `requireAdmin` e precarica i namespace condivisi, e ogni pagina che richiede di più indica la propria dichiarazione come `permission` in `staticData` ([Ruoli e permessi](/docs/guides/roles-and-permissions#pages-and-menus)). Il layout mostra:
 
 - `AdminSidebar`, costruita da `ADMIN_NAVIGATION` in `src/modules/_core/constants/admin-navigation.ts`, che raggruppa le voci aggiunte dalle [funzionalità](/docs/conventions/testing#tests-follow-the-features), ciascuna con la sua icona: Panoramica (Dashboard, Statistiche), Catalogo (Prodotti, Codici sconto), Vendite (Ordini), Contenuti (Corsi, Newsletter, Blog) e Amministrazione (Gestione degli utenti, Impostazioni). Mostra solo le voci la cui pagina può essere aperta dal ruolo dell’utente collegato, quindi un editore vede Dashboard, Corsi, Newsletter, Blog e Impostazioni. Ogni voce apre una schermata funzionante; una schermata senza una vera fonte di dati non ha né route, né voce di menu, né voce nella palette (vedi [Solo dati reali](#real-data-only)). La voce della pagina mostrata porta `aria-current="page"` e una barra d’accento. Il pulsante accanto alle breadcrumb riduce la barra laterale alle sue icone, ciascuna con il nome in un tooltip, e sul telefono la apre come pannello.
 - `AdminBreadcrumbs`, il pulsante di ricerca di `AdminCommandPalette` e `KeyboardShortcutsListener` nella barra in alto.
@@ -74,8 +74,8 @@ La pagina compone i widget di `src/presentation/components/custom/admin/dashboar
 | --------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Ricavi                      | `payments`   | `revenueQuery` in `src/modules/order/use-cases/get-revenue.ts`, vedi [Ricavi](#revenue)                                                 |
 | Nuovi utenti                | `auth`       | `userSignupsQuery` in `src/modules/user/use-cases/get-user-signups.ts`, vedi [Nuovi utenti](#new-users)                                 |
-| Attività recente            | `auth`       | `getAuditLogPageQuery` in `src/modules/audit-log/use-cases/get-audit-log.ts`, vedi [Attività recente](#recent-activity)                 |
-| Utenti più recenti          | `auth`       | `getUsersPageQuery` in `src/modules/user/use-cases/get-users.ts`, vedi [Utenti più recenti](#newest-users)                              |
+| Attività recente            | `auth`       | `auditLogPageQuery` in `src/modules/audit-log/use-cases/get-audit-log.ts`, vedi [Attività recente](#recent-activity)                    |
+| Utenti più recenti          | `auth`       | `usersPageQuery` in `src/modules/user/use-cases/get-users.ts`, vedi [Utenti più recenti](#newest-users)                                 |
 | Ordini pagati senza licenza | `license`    | `unlicensedOrdersQuery` (vedi [Licenze](/docs/features/licences#orders-that-match-no-account))                                          |
 | Licenze per pacchetto       | `license`    | `licenseCountsQuery` in `src/modules/license/use-cases/get-license-counts.ts`, vedi [Licenze per pacchetto](#licences-by-tier)          |
 | Avanzamento dei corsi       | `courses`    | `courseProgressQuery` in `src/modules/lesson-progress/use-cases/get-course-progress.ts`, vedi [Avanzamento dei corsi](#course-progress) |

@@ -7,7 +7,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
-import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
+import { coursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 
 import { buildTitle } from "~/src/lib/seo/seo"
 import { layoutCookie } from "~/src/lib/testing/lib/grid-layout"
@@ -26,7 +26,7 @@ describe("admin course loaders", () => {
   it("reads the first page of the courses", async () => {
     const router = await openPage({ account: ADMINISTRATOR, path: ROUTES.ADMIN.COURSES.INDEX })
 
-    expect(router.options.context.queryClient.getQueryData(getCoursesPageQuery().queryKey)).toHaveProperty("total", 3)
+    expect(router.options.context.queryClient.getQueryData(coursesPageQuery().queryKey)).toHaveProperty("total", 3)
   })
 
   it("reads the courses at the page size the administrator's courses grid stored in its cookie", async () => {
@@ -41,8 +41,8 @@ describe("admin course loaders", () => {
     })
     const { queryClient } = router.options.context
 
-    expect(queryClient.getQueryData(getCoursesPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey)).toHaveProperty("total", 3)
-    expect(queryClient.getQueryState(getCoursesPageQuery().queryKey)).toBeUndefined()
+    expect(queryClient.getQueryData(coursesPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey)).toHaveProperty("total", 3)
+    expect(queryClient.getQueryState(coursesPageQuery().queryKey)).toBeUndefined()
   })
 
   it("titles the editor after the course and reads its curriculum", async () => {

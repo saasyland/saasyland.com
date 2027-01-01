@@ -66,7 +66,7 @@ Każdy formularz powstaje według [przewodnika shadcn dla TanStack Form](https:/
       <UnsavedChangesDialog form={form} />
 ```
 
-- **Schemat formularza to schemat serwera.** Walidatorem jest schemat, którym parsuje dane funkcja serwerowa, jak `accountZodSchemas.changeName` w `name-card.tsx`, lub schemat formularza, który moduł buduje z tych samych pól, jak `chapterZodSchemas.chapterForm`, którego używa `chapter-dialog.tsx` i na którym opiera się `createChapter`. Komponent ani hook nigdy nie buduje schematu: jego miejsce jest w `<table>.zod.ts` modułu. Formularz, którego elementy listy mają identyfikatory, waliduje `courseZodSchemas.courseForm`, który moduł buduje z tych samych pól i który przy parsowaniu usuwa identyfikatory ([Listy pól](#lists-of-fields)). Nigdy nie pisz drugiego schematu tylko dla formularza.
+- **Schemat formularza to schemat serwera.** Walidatorem jest schemat, którym sprawdza dane serwer, w funkcji serwerowej albo w `authZodSchemas.requestBodies`, jak `accountZodSchemas.changeName` w `name-card.tsx`, lub schemat formularza, który moduł buduje z tych samych pól, jak `chapterZodSchemas.chapterForm`, którego używa `chapter-dialog.tsx` i na którym opiera się `createChapter`. Komponent ani hook nigdy nie buduje schematu: jego miejsce jest w `<table>.zod.ts` modułu. Formularz, którego elementy listy mają identyfikatory, waliduje `courseZodSchemas.courseForm`, który moduł buduje z tych samych pól i który przy parsowaniu usuwa identyfikatory ([Listy pól](#lists-of-fields)). Nigdy nie pisz drugiego schematu tylko dla formularza.
 - **Tekst wpisany w języku czytelnika odczytuje plik formularza.** Kwotę wpisuje się tak, jak zapisuje ją dany język, po niemiecku `1.189,50 €`, dlatego `refundTerms` w `src/modules/order/order.form.ts` zamienia teksty z formularza na dane wejściowe funkcji serwerowej, a walidator sprawdza wynik schematem serwera: `fieldErrorsOf(refundSchema.safeParse(refundTerms(…)))`. Plik `.zod.ts` nigdy tego nie robi: część schematów Worker ładuje przy każdym zimnym starcie, a wraz z nimi ładowałby parsery z `@internationalized`. `src/__test__/type-and-schema-files.test.ts` odrzuca plik schematów, który je importuje.
 - **Jeden walidator, `onChange`.** TanStack Form uruchamia go przy każdej zmianie i ponownie przy wysyłce. Nie dodawaj jego kopii w `onSubmit`: błąd z walidatora wysyłki znika dopiero wtedy, gdy zmieni się jego własne pole, więc błąd obejmujący kilka pól, taki jak `passwordsMustMatch`, pozostawał czerwony po poprawieniu drugiego pola.
 - **Waliduj pole, które odwiedzający opuszcza.** `listeners: { onBlur: validateOnBlur }` uruchamia ten sam walidator, gdy pole traci fokus, więc pole, przez które odwiedzający tylko przeszedł, dostaje swój błąd właśnie w tej chwili, a nie przy późniejszym naciśnięciu klawisza w innym polu.
@@ -158,7 +158,7 @@ Gdy serwer odrzuca jedno pole, błąd należy pokazać pod tym polem, a nie w to
           onError: (error) => {
             if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
               showFieldError({
-                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.FIELD_ERROR.PASSWORD_COMPROMISED },
                 form: formApi,
               })
             }
@@ -211,7 +211,7 @@ const OrdersPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={ORDER_GRID_ID}
         label={t("title")}
-        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}
         search={t("filters.search")}
         selectable
       />

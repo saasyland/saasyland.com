@@ -12,7 +12,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { sessionRequest } from "~/src/lib/testing/lib/session-request"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
@@ -47,7 +47,7 @@ const renderForm = ({
 }) => {
   const onDone = vi.fn<() => void>()
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
   renderWithRouter({
     queryClient,
     router: createTestRouter({ path, routeTree }),

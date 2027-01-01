@@ -56,7 +56,7 @@ const describeDifference = ({ check, response }: { readonly check: LiveSite["che
 
 const respondsAsExpected = ({ check, response }: { readonly check: LiveSite["check"]; readonly response: Response }): boolean =>
   response.status === expectedStatus(check) &&
-  response.headers.get("content-type")?.startsWith(check.contentType) === true &&
+  Boolean(response.headers.get("content-type")?.startsWith(check.contentType)) &&
   expectedCaching(check).every((value) => response.headers.get(HTTP.HEADER.CACHE_CONTROL) === value)
 
 const findFileProblems = async ({

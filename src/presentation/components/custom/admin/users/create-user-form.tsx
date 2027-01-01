@@ -39,8 +39,8 @@ export const CreateUserForm = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onSuccess: async (user) => {
-      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
+    onSuccess: async ({ user }) => {
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL, refetchType: "none" })
       toast.success(t("actions.feedback.createSuccess", { name: user.name }))
       dialog?.close()
       await router.navigate({ params: { userId: user.id }, to: ROUTES.ADMIN.USERS.USER })

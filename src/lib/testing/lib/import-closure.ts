@@ -15,7 +15,7 @@ const ON_DEMAND_SPECIFIER = /\bimport\("(?<specifier>[^"]+)"\)/gu
 const LOCAL_SPECIFIER = /^(?:\.|~\/)/u
 const QUERY_SEPARATOR = "?"
 
-const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isFile() === true
+const isFile = (path: string): boolean => Boolean(statSync(path, { throwIfNoEntry: false })?.isFile())
 
 export const resolveImport = ({ file, specifier }: { readonly file: string; readonly specifier: string }): string => {
   const [path = specifier] = specifier.split(QUERY_SEPARATOR)

@@ -6,6 +6,8 @@ metaTitle: "Ajouter un cas d’usage et sa fonction serveur"
 
 Un cas d’usage est une opération sur une table. Il se trouve dans `src/modules/<table>/use-cases/<operation>.ts` et exporte la fonction serveur ainsi que les options utilisées par les composants. [Fonctions serveur et erreurs](/docs/conventions/server-functions) présente les briques de base.
 
+Une écriture que Better Auth effectue lui-même, comme changer un nom ou bannir un utilisateur, n’a pas besoin de fonction serveur : le fichier n’exporte que les options de mutation, dont la `mutationFn` appelle `authClient`, comme le fait `ban-user.ts`. N’écrivez une fonction serveur que lorsqu’elle ajoute un travail qui lui est propre.
+
 ## Écrire une mutation
 
 `src/modules/category/use-cases/create-category.ts` :
@@ -50,16 +52,16 @@ export const createCategoryMutation = mutationOptions({
 Les queries exportent des options dont la clé contient l’entrée validée, si bien que chaque page ou filtre a sa propre entrée de cache (`src/modules/category/use-cases/get-categories.ts`) :
 
 ```ts title="src/modules/category/use-cases/get-categories.ts"
-export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
+export const categoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
-export const getCategoriesQuery = getCategoriesPageQuery()
+export const categoriesQuery = categoriesPageQuery()
 ```
 
-Préchargez la query dans le `Promise.all` du loader de la route avec `context.queryClient.query({ ...getCategoriesQuery, staleTime: "static" })` et lisez-la dans le composant avec `useSuspenseQuery(getCategoriesQuery)`.
+Préchargez la query dans le `Promise.all` du loader de la route avec `context.queryClient.query({ ...categoriesQuery, staleTime: "static" })` et lisez-la dans le composant avec `useSuspenseQuery(categoriesQuery)`.
 
 ## Gérer les échecs
 
@@ -105,7 +107,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` associe un code à `errors.codes.<CODE>`, un code de Better Auth à `auth.errors.<key>` et tout le reste à `errors.codes.INTERNAL_ERROR`. N’invalidez que les modules dont la mutation modifie les données.
+`useErrorMessage` associe un code à `errors.codes.<CODE>`, un code de Better Auth à `auth.errors.<CODE>` et tout le reste à `errors.codes.INTERNAL_ERROR`. N’invalidez que les modules dont la mutation modifie les données.
 
 ## Le tester
 

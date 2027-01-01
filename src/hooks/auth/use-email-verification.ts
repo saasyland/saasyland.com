@@ -2,7 +2,7 @@ import { type Query, useQuery } from "@tanstack/react-query"
 
 import type { Session } from "~/src/modules/session/session.types"
 import { awaitsConfirmation } from "~/src/modules/session/session.utils"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 export const useEmailVerification = ({
@@ -13,7 +13,7 @@ export const useEmailVerification = ({
   const isAwaiting = ({ state }: Pick<Query<Session["current"]>, "state">): boolean => awaitsConfirmation({ awaitsSignIn, state })
 
   const { data } = useQuery({
-    ...getCurrentSessionQuery,
+    ...currentSessionQuery,
     refetchInterval: (query) => (isAwaiting(query) ? VERIFICATION.POLL_MS : false),
     refetchOnWindowFocus: isAwaiting,
   })
@@ -22,5 +22,5 @@ export const useEmailVerification = ({
     return { confirmed: false, unconfirmedEmail: data.user.email }
   }
 
-  return { confirmed: data?.user.emailVerified === true }
+  return { confirmed: Boolean(data?.user.emailVerified) }
 }

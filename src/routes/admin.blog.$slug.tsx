@@ -4,7 +4,6 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
@@ -48,7 +47,6 @@ const PostEditorPage = (): JSX.Element => {
 
 export const Route = createFileRoute("/admin/blog/$slug")({
   ssr: "data-only",
-  beforeLoad: requirePermission({ blog: ["update"] }),
   component: PostEditorPage,
 
   loader: async ({ context, params }) => {
@@ -59,5 +57,5 @@ export const Route = createFileRoute("/admin/blog/$slug")({
 
   head: pageHead,
   pendingComponent: AdminPostEditorPending,
-  staticData: { sharedNamespaces: [NAMESPACES.PAGES.ADMIN.BLOG, NAMESPACES.PAGES.BLOG] },
+  staticData: { permission: { blog: ["update"] }, sharedNamespaces: [NAMESPACES.PAGES.ADMIN.BLOG, NAMESPACES.PAGES.BLOG] },
 })

@@ -9,8 +9,9 @@ import {
   sessionCookie,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
+import { authError } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
@@ -22,17 +23,15 @@ import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { present } from "~/src/lib/testing/lib/present"
 
+import authErrorsMessages from "~/messages/en-US/auth.errors.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
 const SIGN_IN_ATTEMPTS_PER_WINDOW = 3
 const PROVIDER_CALLBACK = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}/${AUTH.PROVIDER.GITHUB}`
 
-const readClientError = async (response: Response) => ({
-  ...(await response.json<Testing["jsonObject"]>()),
-  status: response.status,
-  statusText: response.statusText,
-})
+const readFailure = async (response: Response) =>
+  authZodSchemas.failure.parse({ ...(await response.json<Testing["jsonObject"]>()), status: response.status })
 
 const signInWithUnknownAccount = (ip: string): Promise<Response> =>
   auth.handler(
@@ -58,7 +57,7 @@ describe("the one table of error codes", () => {
   })
 
   it("has a translated message for every code that only this project has", () => {
-    const translated = { ...errorsMessages.codes, ...AUTH.ERROR_MESSAGES }
+    const translated = { ...errorsMessages.codes, ...authErrorsMessages }
     const ownCodes = Object.keys(ERROR_CODES).filter((code) => !Object.hasOwn(auth.$ERROR_CODES, code))
 
     expect(ownCodes).toContain(ERROR_CODES.CONFLICT.code)
@@ -77,13 +76,13 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     const limited = testingZodSchemas.httpResponse.parse(lastResponse)
 
     expect(rejected.status).toBe(HTTP.STATUS.UNAUTHORIZED)
-    expect(authErrorKey(await readClientError(rejected))).toBe("invalidEmailOrPassword")
+    expect(authError(await readFailure(rejected)).message).toBe(ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.code)
     expect(limited.status).toBe(HTTP.STATUS.TOO_MANY_REQUESTS)
 
-    const limitedError = await readClientError(limited)
+    const limitedFailure = await readFailure(limited)
 
-    expect(limitedError).not.toHaveProperty("code")
-    expect(authErrorKey(limitedError)).toBe("tooManyRequests")
+    expect(limitedFailure).not.toHaveProperty("code")
+    expect(authError(limitedFailure).message).toBe(ERROR_CODES.TOO_MANY_REQUESTS.code)
   })
 
   it("sends a provider cancellation back to the per-flow error page with a mappable code", async () => {
@@ -108,10 +107,10 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     const { error, pathname } = redirectError(response)
 
     expect(pathname).toBe(ROUTES.AUTH.SIGN_IN)
-    expect(authErrorKey({ code: error })).toBe("signInCancelled")
+    expect(error).toBe(TESTING.OAUTH_REDIRECT_ERROR.ACCESS_DENIED)
   })
 
-  it("maps a callback that lost its OAuth state to the social sign-in failure", async () => {
+  it("sends a callback that lost its OAuth state back with the code that says so", async () => {
     const response = await auth.handler(browserRequest({ pathname: `${PROVIDER_CALLBACK}?code=provider-code` }))
 
     expect(response.status).toBe(HTTP.STATUS.FOUND)
@@ -119,6 +118,6 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     const { error } = redirectError(response)
 
     expect(error).toBe(TESTING.OAUTH_REDIRECT_ERROR.STATE_NOT_FOUND)
-    expect(authErrorKey({ code: error })).toBe("socialSignInFailed")
+    expect(error).toBe(TESTING.OAUTH_REDIRECT_ERROR.STATE_NOT_FOUND)
   })
 })

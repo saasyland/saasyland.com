@@ -22,14 +22,12 @@ export const CheckoutButton = ({ children, featured, tier }: PropsWithChildren<C
 
   const { redirect } = useSearch({ strict: false })
 
-  const refreshLicense = () => queryClient.invalidateQueries({ queryKey: LICENSE.QUERY_KEYS.ALL })
-
   return (
     <PolarCheckoutButton
       checkout={{
         ...startCheckoutMutation,
-        onError: refreshLicense,
-        onSuccess: refreshLicense,
+        onError: () => queryClient.invalidateQueries({ queryKey: LICENSE.QUERY_KEYS.ALL }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: LICENSE.QUERY_KEYS.ALL, refetchType: "none" }),
       }}
       className="h-11 w-full px-5 text-body-sm font-semibold"
       onPaid={(checkoutId) => {

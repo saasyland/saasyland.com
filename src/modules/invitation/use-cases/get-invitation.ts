@@ -35,4 +35,8 @@ export const getInvitation = createServerFn({ method: "GET" })
   })
 
 export const invitationQuery = ({ token }: Invitation["tokenInput"]) =>
-  queryOptions({ queryFn: () => getInvitation({ data: { token } }), queryKey: [...INVITATION.QUERY_KEYS.DETAIL, token] })
+  queryOptions({
+    meta: { public: true },
+    queryFn: () => getInvitation({ data: { token } }),
+    queryKey: [...INVITATION.QUERY_KEYS.DETAIL, token],
+  })

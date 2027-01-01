@@ -2,7 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
@@ -18,6 +18,7 @@ import type { License } from "~/src/modules/license/license.types"
 import { hasIssuedKey } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 import { holdLock } from "~/src/modules/rate-limit/rate-limit.server"
 import type { User } from "~/src/modules/user/user.types"
 
@@ -62,7 +63,7 @@ const rotateKey = async ({
 }
 
 export const replaceLicenseKey = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.REPLACE_KEY }), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.REPLACE_KEY }), signedIn])
   .handler(async ({ context: { auth } }) => {
     if (!auth.user.emailVerified) {
       throw new AppError(ERROR_CODES.FORBIDDEN)

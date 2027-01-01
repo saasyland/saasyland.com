@@ -5,7 +5,6 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
@@ -17,6 +16,7 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 import { confirmationExpiry, createToken, newsletterUrl } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.utils"
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.server"
 
 import { NewsletterConfirmationEmail } from "~/src/presentation/emails/newsletter-confirmation-email"

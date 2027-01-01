@@ -33,8 +33,8 @@ export const Route = createFileRoute("/api/auth/$")({
 Wewnątrz handlera:
 
 - Waliduj parametry zapytania lub treść schematem Zod i zwracaj `HTTP.STATUS.BAD_REQUEST` (z `src/modules/_core/constants/http.ts`), gdy walidacja się nie powiedzie. Jeśli handler potrzebuje nowego statusu, dodaj go tam.
-- Odczytuj sesję przez `getRequestSession(request)` i sprawdzaj ją przez `hasPermission`. Middleware funkcji, np. `authorized`, dotyczy funkcji serwerowych, a nie handlerów.
-- Ogranicz liczbę żądań do publicznych endpointów przez `withinRateLimit({ key, limit, windowSeconds })` z `src/modules/rate-limit/rate-limit.server.ts` i `clientAddress(request.headers)` z `src/integrations/better-auth/auth.middleware.ts`.
+- Odczytuj sesję przez `auth.api.getSession({ headers: request.headers })` i sprawdzaj ją przez `hasPermission`. Middleware funkcji, np. `authorized`, dotyczy funkcji serwerowych, a nie handlerów.
+- Ogranicz liczbę żądań do publicznych endpointów przez `withinRateLimit({ key, limit, windowSeconds })` z `src/modules/rate-limit/rate-limit.server.ts` i `clientAddress(request.headers)` z `src/modules/rate-limit/rate-limit.middleware.ts`.
 - Weryfikuj podpisy, zanim zaufasz treści webhooka.
 - W odpowiedzi z błędem nie ujawniaj szczegółów; zapisuj je przez `logger.error`.
 

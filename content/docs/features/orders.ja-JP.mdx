@@ -10,7 +10,7 @@ metaTitle: "注文と顧客：Polar の注文を管理画面で確認"
 
 `/admin/orders` ページ（`src/routes/admin.orders.index.tsx`）は、D1 に保存した Polar の注文のコピー（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)）を、`DataGrid`（[データグリッド](/docs/ui/data-grid)）と `useOrderColumns`（`src/presentation/components/custom/admin/payments/order-columns.tsx`）で一覧表示します。`payments` 機能は `src/modules/_core/constants/admin-navigation.ts` で、このページをサイドバーの「販売」グループに加え、ダッシュボードからこのページと顧客へのリンクを張ります。
 
-- `getOrdersPageQuery` は `getOrders`（`src/modules/order/use-cases/get-orders.ts`、`order: ["read"]`）を呼び出します。ページ送り、日時・合計・返金・ステータスでの並べ替え、検索、絞り込みはすべてサーバーで行い、エクスポートでもサーバーにすべてのページを要求します。
+- `ordersPageQuery` は `getOrders`（`src/modules/order/use-cases/get-orders.ts`、`order: ["read"]`）を呼び出します。ページ送り、日時・合計・返金・ステータスでの並べ替え、検索、絞り込みはすべてサーバーで行い、エクスポートでもサーバーにすべてのページを要求します。
 - 検索は注文 ID、Polar の顧客 ID、製品、一致したアカウントの名前とメールアドレスを対象にし、入力が止まった時点で送信されます。
 - 絞り込みは、注文した日、顧客（アカウントの名前とメールアドレス、Polar の顧客 ID に一致）、製品、合計の範囲（各注文の通貨で比較）、割引（割引あり、割引なし、または特定の割引）、請求先の国、そして `ORDER.STATUSES` によるステータスです。`getOrderFilters`（`get-order-filters.ts`、`order: ["read"]`）は、コピーに含まれる製品、割引、請求先の国を一覧にし、各製品と各割引には最新の注文での名前を使います。
 - 各行には、注文日時と ID、アカウント（アカウントがない場合は「アカウントなし」と Polar の顧客 ID）、製品、注文の通貨での合計と返金額、割引とそのコードと金額、請求先の国、ステータスが表示されます。「注文日時」の列は左に固定されています。「返金額」の列は、管理者が「列」メニューから表示するまで非表示です。金額は `fromMinorUnits` で変換されます。合計額と返金額は税を含みます。返金額は Polar の `refunded_amount` と `refunded_tax_amount` の合計です。
@@ -19,7 +19,7 @@ metaTitle: "注文と顧客：Polar の注文を管理画面で確認"
 
 ## 注文ページ
 
-`/admin/orders/<orderId>`（`admin.orders.$orderId.tsx`）は、D1 のコピーを読む `getOrderQuery`（`get-order.ts`、`order: ["read"]`）だけを待ち、Polar に問い合わせる `orderPolarQuery`（`get-order-polar.ts`、`order: ["read"]`）を Polar と異議申し立てのカードと **返金** ボタンにストリーミングします。ページは Polar を待たずに表示されます。内容は次のとおりです。
+`/admin/orders/<orderId>`（`admin.orders.$orderId.tsx`）は、D1 のコピーを読む `orderQuery`（`get-order.ts`、`order: ["read"]`）だけを待ち、Polar に問い合わせる `orderPolarQuery`（`get-order-polar.ts`、`order: ["read"]`）を Polar と異議申し立てのカードと **返金** ボタンにストリーミングします。ページは Polar を待たずに表示されます。内容は次のとおりです。
 
 | 部分       | 取得元                                                                                                                                                                                                                                                 |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -40,7 +40,7 @@ Polar に注文があり、返金できる残額があるとき、ヘッダー�
 
 `payments` 機能は、ユーザー管理に顧客タブ（`ADMIN_NAVIGATION.USER_TABS` の項目、`/admin/users/customers`）を、アカウントのプロフィールにその注文（`src/routes/admin.users.$userId.tsx` の `UserOrders` カード）を追加します。
 
-- `getCustomersPageQuery` は `getCustomers`（`get-customers.ts`、`order: ["read"]`）を呼び出し、コピーを Polar の顧客ごとにまとめ、注文が一致したアカウントを結び付けます。ページはそれらを `useCustomerColumns`（`customer-columns.tsx`）で `DataGrid` に表示します。列は、新規登録日を添えたアカウント、注文数、通貨ごとの返金後の支払額（ステータスが <RepositoryFact name="revenueOrderStatuses" /> のいずれかである注文を数えます）、最新の注文です。アカウントのメールアドレスが確認済みかどうかの列は、「列」メニューから表示できます。通貨を合算することはありません。チェックボックスで顧客を選択して CSV に書き出せます。ページの売上はページと同じ `db.batch` で、ページの顧客 ID を選ぶサブクエリを通して読み込むため、顧客ごとにパラメーターをバインドするステートメントはなく、どのサイズのページでも D1 のバインドパラメーター数の上限に収まります。
+- `customersPageQuery` は `getCustomers`（`get-customers.ts`、`order: ["read"]`）を呼び出し、コピーを Polar の顧客ごとにまとめ、注文が一致したアカウントを結び付けます。ページはそれらを `useCustomerColumns`（`customer-columns.tsx`）で `DataGrid` に表示します。列は、新規登録日を添えたアカウント、注文数、通貨ごとの返金後の支払額（ステータスが <RepositoryFact name="revenueOrderStatuses" /> のいずれかである注文を数えます）、最新の注文です。アカウントのメールアドレスが確認済みかどうかの列は、「列」メニューから表示できます。通貨を合算することはありません。チェックボックスで顧客を選択して CSV に書き出せます。ページの売上はページと同じ `db.batch` で、ページの顧客 ID を選ぶサブクエリを通して読み込むため、顧客ごとにパラメーターをバインドするステートメントはなく、どのサイズのページでも D1 のバインドパラメーター数の上限に収まります。
 - 検索は名前、メールアドレス、Polar の顧客 ID を対象にします。絞り込みは、顧客をテキストで、メール確認をはい・いいえで、注文数を範囲で、新規登録日と最新の注文を日付の範囲で指定します。絞り込み、ページ送り、顧客・新規登録日・注文数・最新の注文による並べ替えはサーバーで行い、`orderZodSchemas.getCustomers` で検証します。
 - `license` 機能は、**端末** 列（`customer-machines.tsx`）を `useCustomerColumns` の列の 1 要素として、そのスケルトンのセル `CustomerMachinesPending` を `AdminCustomersPending` の列の 1 要素として追加します。そのため、この機能を外してビルドしたサイト（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）にはどちらもありません。この列は、アカウントのある顧客ごとに、ライセンスが有効化した端末の数を上限とあわせて「5台中2台を使用中」のように表示し、ラベル、システム、有効化日時を含む端末の一覧を開きます。1 ページのセルは、そのページのアカウントに対する 1 つの `userActivationsQuery` を共有します（[ユーザー（管理）](/docs/features/users-admin#profile)を参照）。
 - `UserOrders`（`user-orders.tsx`）は、プロフィールにアカウントの注文をそれぞれのページへのリンク付きで一覧にし、通貨ごとの返金後の支払額を表示します。

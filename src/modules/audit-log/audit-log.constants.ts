@@ -75,13 +75,10 @@ export const AUDIT_LOG = {
     [ACTION.UPDATE]: TARGET.ACCOUNT,
     [ACTION.UPDATE_BUSINESS_PROFILE]: TARGET.BUSINESS_PROFILE,
   },
-  AUDITED_PROFILE_FIELDS: ["email", "image", "name"],
-  PLUGIN_ID: "audit-log",
   QUERY_KEYS: {
     ALL: ["audit-log"],
     LIST: ["audit-log", "getAuditLog"],
   },
-  SECURITY_LOG_PLUGIN_ID: "security-log",
   SECURITY_OUTCOME: {
     CHALLENGED: "challenged",
     FAILURE: "failure",

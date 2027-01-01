@@ -27,6 +27,8 @@ const CONSTANTS_FILES = globSync(["src/modules/_core/constants/*.ts", "src/**/*.
 
 const INTEGRATIONS_FOLDER = "src/integrations"
 
+const AUTH_PLUGIN_FILES = `${INTEGRATIONS_FOLDER}/better-auth/auth.plugins.*.ts`
+
 const LIST_FILES: ReadonlySet<string> = new Set([
   "src/integrations/better-auth/auth.access.ts",
   "src/integrations/polar/polar.boot.ts",
@@ -387,6 +389,20 @@ describe("the source layout", () => {
   it(`keeps every component of ${CUSTOM_FOLDER} in the folder of its area, and nothing but components there, so a class list or a column width has its place in ${STYLES_FOLDER}`, () => {
     expect(globSync(`${CUSTOM_FOLDER}/*.*`)).toStrictEqual([])
     expect(globSync(`${CUSTOM_FOLDER}/**/*.ts`).filter((file) => !file.includes(UNIT_TEST_FOLDER))).toStrictEqual([])
+  })
+
+  it("keeps each plugin we add to Better Auth in a file of its own that has the plugin's id as its name", () => {
+    const plugins = globSync("src/**/*.ts", { exclude: ["src/**/__test__/**"] }).flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split("satisfies BetterAuthPlugin")
+        .slice(0, -1)
+        .map((source) => ({ file, source })),
+    )
+
+    expect(plugins.map(({ file }) => file).toSorted(codeUnitOrder)).toStrictEqual(globSync(AUTH_PLUGIN_FILES).toSorted(codeUnitOrder))
+    expect(
+      plugins.filter(({ file, source }) => !source.includes(`id: "${basename(file, ".ts").replace("auth.plugins.", "")}"`)),
+    ).toStrictEqual([])
   })
 
   it("loads lazily only what takes no press, so the router fetches every control of a page before React hydrates it", () => {

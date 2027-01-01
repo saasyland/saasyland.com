@@ -4,8 +4,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { sessionRecordPlugin } from "~/src/integrations/better-auth/auth.plugins.session-record"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
+import { appHostsForMode, siteOriginForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
@@ -43,7 +44,9 @@ describe("Cloudflare auth configuration", () => {
     const createdAt = new Date(0)
     const session = { createdAt, expiresAt: createdAt, id: "session", token: "token", updatedAt: createdAt, userId: "user" }
 
-    await expect(auth.options.databaseHooks.session.create.before(session, null)).resolves.toStrictEqual({
+    const { create } = sessionRecordPlugin().init().options.databaseHooks.session
+
+    await expect(create.before(session, null)).resolves.toStrictEqual({
       data: { ...session, country: undefined },
     })
   })
@@ -108,7 +111,10 @@ describe("Cloudflare auth configuration", () => {
   })
 
   it("trusts only the local hosts in test mode", () => {
-    expect(auth.options.baseURL.allowedHosts).toStrictEqual(appHostsForMode(ENVIRONMENT.NAME.TEST))
+    expect(auth.options.baseURL).toStrictEqual({
+      allowedHosts: appHostsForMode(ENVIRONMENT.NAME.TEST),
+      fallback: siteOriginForMode(ENVIRONMENT.NAME.TEST),
+    })
     expect(auth.options.baseURL.allowedHosts.filter((host) => /\*|workers\.dev/u.test(host))).toStrictEqual([])
   })
 
@@ -126,7 +132,9 @@ describe("Cloudflare auth configuration", () => {
 
   it("runs every plugin in the order Better Auth applies them", () => {
     expect(auth.options.plugins.map(({ id }) => id)).toStrictEqual([
+      "input-policy",
       "write-session",
+      "session-record",
       "admin",
       "two-factor",
       "last-login-method",
@@ -134,16 +142,14 @@ describe("Cloudflare auth configuration", () => {
       "two-factor-sessions",
       "staff-two-factor",
       "admin-lockout",
-      "invitation",
       "audit-log",
       "security-log",
       "have-i-been-pwned",
-      "unconfirmed-sign-up",
-      "password-change-notice",
+      "repeated-sign-up",
+      "password-change",
       "license-retention",
-      "polar-customer-email",
       "polar",
-      "polar-verified-customer",
+      "verified-customer",
       "tanstack-start-cookies",
     ])
   })

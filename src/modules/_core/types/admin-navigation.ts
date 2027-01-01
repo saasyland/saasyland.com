@@ -7,7 +7,6 @@ import type { ROUTES } from "~/src/routes"
 export interface AdminNavigation {
   entry: AppNavigation["entry"] & {
     readonly breadcrumbs?: readonly SiteNavigation["entry"][]
-    readonly permission: AdminNavigation["permission"]
   }
   group: {
     readonly items: readonly AdminNavigation["entry"][]
@@ -22,16 +21,6 @@ export interface AdminNavigation {
   }
   newsletterTab: SiteNavigation["entry"] & {
     readonly to: (typeof ROUTES.ADMIN.NEWSLETTER)[keyof typeof ROUTES.ADMIN.NEWSLETTER]
-  }
-  permission: {
-    readonly admin?: readonly "access"[]
-    readonly analytics?: readonly "read"[]
-    readonly blog?: readonly "read"[]
-    readonly course?: readonly ("create" | "read")[]
-    readonly newsletter?: readonly "read"[]
-    readonly order?: readonly "read"[]
-    readonly product?: readonly "read"[]
-    readonly user?: readonly "list"[]
   }
   userTab: SiteNavigation["entry"] & {
     readonly to: Exclude<(typeof ROUTES.ADMIN.USERS)[keyof typeof ROUTES.ADMIN.USERS], typeof ROUTES.ADMIN.USERS.USER>

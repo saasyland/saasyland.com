@@ -26,7 +26,7 @@ import { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/acc
 import { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 import { createInvitationMutation } from "~/src/modules/invitation/use-cases/create-invitation"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
-import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
+import { invitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 import { resendInvitationMutation } from "~/src/modules/invitation/use-cases/resend-invitation"
 import { revokeInvitationMutation } from "~/src/modules/invitation/use-cases/revoke-invitation"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
@@ -78,7 +78,7 @@ const linkOf = async (token: string) => {
 }
 
 const openInvitation = async (email: string) => {
-  const rows = await executeQuery(listInvitationsQuery)
+  const rows = await executeQuery(invitationsQuery)
 
   return rows.find((row) => row.email === email)
 }
@@ -280,17 +280,21 @@ describe("accepting an invitation", () => {
 
     await expect(
       executeMutation({ options: acceptInvitationMutation, variables: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token } }),
-    ).rejects.toThrow(ERROR_CODES.INVALID_TOKEN.code)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
     await expect(db.select().from(user).where(eq(user.email, email))).resolves.toStrictEqual([])
   })
 
   it("creates no account for a link that is not open", async () => {
+    const accounts = await db.$count(user)
+    actAs(browserHeaders())
+
     await expect(
-      auth.api.acceptInvitation({
-        body: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token: "0".repeat(INVITATION.TOKEN_LENGTH) },
-        headers: browserHeaders(),
+      executeMutation({
+        options: acceptInvitationMutation,
+        variables: { name: INVITEE_NAME, password: AUTH_TEST_PASSWORD, token: "0".repeat(INVITATION.TOKEN_LENGTH) },
       }),
-    ).rejects.toThrow(ERROR_CODES.INVALID_TOKEN.message)
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
+    await expect(db.$count(user)).resolves.toBe(accounts)
   })
 
   it("gives a signed-in account with the invited address the role, and renews that browser's session cookie with it", async () => {

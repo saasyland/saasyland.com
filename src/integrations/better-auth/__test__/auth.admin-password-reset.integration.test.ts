@@ -18,7 +18,7 @@ import { ROUTES } from "~/src/routes"
 const NEW_PASSWORD = "AdminChosenSecret1!"
 
 const passwordNotices = (email: string) =>
-  getSentEmails(email).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`) === true)
+  getSentEmails(email).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`))
 
 describe("admin password reset", () => {
   it("signs the user out everywhere and emails them the password-changed notice in the default language", async () => {
@@ -67,7 +67,7 @@ describe("admin password reset", () => {
     await auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: target.userId }, headers: admin.headers })
     await flushWaitUntil()
 
-    expect(failure).toHaveBeenCalledWith({ event: LOG_EVENT.AUTH.EMAIL }, expect.any(Error))
+    expect(failure).toHaveBeenCalledWith(expect.objectContaining({ event: LOG_EVENT.AUTH.LIBRARY }), expect.any(Error))
     await expect(auth.api.getSession({ headers: target.headers })).resolves.toBeNull()
   })
 

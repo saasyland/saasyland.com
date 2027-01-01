@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
@@ -29,7 +28,6 @@ const BlogPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/blog/")({
-  beforeLoad: requirePermission({ blog: ["read"] }),
   component: BlogPage,
 
   loader: async ({ context }) => {
@@ -38,5 +36,5 @@ export const Route = createFileRoute("/admin/blog/")({
 
   head: pageHead,
   pendingComponent: AdminBlogPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.BLOG },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.BLOG, permission: { blog: ["read"] } },
 })

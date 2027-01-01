@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import type { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { ACCOUNT } from "~/src/modules/account/account.constants"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
 
 import { useLinkSocialAccount } from "~/src/hooks/auth/use-link-social-account"
@@ -30,7 +30,7 @@ export const ConnectedAccountActions = ({ provider: { id, name } }: ConnectedAcc
   const errorMessage = useErrorMessage()
   const linkAccount = useLinkSocialAccount()
 
-  const accounts = useSuspenseQuery(listAccountsQuery).data
+  const accounts = useSuspenseQuery(accountsQuery).data
   const account = accounts.find(({ providerId }) => providerId === id)
 
   const unlinkAccount = useMutation({

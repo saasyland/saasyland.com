@@ -30,7 +30,7 @@ export const columnLabel = <TData extends Table["row"]>(column: Table<TData>["co
 }
 
 export const defaultVisibility = <TData extends Table["row"]>(columns: readonly Table<TData>["columnDef"][]): ColumnVisibilityState =>
-  Object.fromEntries(columns.filter((column) => column.meta?.hidden === true).map((column) => [columnIdOf(column), false]))
+  Object.fromEntries(columns.filter((column) => column.meta?.hidden).map((column) => [columnIdOf(column), false]))
 
 export const narrowGridVisibility = <TData extends Table["row"]>({
   columns,

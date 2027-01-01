@@ -12,12 +12,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
-import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
+import { newsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { USER } from "~/src/modules/user/user.constants"
 
@@ -50,7 +50,7 @@ const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 
 const renderCard = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
+  queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture())
   const result = renderWithRouter({
     queryClient,
     ui: (
@@ -195,9 +195,9 @@ describe("the time zone of the settings page", () => {
 
       seed: (queryClient) => {
         queryClient.setQueryData(currentLicenseQuery.queryKey, { license: undefined })
-        queryClient.setQueryData(getActiveSessionsQuery.queryKey, [])
-        queryClient.setQueryData(getNewsletterSubscriptionQuery.queryKey, { isSubscribed: false })
-        queryClient.setQueryData(listAccountsQuery.queryKey, [])
+        queryClient.setQueryData(activeSessionsQuery.queryKey, [])
+        queryClient.setQueryData(newsletterSubscriptionQuery.queryKey, { isSubscribed: false })
+        queryClient.setQueryData(accountsQuery.queryKey, [])
       },
     })
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ timezone: BROWSER_TIMEZONE }))

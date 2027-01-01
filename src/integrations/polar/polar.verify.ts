@@ -164,7 +164,7 @@ const embedProblems = ({
 const organizationProblems = (organizations: readonly models.Organization[]): string[] =>
   failing([
     [
-      !organizations.some((organization) => organization.feature_settings?.checkout_localization_enabled === true),
+      !organizations.some((organization) => organization.feature_settings?.checkout_localization_enabled),
       "Checkout localization is off for the organisation, so Polar opens every checkout in English whatever locale startCheckout sends (POLAR.CHECKOUT.LANGUAGES); turn it on.",
     ],
     [

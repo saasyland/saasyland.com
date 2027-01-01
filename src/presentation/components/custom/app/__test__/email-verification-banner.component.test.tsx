@@ -11,7 +11,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
@@ -49,7 +49,7 @@ const unconfirmedSession = (email = confirmedSession.user.email) => createAuthSe
 
 const renderBanner = (session: typeof confirmedSession | null) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
   queryClient.setQueryData(ACCOUNT.QUERY_KEYS.LIST, [])
   renderWithRouter({
     queryClient,
@@ -69,7 +69,7 @@ const renderBanner = (session: typeof confirmedSession | null) => {
 
 beforeEach(() => {
   sessionRequest.mockReset().mockResolvedValue(unconfirmedSession())
-  resendMock.mockReset().mockResolvedValue({ sent: true })
+  resendMock.mockReset().mockResolvedValue({ status: true })
   changeEmailMock.mockReset().mockResolvedValue({ status: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
@@ -200,7 +200,7 @@ describe("email verification banner", () => {
     expect(screen.getByRole("region", { name: messages.title })).toBeVisible()
 
     sessionRequest.mockResolvedValue(confirmedSession)
-    await act(() => queryClient.invalidateQueries({ queryKey: getCurrentSessionQuery.queryKey }))
+    await act(() => queryClient.invalidateQueries({ queryKey: currentSessionQuery.queryKey }))
 
     const confirmed = await screen.findByText(messages.confirmed)
 

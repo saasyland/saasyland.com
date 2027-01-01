@@ -6,6 +6,8 @@ metaTitle: "Add a use case with a server function"
 
 A use case is one operation on one table. It lives in `src/modules/<table>/use-cases/<operation>.ts` and exports the server function together with the options that components use. [Server functions and errors](/docs/conventions/server-functions) explains the building blocks.
 
+A write that Better Auth does on its own, such as changing a name or banning a user, needs no server function: the file exports only the mutation options, whose `mutationFn` calls `authClient`, as `ban-user.ts` does. Write a server function only when it adds work of its own.
+
 ## Write a mutation
 
 `src/modules/category/use-cases/create-category.ts`:
@@ -50,16 +52,16 @@ export const createCategoryMutation = mutationOptions({
 Queries export query options whose key contains the parsed input, so each page or filter has its own cache entry (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts title="src/modules/category/use-cases/get-categories.ts"
-export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
+export const categoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
-export const getCategoriesQuery = getCategoriesPageQuery()
+export const categoriesQuery = categoriesPageQuery()
 ```
 
-Preload the query in the route loader's `Promise.all` with `context.queryClient.query({ ...getCategoriesQuery, staleTime: "static" })` and read it in the component with `useSuspenseQuery(getCategoriesQuery)`.
+Preload the query in the route loader's `Promise.all` with `context.queryClient.query({ ...categoriesQuery, staleTime: "static" })` and read it in the component with `useSuspenseQuery(categoriesQuery)`.
 
 ## Handle failures
 
@@ -105,7 +107,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` maps a code to `errors.codes.<CODE>`, a code of Better Auth to `auth.errors.<key>` and anything unknown to `errors.codes.INTERNAL_ERROR`. Invalidate only the modules whose data the mutation changes.
+`useErrorMessage` maps a code to `errors.codes.<CODE>`, a code of Better Auth to `auth.errors.<CODE>` and anything unknown to `errors.codes.INTERNAL_ERROR`. Invalidate only the modules whose data the mutation changes.
 
 ## Test it
 

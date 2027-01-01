@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
+import { invitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 
 import { INVITATION_GRID_ID, useInvitationColumns } from "~/src/presentation/components/custom/admin/users/invitation-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
@@ -12,7 +12,7 @@ export const InvitationList = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.invitations")
   const columns = useInvitationColumns()
 
-  const invitations = useSuspenseQuery(listInvitationsQuery).data
+  const invitations = useSuspenseQuery(invitationsQuery).data
 
   return (
     <section aria-labelledby="open-invitations" className="flex min-h-0 flex-1 flex-col gap-4">

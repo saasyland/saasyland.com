@@ -4,7 +4,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, asc, eq, isNull, lte, or, sql } from "drizzle-orm"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { RESEND } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails } from "~/src/integrations/resend/resend.utils"
@@ -21,6 +21,7 @@ import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsle
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { newsletterUrl } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.utils"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 

@@ -1,27 +1,16 @@
 import { mutationOptions } from "@tanstack/react-query"
-import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { authClient } from "~/src/integrations/better-auth/auth.browser"
 import { settleQueries } from "~/src/integrations/tanstack-query/query.settle"
 
 import { USER } from "~/src/modules/user/user.constants"
-
-export const stopImpersonatingUser = createServerFn({ method: "POST" })
-  .middleware([authorized()])
-  .handler(async ({ context }) => {
-    await auth.api.stopImpersonating({ headers: context.requestHeaders })
-
-    const { id, name } = context.auth.user
-
-    return { id, name }
-  })
+import type { User } from "~/src/modules/user/user.types"
 
 export const stopImpersonatingUserMutation = mutationOptions({
-  mutationFn: async (_variables: void, { client }) => {
+  mutationFn: async (_impersonated: Pick<User["select"], "id" | "name">, { client }) => {
     await settleQueries(client)
 
-    return stopImpersonatingUser()
+    return authClient.admin.stopImpersonating()
   },
 
   mutationKey: USER.MUTATION_KEYS.STOP_IMPERSONATING,

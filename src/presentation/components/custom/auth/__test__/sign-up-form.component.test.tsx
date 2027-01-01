@@ -21,7 +21,7 @@ import { ROUTES } from "~/src/routes"
 const EMAIL = "ada@example.test"
 const NAME = "Ada Lovelace"
 const PASSWORD = "correct horse battery"
-const CREATED = { user: createAuthSessionFixture().user }
+const CREATED = { token: "test-token", user: createAuthSessionFixture().user }
 const { form } = signUpMessages
 
 const submitSignUp = async (user: UserEvent): Promise<void> => {

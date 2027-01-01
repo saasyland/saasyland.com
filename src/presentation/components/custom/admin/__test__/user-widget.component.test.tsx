@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -71,8 +71,8 @@ describe("user widget", () => {
 
   it("uses the email address when the signed-in user has no display name", () => {
     const queryClient = adminQueryClient()
-    const session = present(queryClient.getQueryData(getCurrentSessionQuery.queryKey))
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, { ...session, user: { ...session.user, name: "" } })
+    const session = present(queryClient.getQueryData(currentSessionQuery.queryKey))
+    queryClient.setQueryData(currentSessionQuery.queryKey, { ...session, user: { ...session.user, name: "" } })
     renderUserWidget(queryClient)
 
     expect(screen.getByRole("button", { name: new RegExp(session.user.email, "u") })).toBeVisible()
@@ -80,7 +80,7 @@ describe("user widget", () => {
 
   it("hides the account once the session ends", () => {
     const queryClient = adminQueryClient()
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
+    queryClient.setQueryData(currentSessionQuery.queryKey, null)
     const { container } = renderAdmin({ queryClient, ui: <UserWidget /> })
 
     expect(container).toBeEmptyDOMElement()

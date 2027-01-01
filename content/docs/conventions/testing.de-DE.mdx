@@ -32,7 +32,7 @@ describe("getCourses", () => {
   it("lists every course with its lesson count, drafts included", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    const page = await executeQuery(getCoursesPageQuery())
+    const page = await executeQuery(coursesPageQuery())
 
     expect(page.total).toBe(3)
     expect(page.rows.map(({ id, lessons, status }) => [id, lessons, status])).toStrictEqual([

@@ -277,32 +277,33 @@ export const Route = createFileRoute("/api/auth/$")({
 })
 ```
 
-`handleAuthRequest` übergibt die Anfrage an `auth.handler`; schlägt Better Auth fehl, antwortet die Funktion mit 500 und protokolliert die fehlgeschlagene Abfrage ohne die übergebenen Werte, denn diese können Sitzungs-Tokens und Adressen sein. Jede Serverfunktion, die einen angemeldeten Nutzer braucht, führt eine Middleware aus, die die Sitzung liest und die Berechtigung prüft, bevor der Handler startet:
+`handleAuthRequest` übergibt die Anfrage an `auth.handler`; schlägt Better Auth fehl, antwortet die Funktion mit 500 und protokolliert die fehlgeschlagene Abfrage ohne die übergebenen Werte, denn diese können Sitzungs-Tokens und Adressen sein. Jede Serverfunktion, die einen angemeldeten Nutzer braucht, führt eine Middleware aus, die die Sitzung liest, bevor der Handler startet: `signedIn` oder, wo eine Berechtigung nötig ist, `authorized`:
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
-export const authorized = (permission?: Auth["permission"]) =>
+export const authorized = (permission: Auth["permission"]) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
-    .server(async ({ next }) => {
-      const readSession = permission ? getStoredRequestSession : getRequestSession
+    .server(async ({ context, next }) => {
+      const headers = context.requestHeaders
+      const session = await auth.api.getSession({ headers, query: { disableCookieCache: true } })
 
-      const request = getRequest()
+      if (session && needsTwoFactor(session.user)) {
+        logPermissionRefusal({ headers, reason: ERROR_CODES.TWO_FACTOR_NOT_ENABLED.code, userId: session.user.id })
 
-      const session = await readSession(request)
-      if (!session) {
-        throw new AppError(ERROR_CODES.UNAUTHORIZED)
+        throw new AppError(ERROR_CODES.TWO_FACTOR_NOT_ENABLED)
       }
 
-      const { role, twoFactorEnabled } = session.user
-      if (permission && !hasPermission({ permission, role })) {
-        throw permissionRefusal({ refusal: ERROR_CODES.FORBIDDEN, request, userId: session.user.id })
+      if (session && hasPermission({ permission, role: session.user.role })) {
+        return next({ context: { auth: session } })
       }
 
-      if (permission && twoFactorEnabled !== true && hasPermission({ permission: { admin: ["access"] }, role })) {
-        throw permissionRefusal({ refusal: ERROR_CODES.TWO_FACTOR_NOT_ENABLED, request, userId: session.user.id })
+      if (session) {
+        logPermissionRefusal({ headers, reason: ERROR_CODES.FORBIDDEN.code, userId: session.user.id })
+
+        throw new AppError(ERROR_CODES.FORBIDDEN)
       }
 
-      return next({ context: { auth: session } })
+      throw new AppError(ERROR_CODES.UNAUTHORIZED)
     })
 ```
 

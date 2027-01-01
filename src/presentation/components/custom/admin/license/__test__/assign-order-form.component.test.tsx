@@ -16,7 +16,7 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import type { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { USER } from "~/src/modules/user/user.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
@@ -39,7 +39,7 @@ vi.mock(import("~/src/modules/license/use-cases/assign-unlicensed-order"), () =>
 }))
 
 vi.mock(import("~/src/modules/user/use-cases/search-users"), () => ({
-  searchUsersQuery: ({ text }: { readonly text: string }) =>
+  usersSearchQuery: ({ text }: { readonly text: string }) =>
     queryOptions({
       queryFn: (): Promise<readonly Search["hit"][]> =>
         Promise.resolve(ACCOUNTS.filter(({ title }) => title.toLowerCase().includes(text.toLowerCase()))),
@@ -61,7 +61,7 @@ const ORDER: License["unlicensedOrder"] = {
 
 const renderPanel = (role: string = AUTH.ROLE.ADMIN) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
+  queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [ORDER] })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdmin({ queryClient, ui: <UnlicensedOrders /> })

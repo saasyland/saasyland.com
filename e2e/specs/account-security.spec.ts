@@ -21,6 +21,7 @@ import {
 } from "~/e2e/fixtures/emails"
 import { approveGitHub, githubId } from "~/e2e/fixtures/github"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
 import { signUpThroughTheApi } from "~/e2e/fixtures/sign-up"
 import { totpCode } from "~/e2e/fixtures/totp"
 import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
@@ -221,7 +222,7 @@ test.describe("the password of an account", () => {
 
     await signOut({ authPage, page })
     await authPage.submitSignIn({ email })
-    await expect(page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
+    await expect(page.getByText(authErrors.INVALID_EMAIL_OR_PASSWORD)).toBeVisible()
     await authPage.submitSignIn({ email, password: NEW_PASSWORD })
     await expect(page).toHaveURL(/\/app\/?$/u)
   })
@@ -240,10 +241,15 @@ test.describe("the profile of an account", () => {
     await openSettings({ authPage, page, tab: SETTINGS.TAB.PROFILE })
     const name = cardTitled({ page, title: "Profile" })
     await name.getByRole("textbox", { name: "Your name" }).fill(newName)
+    const { id } = await builtServerFunction(SESSION_FUNCTION)
+    const requests = serverFunctionRequests(page)
     await name.getByRole("button", { name: "Save" }).click()
     await expect(page.getByText("Name saved.")).toBeVisible()
     const account = page.getByRole("region", { name: "Your account" })
     await expect(account.getByText(newName, { exact: true })).toBeVisible()
+    expect([...new Set(requests.map((url) => new URL(url).pathname))], "saving reads only the session again").toStrictEqual([
+      `${SERVER_FUNCTION_PATH}${id}`,
+    ])
 
     await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await authPage.waitForAppReady()
@@ -323,7 +329,7 @@ test.describe("the profile of an account", () => {
       await expect(page).toHaveURL(/\/$/u)
 
       await authPage.submitSignIn({ email })
-      await expect(page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
+      await expect(page.getByText(authErrors.INVALID_EMAIL_OR_PASSWORD)).toBeVisible()
     })
   })
 })
@@ -396,7 +402,7 @@ test.describe("two-factor authentication of an account", () => {
     const [newCode = ""] = newCodes
     await using device = await openBackupCodeForm({ browser, email, origin })
     await submitBackupCode({ code: oldCode, page: device.page })
-    await expect(device.page.getByText(authErrors.invalidBackupCode)).toBeVisible()
+    await expect(device.page.getByText(authErrors.INVALID_BACKUP_CODE)).toBeVisible()
     await submitBackupCode({ code: newCode, page: device.page })
     await expect(device.page).toHaveURL(/\/app\/?$/u)
   })
@@ -410,7 +416,7 @@ test.describe("two-factor authentication of an account", () => {
 
     await using withUsedCode = await openBackupCodeForm({ browser, email, origin })
     await submitBackupCode({ code: firstCode, page: withUsedCode.page })
-    await expect(withUsedCode.page.getByText(authErrors.invalidBackupCode)).toBeVisible()
+    await expect(withUsedCode.page.getByText(authErrors.INVALID_BACKUP_CODE)).toBeVisible()
     await expect(withUsedCode.page).toHaveURL(/\/auth\/two-factor/u)
     await submitBackupCode({ code: secondCode, page: withUsedCode.page })
     await expect(withUsedCode.page).toHaveURL(/\/app\/?$/u)

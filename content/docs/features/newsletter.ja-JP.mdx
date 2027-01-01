@@ -11,7 +11,7 @@ metaDescription: "管理画面の購読者一覧と CSV エクスポート、プ
 
 `/admin/newsletter`（`src/routes/admin.newsletter.index.tsx`）は、`newsletter_subscriber` のすべての行を `useNewsletterSubscriberColumns`（`newsletter-subscriber-columns.tsx`）で `DataGrid`（[データグリッド](/docs/ui/data-grid)）に表示します。
 
-- `listNewsletterSubscribersPageQuery` は `listNewsletterSubscribers`（`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`）を呼び出します。ページ送り、並べ替え、メールアドレスでの検索、フィルターはサーバーで実行され、`newsletterSubscriberZodSchemas.listNewsletterSubscribers` で検証されます。
+- `newsletterSubscribersPageQuery` は `listNewsletterSubscribers`（`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`）を呼び出します。ページ送り、並べ替え、メールアドレスでの検索、フィルターはサーバーで実行され、`newsletterSubscriberZodSchemas.listNewsletterSubscribers` で検証されます。
 - 各行には、アドレス、ステータス（確認待ち、確認済み、配信停止）、登録日、確認日、メールに使う言語が表示されます。登録元（フッター、ブログ、アプリ）は「列」メニューから表示できます。フィルターは、ステータス、言語、登録元、登録日と確認日です。
 - エクスポートは、検索とフィルターに一致する行、またはチェックした行を CSV に書き出します。`=`、`+`、`-`、`@`、タブ、復帰文字で始まるセルには先頭にアポストロフィが付く（`src/integrations/tanstack-table/table.csv.ts` の `csvOf`）ため、表計算ソフトは `=cmd@example.com` のようなアドレスを数式として実行せず、テキストとして表示します。
 
@@ -55,7 +55,7 @@ Resend がバッチ全体を拒否すると、確保が解除され、管理者�
 
 ## 顧客ワークスペース [#in-the-workspace]
 
-ログインした顧客は、`/app/settings` の環境設定セクションで開発日誌の配信をオン・オフします。そこではタイムゾーンの次に `NewsletterCard`（`src/presentation/components/custom/newsletter/newsletter-card.tsx`）があります（[アカウント設定](/docs/features/settings#newsletter)）。ページのローダーは、アカウントのアドレスが購読中かどうかを返す `getNewsletterSubscriptionQuery` をプリロードし、スイッチはページの言語を添えて `setNewsletterSubscription` を呼び出します。どちらも `authorized()` を実行し、アドレスをセッションから取るため、アカウントが変えられるのは自分の購読だけです。
+ログインした顧客は、`/app/settings` の環境設定セクションで開発日誌の配信をオン・オフします。そこではタイムゾーンの次に `NewsletterCard`（`src/presentation/components/custom/newsletter/newsletter-card.tsx`）があります（[アカウント設定](/docs/features/settings#newsletter)）。ページのローダーは、アカウントのアドレスが購読中かどうかを返す `newsletterSubscriptionQuery` をプリロードし、スイッチはページの言語を添えて `setNewsletterSubscription` を呼び出します。どちらも `signedIn` を実行し、アドレスをセッションから取るため、アカウントが変えられるのは自分の購読だけです。
 
 - スイッチをオンにすると、アドレスはソース `app` ですぐに購読されます。アカウントがすでにアドレスを確認しているため、確認メールは送りません。アドレスが未確認のあいだ、スイッチはオンにできず、先にアドレスを確認するよう案内し、`setNewsletterSubscription` も `FORBIDDEN` で拒否します。
 - オフにすると、配信停止リンクと同じように、アドレスの購読を停止して日時を記録します。アドレスが確認済みかどうかは問いません。

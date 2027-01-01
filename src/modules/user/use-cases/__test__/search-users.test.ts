@@ -5,7 +5,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { SEARCH } from "~/src/modules/_core/constants/search"
-import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
+import { usersSearchQuery } from "~/src/modules/user/use-cases/search-users"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -32,10 +32,10 @@ describe("searchUsers", () => {
   it("finds users by any part of their name or email, ignoring case, and links each to its profile", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeQuery(searchUsersQuery({ text: "LOVE" }))).resolves.toStrictEqual([
+    await expect(executeQuery(usersSearchQuery({ text: "LOVE" }))).resolves.toStrictEqual([
       { detail: ADA.email, id: ADA.id, title: ADA.name, to: `${ROUTES.ADMIN.USERS.INDEX}/${ADA.id}` },
     ])
-    await expect(executeQuery(searchUsersQuery({ text: "navy" }))).resolves.toStrictEqual([
+    await expect(executeQuery(usersSearchQuery({ text: "navy" }))).resolves.toStrictEqual([
       { detail: GRACE.email, id: GRACE.id, title: GRACE.name, to: `${ROUTES.ADMIN.USERS.INDEX}/${GRACE.id}` },
     ])
   })
@@ -43,7 +43,7 @@ describe("searchUsers", () => {
   it("returns at most a handful of matches, the newest accounts first", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
-    const hits = await executeQuery(searchUsersQuery({ text: "crowd" }))
+    const hits = await executeQuery(usersSearchQuery({ text: "crowd" }))
 
     expect(hits.map(({ id }) => id)).toStrictEqual(
       MANY.toReversed()
@@ -55,14 +55,14 @@ describe("searchUsers", () => {
   it("waits for two letters before it searches", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
-    expect(searchUsersQuery({ text: " a " }).enabled).toBe(false)
-    expect(searchUsersQuery({ text: "ad" }).enabled).toBe(true)
-    await expect(executeQuery(searchUsersQuery({ text: "a" }))).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
+    expect(usersSearchQuery({ text: " a " }).enabled).toBe(false)
+    expect(usersSearchQuery({ text: "ad" }).enabled).toBe(true)
+    await expect(executeQuery(usersSearchQuery({ text: "a" }))).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
   })
 
   it("refuses a caller who may not list users", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(searchUsersQuery({ text: "ada" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(usersSearchQuery({ text: "ada" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

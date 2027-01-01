@@ -9,7 +9,6 @@ import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
@@ -32,8 +31,6 @@ const requirementsList = (page: Page) => page.getByRole("list", { exact: true, n
 const signUpUrl = new RegExp(`${ROUTES.AUTH.SIGN_UP}$`, "u")
 
 const SIGN_UP_CHUNK = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}auth\.sign-up-[\w-]+\.js$`, "u")
-
-const SIGN_UP_FUNCTION = "signUpWithPassword"
 
 test.describe("form validation timing", () => {
   test("a password being typed updates the requirement live but is reported only after the visitor leaves it", async ({
@@ -194,8 +191,7 @@ test.describe("a form that is still loading", () => {
     })
 
     await test.step("send the form with everything that was typed", async () => {
-      const serverFunction = await builtServerFunction(SIGN_UP_FUNCTION)
-      const sent = page.waitForRequest(`**${SERVER_FUNCTION_PATH}${serverFunction.id}`)
+      const sent = page.waitForRequest(`**${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`)
       await submit.click()
       const sentRequest = await sent
       const body = sentRequest.postData() ?? ""

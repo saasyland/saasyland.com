@@ -18,6 +18,10 @@ const HOSTS_BY_MODE: ReadonlyMap<string, readonly string[]> = new Map([
   [ENVIRONMENT.NAME.TEST, localHosts([LOCAL_SERVER.ADDRESS.PORT, ...LOCAL_SERVER.TEST_PORT_LIST])],
 ])
 
+const ORIGIN_BY_MODE: ReadonlyMap<string, string> = new Map(Object.entries(ENVIRONMENT.SITE_ORIGINS))
+
+export const siteOriginForMode = (mode: string): string => ORIGIN_BY_MODE.get(mode) ?? LOCAL_SERVER.DEV_ORIGIN
+
 export const appHostsForMode = (mode: string): string[] => [...(HOSTS_BY_MODE.get(mode) ?? localHosts([LOCAL_SERVER.ADDRESS.PORT]))]
 
 export const requestHostsForMode = (mode: string): string[] =>

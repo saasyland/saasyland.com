@@ -78,6 +78,7 @@ const FACTS = {
   analyticsTextMaxLength: ANALYTICS_ENGINE.TEXT_MAX_LENGTH,
   analyticsTopRows: ANALYTICS.TOP_ROWS,
   appleTouchIconSize: SITE_ICONS.APPLE_TOUCH.SIZE,
+  betterAuthUseCases: moduleTables.betterAuthUseCases,
   billingRateLimit: RATE_LIMIT.LIMITS.BILLING.max,
   blogCoverCopyWidths: BLOG.COVER.COPY_WIDTHS.map(String),
   buyerRetentionMonths: TIME_SERIES.RANGE_BUCKETS[TIME_SERIES.RANGE.LAST_12_MONTHS].count,

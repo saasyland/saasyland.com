@@ -4,7 +4,7 @@ import { vi } from "vite-plus/test"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { COURSES_READ_AT } from "~/src/modules/course/__test__/fixtures/current-course"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
@@ -17,9 +17,9 @@ import { currentLicenseQuery, licenseSetupQuery } from "~/src/modules/license/us
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 import { currentLicenseKeyQuery, licenseKeySetupQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
-import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
+import { newsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { currentOrdersQuery, recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
@@ -52,9 +52,9 @@ export const seedApp = (queryClient: QueryClient): void => {
   queryClient.setQueryData(currentCoursesQuery({ locale }).queryKey, { courses: [], readAt: COURSES_READ_AT })
   queryClient.setQueryData(currentOrdersQuery.queryKey, { orders: [] })
   queryClient.setQueryData(currentSubscriptionsQuery.queryKey, { subscriptions: [] })
-  queryClient.setQueryData(getActiveSessionsQuery.queryKey, [])
-  queryClient.setQueryData(getNewsletterSubscriptionQuery.queryKey, { isSubscribed: false })
-  queryClient.setQueryData(listAccountsQuery.queryKey, [])
+  queryClient.setQueryData(activeSessionsQuery.queryKey, [])
+  queryClient.setQueryData(newsletterSubscriptionQuery.queryKey, { isSubscribed: false })
+  queryClient.setQueryData(accountsQuery.queryKey, [])
   queryClient.setQueryData(recentOrdersQuery.queryKey, { orders: [] })
   queryClient.setQueryData(withdrawalContractQuery.queryKey, { contract: undefined })
 

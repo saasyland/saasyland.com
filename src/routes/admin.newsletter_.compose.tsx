@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
@@ -34,7 +33,6 @@ const NewsletterComposePage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/newsletter_/compose")({
-  beforeLoad: requirePermission({ newsletter: ["create"] }),
   component: NewsletterComposePage,
 
   loader: async ({ context }) => {
@@ -45,6 +43,7 @@ export const Route = createFileRoute("/admin/newsletter_/compose")({
   pendingComponent: AdminNewsletterComposePending,
   staticData: {
     namespace: NAMESPACES.PAGES.ADMIN.NEWSLETTER.COMPOSE,
+    permission: { newsletter: ["create"] },
     sharedNamespaces: [NAMESPACES.PAGES.ADMIN.NEWSLETTER.INDEX, NAMESPACES.NEWSLETTER_ISSUE.VALIDATIONS],
   },
 })

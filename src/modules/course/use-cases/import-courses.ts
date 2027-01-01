@@ -1,12 +1,13 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
 import { COURSE } from "~/src/modules/course/course.constants"
 import { applyCourseImport, importSummary, planCourseImport, readCourseDocument } from "~/src/modules/course/course.import"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 export const importCourses = createServerFn({ method: "POST" })
   .middleware([

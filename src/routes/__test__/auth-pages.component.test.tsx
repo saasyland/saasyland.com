@@ -3,14 +3,15 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { expireSession } from "~/src/integrations/better-auth/auth.session"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { SEO } from "~/src/modules/_core/constants/seo"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { seedApp } from "~/src/routes/__test__/data/app-pages"
 
@@ -99,7 +100,7 @@ describe("authentication pages", () => {
   it.each([ROUTES.AUTH.SIGN_IN, ROUTES.AUTH.CALLBACK, ROUTES.AUTH.TWO_FACTOR_SETUP])(
     "sends a signed-in customer from %s to their workspace",
     async (path) => {
-      vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
+      vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
       const { router } = await renderPage({ account: {}, path, seed: seedApp })
 
       expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
@@ -107,19 +108,30 @@ describe("authentication pages", () => {
   )
 
   it.each([ROUTES.AUTH.SIGN_UP, ROUTES.AUTH.CALLBACK])("sends a signed-in administrator from %s to the admin console", async (path) => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
     const { router } = await renderPage({ account: { role: AUTH.ROLE.ADMIN }, path, seed: seedAdminQueries })
 
     expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
   })
 
   it("sends a visitor without a session from the callback to sign in without saying a session ended", async () => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(null)
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(null)
     const { router } = await renderPage({ path: ROUTES.AUTH.CALLBACK })
 
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
+    expect(router.state.location.searchStr).toBe("")
     expect(screen.queryByText(signInMessages.sessionEnded)).not.toBeInTheDocument()
   })
+
+  it.each([ROUTES.AUTH.SIGN_IN, ROUTES.AUTH.CALLBACK, ROUTES.AUTH.TWO_FACTOR_SETUP])(
+    "sends a signed-in customer from %s to the page they asked for",
+    async (path) => {
+      vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
+      const { router } = await renderPage({ account: {}, path: `${path}?redirect=${ROUTES.APP.SETTINGS.INDEX}`, seed: seedApp })
+
+      expect(router.state.location.pathname).toBe(ROUTES.APP.SETTINGS.INDEX)
+    },
+  )
 })
 
 describe("the staff two-factor step", () => {
@@ -129,7 +141,7 @@ describe("the staff two-factor step", () => {
       path: `${ROUTES.AUTH.TWO_FACTOR_SETUP}?redirect=${ROUTES.ADMIN.INDEX}`,
 
       seed: (queryClient) => {
-        queryClient.setQueryData(listAccountsQuery.queryKey, [])
+        queryClient.setQueryData(accountsQuery.queryKey, [])
       },
     })
 
@@ -137,12 +149,33 @@ describe("the staff two-factor step", () => {
     expect(screen.getByText(twoFactorSetupMessages.description)).toBeVisible()
     expect(document.title).toBe(buildTitle({ locale: I18N.SUPPORTED_LOCALE.EN_US, title: twoFactorSetupMessages.metadata.title }))
   })
+
+  it("sends staff with two-factor authentication on to the console", async () => {
+    const { router } = await renderPage({
+      account: { role: AUTH.ROLE.EDITOR },
+      path: ROUTES.AUTH.TWO_FACTOR_SETUP,
+      seed: seedAdminQueries,
+    })
+
+    expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
+  })
+
+  it.each([ROUTES.AUTH.TWO_FACTOR_SETUP, ROUTES.ADMIN.USERS.ALL])(
+    "sends a signed-out visitor from %s to sign in and back",
+    async (path) => {
+      const { router } = await renderPage({ path })
+
+      expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
+      expect(router.state.location.searchStr).toBe(`?redirect=${encodeURIComponent(path)}`)
+    },
+  )
 })
 
 describe("sessions that ended", () => {
   it("says the session ended, and names the page it returns to, when a signed-in visitor's session expires", async () => {
-    const { router } = await renderPage({ account: {}, path: ROUTES.PRIVACY })
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(null)
+    const { queryClient, router } = await renderPage({ account: {}, path: ROUTES.PRIVACY })
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(null)
+    await expireSession(queryClient)
 
     await act(() => router.navigate({ search: { redirect: ROUTES.APP.SETTINGS.INDEX }, to: ROUTES.AUTH.CALLBACK }))
 
@@ -202,10 +235,11 @@ describe("the return path of a sign-up", () => {
 
 describe("a session cookie the server no longer knows", () => {
   it("says the session ended, without naming a page it cannot name", async () => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(null)
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(null)
     const { queryClient, router } = await renderPage({ path: ROUTES.PRIVACY })
     writeCookie({ name: `${APP_SLUG}.session_token`, value: "expired" })
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
+    queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture())
+    await expireSession(queryClient)
 
     await act(() => router.navigate({ search: { redirect: ROUTES.BLOG.INDEX }, to: ROUTES.AUTH.CALLBACK }))
 

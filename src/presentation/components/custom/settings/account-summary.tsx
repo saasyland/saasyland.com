@@ -7,8 +7,8 @@ import { isRole } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useFormat } from "~/src/hooks/intl/use-format"
 
@@ -27,8 +27,8 @@ export const AccountSummary = (): JSX.Element | undefined => {
   const t = useTranslations()
   const format = useFormat()
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
-  const accounts = useSuspenseQuery(listAccountsQuery).data
+  const user = useSuspenseQuery(currentSessionQuery).data?.user
+  const accounts = useSuspenseQuery(accountsQuery).data
 
   if (user) {
     const role = isRole(user.role) ? user.role : AUTH.DEFAULT_ROLE

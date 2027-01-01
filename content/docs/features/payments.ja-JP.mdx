@@ -7,31 +7,21 @@ metaDescription: "Better Auth の Polar プラグイン。決済、お支払い�
 
 このページは saasyland.com 自身の課金を説明します。生成したプロジェクトの課金は `src/modules/_core/constants/cli.ts` の `CLI.BILLING_GENERATION` で決まり、現在は <RepositoryFact name="billingGeneration" /> です。
 
-決済は `@polar-sh/better-auth` プラグインを通じて Polar で処理されます。このプラグインは、`src/integrations/better-auth/auth.server.ts` の `plugins` に、直後に続く専用のプラグインと一緒に並んでいます。
+決済は `@polar-sh/better-auth` プラグインを通じて Polar で処理されます。このプラグインは、`src/integrations/better-auth/auth.server.ts` の `plugins` に、直後に続く私たち独自のプラグインと一緒に並んでいます。
 
 ```ts title="src/integrations/better-auth/auth.server.ts"
     polar({
       client: polarCore,
       use: [portal(), webhooks({ onPayload: handlePolarEvent, secret: env.POLAR_WEBHOOK_SECRET })],
     }),
-    {
-      hooks: {
-        before: [
-          {
-            handler: requireVerifiedEmail,
-            matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.POLAR.CUSTOMER) === true,
-          },
-        ],
-      },
-      id: "polar-verified-customer",
-    },
+    verifiedCustomerPlugin(),
 ```
 
 プラグインはカスタマーポータルと Webhook を追加し、Webhook は `rateLimit.customRules` の `[ROUTES.API.AUTH.POLAR.WEBHOOKS]: false` によって Better Auth のレート制限の対象外になります。決済セッションはプラグインでは作成しません。プラグインの `checkout()` はアカウントの ID だけで決済セッションを作成するため、Polar がログイン済みの購入者にメールアドレスをもう一度尋ねることになるからです。Better Auth は HTTP に対してパスを閉じないため、`src/integrations/better-auth/__test__/auth.server.polar.integration.test.ts` がプラグインの決済用のパスが 404 を返すことを確認し、プラグインに `checkout()` を追加すると失敗します。決済セッションは、代わりに注文モジュールで Polar SDK を使って作成します（[決済の開始](#checkout)を参照）。
 
-2 つ目の要素 `polar-verified-customer` は独立したプラグインで、`/customer/` 以下のすべてのエンドポイントの前に `requireVerifiedEmail`（`auth.hooks.ts`）を実行します。そのため、アカウントのアドレスが確認されるまで、カスタマーポータルは `403 EMAIL_NOT_VERIFIED` を返します（[メール確認](/docs/features/email-verification)）。これらのエンドポイントはそれぞれ Polar の API を呼び出すため、`rateLimit.customRules` が `RATE_LIMIT.LIMITS.BILLING` でクライアントごとに制限します（[レート制限](/docs/features/security#rate-limits)）。
+2 つ目の要素である `verified-customer` プラグイン（`auth.plugins.verified-customer.ts`）は、アカウントのアドレスが確認されるまで、すべての `/customer/` エンドポイントに `403 EMAIL_NOT_VERIFIED` を返します（[メール確認](/docs/features/email-verification)）。これらのエンドポイントはそれぞれ Polar の API を呼び出すため、`rateLimit.customRules` が `RATE_LIMIT.LIMITS.BILLING` でクライアントごとに制限します（[レート制限](/docs/features/security#rate-limits)）。
 
-もう 1 つの独立したプラグイン `polar-customer-email` は、アカウントのアドレスが変更されると、外部 ID がアカウント ID である Polar の顧客に新しいアドレスを送ります（`src/integrations/polar/polar.customers.ts` の `updatePolarCustomerEmail`）。Polar の顧客がないアカウントは飛ばします。そのほかの失敗はログに記録し、変更は止めません。
+アドレスが確認されるたびに、`emailVerification.afterEmailVerification` が応答の後で、外部 ID がアカウント ID である Polar の顧客にそのアドレスを送ります（`src/integrations/polar/polar.customers.ts` の `updatePolarCustomerEmail`）。Polar が知らない顧客は無視します。そのほかの失敗はログに記録し、変更は止めません。
 
 `src/integrations/polar/polar.config.ts` は、`POLAR_ACCESS_TOKEN` と `POLAR_SERVER` からプラグインが使う `polarCore` を作成し、その上に特典付与、決済セッション、顧客、割引、異議申し立て、ライセンスキー、注文、製品、返金のサービスをまとめた `polar` を構築します。`POLAR_ORGANIZATION_ID` は、組織を指定する Polar の呼び出しすべての対象を組織に絞り込みます。その一覧は[環境とバインディング](/docs/reference/environment)にあります。`src/integrations/polar/polar.constants.ts` は Polar 固有の値を保持します。`POLAR.ORDER_STATUS`、`POLAR.SUBSCRIPTION_STATUS`、`POLAR.RECURRING_INTERVAL`、`POLAR.LICENSE_KEY_STATUS` はそれぞれ SDK の型と照合されており、ほかに `POLAR.CHECKOUT.ID_PLACEHOLDER`、`POLAR.CUSTOMER_SESSION_TOKEN_PARAM` と、Polar の ID を保持するすべての列の長さである `POLAR.ID_MAX_LENGTH` があります。このファイルは環境を読み取らないため、ブラウザーとブラウザーテストのスイートもこれをインポートします。Webhook イベントの名前である `POLAR_WEBHOOK_EVENT` は、隣の `polar.boot.ts` にあり、Worker がコールドスタートのたびに読み込みます（[Polar](/docs/integrations/polar)）。Polar のパスである `API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は `src/routes.ts` にあります。[Polar の設定](/docs/getting-started/polar-setup)では、このコードが Polar に求める製品、ライセンスキー、同意のチェックボックス、税の扱い、Webhook、トークンを説明しており、`bun run polar:verify:<environment>` がそれらを確認します。
 
@@ -50,7 +40,7 @@ metaDescription: "Better Auth の Polar プラグイン。決済、お支払い�
 
 `PolarCheckoutButton` (`src/presentation/components/custom/billing/polar-checkout-button.tsx`) は、独自の決済を持つ機能が描画するボタンで、ライセンスもプランに対してこれを使います（[ライセンス](/docs/features/licences#checkout)）。`checkout` には機能独自のコールバックを含むミューテーションオプション、`variables` にはページの言語と `returnPath` に機能の入力を加える関数、`onPaid` には支払い後に開く先を渡します。決済の開始中は同じミューテーションのほかのボタンを無効にし、`components.custom.checkout-button` の `pending` を表示します。オーバーレイには同じ名前空間の `overlay` で名前を付け、機能のコールバックが終わったあとで失敗を `toast.error` で知らせます。ミューテーションの応答は開始済みの決済セッション（`order.types.ts` の `Order["startedCheckout"]`）なので、機能が決済を断るときはエラーを投げます。そのため、機能は代わりに独自の拒否で応答できます。
 
-ライセンスの `startCheckout` は `authorized()` の前に `withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT })` を実行し、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までの決済の開始を許可します。決済の開始はそれぞれ組織のトークンを使った Polar API へのリクエストで、そのレート制限はすべての購入者で共有されます。
+ライセンスの `startCheckout` は `signedIn` の前に `withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT })` を実行し、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までの決済の開始を許可します。決済の開始はそれぞれ組織のトークンを使った Polar API へのリクエストで、そのレート制限はすべての購入者で共有されます。
 
 ## Webhook [#webhooks]
 
@@ -115,7 +105,7 @@ Polar は `/api/auth/polar/webhooks` にイベントを送信します。プラ�
 - `InvoiceButton` は `requestCurrentOrderInvoice`（`request-current-order-invoice.ts`）に注文の請求書を求めます。この関数は Polar から最新の注文を読み取り、Polar が請求書を発行済みであればそのアドレスを返して、ブラウザーがそれを開きます。未発行なら `polar.orders.generateInvoice` で Polar に請求書の作成を依頼します。これに `orders:read` 以外のスコープは要りません。ボタンは請求書ができるまで `ORDER.INVOICE.POLL_MS` ごとに `getCurrentOrderInvoice` を読み、できたら開きます。`ORDER.INVOICE.POLL_ATTEMPTS` 回読んでもできていなければ、1 分ほどしてからもう一度押すよう伝えます。請求先の氏名と住所がない注文には Polar が請求書を発行しないため、その場合ボタンは、カスタマーポータルで編集できる **お支払いの管理** で入力するよう伝えます。
 - **お支払いの管理**（`ManageBillingButton`）はカスタマーポータルを開きます（[カスタマーポータル](#customer-portal)）。このボタンが表示されるのは、アカウントが何かを購入し、かつアドレスが確認された後です。購入していないアカウントには、Polar 上の顧客が存在しないためです。
 
-4 つのサーバー関数はいずれも `authorized()` を実行し、セッション自身のアカウントだけを読み取ります。そのため管理者は、ここでは自分の購入を、管理画面ではすべての顧客の購入を確認します（[注文と顧客](/docs/features/orders)）。別のアカウントの注文や、どのアカウントにも属さない注文の請求書を求めると、Polar に問い合わせることなく `NOT_FOUND` を返します。 `requestCurrentOrderInvoice` は、リクエストごとに組織のトークンで Polar API を呼ぶため、`authorized()` の前に `withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE })` も実行します。
+4 つのサーバー関数はいずれも `signedIn` を実行し、セッション自身のアカウントだけを読み取ります。そのため管理者は、ここでは自分の購入を、管理画面ではすべての顧客の購入を確認します（[注文と顧客](/docs/features/orders)）。別のアカウントの注文や、どのアカウントにも属さない注文の請求書を求めると、Polar に問い合わせることなく `NOT_FOUND` を返します。 `requestCurrentOrderInvoice` は、リクエストごとに組織のトークンで Polar API を呼ぶため、`signedIn` の前に `withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE })` も実行します。
 
 `AppBillingPending`（`custom/billing/app-billing-pending.tsx`）はこのページのスケルトンです。キャッシュ済みの注文とサブスクリプションを読み取り、読み込み済みの注文とサブスクリプションごとの行とポータルのボタンを描画します。
 

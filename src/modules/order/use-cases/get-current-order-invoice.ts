@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 
 import { ORDER } from "~/src/modules/order/order.constants"
 import { ownedOrderInvoice } from "~/src/modules/order/order.server"
@@ -9,7 +9,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
 export const getCurrentOrderInvoice = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(({ context, data: { orderId } }) => ownedOrderInvoice({ orderId, userId: context.auth.user.id }))
 

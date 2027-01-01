@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
@@ -16,6 +16,7 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationExpiry, issueInvitationToken } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-invitation-email"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 import { user } from "~/src/modules/user/user.schema"
 
 import { attemptAsync } from "~/src/lib/errors/result"

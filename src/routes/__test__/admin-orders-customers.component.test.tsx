@@ -6,7 +6,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import type { Order } from "~/src/modules/order/order.types"
-import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
+import { customersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 
 import { bodyRows, cellsOf, exportedLines, showColumn } from "~/src/routes/__test__/fixtures/admin-grid"
 
@@ -52,8 +52,8 @@ const renderCustomers = (rows: Order["customerRow"][]) =>
 
     seed: (queryClient) => {
       seedAdminQueries(queryClient)
-      queryClient.setQueryData(getCustomersPageQuery().queryKey, { rows, total: rows.length })
-      queryClient.setQueryData(getCustomersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(customersPageQuery().queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(customersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
     },
   })
 

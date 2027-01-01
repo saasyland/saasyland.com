@@ -11,7 +11,7 @@ Odwiedzający zapisują się do dziennika prac w stopce i potwierdzają adres e-
 
 `/admin/newsletter` (`src/routes/admin.newsletter.index.tsx`) pokazuje każdy wiersz `newsletter_subscriber` w `DataGrid` ([Siatka danych](/docs/ui/data-grid)) z kolumnami z `useNewsletterSubscriberColumns` (`newsletter-subscriber-columns.tsx`).
 
-- `listNewsletterSubscribersPageQuery` wywołuje `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Stronicowanie, sortowanie, wyszukiwanie po adresie e-mail i filtry działają na serwerze, a sprawdza je `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
+- `newsletterSubscribersPageQuery` wywołuje `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Stronicowanie, sortowanie, wyszukiwanie po adresie e-mail i filtry działają na serwerze, a sprawdza je `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Każdy wiersz pokazuje adres, status (czeka na potwierdzenie, potwierdzony lub wypisany), datę zapisu, datę potwierdzenia i język, w którym przychodzą e-maile. Miejsce zapisu (stopka, blog lub panel klienta) czeka w menu Kolumny. Filtry obejmują statusy, języki, miejsce zapisu oraz dni zapisu i potwierdzenia.
 - Eksport zapisuje do pliku CSV wiersze znalezione przez wyszukiwanie i filtry albo zaznaczone wiersze. Komórka, która zaczyna się od `=`, `+`, `-`, `@`, tabulatora lub powrotu karetki, dostaje na początku apostrof (`csvOf` w `src/integrations/tanstack-table/table.csv.ts`), więc arkusz kalkulacyjny pokaże adres taki jak `=cmd@example.com` jako tekst, zamiast wykonać go jako formułę.
 
@@ -55,7 +55,7 @@ Każdy e-mail kończy się zdaniem, dlaczego czytelnik go dostaje, i linkiem do 
 
 ## W panelu klienta [#in-the-workspace]
 
-Zalogowany klient włącza i wyłącza dziennik prac w sekcji Preferencje w `/app/settings`, gdzie `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) jest zaraz po strefie czasowej ([Ustawienia konta](/docs/features/settings#newsletter)). Loader strony wczytuje z wyprzedzeniem `getNewsletterSubscriptionQuery`, które mówi, czy adres konta jest zapisany, a przełącznik wywołuje `setNewsletterSubscription` z językiem strony. Obie funkcje wywołują `authorized()` i biorą adres z sesji, więc konto zmienia tylko własną subskrypcję.
+Zalogowany klient włącza i wyłącza dziennik prac w sekcji Preferencje w `/app/settings`, gdzie `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) jest zaraz po strefie czasowej ([Ustawienia konta](/docs/features/settings#newsletter)). Loader strony wczytuje z wyprzedzeniem `newsletterSubscriptionQuery`, które mówi, czy adres konta jest zapisany, a przełącznik wywołuje `setNewsletterSubscription` z językiem strony. Obie funkcje wywołują `signedIn` i biorą adres z sesji, więc konto zmienia tylko własną subskrypcję.
 
 - Włączenie od razu zapisuje adres ze źródłem `app`, bez e-maila z potwierdzeniem, bo konto ma już potwierdzony ten adres. Dopóki adres nie jest potwierdzony, przełącznik nie włączy dziennika prac i prosi najpierw o potwierdzenie adresu, a `setNewsletterSubscription` odmawia z kodem `FORBIDDEN`.
 - Wyłączenie wypisuje adres i zapisuje, kiedy to nastąpiło, tak jak link do wypisania się, niezależnie od tego, czy adres jest potwierdzony.

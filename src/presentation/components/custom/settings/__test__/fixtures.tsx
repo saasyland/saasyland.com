@@ -15,8 +15,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import type { Testing } from "~/src/modules/_core/types/testing"
 import { CREDENTIAL_ACCOUNT } from "~/src/modules/account/__test__/fixtures/linked-accounts"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { createTestRouter } from "~/src/lib/testing/render/render"
 import { TestProviders } from "~/src/lib/testing/render/test-providers"
@@ -45,8 +45,8 @@ const settingsQueryClient = ({
   session = createAuthSessionFixture(),
 }: Testing["settingsPage"]): QueryClient => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-  queryClient.setQueryData(listAccountsQuery.queryKey, [...accounts])
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
+  queryClient.setQueryData(accountsQuery.queryKey, [...accounts])
   seed?.(queryClient)
 
   return queryClient

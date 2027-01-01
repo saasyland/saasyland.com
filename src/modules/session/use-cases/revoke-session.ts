@@ -2,7 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -12,7 +12,7 @@ import type { Session } from "~/src/modules/session/session.types"
 import { sessionZodSchemas } from "~/src/modules/session/session.zod"
 
 export const revokeSession = createServerFn({ method: "POST" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .validator((input: Session["sessionIdInput"]) => sessionZodSchemas.sessionIdInput.parse(input))
   .handler(async ({ context, data }) => {
     const [row] = await db

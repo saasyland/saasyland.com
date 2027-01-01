@@ -36,7 +36,7 @@ export const searchOrders = createServerFn({ method: "GET" })
     }))
   })
 
-export const searchOrdersQuery = ({ text }: Order["searchOrders"]) =>
+export const ordersSearchQuery = ({ text }: Order["searchOrders"]) =>
   queryOptions({
     enabled: searchZodSchemas.search.safeParse({ text }).success,
     placeholderData: keepPreviousData,

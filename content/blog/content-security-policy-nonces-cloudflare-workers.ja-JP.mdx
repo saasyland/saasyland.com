@@ -214,7 +214,7 @@ const render = async (request: Request): Promise<Response> => {
 
 コンテキストには一度だけ型を付けているので、サーバー側でそれを読むすべてのコードは、nonce が文字列であることを知っています。
 
-```ts title="src/types/router.d.ts"
+```ts title="src/types/router.ts"
 declare module "@tanstack/react-router" {
   interface Register {
     server: { requestContext: { nonce: string } }
@@ -223,6 +223,7 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespace?: string
+    permission?: Auth["permission"]
     sharedNamespaces?: readonly string[]
     underHeader?: boolean
   }

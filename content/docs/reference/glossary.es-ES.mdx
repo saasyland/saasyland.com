@@ -11,13 +11,13 @@ metaTitle: "Glosario de términos de la documentación"
 - **Función de servidor:** una operación RPC tipada, creada con `createServerFn`, que siempre se ejecuta en el servidor.
 - **Guard:** una función `beforeLoad`, como `requireAdmin`, que redirige antes de que se cargue una ruta.
 - **Integración:** una carpeta de `src/integrations` que configura un proveedor, como Better Auth o Resend.
-- **Middleware:** una función que se ejecuta antes del handler de una función de servidor: `withRequest`, `authorized` o `withRateLimit`.
+- **Middleware:** una función que se ejecuta antes del handler de una función de servidor: `withRequest`, `signedIn`, `authorized` o `withRateLimit`.
 - **Modo:** uno de `development`, `test`, `preview` o `production`, que Vite recibe con `--mode`; `cloudflare.config.ts` devuelve para cada uno un Worker con sus propios bindings y secretos.
 - **Módulo:** una carpeta de `src/modules` que es dueña de una tabla de la base de datos y de sus casos de uso.
 - **Namespace:** un archivo de traducción, identificado por su nombre de archivo, por ejemplo `pages.admin.users`.
 - **Namespaces raíz:** `common`, `components.*`, `errors*` y `navigation.*`, que se precargan en todas las páginas, salvo los de `I18N.SIGNED_IN_NAMESPACES`, como las etiquetas `dashboard.*`, que cargan los layouts `app` y `admin`.
 - **Opciones de consulta:** el objeto `queryOptions` que se exporta junto a una función de servidor que lee datos. Lo comparten los loaders y los componentes.
-- **Opciones de mutación:** el objeto `mutationOptions` que se exporta junto a una función de servidor que modifica datos.
+- **Opciones de mutación:** el objeto `mutationOptions` de un caso de uso que modifica datos, mediante una función de servidor o `authClient`.
 - **Prefijo de locale:** el segmento de ruta `/<locale>` de todos los locales excepto en-US, por ejemplo `/pl-PL`.
 - **Prerenderizado:** el renderizado de las páginas públicas a HTML en tiempo de build para que el Worker pueda servirlas como recursos estáticos.
 - **Ruta de layout:** una ruta que renderiza un `Outlet` para sus rutas hijas y declara `sharedNamespaces` compartidos, por ejemplo `admin.tsx`.

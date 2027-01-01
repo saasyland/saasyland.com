@@ -77,13 +77,13 @@ Lo que no puede cerrarse solo se añade con `defer` a un `DisposableStack`, o a 
 
 Cada punto de entrada tiene un único lugar que recibe lo que nadie esperaba. En el servidor registra el error y responde sin sus detalles. En el navegador muestra lo que el visitante puede hacer a continuación:
 
-| Punto de entrada                            | Límite                                                                                                          |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Una función de servidor                     | `withRequest`, en `src/lib/http/with-request.ts`, que `authorized` y `withRateLimit` también ejecutan           |
-| Better Auth y la API de licencias de la CLI | `auth.handler.ts` y `license.api.ts`, que responden en el formato que leen sus clientes                         |
-| Cualquier otra petición al Worker           | `appResponse` en `src/integrations/cloudflare-workers/workers.app-response.ts`                                  |
-| Una tarea programada                        | `runScheduledTasks` en `workers.scheduled-tasks.ts`; las demás tareas de la programación se ejecutan igualmente |
-| Una página en el navegador                  | El componente de error del router, `DefaultError`, y los error boundaries de las secciones                      |
+| Punto de entrada                            | Límite                                                                                                            |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Una función de servidor                     | `withRequest`, en `src/lib/http/with-request.ts`, que `signedIn`, `authorized` y `withRateLimit` también ejecutan |
+| Better Auth y la API de licencias de la CLI | `auth.handler.ts` y `license.api.ts`, que responden en el formato que leen sus clientes                           |
+| Cualquier otra petición al Worker           | `appResponse` en `src/integrations/cloudflare-workers/workers.app-response.ts`                                    |
+| Una tarea programada                        | `runScheduledTasks` en `workers.scheduled-tasks.ts`; las demás tareas de la programación se ejecutan igualmente   |
+| Una página en el navegador                  | El componente de error del router, `DefaultError`, y los error boundaries de las secciones                        |
 
 ```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
@@ -127,7 +127,7 @@ Todas las entradas de registro de la aplicación pasan por `logger`, de `src/lib
 ## Lo que lee una persona [#messages]
 
 - Los logs y los mensajes de los errores lanzados son para desarrolladores, así que están en inglés y nunca se traducen ni se muestran.
-- Al navegador solo llega un código. `useErrorMessage()`, de `src/hooks/intl/use-error-message.ts`, lo convierte al idioma del visitante, a partir de `errors.codes` o `auth.errors`. Un código nuevo necesita su mensaje en todos los idiomas.
+- Al navegador solo llega un código, tanto desde una función de servidor como desde `authClient`. `useErrorMessage()`, de `src/hooks/intl/use-error-message.ts`, lo convierte al idioma del visitante, a partir de `errors.codes` o `auth.errors`. Un código nuevo necesita su mensaje en todos los idiomas.
 - Un formulario, un botón o cualquier otra mutación lo muestra con `toast.error(errorMessage(error))`. Ningún componente muestra `error.message`. Un botón que copia llama a `copyText` de `src/lib/browser/copy-text.ts`, que muestra el éxito o el fallo.
 - Un `Result` contiene el error original, así que ninguna función de servidor devuelve uno. Un rechazo es un `AppError`, que la página muestra como se ha visto arriba. Una respuesta con varios estados indica el suyo en un solo campo, `outcome`, con una constante: `READ_OUTCOME` para lo que un proveedor puede no dar, `GITHUB.POST_SAVE` para una publicación guardada. La página compara ese campo y nunca busca una propiedad que solo tienen algunas respuestas.
 

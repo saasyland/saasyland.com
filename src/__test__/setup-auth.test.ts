@@ -5,7 +5,6 @@ import { join, resolve } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 
 import { DEPLOY_SECRETS } from "~/src/modules/_core/constants/deploy-secrets"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
@@ -26,7 +25,7 @@ const PREVIEW_FILE = `.env.${ENVIRONMENT.NAME.PREVIEW}`
 
 const CLIENT_ID = "123456789012-abcdefghijklmnopqrstuvwxyz012345.apps.googleusercontent.com"
 const CLIENT_SECRET = "google-client-secret"
-const CALLBACK_URL = `${ENVIRONMENT.SITE_ORIGINS[ENVIRONMENT.NAME.DEVELOPMENT]}${oauthCallbackPath(AUTH.PROVIDER.GOOGLE)}`
+const CALLBACK_URL = `${ENVIRONMENT.SITE_ORIGINS[ENVIRONMENT.NAME.DEVELOPMENT]}${AUTH.OAUTH.CLIENTS[AUTH.PROVIDER.GOOGLE].callbackPath}`
 
 const FILES = {
   ".env.example": "AUTH_SECRET=\nAUTH_GITHUB_CLIENT_ID=\nAUTH_GITHUB_CLIENT_SECRET=\nAUTH_GOOGLE_CLIENT_ID=\nAUTH_GOOGLE_CLIENT_SECRET=\n",

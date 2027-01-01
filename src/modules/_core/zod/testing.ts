@@ -173,9 +173,11 @@ const records = zod.array(record)
 
 const response = zod.instanceof(Response)
 
+const pagePermission = zod.object({ permission: zod.object({}).optional() })
+
 const routeOptions = zod.object({
   id: zod.string(),
-  options: zod.object({ beforeLoad: functionOf<() => void>().optional() }).optional(),
+  options: zod.object({ staticData: pagePermission.optional() }).optional(),
 })
 
 const searchCode = zod.string().length(ZOD_FIELDS.CURRENCY_CODE_LENGTH)

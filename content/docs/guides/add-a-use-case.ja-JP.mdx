@@ -6,6 +6,8 @@ metaTitle: "サーバー関数でユースケースを追加する"
 
 ユースケースは、1 つのテーブルに対する 1 つの操作です。`src/modules/<table>/use-cases/<operation>.ts` に置き、サーバー関数と、コンポーネントが使うオプションを一緒にエクスポートします。構成要素については [サーバー関数とエラー](/docs/conventions/server-functions) で説明しています。
 
+名前の変更やユーザーの利用停止のように、Better Auth だけで完結する書き込みには、サーバー関数は要りません。`ban-user.ts` のように、ファイルはミューテーションオプションだけをエクスポートし、その `mutationFn` が `authClient` を呼び出します。サーバー関数を書くのは、独自の処理を加える場合だけです。
+
 ## ミューテーションを書く
 
 `src/modules/category/use-cases/create-category.ts`：
@@ -50,16 +52,16 @@ export const createCategoryMutation = mutationOptions({
 クエリは、パース済みの入力をキーに含むクエリオプションをエクスポートします。これにより、ページやフィルターごとに独自のキャッシュエントリが作られます（`src/modules/category/use-cases/get-categories.ts`）。
 
 ```ts title="src/modules/category/use-cases/get-categories.ts"
-export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
+export const categoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
-export const getCategoriesQuery = getCategoriesPageQuery()
+export const categoriesQuery = categoriesPageQuery()
 ```
 
-ルートのローダーの `Promise.all` 内で `context.queryClient.query({ ...getCategoriesQuery, staleTime: "static" })` を使ってクエリをプリロードし、コンポーネントでは `useSuspenseQuery(getCategoriesQuery)` で読み取ります。
+ルートのローダーの `Promise.all` 内で `context.queryClient.query({ ...categoriesQuery, staleTime: "static" })` を使ってクエリをプリロードし、コンポーネントでは `useSuspenseQuery(categoriesQuery)` で読み取ります。
 
 ## 失敗を処理する
 
@@ -105,7 +107,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` は、コードを `errors.codes.<CODE>` に、Better Auth のコードを `auth.errors.<key>` に、未知のものを `errors.codes.INTERNAL_ERROR` に対応付けます。無効化するのは、ミューテーションがデータを変更するモジュールだけにしてください。
+`useErrorMessage` は、コードを `errors.codes.<CODE>` に、Better Auth のコードを `auth.errors.<CODE>` に、未知のものを `errors.codes.INTERNAL_ERROR` に対応付けます。無効化するのは、ミューテーションがデータを変更するモジュールだけにしてください。
 
 ## テストする
 

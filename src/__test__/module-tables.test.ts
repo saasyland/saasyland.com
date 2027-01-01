@@ -38,9 +38,9 @@ describe(collectModuleTables, () => {
     )
   })
 
-  it("puts every use case once in its module, and every use case and server function once among the checked, public or plain ones", () => {
+  it("puts every use case once in its module, and every use case and server function once among the checked, public or plain ones and those that call Better Auth", () => {
     const modules = TABLES.modules.flatMap(([_module, _tables, useCases]) => useCases)
-    const kinds = [...useCasesOf(TABLES.permissions), ...TABLES.publicUseCases, ...TABLES.plainUseCases]
+    const kinds = [...useCasesOf(TABLES.permissions), ...TABLES.publicUseCases, ...TABLES.plainUseCases, ...TABLES.betterAuthUseCases]
 
     expect(modules.toSorted(codeUnitOrder)).toStrictEqual(USE_CASES.toSorted(codeUnitOrder))
     expect(kinds.toSorted(codeUnitOrder)).toStrictEqual([...USE_CASES, ...TABLES.serverFunctions].toSorted(codeUnitOrder))
@@ -50,22 +50,30 @@ describe(collectModuleTables, () => {
     const root = createContentDirectory({
       "_core/utils/ordering.ts": "export const ORDER = 1",
       "lib/widget-stats.ts":
-        'export const getWidgetStats = createServerFn()\n  .middleware([authorized({ widget: ["read"] })])\n  .handler(() => 1)\nexport const getWidgetCount = createServerFn().middleware([withRequest]).handler(() => authorized())\n',
+        'export const getWidgetStats = createServerFn()\n  .middleware([authorized({ widget: ["read"] })])\n  .handler(() => 1)\nexport const getWidgetCount = createServerFn().middleware([withRequest]).handler(() => signedIn)\n',
+      "widget/use-cases/ban-widget-owner.ts": "mutationOptions({ mutationFn: (data) => authClient.admin.banUser(data) })",
       "widget/use-cases/get-public-widgets.ts": "createServerFn().middleware([withRequest])",
       "widget/use-cases/get-widgets.ts": 'createServerFn().middleware([authorized({ widget: ["read", "list"] })])',
-      "widget/use-cases/rename-widget.ts": "createServerFn().middleware([authorized()])",
+      "widget/use-cases/rename-widget.ts": "createServerFn().middleware([signedIn])",
       "widget/use-cases/send-widget-email.ts": "export const sendWidgetEmail = async () => {}",
       "widget/widget.schema.ts":
         'export const widget = sqliteTable(\n  "widget",\n  {},\n)\nexport const part = sqliteTable("widget_part", {})',
     })
 
     expect(collectModuleTables({ root, serverFunctionSources: [`${root}/lib/*.ts`] })).toStrictEqual({
+      betterAuthUseCases: ["ban-widget-owner"],
       checkedPermissions: ["widget.list", "widget.read"],
-      modules: [["widget", ["widget", "widget_part"], ["get-public-widgets", "get-widgets", "rename-widget", "send-widget-email"]]],
+      modules: [
+        [
+          "widget",
+          ["widget", "widget_part"],
+          ["ban-widget-owner", "get-public-widgets", "get-widgets", "rename-widget", "send-widget-email"],
+        ],
+      ],
       permissions: [
-        ["authorized()", ["rename-widget"]],
         ['authorized({ widget: ["read", "list"] })', ["get-widgets"]],
         ['authorized({ widget: ["read"] })', ["getWidgetStats"]],
+        ["signedIn", ["rename-widget"]],
       ],
       plainUseCases: ["send-widget-email"],
       publicUseCases: ["get-public-widgets", "getWidgetCount"],

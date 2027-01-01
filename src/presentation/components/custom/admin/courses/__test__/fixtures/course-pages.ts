@@ -7,7 +7,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
-import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
+import { coursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 import { videoPlaybackQuery } from "~/src/modules/video/use-cases/get-video-playback"
 
 import { renderPage } from "~/src/lib/testing/render/page"
@@ -37,8 +37,8 @@ export const renderAdminCourses = async ({ editor = EDITOR, path }: { readonly e
 
     seed: (queryClient) => {
       const courses = { rows: COURSE_ROWS, total: COURSE_ROWS.length }
-      queryClient.setQueryData(getCoursesPageQuery().queryKey, courses)
-      queryClient.setQueryData(getCoursesPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, courses)
+      queryClient.setQueryData(coursesPageQuery().queryKey, courses)
+      queryClient.setQueryData(coursesPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, courses)
       queryClient.setQueryData(courseEditorQuery({ courseId: EDITED_COURSE.id }).queryKey, editor)
       queryClient.setQueryData(courseEditorQuery({ courseId: CREATED_COURSE_ID }).queryKey, editor)
       queryClient.setQueryData(videoPlaybackQuery({ videoId: RECORDING.id }).queryKey, PLAYBACK)

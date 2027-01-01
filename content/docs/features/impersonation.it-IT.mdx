@@ -4,36 +4,39 @@ description: "L’accesso come utente di Better Auth: un amministratore accede c
 metaTitle: "Accesso come utente: l’admin entra da cliente"
 ---
 
-Il plugin `admin` di Better Auth fornisce l’accesso come utente, e `src/modules/user/use-cases` lo incapsula:
+Il plugin `admin` di Better Auth fornisce l’accesso come utente, e i casi d’uso in `src/modules/user/use-cases` lo chiamano tramite `authClient`:
 
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
-export const impersonateUser = createServerFn({ method: "POST" })
-  .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
-  .handler(async ({ context, data }) => {
-    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
-  })
+export const impersonateUserMutation = mutationOptions({
+  mutationFn: async (data: User["userIdInput"], { client }) => {
+    await settleQueries(client)
+
+    return authClient.admin.impersonateUser(data)
+  },
+
+  mutationKey: USER.MUTATION_KEYS.IMPERSONATE,
+})
 ```
 
-`stopImpersonatingUser` richiede solo una sessione autenticata. Entrambi i file esportano le opzioni di mutazione (`impersonateUserMutation`, `stopImpersonatingUserMutation`).
+`stopImpersonatingUserMutation` richiede solo una sessione autenticata.
 
 ## Avvio
 
-**Accedi come utente** nel menu delle azioni di un utente ([Utenti (admin)](/docs/features/users-admin)), su `/admin/users/all` o nel profilo dell’utente, chiama `impersonateUser`. Better Auth crea per l’utente una sessione contrassegnata con `impersonatedBy`, conserva il token di sessione dell’amministratore in un cookie firmato `admin_session` e fa puntare il cookie di sessione alla nuova sessione; `tanstackStartCookies()` inserisce entrambi i cookie nella risposta della funzione server. Poi il menu rimuove i dati dell’amministratore dalla cache delle query con `removeUserData`, svuota la cache del router e apre `/app`.
+**Accedi come utente** nel menu delle azioni di un utente ([Utenti (admin)](/docs/features/users-admin)), su `/admin/users/all` o nel profilo dell’utente, esegue `impersonateUserMutation`. Better Auth crea per l’utente una sessione contrassegnata con `impersonatedBy`, conserva il token di sessione dell’amministratore in un cookie firmato `admin_session` e fa puntare il cookie di sessione alla nuova sessione; la risposta dell’endpoint porta entrambi i cookie. Poi il menu segna la sessione come obsoleta con `expireSession` e apre `/app`, e `followSession` rimuove dalla cache i dati dell’amministratore.
 
 La voce compare solo per un utente che non fa parte del personale e non è bloccato. `auth.server.ts` passa a Better Auth come `adminRoles` ogni ruolo che ha `admin: ["access"]`, `admin` ed `editor`, e Better Auth non consente di accedere come un utente con uno di questi ruoli a meno che chi chiama non abbia `user: ["impersonate-admins"]`, che nessun ruolo in `auth.access.ts` concede; il suo hook di sessione nega la sessione a un utente bloccato. `auth.server.ts` non imposta `impersonationSessionDuration`, quindi la sessione dura quanto consente il valore predefinito di Better Auth.
 
 ## Banner e interruzione
 
-`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) compare sopra l’intestazione del layout di `/app`. Legge `getCurrentSessionQuery` e viene mostrato solo quando la sessione ha `impersonatedBy`: una regione con l’etichetta di `components.custom.impersonation-banner.json` che indica l’utente con cui si è entrati e la sua email, e un pulsante **Termina l’accesso come utente**. Il pulsante chiama `stopImpersonatingUser`, che elimina la sessione di accesso come utente e ripristina la sessione dell’amministratore dal cookie `admin_session`; poi il banner rimuove i dati dell’utente dalla cache e apre il profilo di quell’utente in `/admin/users`.
+`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) compare sopra l’intestazione del layout di `/app`. Legge `currentSessionQuery` e viene mostrato solo quando la sessione ha `impersonatedBy`: una regione con l’etichetta di `components.custom.impersonation-banner.json` che indica l’utente con cui si è entrati e la sua email, e un pulsante **Termina l’accesso come utente**. `StopImpersonatingButton` esegue `stopImpersonatingUserMutation`, che elimina la sessione di accesso come utente e ripristina la sessione dell’amministratore dal cookie `admin_session`, poi segna la sessione come obsoleta e apre il profilo di quell’utente in `/admin/users`.
 
-Entrambe le mutazioni attendono prima `settleQueries` (`src/integrations/tanstack-query/query.settle.ts`), che si risolve quando nessuna query sta caricando, e solo allora chiamano il server. Una lettura ancora in corso porta il cookie della sessione che si sta lasciando. Se arrivasse al server dopo che `stopImpersonatingUser` ha eliminato la sessione di accesso come utente, Better Auth risponderebbe facendo scadere il cookie di sessione, e una risposta arrivata dopo quella dell’interruzione cancellerebbe il cookie ripristinato dell’amministratore e lo disconnetterebbe. Il controllo della verifica dell’email, che si ripete finché il cliente non ha confermato il proprio indirizzo durante l’accesso come utente, è una lettura di questo tipo.
+Entrambe le mutazioni attendono prima `settleQueries` (`src/integrations/tanstack-query/query.settle.ts`), che si risolve quando nessuna query sta caricando, e solo allora chiamano Better Auth. Una lettura ancora in corso porta il cookie della sessione che si sta lasciando. Se arrivasse al server dopo che l’interruzione ha eliminato la sessione di accesso come utente, Better Auth risponderebbe facendo scadere il cookie di sessione, e una risposta arrivata dopo quella dell’interruzione cancellerebbe il cookie ripristinato dell’amministratore e lo disconnetterebbe. Il controllo della verifica dell’email, che si ripete finché il cliente non ha confermato il proprio indirizzo durante l’accesso come utente, è una lettura di questo tipo.
 
 ## Sessioni
 
 - `getActiveSessions` esclude le sessioni di accesso come utente dall’elenco delle sessioni nelle impostazioni, e lo stesso fa l’endpoint `list-sessions` di Better Auth.
 - La card delle sessioni nel profilo di un utente le elenca, così un amministratore può revocare una sessione di accesso come utente lasciata aperta da un altro amministratore.
-- Le guard delle route rimuovono dalla cache delle query i dati dell’utente precedente quando cambia l’utente della sessione, quindi ogni navigazione dopo l’avvio o l’interruzione carica i dati dell’utente giusto.
+- `followSession` rimuove dalla cache delle query i dati dell’utente precedente quando cambia l’utente autenticato, quindi le pagine dopo l’avvio o l’interruzione caricano i dati dell’utente giusto.
 
 L’inizio e la fine di un accesso come utente aggiungono ciascuno una voce al [registro di controllo](/docs/features/users-admin#audit-log) a nome dell’amministratore che ha effettuato l’accesso, che la modifica arrivi dal menu, dal banner o da una richiesta inviata direttamente agli endpoint di Better Auth. Una sessione di accesso come utente che scade non ne registra la fine. Quella che un amministratore revoca dalla card delle sessioni, o che un logout elimina prima della scadenza, la registra.
 

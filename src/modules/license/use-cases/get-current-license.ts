@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 
 import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
@@ -10,7 +10,7 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { omit } from "~/src/lib/collections/omit"
 
 export const getCurrentLicense = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .handler(async ({ context }) => {
     const row = await getLicense(context.auth.user.id)
 

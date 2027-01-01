@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, desc, eq } from "drizzle-orm"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { refundEligibility } from "~/src/modules/license/license.refunds"
@@ -25,7 +25,7 @@ const latestWithdrawal = async (userId: User["select"]["id"]) => {
 }
 
 export const getWithdrawalContract = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .handler(async ({ context }) => {
     const { user } = context.auth
     const [contract, latest] = await Promise.all([accountContract(user.id), latestWithdrawal(user.id)])

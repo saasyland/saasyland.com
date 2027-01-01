@@ -115,7 +115,7 @@ Nenhuma condição, nenhum ternário e nenhum JSX compara um valor com `null`, `
 - **Uma string que pode faltar** também é testada pela sua veracidade, e uma vazia conta como ausente: `if (user.image)`, `{logo && <Logo />}`. Uma string que sempre existe não é uma condição, e `typescript/strict-boolean-expressions` a faz falhar. Pergunte se ela está vazia, `search.length === 0`, como em uma lista, e escreva `{Boolean(summary) && <p>{summary}</p>}` dentro de uma expressão. `typeof` é só para um valor cujo tipo é realmente aberto, como uma string ou uma lista.
 - **Um número** também nunca é testado pelo seu valor de verdade, porque `0` é um valor. Ele ganha um padrão onde o código o lê, é comparado com um limite real ou é consultado com `typeof count === "number"`.
 - **Não se pergunta o comprimento de uma lista** para saber se ela tem algo. Pegue o primeiro item e pergunte por ele, `const [failure] = failures` e então `if (failure)`, como faz `handlePolarEvent` em `src/integrations/polar/polar.webhooks.ts`, ou pergunte se ela está vazia, `failures.length === 0`, e saia da função.
-- **Um booleano que pode faltar**, como uma coluna anulável, é consultado pelo seu valor: `user.banned === true`.
+- **Um booleano que pode faltar**, como uma coluna anulável, também é testado pela sua veracidade: `if (user.banned)`, e `Boolean(user?.banned)` onde uma função precisa retornar um booleano. `typescript/no-unnecessary-boolean-literal-compare` recusa `=== true` e `!== true`. Compare com `false` só onde um valor ausente significa outra coisa, como `session?.user.emailVerified === false` em `src/integrations/better-auth/auth.plugins.verified-customer.ts`: um visitante sem login não tem endereço para confirmar.
 - **Um booleano opcional** recebe o valor padrão na lista de parâmetros.
 - **A um valor verificado duas vezes** falta um retorno antecipado, ou um componente próprio que o receba como prop obrigatória.
 - **Dois estados que sempre mudam juntos** são um estado só, e um valor calculado a partir do estado é uma expressão simples, não um `useMemo` que pode não retornar nada.
@@ -176,7 +176,7 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 }
 ```
 
-`RESTRICTED_SYNTAX.POSITIVE_FIRST` faz falhar um `if` que começa com `!` ou `!==` quando as duas partes dele podem trocar de lugar. Uma recusa pode vir primeiro quando outra verificação vem depois dela, como em `requireAdmin`, que verifica a permissão e depois a autenticação de dois fatores: invertidas, cada verificação ficaria aninhada dentro da anterior. Uma comparação com `0` pergunta se há um valor, então conta como positiva.
+`RESTRICTED_SYNTAX.POSITIVE_FIRST` faz falhar um `if` que começa com `!` ou `!==` quando as duas partes dele podem trocar de lugar. Uma recusa pode vir primeiro quando outra verificação vem depois dela, como em `requireAdmin`, que recusa quem é da equipe sem autenticação de dois fatores e depois verifica as permissões: invertidas, a segunda verificação ficaria aninhada dentro da primeira. Uma comparação com `0` pergunta se há um valor, então conta como positiva.
 
 Inverta a pergunta, não o código. Quando uma condição precisa de um `!`, talvez o predicado faça a pergunta errada: todo chamador de `shouldIgnorePath` tinha de negá-lo, e `isPagePath`, em `src/integrations/use-intl/i18n.paths.ts`, que tomou o lugar dele, se lê como está. Trocar os dois ramos de um `if` de modo que o mesmo `return` apareça duas vezes, ou de modo que um deles fique vazio, é pior que o `!` que isso tira.
 
@@ -208,7 +208,7 @@ A tupla de que uma coluna ou um schema de enum precisa é montada a partir do ob
 - As constantes de um módulo ficam no seu `<module>.constants.ts` (`LESSON.ACCESS`, `LICENSE.TIER`); os valores de um provedor ficam no `*.constants.ts` da integração (`POLAR.ORDER_STATUS` em `polar.constants.ts`, `AUTH.PROVIDER` em `auth.constants.ts`).
 - Os comprimentos de colunas e de entradas são nomeados uma única vez, nas constantes do módulo, e lidos tanto pelo schema do Drizzle quanto pelo schema do Zod: `VIDEO.TITLE_MAX_LENGTH` em `video.constants.ts`.
 - Um arquivo de constantes fica em ordem alfabética, como as chaves dentro dos seus objetos, para que um nome seja encontrado onde se procura e um novo tenha um só lugar. Um nome começa pelo seu tópico (`AUTH.LIMITS.passwordMaxLength`, `AUTH.LIMITS.passwordMinLength`), o que mantém juntos os que são relacionados. Uma constante montada a partir de outras do arquivo vem logo depois da última delas, e um tipo vem logo depois da sua constante. `src/__test__/source-layout.test.ts` verifica a ordem.
-- Um conceito tem um único mapa, em uma única convenção de caixa: `ERROR_CODES` para códigos de erro, `AUTH.ERROR_MESSAGES` para a mensagem de cada código do Better Auth, `AUTH.ROLE` para papéis.
+- Um conceito tem um único mapa, em uma única convenção de caixa: `ERROR_CODES` para códigos de erro, `AUTH.ROLE` para papéis.
 - Nomes de ambiente e códigos de status HTTP são declarados uma única vez, em `src/modules/_core/constants/environment.ts` e `src/modules/_core/constants/http.ts`: `ENVIRONMENT.NAME.PRODUCTION` em `src/lib/seo/seo.ts` e nos scripts de deploy, `HTTP.STATUS.PARTIAL_CONTENT` no handler de mídia do Worker. Nenhum arquivo declara um mapa próprio de nenhum dos dois. O `vite.config.ts` também as lê: compara `mode` com `ENVIRONMENT.NAME.TEST` e importa por caminho relativo, porque o Vite o carrega antes de resolver o alias `~`.
 - Todo código de erro vem de uma única tabela, `ERROR_CODES`, e nunca é escrito à mão onde é lançado, comparado ou testado. A tabela reúne as tabelas do Better Auth e acrescenta, com o `defineErrorCodes` dele, só os códigos que faltam. Uma função de servidor deste projeto recusa com `new AppError(ERROR_CODES.CONFLICT)`, um hook do Better Auth com `APIError.from(HTTP.STATUS.FORBIDDEN, ERROR_CODES.EMAIL_NOT_VERIFIED)`, e uma comparação lê `ERROR_CODES.CONFLICT.code`. `no-restricted-imports` proíbe as tabelas do Better Auth em qualquer outro lugar.
 - Um valor que uma biblioteca exporta é importado dela e nunca declarado pela segunda vez.
@@ -220,7 +220,7 @@ A tupla de que uma coluna ou um schema de enum precisa é montada a partir do ob
 
 Uma função com mais de um parâmetro recebe um objeto e o desestrutura, de modo que cada chamada nomeia o que passa: `withSecurityHeaders({ request, response })`, não `withSecurityHeaders(url, response)`. Assim, uma chamada se lê sem a definição ao lado, e um parâmetro pode ser adicionado, tornado opcional ou mudado de lugar sem deslocar os outros. O tipo do objeto marca cada propriedade como `readonly`.
 
-`eslint-js/no-restricted-syntax` faz falhar uma declaração de função, uma função `const`, uma função em um objeto `const` e um método de classe que recebem mais de um parâmetro. Uma assinatura que outra API define continua posicional: um callback escrito na própria chamada, como `items.map((item, index) => …)`; uma `const` tipada com o tipo de função que implementa, como um comparador que o `toSorted` recebe; um método de uma classe que estende ou implementa outra; e uma função em um objeto tipado com o tipo de uma biblioteca, como o hook `after` de `src/modules/audit-log/audit-log.plugin.ts`. Um type guard como `canUpgrade` também continua posicional, porque o TypeScript estreita um parâmetro, mas não uma propriedade desestruturada dele. Outra API quer dizer uma biblioteca, a plataforma ou a linguagem: um tipo de função que o repositório declara para o próprio código não justifica uma assinatura posicional.
+`eslint-js/no-restricted-syntax` faz falhar uma declaração de função, uma função `const`, uma função em um objeto `const` e um método de classe que recebem mais de um parâmetro. Uma assinatura que outra API define continua posicional: um callback escrito na própria chamada, como `items.map((item, index) => …)`; uma `const` tipada com o tipo de função que implementa, como um comparador que o `toSorted` recebe; um método de uma classe que estende ou implementa outra; e uma função em um objeto tipado com o tipo de uma biblioteca, como o hook `after` de `src/integrations/better-auth/auth.plugins.audit-log.ts`. Um type guard como `canUpgrade` também continua posicional, porque o TypeScript estreita um parâmetro, mas não uma propriedade desestruturada dele. Outra API quer dizer uma biblioteca, a plataforma ou a linguagem: um tipo de função que o repositório declara para o próprio código não justifica uma assinatura posicional.
 
 ## Linhas em branco [#blank-lines]
 
@@ -263,15 +263,14 @@ A quebra entre hooks tem uma regra própria; veja a próxima seção.
 
 ## Hooks em componentes
 
-As chamadas de hooks que retornam um único valor vêm primeiro, depois uma linha em branco e, em seguida, cada resultado de hook desestruturado, para que os valores que um componente desmembra sejam lidos como um grupo próprio. `src/presentation/components/custom/auth/sign-in-form.tsx`:
+As chamadas de hooks que retornam um único valor vêm primeiro, depois uma linha em branco e, em seguida, cada resultado de hook desestruturado, para que os valores que um componente desmembra sejam lidos como um grupo próprio. `src/presentation/components/custom/app/license/checkout-button.tsx`:
 
-```tsx title="src/presentation/components/custom/auth/sign-in-form.tsx"
-export const SignInForm = (): JSX.Element => {
-  const t = useTranslations()
-  const prefilledEmail = usePrefilledEmail()
+```tsx title="src/presentation/components/custom/app/license/checkout-button.tsx"
+export const CheckoutButton = ({ children, featured, tier }: PropsWithChildren<CheckoutButtonProps>): JSX.Element => {
+  const queryClient = useQueryClient()
+  const router = useRouter()
 
-  const isLastUsed = useLastLoginMethod()
-  const { failure, request } = useSignInRequest()
+  const { redirect } = useSearch({ strict: false })
 ```
 
 Um componente chama `useTranslations` uma vez e dá ao resultado o nome `t`; veja [Traduções e conteúdo](/docs/conventions/translations) para entender o porquê.

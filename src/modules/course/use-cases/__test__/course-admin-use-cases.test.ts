@@ -16,7 +16,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import { createCourseMutation } from "~/src/modules/course/use-cases/create-course"
 import { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-courses"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
-import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
+import { coursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 import { updateCourseMutation } from "~/src/modules/course/use-cases/update-course"
 import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -53,7 +53,7 @@ const NEW_COURSE = {
 }
 
 const idsOf = async (input: Course["getCourses"]): Promise<string[]> => {
-  const { rows } = await executeQuery(getCoursesPageQuery(input))
+  const { rows } = await executeQuery(coursesPageQuery(input))
 
   return rows.map(({ id }) => id)
 }
@@ -72,7 +72,7 @@ describe("getCourses", () => {
   it("lists every course with its lesson count, drafts included", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    const page = await executeQuery(getCoursesPageQuery())
+    const page = await executeQuery(coursesPageQuery())
 
     expect(page.total).toBe(3)
     expect(page.rows.map(({ id, lessons, status }) => [id, lessons, status])).toStrictEqual([
@@ -85,7 +85,7 @@ describe("getCourses", () => {
   it("pages the list", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    const page = await executeQuery(getCoursesPageQuery({ pageIndex: 1, pageSize: 2 }))
+    const page = await executeQuery(coursesPageQuery({ pageIndex: 1, pageSize: 2 }))
 
     expect(page).toMatchObject({ rows: [{ id: IDS.TUTORIAL }], total: 3 })
   })
@@ -93,7 +93,7 @@ describe("getCourses", () => {
   it("numbers each course by its place in the catalogue, whatever the list shows", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    const page = await executeQuery(getCoursesPageQuery({ sorting: [{ desc: true, id: "lessons" }] }))
+    const page = await executeQuery(coursesPageQuery({ sorting: [{ desc: true, id: "lessons" }] }))
 
     expect(page.rows.map(({ id, position }) => [id, position])).toStrictEqual([
       [IDS.COURSE, 2],
@@ -120,7 +120,7 @@ describe("getCourses", () => {
       IDS.TUTORIAL,
     ])
 
-    const lessonless = await executeQuery(getCoursesPageQuery({ filters: { lessons: { max: 0 } } }))
+    const lessonless = await executeQuery(coursesPageQuery({ filters: { lessons: { max: 0 } } }))
 
     expect(lessonless.total).toBe(2)
   })
@@ -128,13 +128,13 @@ describe("getCourses", () => {
   it("is for staff only", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getCoursesPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(coursesPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 
   it("lists the courses for an editor", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.EDITOR })
 
-    await expect(executeQuery(getCoursesPageQuery())).resolves.toHaveProperty("total", 3)
+    await expect(executeQuery(coursesPageQuery())).resolves.toHaveProperty("total", 3)
   })
 })
 

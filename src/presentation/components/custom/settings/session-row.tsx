@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
 import { useSessionDeviceName } from "~/src/hooks/auth/use-session-device-name"
 import { useFormat } from "~/src/hooks/intl/use-format"
@@ -27,7 +27,7 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
   const t = useTranslations()
   const format = useFormat()
 
-  const { dataUpdatedAt } = useSuspenseQuery(getActiveSessionsQuery)
+  const { dataUpdatedAt } = useSuspenseQuery(activeSessionsQuery)
   const deviceName = useSessionDeviceName()
 
   const location = session.country ? t(`countries.${session.country}`) : t("auth.security.sessions.unknownLocation")

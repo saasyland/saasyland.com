@@ -3,13 +3,12 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
-import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
+import { ordersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 
 import { pageHead } from "~/src/lib/seo/page-head"
 
@@ -34,7 +33,7 @@ const OrdersPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={ORDER_GRID_ID}
         label={t("title")}
-        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}
         search={t("filters.search")}
         selectable
       />
@@ -43,19 +42,18 @@ const OrdersPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/orders/")({
-  beforeLoad: requirePermission({ order: ["read"] }),
   component: OrdersPage,
 
   loader: async ({ context: { queryClient, tables } }) => {
     const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
 
     await Promise.all([
-      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      request.success && queryClient.query({ ...ordersPageQuery(request.data), staleTime: "static" }),
       queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
     ])
   },
 
   head: pageHead,
   pendingComponent: AdminOrdersPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ORDERS, sharedNamespaces: [NAMESPACES.COUNTRIES] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ORDERS, permission: { order: ["read"] }, sharedNamespaces: [NAMESPACES.COUNTRIES] },
 })

@@ -10,9 +10,9 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
+import { newsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import type { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 import { renderWithRouter } from "~/src/lib/testing/render/render"
@@ -37,8 +37,8 @@ vi.mock(import("~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsl
 
 const renderForm = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
-  queryClient.setQueryData(getNewsletterSubscriptionQuery.queryKey, { isSubscribed: false })
+  queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture())
+  queryClient.setQueryData(newsletterSubscriptionQuery.queryKey, { isSubscribed: false })
   renderWithRouter({
     queryClient,
     ui: (
@@ -65,8 +65,8 @@ describe("newsletter form", () => {
 
     await expect(screen.findByText(formMessages.confirmationSent, { exact: true })).resolves.toHaveRole("status")
     expect(subscribeMock).toHaveBeenCalledExactlyOnceWith({ email: TEST_EMAIL, locale: I18N.SUPPORTED_LOCALE.EN_US }, expect.anything())
-    expect(queryClient.getQueryState(getNewsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(true)
-    expect(queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated).toBe(false)
+    expect(queryClient.getQueryState(newsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(currentSessionQuery.queryKey)?.isInvalidated).toBe(false)
     expect(screen.getByRole("textbox", { name: formMessages.label })).toHaveValue("")
   })
 
@@ -80,8 +80,8 @@ describe("newsletter form", () => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
 
-    expect(queryClient.getQueryState(getNewsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(false)
-    expect(queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated).toBe(false)
+    expect(queryClient.getQueryState(newsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(false)
+    expect(queryClient.getQueryState(currentSessionQuery.queryKey)?.isInvalidated).toBe(false)
     expect(screen.getByRole("textbox", { name: formMessages.label })).toHaveValue(TEST_EMAIL)
   })
 

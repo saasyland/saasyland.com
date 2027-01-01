@@ -102,8 +102,7 @@ const isGone = ({
   readonly owner: string
   readonly path: readonly string[]
 }): boolean =>
-  context.deleted.has(owner) ||
-  path.some((_, index) => context.paths.get(owner)?.has(path.slice(0, index + 1).join(PATH_SEPARATOR)) === true)
+  context.deleted.has(owner) || path.some((_, index) => context.paths.get(owner)?.has(path.slice(0, index + 1).join(PATH_SEPARATOR)))
 
 const positionAt = ({
   offset,

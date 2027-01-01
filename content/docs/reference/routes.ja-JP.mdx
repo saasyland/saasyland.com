@@ -74,17 +74,17 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 `/auth` レイアウト（`auth.tsx`）にはガードがなく、個々のページがガードを持ちます。
 
-| パス                     | 定数                    | ルートファイル              | ガード                                                                                 |
-| ------------------------ | ----------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
-| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                   |
-| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                   |
-| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | なし                                                                                   |
-| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | なし                                                                                   |
-| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | なし                                                                                   |
-| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                                                           |
-| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | `token` を Better Auth の検証エンドポイントにリダイレクトし、次に `redirectIfVerified` |
-| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | なし                                                                                   |
-| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                                                    |
+| パス                     | 定数                    | ルートファイル              | ガード                                                                                                                                      |
+| ------------------------ | ----------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                                                                        |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                                                                        |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | なし                                                                                                                                        |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | なし                                                                                                                                        |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | なし                                                                                                                                        |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireSignedIn` の後、設定が不要なユーザーを本来の行き先にリダイレクトします                                                              |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | `token` を Better Auth の検証エンドポイントにリダイレクトし、次にアドレスが確認済みのサインイン中の訪問者を本来の行き先にリダイレクトします |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | なし                                                                                                                                        |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `requireSignedIn` の後、ユーザーを本来の行き先にリダイレクトします                                                                          |
 
 ## 顧客アプリ
 
@@ -102,7 +102,7 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 ## 管理画面
 
-`/admin` レイアウト（`admin.tsx`）は `requireAdmin` を使います。独自のステートメントが必要な管理ページは、`beforeLoad` でそのステートメントを渡して `requirePermission` を実行します。
+`/admin` レイアウト（`admin.tsx`）は `requireSignedIn` と `requireAdmin` を使います。独自のステートメントが必要な管理ページは、そのステートメントを `staticData` の `permission` に指定します。
 
 | パス                                         | 定数                       | ルートファイル                                                                                |
 | -------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
@@ -141,7 +141,7 @@ API のパスがローカライズされることはありません。
 
 CLI ライセンス API のパスは、そのコントラクトである `@saasyland/stack/api` の `API_BASE_PATH` と `API_ROUTE` から取得されます。`src/routes/api/__test__/cli.v1.test.ts` は、ルーターがそれぞれのパスを対応するルートファイルに渡すことを確認します（[CLI ライセンス API](/docs/features/cli-licence-api) を参照）。その配下のそれ以外のパスは `api/cli.v1.$.ts` に届き、コントラクトの JSON で `invalidRequest` を返します。
 
-`ROUTES.API.AUTH` は、Better Auth 自身のエンドポイントと、その admin プラグインおよび二段階認証プラグインのエンドポイントのパスを、`/api/auth` からの相対パスで列挙します。`auth.server.ts` はこれを使って、エンドポイントに制限をかけたり、レート制限の対象から除外したりします。また、`auth.zod.ts` の `authZodSchemas.requestBodies` はこれを使って、パスワード、名前、メールアドレス、画像、ロールを設定するエンドポイントを検証します。`ROUTES.API.AUTH.POLAR` は Polar プラグインのパスを列挙します。`auth.server.ts` がレート制限の対象から除外する Webhook と、制限をかける顧客向けエンドポイントです。`ROUTES.API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は、Polar 機能と一緒に消えます。`API.AUTH.CUSTOMER_PORTAL` と `API.AUTH.VERIFY_EMAIL` は、`API.AUTH.BASE` から組み立てた、Better Auth のエンドポイントへのフルパスです。`AUTH.BASE`、`NEWSLETTER.BASE`、`PREVIEW.BASE` には独自のページがありません。これらは `ADMIN.INDEX`、`APP.INDEX`、`API.INDEX`、`COURSES.INDEX` とともに、プリレンダリングされないサイトのセクションを示します（`src/routes.ts` の `REQUEST_RENDERED_ROUTES`。`isRequestRenderedRoute` がこれを読みます）。`verify-build.ts` は、そのいずれかの配下のページをプリレンダリングしたビルドを失敗させます。`AUTHORS.BASE` にも独自のページはなく、各著者のアドレスがこのパスで始まります。
+`ROUTES.API.AUTH` は、Better Auth 自身のエンドポイントと、その admin プラグインおよび二段階認証プラグインのエンドポイントのパスを、`/api/auth` からの相対パスで列挙します。`auth.server.ts` はこれを使って、エンドポイントに制限をかけたり、レート制限の対象から除外したりします。また、`auth.zod.ts` の `authZodSchemas.requestBodies` はこれを使って、ブラウザーが呼び出すエンドポイントの入力を検証します。`ROUTES.API.AUTH.POLAR` は Polar プラグインのパスを列挙します。`auth.server.ts` がレート制限の対象から除外する Webhook と、制限をかける顧客向けエンドポイントです。`ROUTES.API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は、Polar 機能と一緒に消えます。`API.AUTH.CUSTOMER_PORTAL` と `API.AUTH.VERIFY_EMAIL` は、`API.AUTH.BASE` から組み立てた、Better Auth のエンドポイントへのフルパスです。`AUTH.BASE`、`NEWSLETTER.BASE`、`PREVIEW.BASE` には独自のページがありません。これらは `ADMIN.INDEX`、`APP.INDEX`、`API.INDEX`、`COURSES.INDEX` とともに、プリレンダリングされないサイトのセクションを示します（`src/routes.ts` の `REQUEST_RENDERED_ROUTES`。`isRequestRenderedRoute` がこれを読みます）。`verify-build.ts` は、そのいずれかの配下のページをプリレンダリングしたビルドを失敗させます。`AUTHORS.BASE` にも独自のページはなく、各著者のアドレスがこのパスで始まります。
 
 ## メディア
 

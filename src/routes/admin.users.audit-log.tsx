@@ -3,12 +3,11 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
 import { pageHead } from "~/src/lib/seo/page-head"
 
@@ -34,7 +33,7 @@ const AuditLogPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={AUDIT_LOG_GRID_ID}
         label={t("title")}
-        query={(request) => getAuditLogPageQuery(auditLogZodSchemas.getAuditLog.parse(request))}
+        query={(request) => auditLogPageQuery(auditLogZodSchemas.getAuditLog.parse(request))}
         search={t("search")}
         selectable
       />
@@ -43,14 +42,13 @@ const AuditLogPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/users/audit-log")({
-  beforeLoad: requirePermission({ auditLog: ["read"] }),
   component: AuditLogPage,
 
   loader: async ({ context: { queryClient, tables } }) => {
     const request = auditLogZodSchemas.getAuditLog.safeParse(addressRequest({ id: AUDIT_LOG_GRID_ID, tables }))
 
     if (request.success) {
-      await queryClient.query({ ...getAuditLogPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...auditLogPageQuery(request.data), staleTime: "static" })
     }
   },
 
@@ -58,6 +56,7 @@ export const Route = createFileRoute("/admin/users/audit-log")({
   pendingComponent: AdminUsersAuditLogPending,
   staticData: {
     namespace: NAMESPACES.PAGES.ADMIN.USERS.INDEX,
+    permission: { auditLog: ["read"] },
     sharedNamespaces: [NAMESPACES.PAGES.ADMIN.USERS.AUDIT_LOG, NAMESPACES.COUNTRIES],
   },
 })

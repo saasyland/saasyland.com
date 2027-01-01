@@ -254,7 +254,12 @@ export const AUTH_FLOWS = [
       },
       {
         spec: "auth-routing.spec.ts",
-        title: "a workspace link pressed after hovering it, which already found the ended session, still says the session ended",
+        title: "a pointer on a workspace link that finds the ended session leaves the workspace without a click, saying the session ended",
+      },
+      {
+        spec: "auth-routing.spec.ts",
+        title:
+          "signing out in one tab takes the other one to sign-in when the visitor comes back to it after a minute, saying the session ended",
       },
       {
         spec: "auth-routing.spec.ts",
@@ -578,6 +583,18 @@ export const AUTH_FLOWS = [
       { spec: "auth-routing.spec.ts", title: "auth routing › unauthenticated /app redirects to sign-in" },
       { spec: "auth-routing.spec.ts", title: "auth routing › unauthenticated localized /pl/app redirects to localized sign-in" },
       { spec: "auth-routing.spec.ts", title: "auth routing › auth callback without session redirects to sign-in" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.SECURITY,
+    id: "sign-out-during-session-read",
+    outcome: "A visitor who signs out while the page reads the session stays signed out when the answer of before arrives",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "auth-routing.spec.ts",
+        title: "signing out while the session is being read keeps the visitor signed out once the answer arrives",
+      },
     ],
   },
   {

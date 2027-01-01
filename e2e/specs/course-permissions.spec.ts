@@ -39,9 +39,7 @@ const expectRefused = async ({
   readonly request: APIRequestContext
 }) => {
   for (const serverFunction of functions) {
-    expect(await callServerFunction({ request, serverFunction, serverFunctionCall: { origin } }), serverFunction.name).toContain(
-      `"${code}"`,
-    )
+    expect(await callServerFunction({ origin, request, serverFunction }), serverFunction.name).toContain(`"${code}"`)
   }
 }
 

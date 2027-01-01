@@ -4,7 +4,6 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
@@ -74,7 +73,6 @@ export const Route = createFileRoute("/admin/analytics")({
   }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
-  beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
 
   loader: async ({ context, deps: { range } }) => {
@@ -87,5 +85,5 @@ export const Route = createFileRoute("/admin/analytics")({
 
   head: pageHead,
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS, permission: { analytics: ["read"], order: ["read"] } },
 })

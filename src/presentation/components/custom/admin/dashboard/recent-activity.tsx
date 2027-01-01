@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
 import { useFormat } from "~/src/hooks/intl/use-format"
 
@@ -24,7 +24,7 @@ export const RecentActivity = (): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.activity")
   const tLog = useTranslations("pages.admin.users.audit-log")
 
-  const { readAt, rows } = useSuspenseQuery(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW })).data
+  const { readAt, rows } = useSuspenseQuery(auditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW })).data
 
   return (
     <Card>

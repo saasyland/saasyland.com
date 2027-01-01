@@ -3,12 +3,11 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
-import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
+import { customersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 
 import { pageHead } from "~/src/lib/seo/page-head"
 
@@ -29,7 +28,7 @@ const CustomersPage = (): JSX.Element => {
         empty={t("table.empty")}
         id={CUSTOMER_GRID_ID}
         label={t("metadata.title")}
-        query={(request) => getCustomersPageQuery(orderZodSchemas.getCustomers.parse(request))}
+        query={(request) => customersPageQuery(orderZodSchemas.getCustomers.parse(request))}
         search={t("search")}
         selectable
       />
@@ -38,18 +37,17 @@ const CustomersPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/users/customers")({
-  beforeLoad: requirePermission({ order: ["read"] }),
   component: CustomersPage,
 
   loader: async ({ context: { queryClient, tables } }) => {
     const request = orderZodSchemas.getCustomers.safeParse(addressRequest({ id: CUSTOMER_GRID_ID, tables }))
 
     if (request.success) {
-      await queryClient.query({ ...getCustomersPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...customersPageQuery(request.data), staleTime: "static" })
     }
   },
 
   head: pageHead,
   pendingComponent: AdminCustomersPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.CUSTOMERS },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.CUSTOMERS, permission: { order: ["read"] } },
 })

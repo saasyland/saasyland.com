@@ -4,16 +4,16 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { openPage } from "~/src/lib/testing/lib/page"
 
@@ -37,11 +37,11 @@ describe("admin dashboard loader", () => {
     })
     expect(queryClient.getQueryData(newLearnersQuery().queryKey)).toStrictEqual({ current: 0, previous: 0 })
     expect(queryClient.getQueryData(newSubscribersQuery().queryKey)).toStrictEqual({ current: 0, previous: 0 })
-    expect(queryClient.getQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toMatchObject({
+    expect(queryClient.getQueryData(auditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toMatchObject({
       rows: [],
       total: 0,
     })
-    expect(queryClient.getQueryData(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toMatchObject({
+    expect(queryClient.getQueryData(usersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toMatchObject({
       rows: [],
       total: 0,
     })
@@ -70,8 +70,8 @@ describe("admin settings loader", () => {
     const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.ADMIN.SETTINGS })
     const { queryClient } = router.options.context
 
-    expect(queryClient.getQueryData(getActiveSessionsQuery.queryKey)).toStrictEqual([])
-    expect(queryClient.getQueryData(listAccountsQuery.queryKey)).toStrictEqual([])
+    expect(queryClient.getQueryData(activeSessionsQuery.queryKey)).toStrictEqual([])
+    expect(queryClient.getQueryData(accountsQuery.queryKey)).toStrictEqual([])
     expect(queryClient.getQueryData(businessProfileQuery.queryKey)).toStrictEqual({
       address: "",
       logo: null,

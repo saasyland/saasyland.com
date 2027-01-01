@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
+import { newsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"
 
 import { useEmailVerification } from "~/src/hooks/auth/use-email-verification"
@@ -25,7 +25,7 @@ export const NewsletterCard = (): JSX.Element => {
   const errorMessage = useErrorMessage()
 
   const { confirmed } = useEmailVerification()
-  const { isSubscribed } = useSuspenseQuery(getNewsletterSubscriptionQuery).data
+  const { isSubscribed } = useSuspenseQuery(newsletterSubscriptionQuery).data
 
   const setSubscription = useMutation({
     ...setNewsletterSubscriptionMutation,

@@ -7,11 +7,11 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
-import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
-import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { customersPageQuery } from "~/src/modules/order/use-cases/get-customers"
+import { orderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
-import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
+import { ordersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 
 import { buildTitle } from "~/src/lib/seo/seo"
@@ -30,7 +30,7 @@ describe("admin order loaders", () => {
     const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.ADMIN.ORDERS.INDEX })
     const { queryClient } = router.options.context
 
-    expect(queryClient.getQueryData(getOrdersPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
+    expect(queryClient.getQueryData(ordersPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
     expect(queryClient.getQueryData(orderFiltersQuery.queryKey)).toStrictEqual({ countries: [], discounts: [], products: [] })
   })
 
@@ -41,7 +41,7 @@ describe("admin order loaders", () => {
     const { queryClient } = router.options.context
 
     expect(leafMatch(router).meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "Agency" }) })
-    expect(queryClient.getQueryData(getOrderQuery({ orderId: ORDER.id }).queryKey)).toHaveProperty("order.id", ORDER.id)
+    expect(queryClient.getQueryData(orderQuery({ orderId: ORDER.id }).queryKey)).toHaveProperty("order.id", ORDER.id)
 
     await vi.waitFor(() => {
       expect(queryClient.getQueryData(orderPolarQuery({ orderId: ORDER.id }).queryKey)).toHaveProperty("polar", {
@@ -59,7 +59,7 @@ describe("admin order loaders", () => {
   it("reads the first page of the customers", async () => {
     const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.ADMIN.USERS.CUSTOMERS })
 
-    expect(router.options.context.queryClient.getQueryData(getCustomersPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
+    expect(router.options.context.queryClient.getQueryData(customersPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
   })
 
   it("reads the orders of a profile with the profile", async () => {
@@ -78,8 +78,8 @@ describe("admin order loaders", () => {
       const { queryClient } = router.options.context
 
       expect(router.state.matches).toStrictEqual([])
-      expect(queryClient.getQueryState(getOrdersPageQuery().queryKey)).toBeUndefined()
-      expect(queryClient.getQueryState(getCustomersPageQuery().queryKey)).toBeUndefined()
+      expect(queryClient.getQueryState(ordersPageQuery().queryKey)).toBeUndefined()
+      expect(queryClient.getQueryState(customersPageQuery().queryKey)).toBeUndefined()
     },
   )
 })

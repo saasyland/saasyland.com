@@ -115,7 +115,7 @@ No condition, ternary or JSX compares a value with `null`, `undefined` or an emp
 - **A string that may be missing** is tested by its truth too, and an empty one counts as missing: `if (user.image)`, `{logo && <Logo />}`. A string that is always there is not a condition, and `typescript/strict-boolean-expressions` fails it. Ask whether it is empty, `search.length === 0`, as you ask a list, and write `{Boolean(summary) && <p>{summary}</p>}` inside an expression. `typeof` is only for a value whose type is really open, such as a string or a list.
 - **A number** is never tested by its truth either, because `0` is a value. It gets a default where the code reads it, is compared with a real bound, or is asked for with `typeof count === "number"`.
 - **A list** is not asked for its length to learn whether it holds something. Take the first item and ask for that, `const [failure] = failures` and then `if (failure)`, as `handlePolarEvent` in `src/integrations/polar/polar.webhooks.ts` does, or ask whether it is empty, `failures.length === 0`, and leave the function.
-- **A boolean that may be missing**, such as a nullable column, is asked for by its value: `user.banned === true`.
+- **A boolean that may be missing**, such as a nullable column, is tested by its truth too: `if (user.banned)`, and `Boolean(user?.banned)` where a function has to return a boolean. `typescript/no-unnecessary-boolean-literal-compare` fails `=== true` and `!== true`. Compare with `false` only where a missing value means something else, such as `session?.user.emailVerified === false` in `src/integrations/better-auth/auth.plugins.verified-customer.ts`: a signed-out visitor has no address to confirm.
 - **An optional boolean** gets its default in the parameter list.
 - **A value checked twice** lacks an early return, or a component of its own that takes the value as a required prop.
 - **Two states that always change together** are one state, and a value computed from state is a plain expression, not a `useMemo` that may return nothing.
@@ -176,7 +176,7 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 }
 ```
 
-`RESTRICTED_SYNTAX.POSITIVE_FIRST` fails an `if` that starts with `!` or `!==` where its two parts can change places. A refusal may come first where another check follows it, as in `requireAdmin`, which checks the permission and then two-factor authentication: turned round, each check would nest inside the one before. A comparison with `0` asks whether there is a value, so it counts as positive.
+`RESTRICTED_SYNTAX.POSITIVE_FIRST` fails an `if` that starts with `!` or `!==` where its two parts can change places. A refusal may come first where another check follows it, as in `requireAdmin`, which refuses staff without two-factor authentication and then checks the permissions: turned round, the second check would nest inside the first. A comparison with `0` asks whether there is a value, so it counts as positive.
 
 Turn the question round, not the code. When a condition needs a `!`, the predicate may ask the wrong thing: every caller of `shouldIgnorePath` had to negate it, and `isPagePath` in `src/integrations/use-intl/i18n.paths.ts`, which took its place, reads as it stands. Changing the two branches of an `if` so that the same `return` stands twice, or so that one of them is empty, is worse than the `!` it takes away.
 
@@ -208,7 +208,7 @@ The tuple a column or an enum schema needs is built from the object, not retyped
 - A module's constants live in its `<module>.constants.ts` (`LESSON.ACCESS`, `LICENSE.TIER`); a provider's values live in the integration's `*.constants.ts` (`POLAR.ORDER_STATUS` in `polar.constants.ts`, `AUTH.PROVIDER` in `auth.constants.ts`).
 - Column and input lengths are named once, in the module's constants, and read by both the Drizzle schema and the Zod schema: `VIDEO.TITLE_MAX_LENGTH` in `video.constants.ts`.
 - A constants file is in alphabetical order, like the keys inside its objects, so a name is found where it is looked for and a new one has one place. A name starts with its topic (`AUTH.LIMITS.passwordMaxLength`, `AUTH.LIMITS.passwordMinLength`), which keeps related ones together. A constant built from others in the file comes right after the last of them, and a type comes right after its constant. `src/__test__/source-layout.test.ts` checks the order.
-- One concept has one map in one casing: `ERROR_CODES` for error codes, `AUTH.ERROR_MESSAGES` for the message of each code of Better Auth, `AUTH.ROLE` for roles.
+- One concept has one map in one casing: `ERROR_CODES` for error codes, `AUTH.ROLE` for roles.
 - Environment names and HTTP status codes are declared once, in `src/modules/_core/constants/environment.ts` and `src/modules/_core/constants/http.ts`: `ENVIRONMENT.NAME.PRODUCTION` in `src/lib/seo/seo.ts` and the deploy scripts, `HTTP.STATUS.PARTIAL_CONTENT` in the Worker's media handler. No file declares its own map of either. `vite.config.ts` reads them too: it compares `mode` with `ENVIRONMENT.NAME.TEST`, importing by relative path because Vite loads it before the `~` alias resolves.
 - Every error code comes from one table, `ERROR_CODES`, and is never typed where it is thrown, compared or tested. The table spreads the tables of Better Auth and adds, with its `defineErrorCodes`, only the codes that it lacks. A server function of this project refuses with `new AppError(ERROR_CODES.CONFLICT)`, a hook of Better Auth with `APIError.from(HTTP.STATUS.FORBIDDEN, ERROR_CODES.EMAIL_NOT_VERIFIED)`, and a comparison reads `ERROR_CODES.CONFLICT.code`. `no-restricted-imports` refuses Better Auth's own tables everywhere else.
 - A value that a library exports is imported from the library, never declared a second time.
@@ -220,7 +220,7 @@ The tuple a column or an enum schema needs is built from the object, not retyped
 
 A function with more than one parameter takes one object and destructures it, so every call names what it passes: `withSecurityHeaders({ request, response })`, not `withSecurityHeaders(url, response)`. A call then reads without its definition beside it, and a parameter can be added, made optional or moved without shifting the others. The object's type marks each property `readonly`.
 
-`eslint-js/no-restricted-syntax` fails a function declaration, a `const` function, a function in a `const` object and a method of a class that take more than one parameter. A signature that another API sets stays positional: a callback written inline, such as `items.map((item, index) => …)`; a `const` typed with the function type it implements, such as a comparator that `toSorted` takes; a method of a class that extends or implements another; and a function in an object typed with a library's type, such as the hook `after` in `src/modules/audit-log/audit-log.plugin.ts`. A type guard such as `canUpgrade` stays positional too, because TypeScript narrows a parameter but not a property destructured from one. Another API means a library, the platform or the language: a function type that the repository declares for its own code is no reason for a positional signature.
+`eslint-js/no-restricted-syntax` fails a function declaration, a `const` function, a function in a `const` object and a method of a class that take more than one parameter. A signature that another API sets stays positional: a callback written inline, such as `items.map((item, index) => …)`; a `const` typed with the function type it implements, such as a comparator that `toSorted` takes; a method of a class that extends or implements another; and a function in an object typed with a library's type, such as the hook `after` in `src/integrations/better-auth/auth.plugins.audit-log.ts`. A type guard such as `canUpgrade` stays positional too, because TypeScript narrows a parameter but not a property destructured from one. Another API means a library, the platform or the language: a function type that the repository declares for its own code is no reason for a positional signature.
 
 ## Blank lines
 
@@ -263,15 +263,14 @@ The one between hooks has a rule of its own; see the next section.
 
 ## Hooks in components
 
-Single-value hook calls come first, then a blank line, then each destructured hook result, so the values a component pulls apart read as their own group. `src/presentation/components/custom/auth/sign-in-form.tsx`:
+Single-value hook calls come first, then a blank line, then each destructured hook result, so the values a component pulls apart read as their own group. `src/presentation/components/custom/app/license/checkout-button.tsx`:
 
-```tsx title="src/presentation/components/custom/auth/sign-in-form.tsx"
-export const SignInForm = (): JSX.Element => {
-  const t = useTranslations()
-  const prefilledEmail = usePrefilledEmail()
+```tsx title="src/presentation/components/custom/app/license/checkout-button.tsx"
+export const CheckoutButton = ({ children, featured, tier }: PropsWithChildren<CheckoutButtonProps>): JSX.Element => {
+  const queryClient = useQueryClient()
+  const router = useRouter()
 
-  const isLastUsed = useLastLoginMethod()
-  const { failure, request } = useSignInRequest()
+  const { redirect } = useSearch({ strict: false })
 ```
 
 A component calls `useTranslations` once and names the result `t`; see [Translations and content](/docs/conventions/translations) for why.

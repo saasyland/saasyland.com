@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { orderQuery } from "~/src/modules/order/use-cases/get-order"
 
 import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
@@ -18,7 +18,7 @@ export const OrderAccountUser = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.account")
   const { orderId } = route.useParams()
 
-  const { user } = useSuspenseQuery(getOrderQuery({ orderId })).data.order
+  const { user } = useSuspenseQuery(orderQuery({ orderId })).data.order
 
   if (user) {
     return (

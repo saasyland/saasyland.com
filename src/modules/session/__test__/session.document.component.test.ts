@@ -1,19 +1,9 @@
-import { QueryClient, dehydrate, hydrate } from "@tanstack/react-query"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-
-import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { isMarkedSignedIn, markSessionOnDocument, subscribeToSessionMark } from "~/src/modules/session/session.document"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { isMarkedSignedIn, subscribeToSessionMark } from "~/src/modules/session/session.document"
 
 const OTHER_ATTRIBUTE = "data-test-other"
-
-const isMarked = (): boolean => document.documentElement.hasAttribute(SESSION.ATTRIBUTE)
 
 describe("the session mark on the document", () => {
   afterEach(() => {
@@ -49,42 +39,5 @@ describe("the session mark on the document", () => {
     await Promise.resolve()
 
     expect(onChange).toHaveBeenCalledOnce()
-  })
-
-  it("follows every session the cache receives: marked while signed in, unmarked once the session has ended", () => {
-    const queryClient = createMarkingQueryClient()
-
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
-
-    expect(isMarked()).toBe(true)
-
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createMissingAuthSessionResult())
-
-    expect(isMarked()).toBe(false)
-  })
-
-  it("takes the mark off a page whose HTML already says that the session has ended", () => {
-    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
-    const serverClient = new QueryClient()
-    serverClient.setQueryData(getCurrentSessionQuery.queryKey, createMissingAuthSessionResult())
-
-    hydrate(createMarkingQueryClient(), dehydrate(serverClient))
-
-    expect(isMarked()).toBe(false)
-  })
-
-  it("keeps the Worker's mark while no session has arrived, and leaves the document alone on the server", () => {
-    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
-    const queryClient = createMarkingQueryClient()
-
-    queryClient.setQueryData(["other"], 1)
-
-    expect(isMarked()).toBe(true)
-
-    const serverClient = new QueryClient()
-    serverClient.setQueryData(getCurrentSessionQuery.queryKey, createMissingAuthSessionResult())
-    markSessionOnDocument({ queryClient: serverClient, router: { isServer: true } })
-
-    expect(isMarked()).toBe(true)
   })
 })

@@ -2,7 +2,6 @@ import { act, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -22,7 +21,6 @@ import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/
 import { present } from "~/src/lib/testing/lib/present"
 import { renderPage } from "~/src/lib/testing/render/page"
 
-import authErrorsMessages from "~/messages/en-US/auth.errors.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import messages from "~/messages/en-US/pages.billing.json"
 import plMessages from "~/messages/pl-PL/pages.billing.json"
@@ -286,7 +284,7 @@ describe("managing billing in Polar's customer portal", () => {
     await user.click(screen.getByRole("button", { name: messages.manage }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(authErrorsMessages[AUTH.ERROR_MESSAGES.INTERNAL_ERROR])
+      expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
     })
 
     expect(globalThis.location.hash).toBe("")

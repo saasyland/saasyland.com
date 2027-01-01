@@ -7,8 +7,9 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 
 ## Accès
 
-- [ ] Les pages privées se trouvent sous un layout protégé : `requireAdmin` (`/admin`) ou `requireSignedIn` (`/app`) dans `beforeLoad`, et une page d’administration qui exige sa propre déclaration exécute `requirePermission` avec celle-ci.
-- [ ] Chaque fonction serveur protégée a `authorized(permission)` ou `authorized()`. Le garde de route ne protège pas l’appel RPC.
+- [ ] Les pages privées se trouvent sous un layout protégé : `requireAdmin` (`/admin`) ou `requireSignedIn` (`/app`) dans `beforeLoad`, et une page d’administration qui exige sa propre déclaration la nomme comme `permission` dans `staticData`.
+- [ ] Chaque fonction serveur protégée a `authorized(permission)` ou `signedIn`. Le garde de route ne protège pas l’appel RPC.
+- [ ] Une action qu’un endpoint de Better Auth effectue entièrement passe par `authClient`, et sa permission, son entrée et sa limite sont sur l’endpoint : `ac` et `ROLES`, `authZodSchemas.requestBodies` et `rateLimit.customRules`.
 - [ ] Les fonctions serveur n’ont pas besoin de jeton CSRF propre : `src/start.ts` refuse avec `403` toute requête vers une fonction serveur que le navigateur ne marque pas comme provenant de cette origine (`Sec-Fetch-Site`, sinon `Origin` ou `Referer`), y compris depuis un sous-domaine voisin. Une route hors des fonctions serveur qu’un navigateur appelle avec des cookies vérifie l’origine elle-même, comme le font les endpoints de Better Auth.
 - [ ] Les opérations sur les données de l’appelant prennent l’utilisateur dans `context.auth.user.id`, jamais dans l’entrée.
 - [ ] Les nouvelles permissions figurent dans `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) et ne sont attribuées qu’aux rôles qui en ont besoin.
@@ -19,13 +20,13 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 - [ ] Chaque fonction serveur a un `.validator` qui analyse le schéma Zod du module.
 - [ ] Les handlers d’API valident leur query et leur corps avant de les utiliser.
 - [ ] Les cibles de redirection sont des chemins internes : `authZodSchemas.callbackPath` dans `auth.zod.ts` n’accepte que des chemins commençant par un seul `/` (pas `//` ni `/\`). Le paramètre de recherche `redirect` des pages d’authentification, l’inscription et le changement d’e-mail l’utilisent. Il refuse aussi un caractère de contrôle ou une barre oblique inverse n’importe où dans le chemin, qu’un analyseur d’URL supprimerait ou lirait comme `/`.
-- [ ] Les règles des formulaires s’appliquent aussi aux endpoints de Better Auth : ajoutez un schéma à `authZodSchemas.requestBodies` dans `auth.zod.ts` pour chaque endpoint qui définit un mot de passe, un nom, un e-mail, une image ou un rôle.
+- [ ] Les règles des formulaires s’appliquent aussi aux endpoints de Better Auth : ajoutez un schéma à `authZodSchemas.requestBodies` dans `auth.zod.ts` pour chaque endpoint que le navigateur appelle avec des données.
 
 ## Abus
 
 - [ ] Les opérations qui envoient un e-mail, vérifient un code ou consomment un jeton utilisent `withRateLimit` avec une limite nommée : `RATE_LIMIT.LIMITS.SENSITIVE`, `RATE_LIMIT.LIMITS.TOKEN` ou la constante propre au module pour une opération qui a sa propre limite, comme `INVITATION.RATE_LIMIT`.
 - [ ] Chaque e-mail que le site envoie à une adresse sur demande, comme un lien de vérification, une réinitialisation du mot de passe, une confirmation de la newsletter ou une invitation, passe d’abord par la limite par destinataire de `rate-limit.server.ts` : au plus <RepositoryFact name="recipientEmailsPerHour" /> par type, par adresse et par heure, comptés sous un hash de l’adresse. Chaque envoi vérifie `withinRecipientRateLimit` et, au-delà de la limite, donne sa réponse habituelle sans rien envoyer, pour que la réponse ne révèle jamais si une adresse a un compte ; les formulaires de renvoi et de réinitialisation n’indiquent quand réessayer qu’à partir de leurs propres demandes.
-- [ ] Le limiteur stocke les compteurs dans D1 par opération et par IP cliente (`cf-connecting-ip`) et rejette la requête lorsque son stockage est indisponible. Les endpoints propres à Better Auth utilisent le même stockage.
+- [ ] Le limiteur stocke les compteurs dans D1 par opération et par IP cliente (`cf-connecting-ip`) et rejette la requête lorsque son stockage est indisponible. Les endpoints propres à Better Auth utilisent le même stockage, avec leurs limites dans `rateLimit.customRules`.
 - [ ] Les e-mails sont envoyés avec une clé d’idempotence.
 
 ## Erreurs
@@ -46,9 +47,9 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 Ces réglages se trouvent dans `auth.server.ts` ; conservez-les lorsque vous modifiez la configuration :
 
 - [ ] `requireEmailVerification: true` et `revokeSessionsOnPasswordReset: true`.
-- [ ] `AUTH.COOKIES.DEPLOYED` utilisé hors des modes locaux (`authCookiesForMode`) et `baseURL.allowedHosts` limité aux hôtes de l’environnement.
+- [ ] `AUTH.COOKIES.DEPLOYED` utilisé hors des modes locaux et `baseURL.allowedHosts` limité aux hôtes de l’environnement.
 - [ ] `encryptOAuthTokens: true` et `verification.storeIdentifier: "hashed"`.
-- [ ] La connexion, la déconnexion et, lorsque l’utilisateur change, les gardes suppriment toutes les queries non marquées `meta: { public: true }` et toutes les mutations, et aucune query publique ne lit la session.
+- [ ] `followSession` supprime toutes les queries non marquées `meta: { public: true }` et toutes les mutations lorsqu’un autre compte se connecte, et aucune query publique ne lit la session.
 
 ## Webhooks et sortie
 

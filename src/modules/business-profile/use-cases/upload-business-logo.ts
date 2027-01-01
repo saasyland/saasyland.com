@@ -5,7 +5,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
@@ -16,6 +16,7 @@ import { businessProfile } from "~/src/modules/business-profile/business-profile
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
 import { logoObjectKey } from "~/src/modules/business-profile/business-profile.utils"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 export const uploadBusinessLogo = createServerFn({ method: "POST" })
   .middleware([

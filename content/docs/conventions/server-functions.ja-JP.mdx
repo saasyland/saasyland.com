@@ -3,7 +3,7 @@ title: "サーバー関数とエラー"
 description: "サーバー関数の唯一の形。ミドルウェア、モジュールのインターフェースを通した入力のバリデーション、権限、所有権、エラーコード、戻り値。"
 ---
 
-ブラウザーから呼び出せる操作はすべて、`createServerFn` で作成した TanStack Start のサーバー関数です。サーバー関数は公開インターネット上のエンドポイントなので、認可とバリデーションを自ら行います。ルートのガードが決めるのは、訪問者に何を表示するかだけです。
+読み取りと、独自の処理が必要な書き込みは、`createServerFn` で作成した TanStack Start のサーバー関数です。Better Auth のエンドポイントだけで完結する書き込みは、代わりに `authClient` を通します（[Better Auth](/docs/integrations/better-auth#server-functions)）。サーバー関数は公開インターネット上のエンドポイントなので、認可とバリデーションを自ら行います。ルートのガードが決めるのは、訪問者に何を表示するかだけです。
 
 ## 形
 
@@ -44,19 +44,19 @@ export const updateCourseMutation = mutationOptions({
 
 ## ミドルウェア
 
-`authorized` と `withRateLimit` は `src/integrations/better-auth/auth.middleware.ts` で、`withRequest` は `src/lib/http/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMIT.LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` で定義されています。
+`signedIn` と `authorized` は `src/integrations/better-auth/auth.middleware.ts` で、`withRateLimit` は `src/modules/rate-limit/rate-limit.middleware.ts` で、`withRequest` は `src/lib/http/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMIT.LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` で定義されています。
 
-| ミドルウェア                                                     | 用途                                                             | `context` に追加されるもの |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------- |
-| `withRequest`                                                    | `getCatalogue` や `getCourse` などの公開の読み取り               | `requestHeaders`           |
-| `authorized()`                                                   | サインイン済みのユーザーが必要なもの                             | `requestHeaders` と `auth` |
-| `authorized({ course: ["update"] })`                             | 権限が必要なもの                                                 | `requestHeaders` と `auth` |
-| `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | サインアップなど、メールを送信したり認証情報を変更したりする操作 | `requestHeaders`           |
-| `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | リンクに含まれるトークンを使う公開の操作                         | `requestHeaders`           |
+| ミドルウェア                                                     | 用途                                                               | `context` に追加されるもの |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------- |
+| `withRequest`                                                    | `getCatalogue` や `getCourse` などの公開の読み取り                 | `requestHeaders`           |
+| `signedIn`                                                       | サインイン済みのユーザーが必要なもの                               | `requestHeaders` と `auth` |
+| `authorized({ course: ["update"] })`                             | 権限が必要なもの                                                   | `requestHeaders` と `auth` |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | `setPassword` など、メールを送信したり認証情報を変更したりする操作 | `requestHeaders`           |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | リンクに含まれるトークンを使う公開の操作                           | `requestHeaders`           |
 
-サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`change-password.ts` は `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_PASSWORD }), authorized()]` を使います。操作のミューテーションキーが、そのカウンターのキーにもなります。
+サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`set-password.ts` は `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]` を使います。操作のミューテーションキーが、そのカウンターのキーにもなります。
 
-`authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前に 3 つのどれも実行しない `src` 内の `createServerFn` チェーンがあると失敗します。
+`signedIn`、`authorized`、`withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前に そのどれも実行しない `src` 内の `createServerFn` チェーンがあると失敗します。
 
 これらより前に、すべてのサーバー関数へのリクエストは、`src/start.ts` が TanStack Start のリクエストミドルウェアとして登録する同一オリジンの確認（`createCsrfMiddleware`）を通ります。ブラウザーが同じオリジンからのものと示さないリクエストは `403 Forbidden` を受け取り、ミドルウェアにもハンドラーにも届きません。同じファイルの 2 つ目のリクエストミドルウェアは、すべてのサーバー関数の応答に <RepositoryFact name="cacheControlPrivate" />を設定します。そのため、1 つのアカウントに属する応答をブラウザーやプロキシが保存することはありません。すべての訪問者に同じ応答を返す関数は、ハンドラーで `setResponseHeader` を使って独自の `Cache-Control` を設定し、この値を置き換えます。
 
@@ -101,7 +101,7 @@ export const ROLES = {
 | `LICENSE_ACTIVE`         | アカウントはすでに同じプランか上位プランの有効なライセンスを持っている               |
 | `ACCOUNT_LICENSED`       | 注文の割り当て先のアカウントはすでにライセンスを持っている                           |
 | `CUSTOMER_LINKED`        | Polar が注文の顧客を別のアカウントに紐付けたまま保持している                         |
-| `UNAUTHORIZED`           | セッションがない（`authorized` がスローする）                                        |
+| `UNAUTHORIZED`           | セッションがない（`signedIn` と `authorized` がスローする）                          |
 | `FORBIDDEN`              | 権限またはアクセス権がない                                                           |
 | `VALIDATION_ERROR`       | 入力がスキーマの検証に失敗した（`ZodError` から変換）                                |
 | `TOO_MANY_REQUESTS`      | レート制限に達した                                                                   |
@@ -109,11 +109,11 @@ export const ROLES = {
 | `INVALID_PASSWORD`       | Better Auth が呼び出しを拒否した。このコードを含む、Better Auth 自身のすべてのコード |
 | `INTERNAL_ERROR`         | それ以外すべて。原因はログに記録し、送信しない                                       |
 
-- どの機能でも起こりうる失敗には、`ERROR_CODES` にコードを、すべてのロケールの `errors.codes` の下にメッセージを用意します。Better Auth のコードのメッセージは `auth.errors` の下にあり、どのメッセージを使うかは `AUTH.ERROR_MESSAGES` が決めます。ブラウザーが受け取るのはコードだけです。1 つの機能だけの拒否にも、専用のコードがあります。`startCheckout` はすでに有効なライセンスを持つアカウントに対して `LICENSE_ACTIVE` をスローし、購入ボタンはほかのコードと同じようにそのメッセージを表示します。
+- `ERROR_CODES` は Better Auth 自身のテーブルを展開し、足りないものだけを追加します。どの機能でも起こりうる失敗には、そこにコードを、すべてのロケールの `errors.codes` の下にメッセージを用意します。Better Auth のコードのメッセージは `auth.errors` の下にあります。ブラウザーが受け取るのはコードだけです。1 つの機能だけの拒否にも、専用のコードがあります。`startCheckout` はすでに有効なライセンスを持つアカウントに対して `LICENSE_ACTIVE` をスローし、購入ボタンはほかのコードと同じようにそのメッセージを表示します。
 - 行がないことは、2 回目のクエリではなく結果から検出します。`src/modules/_core/utils/rows.ts` の `foundRow(await ... .returning(...))` は、行を返すか `NOT_FOUND` で応答します。
 - 一意制約違反は、`create-course.ts` や `update-course.ts` と同じように、`src/integrations/drizzle-orm/drizzle.errors.ts` の関数を使う `saveUnique` で `CONFLICT` に変換します。
-- `withRequest` は、メッセージがコードだけの `AppError` をそのまま再スローし、Zod のエラーを `VALIDATION_ERROR` に変換し、それ以外はすべてログに記録してから `INTERNAL_ERROR` を返します。そのため、スタックトレースや SQL がブラウザーに届くことはありません。Better Auth の API エラーは、その前に `authorized` と `withRateLimit` が同じコードの `AppError` に変換します。`withRequest` だけを通る場合、そのエラーはログに記録され、`INTERNAL_ERROR` として返されます。ハンドラーが投げた `redirect()` や `notFound()` は、これらの処理より前にそのまま通すため、ルーター、またはクエリやミューテーションでは `setupRouterSsrQueryIntegration` がそれに従います。TanStack Router は、リダイレクトの周りでエラーを捕捉するコードにはそれを投げ直すよう求めています。
-- ブラウザーでは、`src/hooks/intl/use-error-message.ts` の `useErrorMessage()` があらゆるエラーを、翻訳された `errors.codes.<CODE>` または `auth.errors.<key>` のテキストに変換します。フォームはそれを `toast.error(errorMessage(error))` で表示します。
+- `withRequest` は、メッセージがコードだけの `AppError` をそのまま再スローし、Zod のエラーを `VALIDATION_ERROR` に変換し、それ以外はすべてログに記録してから `INTERNAL_ERROR` を返します。そのため、スタックトレースや SQL がブラウザーに届くことはありません。Better Auth の API エラーは、その前に `signedIn` と `authorized` が同じコードの `AppError` に変換します。`withRequest` だけを通る場合、そのエラーはログに記録され、`INTERNAL_ERROR` として返されます。ハンドラーが投げた `redirect()` や `notFound()` は、これらの処理より前にそのまま通すため、ルーター、またはクエリやミューテーションでは `setupRouterSsrQueryIntegration` がそれに従います。TanStack Router は、リダイレクトの周りでエラーを捕捉するコードにはそれを投げ直すよう求めています。
+- ブラウザーでは、サーバー関数も `authClient` も、メッセージがコードである `AppError` で失敗し、`src/hooks/intl/use-error-message.ts` の `useErrorMessage()` がそれを翻訳された `errors.codes.<CODE>` または `auth.errors.<CODE>` のテキストに変換します。フォームはそれを `toast.error(errorMessage(error))` で表示します。
 - ページのレコードを読むサーバー関数は、レコードがなければ、`get-course.ts` のように TanStack Router の `notFound()` を投げます。このエラーはクエリとローダーをそのまま通り、ルーターが not-found ページを表示します。存在しないレコードを変更しようとしたサーバー関数は `NOT_FOUND` を投げ、そのメッセージをトーストが表示します。
 - サーバー関数は、拒否を `AppError` のコードで伝え、ルーターの `redirect()` は使いません。ページがどうするかは、その関数を待つ loader が決めます。現在 `redirect()` を投げるサーバー関数はなく、そのため `useServerFn` を呼ぶ箇所もありません。リダイレクトが必要な関数は、`setupRouterSsrQueryIntegration` がリダイレクトを処理するクエリかミューテーション、または `useServerFn` を通して呼びます。`notFound()` は loader が待つクエリを通してだけです。どちらかを投げるサーバー関数がそれ以外の経路で呼ばれると、`src/__test__/server-function-control-flow.test.ts` が失敗します。
 
@@ -126,7 +126,7 @@ export const ROLES = {
 ## サーバー専用のコード
 
 - ブラウザに決して渡してはならないモジュールは、`import "@tanstack/react-start/server-only"` で始めます。D1 クライアント、Better Auth サーバー、Resend クライアント、レートリミッターが該当します。サーバー関数のハンドラーはクライアントバンドルから除去されるため、サーバー関数からはこれらをインポートできます。
-- `createServerOnlyFn`、`createClientOnlyFn`、`createIsomorphicFn` は、片側でのみ実行されるヘルパーや、両側で異なる動作をするヘルパーを示します（`getRequestSession`、サインインフォームでの Better Auth クライアントの呼び出し、`getCurrentLocale`）。
+- `createServerOnlyFn` と `createIsomorphicFn` は、片側でのみ実行されるヘルパーや、両側で異なる動作をするヘルパーを示します（`clientAddress`、`getCurrentLocale`）。
 - シークレットは `cloudflare:workers` の `env` から取得し、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`src/lib/build/verify-build.ts` がビルドを失敗させます。
 
 ## サーバー関数の置き場所

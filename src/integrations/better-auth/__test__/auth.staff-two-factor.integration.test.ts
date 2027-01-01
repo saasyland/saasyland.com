@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   browserHeaders,
   findUser,
+  freshCookies,
   promoteToAdmin,
   signUpAndVerify,
   signedInAdmin,
@@ -15,13 +16,6 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { user } from "~/src/modules/user/user.schema"
-
-const setCookies = (headers: Headers): string =>
-  headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";", 1).join(""))
-    .filter((cookie) => !cookie.endsWith("="))
-    .join("; ")
 
 const makeEditor = async (userId: string): Promise<void> => {
   await db.update(user).set({ role: AUTH.ROLE.EDITOR }).where(eq(user.id, userId))
@@ -75,7 +69,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
       returnHeaders: true,
     })
     await makeEditor(editor.userId)
-    const asEditor = browserHeaders({ cookie: setCookies(impersonation) })
+    const asEditor = browserHeaders({ cookie: freshCookies(impersonation) })
 
     await expect(auth.api.getSession({ headers: asEditor })).resolves.toMatchObject({ user: { id: editor.userId } })
     await expect(auth.api.stopImpersonating({ headers: asEditor })).resolves.toMatchObject({ user: { id: admin.userId } })

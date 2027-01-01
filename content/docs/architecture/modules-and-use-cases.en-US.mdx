@@ -20,7 +20,7 @@ The modules are <RepositoryFact name="modules" />. `license` owns two tables, `l
 
 ## Use cases
 
-Most use cases are server functions called from the browser. Each file exports the `createServerFn` and its query or mutation options:
+Most use cases are server functions called from the browser. Each such file exports the `createServerFn` and its query or mutation options. A write that Better Auth's endpoint does completely has no server function: its file exports only the mutation options, whose `mutationFn` calls `authClient` ([Better Auth](/docs/integrations/better-auth#server-functions)).
 
 ```ts title="src/modules/course/use-cases/create-course.ts"
 import { mutationOptions } from "@tanstack/react-query"
@@ -58,11 +58,11 @@ export const createCourseMutation = mutationOptions({
 })
 ```
 
-- **Middleware** comes from `src/integrations/better-auth/auth.middleware.ts`. `authorized()` requires a session, `authorized({ course: ["create"] })` also checks a permission, and `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` limits public operations.
+- **Middleware** comes from `src/integrations/better-auth/auth.middleware.ts`. `signedIn` there requires a session and `authorized({ course: ["create"] })` also checks a permission; `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })`, from `src/modules/rate-limit/rate-limit.middleware.ts`, limits an operation.
 - **Validation** parses the input with the module's Zod schema before the handler runs.
 - **Ownership** comes from the session. Operations on the caller's own data filter by `context.auth.user.id` and never trust a user ID from the input.
-- **Errors** are thrown as `new AppError(ERROR_CODES.X)`. `saveUnique` turns a unique-constraint error, such as a course slug that is already taken, into `CONFLICT`. `authorized` and `withRateLimit` turn a Better Auth API error into an `AppError` with the same code, and `withRequest` turns a Zod error into `VALIDATION_ERROR`; any other error is logged and reaches the client as `INTERNAL_ERROR`.
-- **Reads** export `queryOptions` instead, for example `getCoursesPageQuery(input)`, which resolves `{ rows, total }` for the data table.
+- **Errors** are thrown as `new AppError(ERROR_CODES.X)`. `saveUnique` turns a unique-constraint error, such as a course slug that is already taken, into `CONFLICT`. `signedIn` and `authorized` turn a Better Auth API error into an `AppError` with the same code, and `withRequest` turns a Zod error into `VALIDATION_ERROR`; any other error is logged and reaches the client as `INTERNAL_ERROR`.
+- **Reads** export `queryOptions` instead, for example `coursesPageQuery(input)`, which resolves `{ rows, total }` for the data table.
 
 Some use cases are plain async functions that run only on the server and have no RPC endpoint, such as `send-verify-email.ts` or `grant-license.ts`. Better Auth hooks and Polar webhook handlers call them.
 

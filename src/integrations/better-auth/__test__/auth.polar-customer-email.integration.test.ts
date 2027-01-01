@@ -63,13 +63,18 @@ describe("email change sent to Polar", () => {
     expect(polarCustomerOf(userId)?.email).toBe(newEmail)
   })
 
-  it("gives Polar the new address of an unconfirmed account, which takes it at once", async () => {
+  it("gives Polar the new address of an unconfirmed account once that address is confirmed", async () => {
     const { headers, userId } = await signInUnconfirmed()
     const { email: newEmail } = createTestAccount()
     buyFrom(userId)
+    const previous = polarCustomerOf(userId)?.email
 
     await auth.api.changeEmail({ body: { newEmail }, headers })
     await flushWaitUntil()
+
+    expect(polarCustomerOf(userId)?.email).toBe(previous)
+
+    await verifyNewAddress(newEmail)
 
     expect(polarCustomerOf(userId)?.email).toBe(newEmail)
   })

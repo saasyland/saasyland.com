@@ -191,7 +191,7 @@ const japaneseLines = ({ scope, selector }: { readonly scope: Locator; readonly 
 
     const wordBreaks = ({ starts, text }: Heading): string[] =>
       [...words.segment(text)]
-        .filter(({ isWordLike }) => isWordLike === true)
+        .filter(({ isWordLike }) => isWordLike)
         .flatMap(({ index, segment }) =>
           starts
             .filter((start) => start > index && start < index + segment.length)

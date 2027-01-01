@@ -13,7 +13,7 @@ import {
   REFUNDED_GUEST,
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
 import { order } from "~/src/modules/order/order.schema"
-import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
+import { ordersSearchQuery } from "~/src/modules/order/use-cases/search-orders"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -22,7 +22,7 @@ import { signInAs } from "~/src/lib/testing/lib/session"
 import { ROUTES } from "~/src/routes"
 
 const idsFor = async (text: string): Promise<string[]> => {
-  const hits = await executeQuery(searchOrdersQuery({ text }))
+  const hits = await executeQuery(ordersSearchQuery({ text }))
 
   return hits.map(({ id }) => id)
 }
@@ -38,7 +38,7 @@ describe("searchOrders", () => {
   it("finds an order by its ID and names its customer, newest first", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeQuery(searchOrdersQuery({ text: "ORD_PAID" }))).resolves.toStrictEqual([
+    await expect(executeQuery(ordersSearchQuery({ text: "ORD_PAID" }))).resolves.toStrictEqual([
       {
         detail: `${PAID_CORE.id} · ${PAID_CORE.description}`,
         id: PAID_CORE.id,
@@ -59,7 +59,7 @@ describe("searchOrders", () => {
   it("names an order without an account by its Polar customer", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
-    const [hit] = await executeQuery(searchOrdersQuery({ text: "cus_guest" }))
+    const [hit] = await executeQuery(ordersSearchQuery({ text: "cus_guest" }))
 
     expect(hit?.title).toBe(REFUNDED_GUEST.customerId)
   })
@@ -67,6 +67,6 @@ describe("searchOrders", () => {
   it("refuses a caller who may not read orders", async () => {
     signInAs({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(searchOrdersQuery({ text: "ord" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(ordersSearchQuery({ text: "ord" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

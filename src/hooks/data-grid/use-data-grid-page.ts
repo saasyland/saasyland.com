@@ -1,8 +1,10 @@
 import { keepPreviousData, queryOptions, skipToken, useQuery } from "@tanstack/react-query"
 
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-const noPageQuery = <TData extends Table["row"]>() => queryOptions<Table<TData>["page"]>({ queryFn: skipToken, queryKey: ["data-grid"] })
+const noPageQuery = <TData extends Table["row"]>() =>
+  queryOptions<Table<TData>["page"]>({ queryFn: skipToken, queryKey: TABLE.QUERY_KEYS.NO_PAGE })
 
 export const useDataGridPage = <TData extends Table["row"]>({
   data,

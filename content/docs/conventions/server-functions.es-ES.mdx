@@ -4,7 +4,7 @@ description: "La única forma de una función de servidor: middleware, validaci�
 metaDescription: "Cómo es toda función de servidor: middleware, validación con la interfaz del módulo, permisos, propiedad de los datos, errores y valores de retorno."
 ---
 
-Toda operación a la que puede llamar el navegador es una función de servidor de TanStack Start creada con `createServerFn`. Una función de servidor es un endpoint expuesto en internet, así que se autoriza y se valida a sí misma; una guarda de ruta solo decide qué se le muestra a un visitante.
+Una lectura, y una escritura que necesita trabajo nuestro, es una función de servidor de TanStack Start creada con `createServerFn`. Una escritura que un endpoint de Better Auth hace por completo pasa en cambio por `authClient` ([Better Auth](/docs/integrations/better-auth#server-functions)). Una función de servidor es un endpoint expuesto en internet, así que se autoriza y se valida a sí misma; una guarda de ruta solo decide qué se le muestra a un visitante.
 
 ## La forma
 
@@ -45,19 +45,19 @@ El mismo archivo exporta las opciones que usan quienes la llaman: `<name>Mutatio
 
 ## Middleware
 
-`authorized` y `withRateLimit` vienen de `src/integrations/better-auth/auth.middleware.ts`, y `withRequest` de `src/lib/http/with-request.ts`, para que también lo ejecute el código ajeno a la funcionalidad de autenticación, como el número de estrellas de GitHub. `RATE_LIMIT.LIMITS` viene de `src/modules/rate-limit/rate-limit.constants.ts`.
+`signedIn` y `authorized` vienen de `src/integrations/better-auth/auth.middleware.ts`, `withRateLimit` de `src/modules/rate-limit/rate-limit.middleware.ts` y `withRequest` de `src/lib/http/with-request.ts`, para que también lo ejecute el código ajeno a la funcionalidad de autenticación, como el número de estrellas de GitHub. `RATE_LIMIT.LIMITS` viene de `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                                       | Úsalo para                                                             | Añade a `context`         |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------- |
-| `withRequest`                                                    | Lecturas públicas, como `getCatalogue` y `getCourse`                   | `requestHeaders`          |
-| `authorized()`                                                   | Todo lo que necesita un usuario con sesión iniciada                    | `requestHeaders` y `auth` |
-| `authorized({ course: ["update"] })`                             | Todo lo que necesita un permiso                                        | `requestHeaders` y `auth` |
-| `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Operaciones que envían correo o cambian credenciales, como el registro | `requestHeaders`          |
-| `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Operaciones públicas que canjean un token de un enlace                 | `requestHeaders`          |
+| Middleware                                                       | Úsalo para                                                               | Añade a `context`         |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------- |
+| `withRequest`                                                    | Lecturas públicas, como `getCatalogue` y `getCourse`                     | `requestHeaders`          |
+| `signedIn`                                                       | Todo lo que necesita un usuario con sesión iniciada                      | `requestHeaders` y `auth` |
+| `authorized({ course: ["update"] })`                             | Todo lo que necesita un permiso                                          | `requestHeaders` y `auth` |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Operaciones que envían correo o cambian credenciales, como `setPassword` | `requestHeaders`          |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Operaciones públicas que canjean un token de un enlace                   | `requestHeaders`          |
 
-Una operación sensible de un usuario con sesión iniciada combina ambos: `change-password.ts` usa `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_PASSWORD }), authorized()]`. La clave de mutación de la operación es también la clave de su contador.
+Una operación sensible de un usuario con sesión iniciada combina ambos: `set-password.ts` usa `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. La clave de mutación de la operación es también la clave de su contador.
 
-`authorized` y `withRateLimit` ejecutan primero `withRequest`, así que todas las funciones de servidor tienen el mismo tratamiento de errores. `src/__test__/server-function-middleware.test.ts` falla con una cadena de `createServerFn` en `src` que no ejecuta ninguno de los tres antes de `.handler(`.
+`signedIn`, `authorized` y `withRateLimit` ejecutan primero `withRequest`, así que todas las funciones de servidor tienen el mismo tratamiento de errores. `src/__test__/server-function-middleware.test.ts` falla con una cadena de `createServerFn` en `src` que no ejecuta ninguno de ellos antes de `.handler(`.
 
 Antes de cualquiera de ellos, cada petición a una función de servidor pasa la comprobación de mismo origen que `src/start.ts` registra como middleware de petición de TanStack Start (`createCsrfMiddleware`): una petición que el navegador no marque como procedente de este origen recibe `403 Forbidden` y no llega a ningún middleware ni handler. El segundo middleware de petición de ese archivo pone <RepositoryFact name="cacheControlPrivate" /> en cada respuesta de una función de servidor, así que ningún navegador ni proxy guarda una respuesta que pertenece a una cuenta. Una función cuya respuesta es igual para todos los visitantes pone su propio `Cache-Control` en su handler con `setResponseHeader`, que sustituye ese valor.
 
@@ -102,7 +102,7 @@ El código de servidor lanza `AppError` con un código de `ERROR_CODES`, definid
 | `LICENSE_ACTIVE`         | La cuenta ya tiene una licencia activa del mismo paquete o de uno superior                                   |
 | `ACCOUNT_LICENSED`       | La cuenta a la que se asigna un pedido ya tiene una licencia                                                 |
 | `CUSTOMER_LINKED`        | Polar mantiene el cliente de un pedido vinculado a otra cuenta                                               |
-| `UNAUTHORIZED`           | No hay sesión (lo lanza `authorized`)                                                                        |
+| `UNAUTHORIZED`           | No hay sesión (lo lanzan `signedIn` y `authorized`)                                                          |
 | `FORBIDDEN`              | Falta un permiso o un acceso                                                                                 |
 | `VALIDATION_ERROR`       | La entrada no ha superado su esquema (se obtiene a partir de `ZodError`)                                     |
 | `TOO_MANY_REQUESTS`      | Se ha alcanzado un límite de peticiones                                                                      |
@@ -110,11 +110,11 @@ El código de servidor lanza `AppError` con un código de `ERROR_CODES`, definid
 | `INVALID_PASSWORD`       | Better Auth rechazó la llamada; este y cualquier otro de sus propios códigos                                 |
 | `INTERNAL_ERROR`         | Cualquier otra cosa; la causa se registra y nunca se envía                                                   |
 
-- Un fallo que puede darse en cualquier funcionalidad recibe su código en `ERROR_CODES` y un mensaje bajo `errors.codes` en todos los idiomas. Un código de Better Auth tiene su mensaje bajo `auth.errors`, y `AUTH.ERROR_MESSAGES` dice cuál. El código es lo único que recibe el navegador. Un rechazo propio de una sola funcionalidad también tiene su código: `startCheckout` lanza `LICENSE_ACTIVE` para una cuenta que ya tiene una licencia activa, y el botón de pago muestra su mensaje como cualquier otro.
+- `ERROR_CODES` incorpora las tablas propias de Better Auth y solo añade lo que les falta. Un fallo que puede darse en cualquier funcionalidad recibe ahí su código y un mensaje bajo `errors.codes` en todos los idiomas. Un código de Better Auth tiene su mensaje bajo `auth.errors`. El código es lo único que recibe el navegador. Un rechazo propio de una sola funcionalidad también tiene su código: `startCheckout` lanza `LICENSE_ACTIVE` para una cuenta que ya tiene una licencia activa, y el botón de pago muestra su mensaje como cualquier otro.
 - Detecta una fila inexistente a partir del resultado, no con una segunda consulta: `foundRow(await ... .returning(...))`, de `src/modules/_core/utils/rows.ts`, devuelve la fila o responde `NOT_FOUND`.
 - Convierte una violación de unicidad en `CONFLICT` con `saveUnique` de `src/integrations/drizzle-orm/drizzle.errors.ts`, como hacen `create-course.ts` y `update-course.ts`.
-- `withRequest` vuelve a lanzar un `AppError`, cuyo mensaje es solo su código, convierte los errores de Zod en `VALIDATION_ERROR` y registra todo lo demás antes de responder `INTERNAL_ERROR`, así que ningún stack trace ni SQL llega al navegador. `authorized` y `withRateLimit` convierten antes un error de la API de Better Auth en un `AppError` con el mismo código; detrás de `withRequest` solo, ese error se registra y se responde como `INTERNAL_ERROR`. Un `redirect()` o un `notFound()` que lance un handler pasa intacto, antes de todo esto, para que el router, o `setupRouterSsrQueryIntegration` en una query o una mutación, actúe sobre él: TanStack Router pide que todo código que captura errores alrededor de una redirección la vuelva a lanzar.
-- En el navegador, `useErrorMessage()` de `src/hooks/intl/use-error-message.ts` convierte cualquier error en el texto traducido de `errors.codes.<CODE>` o `auth.errors.<key>`. Los formularios lo muestran con `toast.error(errorMessage(error))`.
+- `withRequest` vuelve a lanzar un `AppError`, cuyo mensaje es solo su código, convierte los errores de Zod en `VALIDATION_ERROR` y registra todo lo demás antes de responder `INTERNAL_ERROR`, así que ningún stack trace ni SQL llega al navegador. `signedIn` y `authorized` convierten antes un error de la API de Better Auth en un `AppError` con el mismo código; detrás de `withRequest` solo, ese error se registra y se responde como `INTERNAL_ERROR`. Un `redirect()` o un `notFound()` que lance un handler pasa intacto, antes de todo esto, para que el router, o `setupRouterSsrQueryIntegration` en una query o una mutación, actúe sobre él: TanStack Router pide que todo código que captura errores alrededor de una redirección la vuelva a lanzar.
+- En el navegador, una función de servidor y `authClient` fallan los dos con un `AppError` cuyo mensaje es el código, y `useErrorMessage()` de `src/hooks/intl/use-error-message.ts` lo convierte en el texto traducido de `errors.codes.<CODE>` o `auth.errors.<CODE>`. Los formularios lo muestran con `toast.error(errorMessage(error))`.
 - Una función de servidor que lee el registro de una página lanza `notFound()` de TanStack Router cuando no existe, como hace `get-course.ts`. El error atraviesa la query y el loader, y el router muestra su página de no encontrado. Una función de servidor que cambia un registro que no existe lanza `NOT_FOUND`, cuyo mensaje muestra un toast.
 - Una función de servidor indica un rechazo con un código de `AppError`, nunca con `redirect()` del router, y el loader que la espera decide qué hace la página. Hoy ninguna función de servidor lanza un `redirect()`, por eso nada llama a `useServerFn`. Una que tenga que redirigir se alcanza a través de una consulta o una mutación, cuyas redirecciones sigue `setupRouterSsrQueryIntegration`, o de `useServerFn`; un `notFound()`, solo a través de una consulta que espera un loader. `src/__test__/server-function-control-flow.test.ts` falla cuando una función de servidor que lanza alguno se alcanza de otra forma.
 
@@ -127,7 +127,7 @@ El código de servidor lanza `AppError` con un código de `ERROR_CODES`, definid
 ## Código solo de servidor
 
 - Los módulos que nunca deben llegar al navegador empiezan con `import "@tanstack/react-start/server-only"`: el cliente de D1, el servidor de Better Auth, el cliente de Resend y el limitador de peticiones. Las funciones de servidor pueden importarlos porque sus handlers se eliminan del bundle del cliente.
-- `createServerOnlyFn`, `createClientOnlyFn` y `createIsomorphicFn` marcan funciones auxiliares que se ejecutan solo en un lado, o de forma distinta en cada lado (`getRequestSession`, las llamadas al cliente de Better Auth en el formulario de inicio de sesión, `getCurrentLocale`).
+- `createServerOnlyFn` y `createIsomorphicFn` marcan funciones auxiliares que se ejecutan solo en un lado, o de forma distinta en cada lado (`clientAddress`, `getCurrentLocale`).
 - Los secretos vienen de `env` en `cloudflare:workers` y solo los lee código de servidor: módulos solo de servidor, handlers de funciones de servidor y funciones auxiliares que solo importan ellos. `src/lib/build/verify-build.ts` hace fallar la compilación cuando un recurso del cliente importa `cloudflare:workers`.
 
 ## Dónde viven las funciones de servidor

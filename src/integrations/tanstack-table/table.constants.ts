@@ -54,6 +54,7 @@ export const TABLE = {
   },
   PINNED_CELL: { "data-pinned": "" },
   PREFERENCES_COOKIE_MAX_AGE: TIME.SECONDS_PER_DAY * COOKIE.DAYS,
+  QUERY_KEYS: { NO_PAGE: ["data-grid"] },
   REORDER_COLUMN_ID: "reorder",
   SELECT_COLUMN_ID: "select",
   TYPING_DELAY_MS: 300,

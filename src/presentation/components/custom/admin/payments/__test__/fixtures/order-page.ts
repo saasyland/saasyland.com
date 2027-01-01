@@ -3,7 +3,7 @@ import { vi } from "vite-plus/test"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import type { Order } from "~/src/modules/order/order.types"
-import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { orderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { renderPage } from "~/src/lib/testing/render/page"
@@ -28,7 +28,7 @@ export const renderOrder = async ({
     path: `${ROUTES.ADMIN.ORDERS.INDEX}/${order.id}`,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getOrderQuery({ orderId: order.id }).queryKey, {
+      queryClient.setQueryData(orderQuery({ orderId: order.id }).queryKey, {
         order,
         polarUrl: `https://sandbox.polar.sh/dashboard/saasyland/sales/${order.id}`,
       })

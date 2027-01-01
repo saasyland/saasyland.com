@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Copy, Download } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 
 import { copyText } from "~/src/lib/browser/copy-text"
@@ -22,7 +22,7 @@ interface BackupCodesProps extends Pick<TwoFactor["setup"], "backupCodes"> {
 export const BackupCodes = ({ backupCodes, onDone }: BackupCodesProps): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
-  const email = useSuspenseQuery(getCurrentSessionQuery).data?.user.email ?? ""
+  const email = useSuspenseQuery(currentSessionQuery).data?.user.email ?? ""
 
   const file = [t("backupCodesFile", { appName: APP_NAME, email }), "", ...backupCodes, ""].join("\n")
 

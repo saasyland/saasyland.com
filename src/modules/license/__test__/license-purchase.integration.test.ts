@@ -345,8 +345,8 @@ describe("Polar webhooks", () => {
 
     await expect(deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP.STATUS.OK)
 
-    const confirmations = getSentEmails(buyer.account.email).filter(
-      ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
+    const confirmations = getSentEmails(buyer.account.email).filter(({ idempotencyKey }) =>
+      idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`),
     )
 
     expect(confirmations.map(({ subject }) => matchedText(subject))).toStrictEqual(["Twoja licencja SaaSy Land na pakiet Komplet"])

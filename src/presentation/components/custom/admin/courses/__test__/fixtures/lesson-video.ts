@@ -1,6 +1,6 @@
 import type { Course } from "~/src/modules/course/course.types"
 import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
-import { getVideosPageQuery } from "~/src/modules/video/use-cases/get-videos"
+import { videosPageQuery } from "~/src/modules/video/use-cases/get-videos"
 import { VIDEO } from "~/src/modules/video/video.constants"
 
 import {
@@ -36,7 +36,7 @@ const LIBRARY = [
 
 export const renderLessonVideo = async (lesson: Partial<Course["editorLesson"]> = {}) => {
   const page = await renderAdminCourses({ editor: editorWithLesson({ attachments: [], video: null, ...lesson }), path: LESSON_PATH })
-  page.queryClient.setQueryData(getVideosPageQuery({ pageSize: VIDEO.LIBRARY_PAGE_SIZE }).queryKey, {
+  page.queryClient.setQueryData(videosPageQuery({ pageSize: VIDEO.LIBRARY_PAGE_SIZE }).queryKey, {
     rows: LIBRARY,
     total: LIBRARY.length,
   })

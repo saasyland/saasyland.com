@@ -9,7 +9,7 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 const answerNextRequest = (session: Awaited<ReturnType<typeof auth.api.getSession>>): void => {
   vi.mocked(getRequest).mockReturnValue(new Request(getRequest()))
@@ -38,5 +38,5 @@ export const openSession = ({
   const session = account ? createAuthSessionFixture(account) : createMissingAuthSessionResult()
 
   answerNextRequest(session)
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
 }

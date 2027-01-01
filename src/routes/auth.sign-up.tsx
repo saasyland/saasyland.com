@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
+import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.guards"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { pageHead } from "~/src/lib/seo/page-head"

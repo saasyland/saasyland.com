@@ -1,7 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
-import { redirectAfterAuth } from "~/src/integrations/better-auth/auth.routes"
+import { requireSignedIn } from "~/src/integrations/better-auth/auth.guards"
+
+import { workspaceOf } from "~/src/lib/account/visitor-workspace"
 
 export const Route = createFileRoute("/auth/callback")({
-  beforeLoad: redirectAfterAuth,
+  beforeLoad: async ({ buildLocation, cause, context, search }) => {
+    const { session } = await requireSignedIn({ cause, context, location: { publicHref: search.redirect } })
+    const workspace = buildLocation({ to: workspaceOf(session.user.role) })
+
+    throw redirect({ href: search.redirect ?? workspace.publicHref, replace: true })
+  },
 })

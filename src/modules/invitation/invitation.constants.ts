@@ -12,7 +12,6 @@ export const INVITATION = {
     RESEND: ["invitation", "resendInvitation"],
     REVOKE: ["invitation", "revokeInvitation"],
   },
-  PLUGIN_ID: "invitation",
   QUERY_KEYS: {
     ALL: ["invitation"],
     DETAIL: ["invitation", "getInvitation"],

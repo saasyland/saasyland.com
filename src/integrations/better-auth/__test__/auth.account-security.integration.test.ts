@@ -2,6 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { openBrowser } from "~/src/integrations/better-auth/__test__/fixtures/auth.browser.fixture"
 import {
   browserHeaders,
   browserRequest,
@@ -97,7 +98,7 @@ describe("password change notice", () => {
     })
     await flushWaitUntil()
 
-    expect(failure).toHaveBeenCalledWith({ event: LOG_EVENT.AUTH.EMAIL }, expect.any(Error))
+    expect(failure).toHaveBeenCalledWith(expect.objectContaining({ event: LOG_EVENT.AUTH.LIBRARY }), expect.any(Error))
   })
 })
 
@@ -184,7 +185,7 @@ describe("account deletion", () => {
     await demoteEveryAdmin()
     const admin = await signedInAdmin()
 
-    vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
+    openBrowser(admin.headers)
 
     await expect(
       executeMutation({ options: confirmAccountDeletionMutation, variables: { token: await askForDeletion(admin) } }),

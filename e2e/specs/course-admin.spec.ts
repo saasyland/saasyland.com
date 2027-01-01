@@ -38,7 +38,7 @@ import {
 } from "~/e2e/fixtures/data-grid"
 import { dragOnto } from "~/e2e/fixtures/drag"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { SERVER_FUNCTION_PATH, builtServerFunction, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import locales from "~/messages/en-US/locales.json" with { type: "json" }
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
@@ -56,6 +56,30 @@ const useLibraryVideo = async (page: Page): Promise<void> => {
     .click()
   await expect(page.getByText("Video added to the lesson")).toBeVisible()
 }
+
+test("a new course's editor opens without a request for the list the administrator left, and the list shows the course when it is opened again", async ({
+  appPage,
+  courseSlug,
+  page,
+}) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
+  await page.getByRole("link", { name: "New course" }).click()
+  await fillCourse({ draftCourse: { slug: courseSlug, title: "A listed course" }, page })
+  const { id: list } = await builtServerFunction(GET_COURSES_FUNCTION)
+  const requests = serverFunctionRequests(page)
+
+  await page.getByRole("button", { name: "Create course" }).click()
+  await expect(page).toHaveURL(COURSE_EDITOR_PATH)
+  await expect(page.getByRole("heading", { level: 1, name: "A listed course" })).toBeVisible()
+  await appPage.waitForAppReady()
+  expect(requests.filter((url) => url.includes(list))).toStrictEqual([])
+
+  await page.goBack()
+  await page.goBack()
+  await expect(page).toHaveURL((url) => url.pathname === ROUTES.ADMIN.COURSES.INDEX)
+  await expect(page.getByRole("main").getByText(courseSlug)).toBeVisible()
+})
 
 test("an administrator builds a course whose free lesson visitors can watch", async ({ appPage, browser, courseSlug, page }) => {
   await page.addInitScript(() => {

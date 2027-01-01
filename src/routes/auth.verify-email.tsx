@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
-import { redirectIfVerified } from "~/src/integrations/better-auth/auth.routes"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { readUnverifiedJwtPayload } from "~/src/lib/crypto/jwt"
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -34,8 +34,7 @@ export const Route = createFileRoute("/auth/verify-email")({
     verified: searchParamsZodSchemas.flag(),
   }),
 
-  beforeLoad: async (context) => {
-    const { buildLocation, preload, search } = context
+  beforeLoad: async ({ buildLocation, context: { queryClient }, preload, search }) => {
     if (preload) {
       return
     }
@@ -48,7 +47,10 @@ export const Route = createFileRoute("/auth/verify-email")({
       throw redirect({ href: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`, reloadDocument: true, replace: true })
     }
 
-    await redirectIfVerified(context)
+    const session = await queryClient.query(currentSessionQuery)
+    if (session?.user.emailVerified) {
+      throw redirect({ replace: true, to: ROUTES.AUTH.CALLBACK })
+    }
   },
 
   component: VerifyEmailPage,

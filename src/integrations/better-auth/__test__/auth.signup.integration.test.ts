@@ -4,7 +4,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { postJson, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { openBrowser } from "~/src/integrations/better-auth/__test__/fixtures/auth.browser.fixture"
+import { browserHeaders, postJson, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -58,22 +59,9 @@ const signUp = async ({
   readonly body: ReturnType<typeof createSignUp>
   readonly cookie?: string
 }) => {
-  const request = new Request(`${ORIGIN}/_serverFn/sign-up`, {
-    body: JSON.stringify({ data: body }),
-    headers: {
-      "content-type": "application/json",
-      cookie,
-      host: "127.0.0.1:3000",
-      origin: ORIGIN,
-    },
-    method: "POST",
-  })
-  await request.json()
-  vi.mocked(getRequest).mockReturnValue(request)
-  const result = await executeMutation({ options: signUpWithPasswordMutation, variables: body })
-  await flushWaitUntil()
+  openBrowser(browserHeaders({ cookie }))
 
-  return result
+  return executeMutation({ options: signUpWithPasswordMutation, variables: body })
 }
 
 const deliveredVerificationToken = (email: string): string => {
@@ -95,7 +83,7 @@ const verifyDeliveredEmail = async (email: string) => {
 }
 
 const firstLinkToken = ({ email, purpose }: { readonly email: User["select"]["email"]; readonly purpose: string }): string => {
-  const html = getSentEmails(email).find(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`) === true)?.html
+  const html = getSentEmails(email).find(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`))?.html
   const link = testingZodSchemas.text.parse(html?.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"])
 
   return testingZodSchemas.text.parse(new URL(link.replaceAll("&amp;", "&")).searchParams.get("token"))
@@ -187,7 +175,6 @@ describe("production signup verification delivery", () => {
 
   it.each([
     { callback: { callbackURL: "/pl-PL/app" }, contentType: "application/json", encode: asJson, path: "/pl-PL" },
-    { callback: { callbackURL: `${ORIGIN}/pl-PL/app` }, contentType: "application/json", encode: asJson, path: "/pl-PL" },
     { callback: {}, contentType: "application/json", encode: asJson, path: "" },
     { callback: { callbackURL: "/pl-PL/app" }, contentType: "application/x-www-form-urlencoded", encode: asForm, path: "/pl-PL" },
   ])(
@@ -218,6 +205,28 @@ describe("production signup verification delivery", () => {
       expect(getSentEmails(unconfirmed.email)[1]?.html).toContain(`${ORIGIN}${path}/auth/verify-email?token=`)
       expect(getSentEmails(confirmed.email)).toHaveLength(2)
       expect(getSentEmails(confirmed.email)[1]?.html).toContain(`href="${ORIGIN}${path}/auth/sign-in"`)
+    },
+  )
+})
+
+describe("the callback of a sign-up posted straight to Better Auth", () => {
+  it.each([`${ORIGIN}/pl-PL/app`, "//elsewhere.example/app", "https://elsewhere.example/app"])(
+    "is a path of this site: %s is refused, and nothing is sent",
+    async (callbackURL) => {
+      const body = { ...createSignUp(), callbackURL }
+
+      const response = await auth.handler(
+        new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
+          body: asJson(body),
+          headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.12", "content-type": "application/json", origin: ORIGIN },
+          method: "POST",
+        }),
+      )
+      await flushWaitUntil()
+
+      expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
+      expect(getSentEmails(body.email)).toHaveLength(0)
+      await expect(db.$count(user, eq(user.email, body.email))).resolves.toBe(0)
     },
   )
 })
@@ -368,8 +377,8 @@ describe("repeated sign-up of an existing account", () => {
       await signUp({ body })
     })
 
-    const notices = getSentEmails(body.email).filter(
-      ({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT}/`) === true,
+    const notices = getSentEmails(body.email).filter(({ idempotencyKey }) =>
+      idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT}/`),
     )
 
     expect(notices).toHaveLength(3)

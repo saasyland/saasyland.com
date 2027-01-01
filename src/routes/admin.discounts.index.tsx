@@ -3,7 +3,6 @@ import { type JSX, Suspense } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
@@ -43,7 +42,6 @@ const DiscountsPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/discounts/")({
-  beforeLoad: requirePermission({ product: ["read"] }),
   component: DiscountsPage,
 
   loader: ({ context }) => {
@@ -52,5 +50,5 @@ export const Route = createFileRoute("/admin/discounts/")({
 
   head: pageHead,
   pendingComponent: AdminDiscountsPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.DISCOUNTS },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.DISCOUNTS, permission: { product: ["read"] } },
 })

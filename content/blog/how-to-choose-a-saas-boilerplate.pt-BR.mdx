@@ -166,7 +166,7 @@ Duas perguntas decidem a maior parte do custo de longo prazo de uma configuraç�
 
 **Como conferir.** Encontre uma ação protegida, como excluir um usuário na área administrativa, e siga-a até o servidor. A verificação deve estar na função de servidor ou no handler da API, antes que qualquer dado seja lido ou gravado. Depois, procure os fluxos que dão trabalho para construir e são fáceis de esquecer: verificação de e-mail, redefinição de senha, revogação das sessões depois de uma troca de senha, dois fatores com códigos de backup e exclusão de conta.
 
-**O que nós fazemos.** Toda função de servidor do aplicativo de referência roda um middleware antes de o handler começar: uma leitura pública recebe só os cabeçalhos da requisição, e todas as outras funções leem a sessão e, quando precisam, verificam a permissão. O [guia de papéis e permissões](/docs/guides/roles-and-permissions) mostra como as permissões são declaradas. O login inclui verificação de e-mail, redefinição de senha, GitHub e Google, e dois fatores com códigos de backup.
+**O que nós fazemos.** Toda função de servidor do aplicativo de referência roda um middleware antes de o handler começar: uma leitura pública recebe só os cabeçalhos da requisição, e todas as outras funções leem a sessão e, quando precisam, verificam a permissão. A exclusão de um usuário na administração vai para o próprio endpoint do Better Auth, que verifica a permissão no servidor. O [guia de papéis e permissões](/docs/guides/roles-and-permissions) mostra como as permissões são declaradas. O login inclui verificação de e-mail, redefinição de senha, GitHub e Google, e dois fatores com códigos de backup.
 
 ## 6. Cobrança: os caminhos que uma demonstração nunca mostra
 

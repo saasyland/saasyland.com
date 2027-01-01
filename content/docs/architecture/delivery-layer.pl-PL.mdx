@@ -31,7 +31,7 @@ Jak napisać trasę strony i trasę layoutu, czyli loader, guard, parametry adre
 - wstępne ładowanie po wskazaniu linku i `defaultPreloadStaleTime` równe <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, więc to TanStack Query, a nie router, decyduje, czy wstępnie załadowana albo ponownie odwiedzona strona pobiera coś jeszcze raz (zobacz [Cache i SSR](/docs/architecture/caching-and-ssr) oraz [Wydajność](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - `rewrite`, który usuwa prefiks języka z przychodzących adresów URL i dodaje go z powrotem do generowanych linków
 - integrację zapytań z SSR przez `setupRouterSsrQueryIntegration`
-- wstępne ładowanie z `PAGE_PRELOADS`, które ładuje kolejne strony, gdy odwiedzający wejdzie w interakcję z wyświetlaną stroną (zobacz [Wydajność](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
+- wstępne ładowanie spośród `BROWSER_LISTENERS`, które ładuje kolejne strony, gdy odwiedzający wejdzie w interakcję z wyświetlaną stroną (zobacz [Wydajność](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 
 ## Po wdrożeniu [#after-a-deploy]
 

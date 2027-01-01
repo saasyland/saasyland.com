@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers"
 
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
@@ -10,13 +10,14 @@ import {
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import type { User } from "~/src/modules/user/user.types"
 
@@ -82,7 +83,7 @@ const signInWithGitHub = async ({
   const query = new URLSearchParams({ code, state })
   const headers = browserHeaders({ cookie: cookieHeader(jar) })
   const callback = await auth.handler(
-    browserRequest({ init: { headers }, pathname: `${oauthCallbackPath(AUTH.PROVIDER.GITHUB)}?${query}` }),
+    browserRequest({ init: { headers }, pathname: `${AUTH.OAUTH.CLIENTS[AUTH.PROVIDER.GITHUB].callbackPath}?${query}` }),
   )
   await flushWaitUntil()
 
@@ -115,6 +116,24 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
 
     expect(verified.status).toBe(HTTP.STATUS.OK)
     await expect(sessionOf(cookieJar({ headers: verified.headers, jar }))).resolves.toMatchObject({ user: { id: userId } })
+  })
+
+  it("logs the sign-in as waiting for its code, never as a success", async () => {
+    const { account, userId } = await signUpAndVerify()
+    await turnOnTwoFactor(userId)
+    const warning = vi.spyOn(console, "warn").mockReturnValue()
+    const success = vi.spyOn(console, "info").mockReturnValue()
+
+    await signInWithGitHub({ email: account.email })
+
+    expect(warning).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: LOG_EVENT.SECURITY.SIGN_IN,
+        method: AUTH.PROVIDER.GITHUB,
+        outcome: AUDIT_LOG.SECURITY_OUTCOME.CHALLENGED,
+      }),
+    )
+    expect(success).not.toHaveBeenCalled()
   })
 
   it("asks for the code in the default locale when the sign-in started there", async () => {

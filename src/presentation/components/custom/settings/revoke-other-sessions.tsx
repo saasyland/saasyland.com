@@ -5,8 +5,8 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
@@ -22,8 +22,8 @@ export const RevokeOtherSessions = (): JSX.Element => {
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
-  const sessions = useSuspenseQuery(getActiveSessionsQuery).data
-  const currentSessionId = useSuspenseQuery(getCurrentSessionQuery).data?.session.id
+  const sessions = useSuspenseQuery(activeSessionsQuery).data
+  const currentSessionId = useSuspenseQuery(currentSessionQuery).data?.session.id
 
   const revokeOtherSessions = useMutation({
     ...revokeOtherSessionsMutation,

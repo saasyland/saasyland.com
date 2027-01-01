@@ -33,7 +33,7 @@ export const listUserSessions = createServerFn({ method: "GET" })
       .orderBy(desc(session.createdAt))
   })
 
-export const listUserSessionsQuery = (data: User["userIdInput"]) =>
+export const userSessionsQuery = (data: User["userIdInput"]) =>
   queryOptions({
     queryFn: () => listUserSessions({ data }),
     queryKey: [...SESSION.QUERY_KEYS.USER, data],

@@ -16,16 +16,9 @@ import type { License } from "~/src/modules/license/license.types"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import {
-  AGENCY_LICENSE,
-  CORE_LICENSE,
-  LICENSE_KEY,
-  answerLicense,
-  answerLicenseKey,
-  seedApp,
-  seedLicense,
-} from "~/src/routes/__test__/data/app-pages"
+import { AGENCY_LICENSE, CORE_LICENSE, LICENSE_KEY, answerLicenseKey, seedApp, seedLicense } from "~/src/routes/__test__/data/app-pages"
 
 import { triggerConfetti } from "~/src/lib/browser/confetti"
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
@@ -305,13 +298,13 @@ describe("the licence in the customer workspace", () => {
 
     expect(queryClient.getQueryData(currentLicenseQuery.queryKey)).toStrictEqual({ license: AGENCY_LICENSE })
 
-    answerLicense()
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(null)
     await user.click(screen.getByRole("button", { name: authSessionMessages.signOut }))
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
+      expect(queryClient.getQueryData(currentLicenseQuery.queryKey)).toBeUndefined()
     })
 
-    expect(queryClient.getQueryData(currentLicenseQuery.queryKey)).toBeUndefined()
+    expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
   })
 })

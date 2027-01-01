@@ -46,7 +46,7 @@ export const ROLES = {
 - `defaultStatements` з Better Auth додають ресурси `user` і `session` (наприклад, `user: ["list", "set-role", "ban", "impersonate", "delete"]` і `session: ["list", "revoke"]`).
 - Роль `admin` отримує всі декларації та адміністративні декларації Better Auth. Роль `editor` отримує `admin`, `blog`, `category`, `course`, `newsletter`, `page` і `video`: редактор працює з блогом, курсами й розсилкою в адмінпанелі, відкриває попередній перегляд головної сторінки та ніколи не потрапляє до користувачів, замовлень, продуктів чи профілю компанії. Ролі `customer`, типовій для нових користувачів, не надано жодної.
 - Можливість, яку проєкт пропускає, забирає свої декларації з собою: `src/modules/_core/constants/optional-feature.ts` їх називає, як-от `APP_STATEMENTS.course`, а правило очищення видаляє їх з об’єкта ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
-- `AUTH.ROLES` типізує колонку `user.role` і схеми ролей у `user.zod.ts`, а `enforceInputPolicy` (`auth.hooks.ts`) приймає на `/admin/create-user`, `/admin/set-role` і `/admin/update-user` Better Auth лише одну з цих ролей, тож запит, надісланий безпосередньо на `/api/auth`, не збереже іншу роль чи кілька ролей одразу.
+- `AUTH.ROLES` типізує колонку `user.role` і схеми ролей у `user.zod.ts`, а плагін `input-policy` приймає на `/admin/create-user` і `/admin/set-role` Better Auth лише одну з цих ролей, а на `/admin/update-user` — жодної, тож запит, надісланий безпосередньо на `/api/auth`, не збереже іншу роль чи кілька ролей одразу.
 - `Permission`, тип, який приймають `authorized` і `hasPermission`, будується з `APP_STATEMENTS`, тож декларація чи дія, якої там не оголошено, не компілюється.
 
 ## Ролі глобальні [#roles-are-global]
@@ -64,28 +64,29 @@ export const ROLES = {
 | Шар                       | Перевірка                                                                                                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Guard маршруту            | `requireAdmin` вимагає `admin: ["access"]` для всієї зони `/admin`, а від працівників ще й двофакторну автентифікацію ([Двофакторна автентифікація](/docs/features/two-factor#staff)) |
-| Guard сторінки            | `requirePermission({ course: ["read"] })` у `beforeLoad` сторінки адмінпанелі вимагає власну декларацію цієї сторінки                                                                 |
+| Сторінка                  | `permission: { course: ["read"] }` у `staticData` сторінки чи макета адмінпанелі, яку `requireAdmin` теж вимагає                                                                      |
 | Серверна функція          | `authorized({ product: ["update"] })` у кожній захищеній операції                                                                                                                     |
-| Лише для тих, хто увійшов | `authorized()` для операцій із власними даними того, хто викликає                                                                                                                     |
-| Меню                      | `can(permission)`, функція, яку повертає `usePermission()` (`src/hooks/auth/use-permission.ts`), приховує те, чого роль не може відкрити чи прочитати                                 |
+| Better Auth               | Плагін `admin` перевіряє дозвіл кожного адміністративного ендпоінта за `ac` і `ROLES`                                                                                                 |
+| Лише для тих, хто увійшов | `signedIn` для операцій із власними даними того, хто викликає                                                                                                                         |
+| Меню                      | `useCanOpen()` (`src/hooks/auth/use-can-open.ts`) повертає `canOpen(path)`, яка приховує посилання на сторінки, які роль не може відкрити                                             |
+| Компоненти                | `usePermission()` (`src/hooks/auth/use-permission.ts`) повертає `can(permission)`, яка приховує те, чого роль не може прочитати чи зробити                                            |
 | Будь-де ще                | `hasPermission({ permission, role })` повертає булеве значення                                                                                                                        |
 
-Guard-функції маршрутів і сторінок лише визначають, які сторінки рендеряться. Серверні функції можна викликати напряму через RPC, тож кожна має сама перевіряти свій дозвіл. Приховати кнопку — це питання представлення, а не авторизації.
+Guard-функції маршрутів і дозволи сторінок лише визначають, які сторінки рендеряться. Серверні функції можна викликати напряму через RPC, тож кожна має сама перевіряти свій дозвіл. Приховати кнопку — це питання представлення, а не авторизації.
 
 ## Сторінки та меню [#pages-and-menus]
 
-Кожна сторінка адмінпанелі, якій потрібно більше, ніж `admin: ["access"]`, вимагає власну декларацію через `requirePermission` у `beforeLoad`, що повертає на `/admin` співробітника, який увійшов, але не має цієї декларації:
+Кожна сторінка адмінпанелі, якій потрібно більше, ніж `admin: ["access"]`, називає власну декларацію як `permission` у `staticData`. `requireAdmin` у макеті `/admin` викликає `hasPermission` для декларації кожного маршруту, що відповідає адресі, перш ніж будь-який із них завантажить свої дані, і повертає на `/admin` співробітника, який увійшов, але не має котроїсь із них:
 
 ```tsx title="src/routes/admin.courses.tsx"
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission({ course: ["read"] }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
+  staticData: { permission: { course: ["read"] }, sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
 - Дозвіл макета поширюється на його сторінки: `admin.users.tsx` вимагає `user: ["list"]`, а `admin.users.audit-log.tsx` додає `auditLog: ["read"]` для власної сторінки. Панелі керування й налаштуванням потрібен лише `admin: ["access"]`.
-- Пункт меню називає ту саму декларацію як `permission` у `src/modules/_core/constants/admin-navigation.ts` і з’являється лише тоді, коли її має роль, яка ввійшла: на бічній панелі (`useAdminNavigation`), серед сторінок, швидких дій і нещодавніх пунктів палітри команд та серед дій панелі керування. Скелетон бічної панелі малює ті самі пункти. `admin-editor-loaders.test.tsx` відкриває кожен пункт із роллю `editor` і завершується помилкою, коли меню та сторінка не збігаються.
+- Пункт меню в `src/modules/_core/constants/admin-navigation.ts` не називає дозволу: `useCanOpen` знаходить маршрути за його шляхом і запитує ті самі декларації, що й guard. Тож пункт з’являється лише тоді, коли роль, яка ввійшла, може відкрити його сторінку: на бічній панелі (`useAdminNavigation`), серед сторінок, швидких дій і нещодавніх пунктів палітри команд та серед дій панелі керування. Скелетон бічної панелі малює ті самі пункти. `admin-editor-loaders.test.tsx` відкриває сторінку кожного пункту з роллю `editor` і перелічує ті, що мають відкритися.
 - Списки, пункти яких читають дані, а не відкривають сторінку, називають дозвіл, потрібний їхньому запиту: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` і `DASHBOARD_PANELS`. Loader панелі керування заздалегідь завантажує лише пункти, дозвіл на які має роль, а сторінка та її скелетон показують лише їх. Найновішим користувачам на панелі керування потрібен `user: ["list"]`, останній активності — `auditLog: ["read"]`, а карткам профілю компанії й логотипа в налаштуваннях — `settings: ["manage"]`.
 
 ## Додайте дозвіл
@@ -101,10 +102,10 @@ export const Route = createFileRoute("/admin/courses")({
 2. Додайте її до `ROLES` в `auth.access.ts` разом із деклараціями, якими вона може користуватися.
 3. Додайте мітку ролі для кожної мови: `filters.role.options` у `pages.admin.users.json`, `account.roles` у `components.custom.settings.json`, а також `roles` в `emails.invitation-email.json` і `pages.auth.invite.json`, які називають роль усередині речення.
 
-Клієнт автентифікації (`auth.client.ts`) отримує `ac` і `ROLES`, тож адміністративні дії в браузері використовують ті самі визначення.
+Клієнт автентифікації (`auth.browser.ts`) отримує `ac` і `ROLES`, тож адміністративні дії в браузері використовують ті самі визначення.
 
 ## Керування користувачами та сесіями
 
-Модулі користувачів і сесій обгортають адміністративний API Better Auth у сценарії використання, кожен із власним дозволом: `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSession` та інші. Операції з власними даними того, хто викликає, наприклад `revokeSession`, використовують `authorized()` і фільтрують за `context.auth.user.id`.
+Модулі користувачів і сесій мають по сценарію використання на кожну адміністративну дію: `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSessions` та інші. Більшість із них викликають ендпоінти Better Auth через `authClient`. Операції з власними даними того, хто викликає, яким потрібна серверна функція, наприклад `revokeSession`, використовують `signedIn` і фільтрують за `context.auth.user.id`.
 
 Локально `bun run db:seed:local` створює адміністратора. На preview і в продакшні першого адміністратора створює скрипт, як показує розділ [Створення першого адміністратора](/docs/getting-started/deploy-preview#create-the-first-admin); наступних адміністраторів призначають у **Адміністрація → Керування користувачами** дією **Змінити роль**. Наявний адміністратор також може запросити нову адресу з роллю `admin`; див. [Запрошення](/docs/features/users-admin#invitations).

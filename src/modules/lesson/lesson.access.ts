@@ -6,9 +6,9 @@ interface LessonVisit {
   readonly viewer: Lesson["viewer"] | undefined
 }
 
-const isEntitled = (viewer: Lesson["viewer"] | undefined): boolean => viewer?.ownsCourses === true && viewer.emailVerified
+const isEntitled = (viewer: Lesson["viewer"] | undefined): boolean => Boolean(viewer?.ownsCourses && viewer.emailVerified)
 
-export const mustConfirmEmail = (viewer: Lesson["viewer"] | undefined): boolean => viewer?.ownsCourses === true && !viewer.emailVerified
+export const mustConfirmEmail = (viewer: Lesson["viewer"] | undefined): boolean => Boolean(viewer?.ownsCourses && !viewer.emailVerified)
 
 export const hasLessonAccess = ({ access, viewer }: LessonVisit): boolean => {
   if (access === LESSON.ACCESS.PREVIEW) {

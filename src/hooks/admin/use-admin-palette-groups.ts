@@ -7,7 +7,7 @@ import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation
 import type { CommandPalette } from "~/src/modules/_core/types/command-palette"
 
 import { COMMAND_SEARCHES, useCommandSearches } from "~/src/hooks/admin/use-command-searches"
-import { usePermission } from "~/src/hooks/auth/use-permission"
+import { useCanOpen } from "~/src/hooks/auth/use-can-open"
 
 import { subscribeToWebStorage } from "~/src/lib/browser/web-storage"
 import { paletteText } from "~/src/lib/navigation/command-palette"
@@ -21,7 +21,7 @@ const PALETTE_GROUP = {
 
 const PAGE_ITEMS = ADMIN_NAVIGATION.GROUPS.flatMap(({ items, key }) => items.map((item) => ({ group: key, item })))
 
-const sourceOf = ({ group, to }: CommandPalette["recentCommand"]): Pick<CommandPalette["search"], "icon" | "permission"> | undefined =>
+const sourceOf = ({ group, to }: CommandPalette["recentCommand"]): Pick<CommandPalette["search"], "icon"> | undefined =>
   [...PAGE_ITEMS.map(({ item }) => item), ...ADMIN_NAVIGATION.COMMAND_ACTIONS].find((item) => item.to === to) ??
   COMMAND_SEARCHES.find((search) => search.label === group)
 
@@ -29,7 +29,7 @@ export const useAdminPaletteGroups = ({ query, text }: CommandPalette["adminSear
   const t = useTranslations()
   const stored = useSyncExternalStore(subscribeToWebStorage, storedRecentCommands)
 
-  const can = usePermission()
+  const canOpen = useCanOpen()
 
   const { contains } = useFilter({ sensitivity: "base" })
   const searches = useCommandSearches({ query, text })
@@ -37,10 +37,10 @@ export const useAdminPaletteGroups = ({ query, text }: CommandPalette["adminSear
   const recent = recentCommandsFrom(stored).flatMap((command) => {
     const source = sourceOf(command)
 
-    return source && can(source.permission) ? [{ ...command, icon: source.icon }] : []
+    return source && canOpen(command.to) ? [{ ...command, icon: source.icon }] : []
   })
 
-  const actions = ADMIN_NAVIGATION.COMMAND_ACTIONS.filter(({ permission }) => can(permission)).map(({ icon, label, to }) => ({
+  const actions = ADMIN_NAVIGATION.COMMAND_ACTIONS.filter(({ to }) => canOpen(to)).map(({ icon, label, to }) => ({
     detail: "",
     group: PALETTE_GROUP.ACTIONS,
     icon,
@@ -48,7 +48,7 @@ export const useAdminPaletteGroups = ({ query, text }: CommandPalette["adminSear
     to,
   }))
 
-  const pages = PAGE_ITEMS.filter(({ item: { permission } }) => can(permission)).map(({ group, item: { icon, label, to } }) => ({
+  const pages = PAGE_ITEMS.filter(({ item: { to } }) => canOpen(to)).map(({ group, item: { icon, label, to } }) => ({
     detail: t(`pages.admin.sidebar.groups.${group}`),
     group: PALETTE_GROUP.PAGES,
     icon,

@@ -47,3 +47,6 @@ export const hasPermission = ({
   readonly permission: Auth["permission"]
   readonly role: string | null | undefined
 }): boolean => isRole(role) && ROLES[role].authorize(permission).success
+
+export const pagePermissions = (pages: Auth["pages"]): Auth["permission"][] =>
+  pages.flatMap(({ staticData }) => staticData?.permission ?? [])

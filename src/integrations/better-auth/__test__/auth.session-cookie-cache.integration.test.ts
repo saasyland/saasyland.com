@@ -2,6 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { openBrowser } from "~/src/integrations/better-auth/__test__/fixtures/auth.browser.fixture"
 import {
   browserHeaders,
   browserRequest,
@@ -15,7 +16,6 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
@@ -23,13 +23,13 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
-import { banUser } from "~/src/modules/user/use-cases/ban-user"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
-import { updatePreferences } from "~/src/modules/user/use-cases/update-preferences"
+import { banUserMutation } from "~/src/modules/user/use-cases/ban-user"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { user } from "~/src/modules/user/user.schema"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { executeQuery } from "~/src/lib/testing/lib/query"
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { ROUTES } from "~/src/routes"
@@ -41,8 +41,10 @@ const asRead = (headers: Headers): void => {
   vi.mocked(getRequest).mockReturnValue(requestWith({ headers }))
 }
 
-const asWrite = (headers: Headers): void => {
-  vi.mocked(getRequest).mockReturnValue(requestWith({ headers, init: { method: "POST" } }))
+const readAs = (headers: Headers) => {
+  asRead(headers)
+
+  return getCurrentSession()
 }
 
 const authPath = (path: string): string => `${ROUTES.API.AUTH.BASE}${path}`
@@ -68,12 +70,20 @@ const signInAsCachedAdmin = async () => {
 }
 
 describe("session cookie cache", () => {
+  it("asks no session storage for a visitor without a session cookie", async () => {
+    const context = await auth.$context
+    const findSession = vi.spyOn(context.internalAdapter, "findSession")
+
+    await expect(readAs(browserHeaders())).resolves.toBeNull()
+    expect(findSession).not.toHaveBeenCalled()
+  })
+
   it("reads a signed-in request's session from its signed cookie, without session storage", async () => {
     const { headers, userId } = await signUpWithCookieCache()
     const context = await auth.$context
     const findSession = vi.spyOn(context.internalAdapter, "findSession")
 
-    await expect(getRequestSession(requestWith({ headers }))).resolves.toMatchObject({ user: { id: userId } })
+    await expect(readAs(headers)).resolves.toMatchObject({ user: { id: userId } })
     expect(findSession).not.toHaveBeenCalled()
   })
 
@@ -81,11 +91,9 @@ describe("session cookie cache", () => {
     const { headers, userId } = await signUpWithCookieCache()
     await db.delete(session)
 
-    await expect(getRequestSession(requestWith({ headers }))).resolves.toMatchObject({ user: { id: userId } })
+    await expect(readAs(headers)).resolves.toMatchObject({ user: { id: userId } })
 
-    const expired = requestWith({ headers: withoutCookieCache(headers) })
-
-    await expect(getRequestSession(expired)).resolves.toBeNull()
+    await expect(readAs(withoutCookieCache(headers))).resolves.toBeNull()
   })
 
   it(`reads session storage again once the cookie is ${AUTH.SESSION.COOKIE_CACHE_SECONDS} seconds old, so a revoked session ends then`, async () => {
@@ -93,7 +101,7 @@ describe("session cookie cache", () => {
     await db.delete(session)
     vi.setSystemTime(Date.now() + (AUTH.SESSION.COOKIE_CACHE_SECONDS + 1) * TIME.MILLISECONDS_PER_SECOND)
 
-    await expect(getRequestSession(requestWith({ headers }))).resolves.toBeNull()
+    await expect(readAs(headers)).resolves.toBeNull()
   })
 })
 
@@ -106,11 +114,13 @@ describe("session cookie cache for writes", () => {
 
     asRead(browserHeaders({ cookie }))
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(usersPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
 
-    asWrite(browserHeaders({ cookie }))
+    openBrowser(browserHeaders({ cookie }))
 
-    await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeMutation({ options: banUserMutation, variables: { userId: target.id } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN.code,
+    )
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
   })
 
@@ -120,20 +130,20 @@ describe("session cookie cache for writes", () => {
 
     asRead(browserHeaders({ cookie }))
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
+    await expect(executeQuery(usersPageQuery())).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 
   it("refuses a revoked session's server function that writes at once, while a read may still use the cookie", async () => {
     const { headers, userId } = await signUpWithCookieCache()
     await db.delete(session)
 
-    asRead(headers)
+    await expect(readAs(headers)).resolves.toMatchObject({ user: { id: userId } })
 
-    await expect(getCurrentSession()).resolves.toMatchObject({ user: { id: userId } })
+    openBrowser(headers)
 
-    asWrite(headers)
-
-    await expect(updatePreferences({ data: { timezone: "Asia/Tokyo" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
+    await expect(executeMutation({ options: updatePreferencesMutation, variables: { timezone: "Asia/Tokyo" } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED.code,
+    )
   })
 
   it("refuses a revoked session's write to a Better Auth endpoint at once, while its session read may still use the cookie", async () => {

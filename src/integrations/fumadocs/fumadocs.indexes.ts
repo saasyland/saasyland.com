@@ -103,7 +103,7 @@ export const readingTimeMinutes = ({ content, locale }: { readonly content: stri
   const segmenter = new Intl.Segmenter(locale, { granularity: "word" })
   const words = structure(content, MDX_PLUGINS)
     .contents.flatMap((record) => Array.from(segmenter.segment(record.content), ({ isWordLike }) => isWordLike))
-    .filter((isWordLike) => isWordLike === true)
+    .filter(Boolean)
 
   return Math.max(1, Math.round(words.length / FUMADOCS.WORDS_PER_MINUTE))
 }

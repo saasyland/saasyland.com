@@ -7,7 +7,7 @@ import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -39,7 +39,7 @@ const GRACE = { email: "grace@example.com", name: "Grace Hopper" }
 
 const renderPanel = (rows: readonly AuditLog["listRow"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
+  queryClient.setQueryData(auditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
     readAt: fixtureDate,
     rows: [...rows],
     total: rows.length,

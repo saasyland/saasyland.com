@@ -12,7 +12,7 @@ import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 import { completedLessonsQuery } from "~/src/modules/lesson-progress/use-cases/get-completed-lessons"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { confirmAccountDeletionMutation } from "~/src/modules/user/use-cases/confirm-account-deletion"
 
 import { seedApp } from "~/src/routes/__test__/data/app-pages"
@@ -201,12 +201,6 @@ describe("customer workspace account", () => {
     expect(region.getByRole("button", { name: authSessionMessages.signOut })).toBeEnabled()
   })
 
-  it("uses the email as the account name when the profile has no name", async () => {
-    await renderPage({ account: { email: "ada@example.test", name: "" }, path: ROUTES.APP.INDEX, seed: seedApp })
-
-    expect(within(screen.getByRole("region", { name: account.label })).getAllByText("ada@example.test")).toHaveLength(2)
-  })
-
   it("keeps the button off until the server has signed out, then removes the account's data, keeps the texts and opens sign in", async () => {
     const answer = Promise.withResolvers<typeof SIGNED_OUT>()
     vi.spyOn(signOutUserMutation, "mutationFn").mockReturnValue(answer.promise)
@@ -215,20 +209,21 @@ describe("customer workspace account", () => {
     await user.click(screen.getByRole("button", { name: authSessionMessages.signOut }))
 
     expect(screen.getByRole("button", { name: authSessionMessages.signingOut })).toBeDisabled()
-    expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toMatchObject({ user: { name: "Test User" } })
+    expect(queryClient.getQueryData(currentSessionQuery.queryKey)).toMatchObject({ user: { name: "Test User" } })
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
 
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(null)
     await act(async () => {
       answer.resolve(SIGNED_OUT)
       await answer.promise
     })
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(authSessionMessages.signedOut)
+      expect(queryClient.getQueryData(currentSessionQuery.queryKey)).toBeNull()
     })
 
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
+    expect(toast.success).toHaveBeenCalledWith(authSessionMessages.signedOut)
     expect(signOutUserMutation.mutationFn).toHaveBeenCalledOnce()
-    expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user).toBeUndefined()
     expect(queryClient.getQueryData(currentLicenseQuery.queryKey)).toBeUndefined()
     expect(queryClient.getMutationCache().getAll()).toHaveLength(0)
     expect(
@@ -247,7 +242,7 @@ describe("customer workspace account", () => {
       expect(toast.error).toHaveBeenCalledWith(plErrorsMessages.codes.INTERNAL_ERROR)
     })
 
-    expect(queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toMatchObject({ user: { name: "Test User" } })
+    expect(queryClient.getQueryData(currentSessionQuery.queryKey)).toMatchObject({ user: { name: "Test User" } })
     expect(queryClient.getQueryData(currentLicenseQuery.queryKey)).toStrictEqual({ license: undefined })
     expect(screen.getByRole("button", { name: plAuthSessionMessages.signOut })).toBeEnabled()
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)

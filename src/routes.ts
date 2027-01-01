@@ -36,7 +36,6 @@ export const ROUTES = {
   AFFILIATES: "/affiliates",
   API: {
     AUTH: {
-      ACCEPT_INVITATION: "/invitation/accept",
       ADMIN_BAN_USER: "/admin/ban-user",
       ADMIN_BASE: "/admin/",
       ADMIN_CREATE_USER: "/admin/create-user",
@@ -73,9 +72,13 @@ export const ROUTES = {
       SIGN_OUT: "/sign-out",
       SIGN_UP_EMAIL: "/sign-up/email",
       TWO_FACTOR: "/two-factor/",
+      TWO_FACTOR_DISABLE: "/two-factor/disable",
+      TWO_FACTOR_ENABLE: "/two-factor/enable",
+      TWO_FACTOR_GENERATE_BACKUP_CODES: "/two-factor/generate-backup-codes",
       TWO_FACTOR_VERIFY_BACKUP_CODE: "/two-factor/verify-backup-code",
       TWO_FACTOR_VERIFY_OTP: "/two-factor/verify-otp",
       TWO_FACTOR_VERIFY_TOTP: "/two-factor/verify-totp",
+      UNLINK_ACCOUNT: "/unlink-account",
       UPDATE_USER: "/update-user",
       VERIFY_EMAIL: "/api/auth/verify-email",
     },

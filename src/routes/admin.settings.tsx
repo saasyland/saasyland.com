@@ -8,9 +8,9 @@ import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
 import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -75,8 +75,8 @@ export const Route = createFileRoute("/admin/settings")({
     await Promise.all([
       hasPermission({ permission: { settings: ["manage"] }, role: context.session.user.role }) &&
         context.queryClient.query({ ...businessProfileQuery, staleTime: "static" }),
-      context.queryClient.query({ ...getActiveSessionsQuery, staleTime: "static" }),
-      context.queryClient.query({ ...listAccountsQuery, staleTime: "static" }),
+      context.queryClient.query({ ...activeSessionsQuery, staleTime: "static" }),
+      context.queryClient.query({ ...accountsQuery, staleTime: "static" }),
     ])
   },
 

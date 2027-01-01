@@ -2,7 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, count, eq } from "drizzle-orm"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
@@ -16,6 +16,7 @@ import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-
 import { hasSameTexts } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { totalOf } from "~/src/lib/collections/total"
 

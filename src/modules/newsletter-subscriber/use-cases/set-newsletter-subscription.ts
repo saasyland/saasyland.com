@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq, sql } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
@@ -63,7 +63,7 @@ const unsubscribe = async (email: User["select"]["email"]) => {
 }
 
 export const setNewsletterSubscription = createServerFn({ method: "POST" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .validator((input: NewsletterSubscriber["setNewsletterSubscription"]) =>
     newsletterSubscriberZodSchemas.setNewsletterSubscription.parse(input),
   )

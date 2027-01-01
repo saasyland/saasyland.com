@@ -6,6 +6,8 @@ metaTitle: "Przypadek użycia z funkcją serwerową"
 
 Przypadek użycia to jedna operacja na jednej tabeli. Leży w `src/modules/<table>/use-cases/<operation>.ts` i eksportuje funkcję serwerową razem z opcjami, których używają komponenty. Elementy składowe opisuje strona [Funkcje serwerowe i błędy](/docs/conventions/server-functions).
 
+Zapis, który Better Auth wykonuje samodzielnie, na przykład zmiana imienia i nazwiska albo zablokowanie użytkownika, nie wymaga funkcji serwerowej: plik eksportuje tylko opcje mutacji, których `mutationFn` wywołuje `authClient`, tak jak robi to `ban-user.ts`. Funkcję serwerową pisz tylko wtedy, gdy wnosi własną logikę.
+
 ## Napisz mutację
 
 `src/modules/category/use-cases/create-category.ts`:
@@ -50,16 +52,16 @@ export const createCategoryMutation = mutationOptions({
 Zapytania eksportują opcje zapytania, których klucz zawiera sparsowane dane wejściowe, więc każda strona i każdy filtr mają osobny wpis w cache (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts title="src/modules/category/use-cases/get-categories.ts"
-export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
+export const categoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
-export const getCategoriesQuery = getCategoriesPageQuery()
+export const categoriesQuery = categoriesPageQuery()
 ```
 
-Załaduj zapytanie z wyprzedzeniem w `Promise.all` loadera trasy przez `context.queryClient.query({ ...getCategoriesQuery, staleTime: "static" })`, a w komponencie odczytaj je przez `useSuspenseQuery(getCategoriesQuery)`.
+Załaduj zapytanie z wyprzedzeniem w `Promise.all` loadera trasy przez `context.queryClient.query({ ...categoriesQuery, staleTime: "static" })`, a w komponencie odczytaj je przez `useSuspenseQuery(categoriesQuery)`.
 
 ## Obsłuż błędy
 
@@ -105,7 +107,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` mapuje kod na `errors.codes.<CODE>`, kod Better Auth na `auth.errors.<key>`, a wszystko nieznane na `errors.codes.INTERNAL_ERROR`. Unieważniaj tylko moduły, których dane zmienia mutacja.
+`useErrorMessage` mapuje kod na `errors.codes.<CODE>`, kod Better Auth na `auth.errors.<CODE>`, a wszystko nieznane na `errors.codes.INTERNAL_ERROR`. Unieważniaj tylko moduły, których dane zmienia mutacja.
 
 ## Przetestuj go
 

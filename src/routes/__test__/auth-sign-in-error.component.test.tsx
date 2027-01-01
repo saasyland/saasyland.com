@@ -9,15 +9,16 @@ import { TESTING } from "~/src/modules/_core/constants/testing"
 import { renderPage } from "~/src/lib/testing/render/page"
 
 import authErrorsMessages from "~/messages/en-US/auth.errors.json"
+import errorsMessages from "~/messages/en-US/errors.json"
 import plAuthErrorsMessages from "~/messages/pl-PL/auth.errors.json"
 import { ROUTES } from "~/src/routes"
 
 describe("sign-in redirect errors", () => {
   it.each([
-    [TESTING.OAUTH_REDIRECT_ERROR.ACCESS_DENIED, authErrorsMessages.signInCancelled],
-    [TESTING.OAUTH_REDIRECT_ERROR.STATE_MISMATCH, authErrorsMessages.socialSignInFailed],
-    [ERROR_CODES.BANNED_USER.code, authErrorsMessages.accountSuspended],
-    [TESTING.OAUTH_REDIRECT_ERROR.ACCOUNT_NOT_LINKED, authErrorsMessages.accountNotLinked],
+    [TESTING.OAUTH_REDIRECT_ERROR.ACCESS_DENIED, authErrorsMessages.ACCESS_DENIED],
+    [TESTING.OAUTH_REDIRECT_ERROR.STATE_MISMATCH, errorsMessages.codes.INTERNAL_ERROR],
+    [ERROR_CODES.BANNED_USER.code, authErrorsMessages.BANNED_USER],
+    [TESTING.OAUTH_REDIRECT_ERROR.ACCOUNT_NOT_LINKED, authErrorsMessages.ACCOUNT_NOT_LINKED],
   ])("announces %s as translated copy", async (code, message) => {
     await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}?error=${code}` })
 
@@ -25,8 +26,8 @@ describe("sign-in redirect errors", () => {
   })
 
   it.each([
-    [`${ERROR_CODES.BANNED_USER.code}&error_description=Call%20%2B1%20555%200100`, authErrorsMessages.accountSuspended],
-    ["Your%20account%20is%20locked.%20Call%20%2B1%20555%200100", authErrorsMessages.unknownError],
+    [`${ERROR_CODES.BANNED_USER.code}&error_description=Call%20%2B1%20555%200100`, authErrorsMessages.BANNED_USER],
+    ["Your%20account%20is%20locked.%20Call%20%2B1%20555%200100", errorsMessages.codes.INTERNAL_ERROR],
   ])("never shows the words of the address %s, which anyone can write", async (code, message) => {
     await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}?error=${code}` })
 
@@ -49,7 +50,7 @@ describe("sign-in redirect errors", () => {
       path: `${ROUTES.AUTH.SIGN_IN}?error=${TESTING.OAUTH_REDIRECT_ERROR.ACCESS_DENIED}`,
     })
 
-    expect(screen.getByRole("alert")).toHaveTextContent(plAuthErrorsMessages.signInCancelled)
+    expect(screen.getByRole("alert")).toHaveTextContent(plAuthErrorsMessages.ACCESS_DENIED)
   })
 
   it("leaves the other parameters of the address alone", async () => {

@@ -3,7 +3,7 @@ title: "Autenticazione a due fattori"
 description: "Autenticazione a due fattori TOTP con un codice QR, codici di backup da copiare o scaricare e nuovi codici su richiesta, configurata nelle impostazioni."
 ---
 
-Il plugin `twoFactor` di Better Auth usa `APP_NAME` come emittente. Le sue funzioni server si trovano in `src/modules/two-factor/use-cases`:
+Il plugin `twoFactor` di Better Auth usa `APP_NAME` come emittente. I suoi casi d’uso si trovano in `src/modules/two-factor/use-cases` e chiamano gli endpoint di Better Auth tramite `authClient`:
 
 | Caso d’uso            | Middleware                  | Usato da                                   |
 | --------------------- | --------------------------- | ------------------------------------------ |
@@ -27,22 +27,22 @@ Con la 2FA attiva, **Nuovi codici di backup** chiede la password, chiama `genera
 
 Per un account con 2FA, Better Auth risponde all’accesso con `twoFactorRedirect`, e `SignInForm` apre `/auth/two-factor` conservando `redirect`. `TwoFactorForm` accetta un codice di <RepositoryFact name="twoFactorCodeLength" /> cifre (`InputOTP`) oppure, dopo il cambio di modalità, un codice di backup. In caso di successo, `finishSignIn` di `useFinishSignIn` prosegue verso `/auth/callback`. Ogni codice di backup consente un solo accesso.
 
-Anche un accesso con GitHub o Google chiede il secondo fattore. Il plugin di Better Auth risponde così solo al proprio accesso con email, perciò il plugin `social-two-factor` (`challengeSocialSignIn` in `auth.hooks.ts`) viene eseguito dopo il callback OAuth: quando il callback ha aperto una sessione per un account con 2FA, elimina quella sessione e i suoi cookie, crea la stessa verifica dell’accesso con email, il cookie firmato `two_factor` con i suoi record nella tabella `verification` (`AUTH.TWO_FACTOR_CHALLENGE` in `auth.constants.ts`, la cui durata usa anche `twoFactor`), e porta il browser su `/auth/two-factor` nella lingua del callback, conservando `redirect`. L’accesso con un ID token di Google è disattivato (`disableIdTokenSignIn`), quindi ogni accesso con Google passa dal callback.
+Anche un accesso con GitHub o Google chiede il secondo fattore. Il plugin di Better Auth risponde così solo al proprio accesso con email, perciò il plugin `social-two-factor` (`auth.plugins.social-two-factor.ts`) viene eseguito dopo il callback OAuth: quando il callback ha aperto una sessione per un account con 2FA, elimina quella sessione e i suoi cookie, crea la stessa verifica dell’accesso con email, il cookie firmato `two_factor` con i suoi record nella tabella `verification` (`AUTH.TWO_FACTOR_CHALLENGE` in `auth.constants.ts`, la cui durata usa anche `twoFactor`), e porta il browser su `/auth/two-factor` nella lingua del callback, conservando `redirect`. L’accesso con un ID token di Google è disattivato (`disableIdTokenSignIn`), quindi ogni accesso con Google passa dal callback.
 
-Ogni accesso richiede un codice. Better Auth può anche considerare attendibile un browser dopo un codice, cosa che il sito non offre: i suoi form non lo chiedono mai, e `ignoreShortcutCookiesOnWrites` in `auth.hooks.ts` elimina il cookie `trust_device` da ogni richiesta di accesso, quindi il codice viene chiesto anche a un browser considerato attendibile in passato.
+Ogni accesso richiede un codice. Better Auth può anche considerare attendibile un browser dopo un codice, cosa che il sito disattiva con `trustDeviceMaxAge: 0` nel plugin `twoFactor`.
 
 Le lunghezze dei codici sono in `auth.constants.ts`: `AUTH.LIMITS.twoFactorCodeLength` vale <RepositoryFact name="twoFactorCodeLength" /> e i codici di backup hanno da <RepositoryFact name="backupCodeMinLength" /> a <RepositoryFact name="backupCodeMaxLength" /> caratteri.
 
 ## Sessioni all’attivazione della 2FA [#sessions-when-2fa-is-turned-on]
 
-Una sessione già aperta prima che la 2FA fosse attiva non ha mai superato un secondo fattore. Perciò il plugin `two-factor-sessions` (`endOtherSessionsOnTwoFactor` in `auth.hooks.ts`) chiude tutte le altre sessioni dell’account quando il primo codice viene confermato e mantiene quella del browser che lo ha confermato. Un codice errato non chiude nulla, e un accesso successivo con un codice non tocca le altre sessioni.
+Una sessione già aperta prima che la 2FA fosse attiva non ha mai superato un secondo fattore. Perciò il plugin `two-factor-sessions` (`auth.plugins.two-factor-sessions.ts`) chiude tutte le altre sessioni dell’account quando il primo codice viene confermato e mantiene quella del browser che lo ha confermato. Un codice errato non chiude nulla, e un accesso successivo con un codice non tocca le altre sessioni.
 
 ## Obbligatoria per il personale [#staff]
 
-Il personale, cioè i ruoli che hanno `admin: ["access"]` (oggi amministratore ed editor), usa la console solo con la 2FA attiva. Tre punti chiamano `hasPermission({ permission: { admin: ["access"] }, role })` e leggono `twoFactorEnabled` dalla sessione:
+Il personale, cioè i ruoli che hanno `admin: ["access"]` (oggi amministratore ed editor), usa la console solo con la 2FA attiva. `needsTwoFactor` (`src/modules/two-factor/two-factor.utils.ts`) stabilisce, dal ruolo e da `twoFactorEnabled` dell’utente della sessione, chi deve ancora attivarla, e tre punti lo interrogano:
 
-- `requireAdmin` manda il personale senza 2FA da ogni pagina di `/admin` a `/auth/two-factor-setup`, conservando la pagina in `redirect`. Il passaggio spiega perché la console richiede la 2FA, elenca ciò che serve per configurarla e apre `TwoFactorDialog`; `requireStaffTwoFactorSetup` ne tiene fuori tutti gli altri. Una volta salvati i codici di backup, `finishSignIn` rilegge la sessione e prosegue verso `redirect` o `/admin` con un toast che indica che la console è aperta, senza ricaricare la pagina. Disattivare la 2FA in seguito lo riporta a questo passaggio.
-- `authorized(...)` rifiuta con `TWO_FACTOR_NOT_ENABLED` ogni funzione server che indica un permesso, mentre quelle senza permesso, tra cui le impostazioni del proprio account, continuano a funzionare.
+- `requireAdmin` manda il personale senza 2FA da ogni pagina di `/admin` a `/auth/two-factor-setup`, conservando la pagina in `redirect`. Il passaggio spiega perché la console richiede la 2FA, elenca ciò che serve per configurarla e apre `TwoFactorDialog`; la pagina manda tutti gli altri a `redirect` o alla loro area di lavoro. Una volta salvati i codici di backup, `finishSignIn` rilegge la sessione e prosegue verso `redirect` o `/admin` con un toast che indica che la console è aperta, senza ricaricare la pagina. Disattivare la 2FA in seguito lo riporta a questo passaggio.
+- `authorized(permission)` rifiuta con `TWO_FACTOR_NOT_ENABLED` ogni funzione server che lo usa, mentre quelle con `signedIn`, tra cui le impostazioni del proprio account, continuano a funzionare.
 - Il plugin `staff-two-factor` rifiuta con `TWO_FACTOR_NOT_ENABLED` gli endpoint `/admin/*` di Better Auth, tranne `/admin/stop-impersonating`, così un amministratore può sempre terminare l’accesso come un altro utente.
 
 Ogni sessione di un account con 2FA ha superato il secondo fattore: ogni accesso richiede un codice ([Verifica all’accesso](#sign-in-challenge)), e l’attivazione della 2FA chiude le sessioni precedenti. `twoFactorEnabled` indica quindi una sessione che l’ha superato, qualunque sia il metodo di accesso. Nessuno lo imposta per un altro account: `authZodSchemas.requestBodies` in `auth.zod.ts` rifiuta il campo in `/admin/update-user` di Better Auth.

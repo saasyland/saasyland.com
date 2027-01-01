@@ -14,7 +14,7 @@ import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { ORDER } from "~/src/modules/order/order.constants"
 import { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
@@ -24,6 +24,7 @@ import { adminOrderDetail, adminPolarOrder } from "~/src/presentation/components
 
 import errorsMessages from "~/messages/en-US/errors.json"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json"
+import { ROUTES } from "~/src/routes"
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u
 
@@ -183,18 +184,19 @@ describe("refunding an order", () => {
     expect(screen.queryByRole("button", { name: refund.open })).toBeNull()
   })
 
-  it("takes the refund away once the admin's role may read orders but not refund them", async () => {
-    const { queryClient } = await renderOrder()
+  it("leaves the order for the dashboard once the admin's role may no longer read orders", async () => {
+    const { queryClient, router } = await renderOrder()
 
     act(() => {
-      queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
+      queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
     })
 
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: refund.open })).toBeNull()
     })
-
-    expect(screen.getByRole("heading", { level: 1, name: PAID_ORDER.description })).toBeVisible()
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
+    })
   })
 })
 

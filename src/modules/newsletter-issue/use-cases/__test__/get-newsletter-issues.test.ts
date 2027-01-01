@@ -10,7 +10,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
@@ -48,7 +48,7 @@ beforeEach(async () => {
 
 describe("getNewsletterIssues", () => {
   it("lists the newest issue first with its English subject, progress and complete languages", async () => {
-    await expect(executeQuery(getNewsletterIssuesPageQuery())).resolves.toStrictEqual({
+    await expect(executeQuery(newsletterIssuesPageQuery())).resolves.toStrictEqual({
       rows: [
         {
           createdAt: new Date(NOW),
@@ -76,20 +76,20 @@ describe("getNewsletterIssues", () => {
   })
 
   it("searches the subject in every language, filters and sorts on the server", async () => {
-    await expect(executeQuery(getNewsletterIssuesPageQuery({ search: "PREMIERY" }))).resolves.toMatchObject({
+    await expect(executeQuery(newsletterIssuesPageQuery({ search: "PREMIERY" }))).resolves.toMatchObject({
       rows: [{ id: "issue-old" }],
       total: 1,
     })
     await expect(
-      executeQuery(getNewsletterIssuesPageQuery({ filters: { status: [NEWSLETTER_ISSUE.STATUS.SENDING] } })),
+      executeQuery(newsletterIssuesPageQuery({ filters: { status: [NEWSLETTER_ISSUE.STATUS.SENDING] } })),
     ).resolves.toMatchObject({ rows: [{ id: "issue-new" }], total: 1 })
     await expect(
-      executeQuery(getNewsletterIssuesPageQuery({ filters: { createdAt: { to: NOW - TIME.MILLISECONDS_PER_DAY } } })),
+      executeQuery(newsletterIssuesPageQuery({ filters: { createdAt: { to: NOW - TIME.MILLISECONDS_PER_DAY } } })),
     ).resolves.toMatchObject({ rows: [{ id: "issue-old" }] })
-    await expect(executeQuery(getNewsletterIssuesPageQuery({ sorting: [{ desc: false, id: "sentCount" }] }))).resolves.toMatchObject({
+    await expect(executeQuery(newsletterIssuesPageQuery({ sorting: [{ desc: false, id: "sentCount" }] }))).resolves.toMatchObject({
       rows: [{ id: "issue-new" }, { id: "issue-old" }],
     })
-    await expect(executeQuery(getNewsletterIssuesPageQuery({ sorting: [{ desc: true, id: "sentCount" }] }))).resolves.toMatchObject({
+    await expect(executeQuery(newsletterIssuesPageQuery({ sorting: [{ desc: true, id: "sentCount" }] }))).resolves.toMatchObject({
       rows: [{ id: "issue-old" }, { id: "issue-new" }],
     })
   })
@@ -97,12 +97,12 @@ describe("getNewsletterIssues", () => {
   it("lists the issues for an editor", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
 
-    await expect(executeQuery(getNewsletterIssuesPageQuery())).resolves.toHaveProperty("rows")
+    await expect(executeQuery(newsletterIssuesPageQuery())).resolves.toHaveProperty("rows")
   })
 
   it("rejects a caller who may not open the admin", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getNewsletterIssuesPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(newsletterIssuesPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

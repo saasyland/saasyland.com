@@ -38,12 +38,12 @@ interface PaginationLinkProps extends Omit<ComponentProps<typeof AnchorButton>, 
 
 const PaginationLink = ({ className, isActive, size = "icon", ...props }: PaginationLinkProps) => (
   <AnchorButton
-    {...(isActive === true && { "aria-current": "page" })}
+    {...(isActive && { "aria-current": "page" })}
     className={cn(className)}
     data-active={isActive}
     data-slot="pagination-link"
     size={size}
-    variant={isActive === true ? "outline" : "ghost"}
+    variant={isActive ? "outline" : "ghost"}
     {...props}
   />
 )

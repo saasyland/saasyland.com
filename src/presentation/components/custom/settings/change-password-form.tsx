@@ -47,7 +47,7 @@ export const ChangePasswordForm = ({ confirmation }: { readonly confirmation: Re
         onError: (error) => {
           if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
             showFieldError({
-              fieldError: { controlId: "newPassword", field: "newPassword", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+              fieldError: { controlId: "newPassword", field: "newPassword", message: AUTH.FIELD_ERROR.PASSWORD_COMPROMISED },
               form: formApi,
             })
 

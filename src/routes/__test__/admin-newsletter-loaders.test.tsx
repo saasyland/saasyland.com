@@ -2,9 +2,9 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
-import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { newsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 import { openPage } from "~/src/lib/testing/lib/page"
 
@@ -14,7 +14,7 @@ describe.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])("admin newsletter loaders for
   it("reads the first page of the subscribers", async () => {
     const router = await openPage({ account: { role }, path: ROUTES.ADMIN.NEWSLETTER.INDEX })
 
-    expect(router.options.context.queryClient.getQueryData(listNewsletterSubscribersPageQuery().queryKey)).toStrictEqual({
+    expect(router.options.context.queryClient.getQueryData(newsletterSubscribersPageQuery().queryKey)).toStrictEqual({
       rows: [],
       total: 0,
     })
@@ -23,7 +23,7 @@ describe.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])("admin newsletter loaders for
   it("reads the first page of the issues", async () => {
     const router = await openPage({ account: { role }, path: ROUTES.ADMIN.NEWSLETTER.ISSUES })
 
-    expect(router.options.context.queryClient.getQueryData(getNewsletterIssuesPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
+    expect(router.options.context.queryClient.getQueryData(newsletterIssuesPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
   })
 
   it("reads how many confirmed subscribers a new issue goes to", async () => {

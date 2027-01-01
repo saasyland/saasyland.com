@@ -61,7 +61,6 @@ export const Route = createFileRoute("/admin/analytics")({
   }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
-  beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
 
   loader: async ({ context, deps: { range } }) => {
@@ -74,11 +73,11 @@ export const Route = createFileRoute("/admin/analytics")({
 
   head: pageHead,
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS, permission: { analytics: ["read"], order: ["read"] } },
 })
 ```
 
-`requirePermission` podaje uprawnienie, którego potrzebują zapytania strony, i odsyła do `/admin` członka zespołu, który go nie ma ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Strona, którą może otworzyć każdy członek zespołu, go pomija.
+`permission` wskazuje uprawnienie, którego potrzebują zapytania strony. `requireAdmin` w layoucie `/admin` odsyła do `/admin` członka zespołu, który go nie ma, a menu pomijają dla niego tę stronę ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Strona, którą może otworzyć każdy członek zespołu, go pomija.
 
 Zapytania potrzebne pierwszej części odpowiedzi strony trafiają do tego samego `Promise.all`, np. `context.queryClient.query({ ...orderFiltersQuery, staleTime: "static" })` w `src/routes/admin.orders.index.tsx`; sekcja, która może poczekać, taka jak statystyka czy panel, dociera zamiast tego strumieniowo do swojego szkieletu ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)). `pageHead` buduje tytuł, opis, kanoniczny URL i odnośniki do innych wersji językowych na podstawie `metadata` z komunikatów strony. `AdminAnalyticsPending` to własny szkielet strony, wyświetlany tylko wtedy, gdy nawigacja trwa dłużej niż <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Zbuduj go we własnym pliku obok komponentów strony, tutaj w `custom/admin/analytics/admin-analytics-pending.tsx`, z `PageHeaderPending` z `page-header-pending.tsx` dla nagłówka i ze szkieletów jej bloków, takich jak `DataGridPending` z `data-grid-pending.tsx`, tak aby odwzorowywał układ strony. Szkielet layoutu panelu administracyjnego odczytuje go z trasy, więc pojawia się on także wtedy, gdy ktoś wchodzi na `/admin/analytics` spoza panelu administracyjnego.
 
@@ -86,13 +85,12 @@ Zobacz [Szkielety](/docs/conventions/routes#skeletons).
 
 ## 3. Dodaj pozycję w pasku bocznym
 
-Dodaj pozycję do `items` jej grupy paska bocznego w `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), w miejscu, w którym ma się pojawić, na przykład za pozycją Pulpit w grupie przeglądu. Pozycja wskazuje swoją ikonę z `lucide-react`, pełny klucz swojej etykiety, uprawnienie wymagane przez stronę i swoją ścieżkę:
+Dodaj pozycję do `items` jej grupy paska bocznego w `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), w miejscu, w którym ma się pojawić, na przykład za pozycją Pulpit w grupie przeglądu. Pozycja wskazuje swoją ikonę z `lucide-react`, pełny klucz swojej etykiety i swoją ścieżkę:
 
 ```ts title="src/modules/_core/constants/admin-navigation.ts"
         {
           icon: ChartLine,
           label: "navigation.analytics.admin.analytics",
-          permission: { analytics: ["read"], order: ["read"] },
           to: ROUTES.ADMIN.ANALYTICS,
         },
 ```

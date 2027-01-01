@@ -8,7 +8,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
+import { userQuery } from "~/src/modules/user/use-cases/get-user"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -29,7 +29,7 @@ beforeEach(async () => {
 
 describe("getUser", () => {
   it("reads one user's row for an administrator", async () => {
-    await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).resolves.toMatchObject({
+    await expect(executeQuery(userQuery({ userId: TARGET_USER_ID }))).resolves.toMatchObject({
       email: "grace@example.test",
       id: TARGET_USER_ID,
       name: "Grace Hopper",
@@ -40,26 +40,26 @@ describe("getUser", () => {
   it("caches each user under their own key", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
 
-    await queryClient.query(getUserQuery({ userId: TARGET_USER_ID }))
-    await queryClient.query(getUserQuery({ userId: ADMIN_USER_ID }))
+    await queryClient.query(userQuery({ userId: TARGET_USER_ID }))
+    await queryClient.query(userQuery({ userId: ADMIN_USER_ID }))
 
-    expect(queryClient.getQueryData(getUserQuery({ userId: TARGET_USER_ID }).queryKey)).toMatchObject({ name: "Grace Hopper" })
-    expect(queryClient.getQueryData(getUserQuery({ userId: ADMIN_USER_ID }).queryKey)).toMatchObject({ name: "Admin" })
+    expect(queryClient.getQueryData(userQuery({ userId: TARGET_USER_ID }).queryKey)).toMatchObject({ name: "Grace Hopper" })
+    expect(queryClient.getQueryData(userQuery({ userId: ADMIN_USER_ID }).queryKey)).toMatchObject({ name: "Admin" })
   })
 
   it("reports a user who does not exist as not found", async () => {
-    await expect(executeQuery(getUserQuery({ userId: MISSING_USER_ID }))).rejects.toSatisfy(isNotFound)
+    await expect(executeQuery(userQuery({ userId: MISSING_USER_ID }))).rejects.toSatisfy(isNotFound)
   })
 
   it("rejects a caller without the permission to read users", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: TARGET_USER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(userQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects a signed-out caller", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
-    await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
+    await expect(executeQuery(userQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

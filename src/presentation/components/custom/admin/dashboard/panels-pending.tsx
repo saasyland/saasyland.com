@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { DASHBOARD } from "~/src/modules/_core/constants/dashboard"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import type { Dashboard } from "~/src/modules/_core/types/dashboard"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { usePermission } from "~/src/hooks/auth/use-permission"
 
@@ -26,7 +26,7 @@ export const DASHBOARD_PANELS = [
     permission: { auditLog: ["read"] },
 
     prefetch: ({ queryClient }) =>
-      queryClient.query({ ...getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }), staleTime: "static" }),
+      queryClient.query({ ...auditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }), staleTime: "static" }),
   },
   {
     Pending: NewestUsersPending,
@@ -34,7 +34,7 @@ export const DASHBOARD_PANELS = [
     permission: { user: ["list"] },
 
     prefetch: ({ queryClient }) =>
-      queryClient.query({ ...getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }), staleTime: "static" }),
+      queryClient.query({ ...usersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }), staleTime: "static" }),
   },
   {
     Pending: UnlicensedOrdersPending,

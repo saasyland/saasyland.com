@@ -2,7 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq, sql } from "drizzle-orm"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
@@ -15,10 +15,10 @@ import { lessonProgressZodSchemas } from "~/src/modules/lesson-progress/lesson-p
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveViewer } from "~/src/modules/lesson/lesson.server"
+import { viewerOf } from "~/src/modules/lesson/lesson.server"
 
 export const saveLessonProgress = createServerFn({ method: "POST" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .validator((input: LessonProgress["saveLessonProgress"]) => lessonProgressZodSchemas.saveLessonProgress.parse(input))
   .handler(async ({ context, data: { completed, lessonId, positionMs } }) => {
     const published = db
@@ -26,7 +26,7 @@ export const saveLessonProgress = createServerFn({ method: "POST" })
       .from(lesson)
       .where(and(eq(lesson.id, lessonId), eq(lesson.status, LESSON.STATUS.PUBLISHED)))
       .limit(1)
-    const [rows, viewer] = await Promise.all([published, resolveViewer()])
+    const [rows, viewer] = await Promise.all([published, viewerOf(context.auth.user)])
     const { access } = foundRow(rows)
 
     if (hasLessonAccess({ access, viewer })) {

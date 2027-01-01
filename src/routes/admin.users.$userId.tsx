@@ -3,13 +3,11 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 import { loadUserLicense } from "~/src/modules/license/use-cases/load-user-license"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
-import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
-import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
+import { userSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
+import { userQuery } from "~/src/modules/user/use-cases/get-user"
 import { getUserInitials } from "~/src/modules/user/user.utils"
 import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
 
@@ -28,7 +26,7 @@ import { UserWithdrawals } from "~/src/presentation/components/custom/admin/user
 const UserProfilePage = (): JSX.Element => {
   const { userId } = Route.useParams()
 
-  const user = useSuspenseQuery(getUserQuery({ userId })).data
+  const user = useSuspenseQuery(userQuery({ userId })).data
 
   return (
     <div className="custom-scrollbar flex min-h-0 w-full flex-1 animate-in flex-col gap-6 overflow-y-auto pb-6 duration-500 fade-in-50">
@@ -59,17 +57,16 @@ const UserProfilePage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/users/$userId")({
-  beforeLoad: requirePermission({ session: ["list"], user: ["get"] }),
   component: UserProfilePage,
 
   loader: async ({ context, params }) => {
     const [user] = await Promise.all([
-      context.queryClient.query(getUserQuery({ userId: params.userId })),
-      context.queryClient.query(listUserSessionsQuery({ userId: params.userId })),
+      context.queryClient.query(userQuery({ userId: params.userId })),
+      context.queryClient.query({ ...userSessionsQuery({ userId: params.userId }), staleTime: "static" }),
       loadUserLicense({ queryClient: context.queryClient, userId: params.userId }),
-      context.queryClient.query(userActivationsQuery({ userIds: [params.userId] })),
-      context.queryClient.query(userWithdrawalsQuery({ userId: params.userId })),
-      context.queryClient.query(userOrdersQuery({ userId: params.userId })),
+      context.queryClient.query({ ...userActivationsQuery({ userIds: [params.userId] }), staleTime: "static" }),
+      context.queryClient.query({ ...userWithdrawalsQuery({ userId: params.userId }), staleTime: "static" }),
+      context.queryClient.query({ ...userOrdersQuery({ userId: params.userId }), staleTime: "static" }),
     ])
 
     return { metadata: { title: user.name } }
@@ -77,4 +74,5 @@ export const Route = createFileRoute("/admin/users/$userId")({
 
   head: pageHead,
   pendingComponent: AdminUserProfilePending,
+  staticData: { permission: { session: ["list"], user: ["get"] } },
 })

@@ -8,10 +8,10 @@ export const loadUserLicense = async ({
   queryClient,
   userId,
 }: User["userIdInput"] & { readonly queryClient: QueryClient }): Promise<void> => {
-  const { license } = await queryClient.query(userLicenseQuery({ userId }))
+  const { license } = await queryClient.query({ ...userLicenseQuery({ userId }), staleTime: "static" })
   const lessonId = license?.openedLessonId
 
   if (lessonId) {
-    await queryClient.query(lessonTitleQuery({ lessonId }))
+    await queryClient.query({ ...lessonTitleQuery({ lessonId }), staleTime: "static" })
   }
 }

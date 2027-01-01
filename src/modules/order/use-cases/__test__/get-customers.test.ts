@@ -22,14 +22,14 @@ import {
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
-import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
+import { customersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
 const customerIdsOf = async (input: Order["getCustomers"]): Promise<string[]> => {
-  const { rows } = await executeQuery(getCustomersPageQuery(input))
+  const { rows } = await executeQuery(customersPageQuery(input))
 
   return rows.map(({ id }) => id)
 }
@@ -48,7 +48,7 @@ beforeEach(async () => {
 
 describe("getCustomers", () => {
   it("groups the orders by Polar customer, with the account, the order count and what was paid after refunds per currency", async () => {
-    const { rows, total } = await executeQuery(getCustomersPageQuery())
+    const { rows, total } = await executeQuery(customersPageQuery())
 
     expect(total).toBe(3)
     expect(rows).toStrictEqual([
@@ -99,7 +99,7 @@ describe("getCustomers", () => {
     await db.insert(order).values(orderRow({ ...TAXED_ORDER.REFUNDED, customerId: "cus_refunded", placedAt: LATEST_ORDER_AT }))
     await db.insert(order).values(orderRow({ ...TAXED_ORDER.PARTLY_REFUNDED, customerId: "cus_partly_refunded" }))
 
-    const { rows } = await executeQuery(getCustomersPageQuery())
+    const { rows } = await executeQuery(customersPageQuery())
 
     expect(rows.map(({ customerId, revenue }) => ({ customerId, revenue }))).toStrictEqual([
       { customerId: "cus_refunded", revenue: [{ amount: 0, currency: DEFAULT_CURRENCY.CODE }] },
@@ -110,7 +110,7 @@ describe("getCustomers", () => {
   it("keeps the account of a customer whose first orders arrived before the account was linked", async () => {
     await db.insert(order).values({ ...PAID_CORE, id: "ord_before_link", userId: null })
 
-    const { rows } = await executeQuery(getCustomersPageQuery())
+    const { rows } = await executeQuery(customersPageQuery())
 
     expect(rows[0]?.orders).toBe(3)
     expect(rows[0]?.user?.id).toBe(BUYER_ID)
@@ -139,7 +139,7 @@ describe("getCustomers", () => {
     await expect(customerIdsOf({ filters: { customer: "cus_gu" } })).resolves.toStrictEqual(["cus_guest"])
     await expect(customerIdsOf({ filters: { customer: " " } })).resolves.toHaveLength(3)
 
-    const { total } = await executeQuery(getCustomersPageQuery({ filters: { customer: "buyer" } }))
+    const { total } = await executeQuery(customersPageQuery({ filters: { customer: "buyer" } }))
 
     expect(total).toBe(2)
   })
@@ -163,13 +163,13 @@ describe("getCustomers", () => {
   it("answers an empty page when nobody has ordered", async () => {
     await db.delete(order)
 
-    await expect(executeQuery(getCustomersPageQuery())).resolves.toStrictEqual({ rows: [], total: 0 })
+    await expect(executeQuery(customersPageQuery())).resolves.toStrictEqual({ rows: [], total: 0 })
   })
 
   it("rejects a caller without the permission to read orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getCustomersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(customersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })
 
@@ -180,7 +180,7 @@ describe("get-customers on a full page", () => {
       db.insert(order).values({ ...PAID_CORE, customerId, id: `ord_${customerId}`, placedAt: LATEST_ORDER_AT, userId: null }),
     )
 
-    const { rows } = await executeQuery(getCustomersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }))
+    const { rows } = await executeQuery(customersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }))
 
     expect(rows.map(({ customerId }) => customerId)).toStrictEqual(bulkCustomerIds)
     expect(rows.map(({ revenue }) => revenue)).toStrictEqual(bulkCustomerIds.map(() => [{ amount: 199, currency: DEFAULT_CURRENCY.CODE }]))

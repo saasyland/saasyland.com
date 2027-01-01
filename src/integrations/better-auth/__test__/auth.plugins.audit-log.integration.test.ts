@@ -1,0 +1,228 @@
+import { asc, eq } from "drizzle-orm"
+import { describe, expect, it } from "vite-plus/test"
+
+import {
+  AUTH_TEST_PASSWORD,
+  browserHeaders,
+  createTestAccount,
+  emailToken,
+  freshCookies,
+  signIn,
+  signUpAndVerify,
+  signedInAdmin,
+} from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
+import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
+import { session } from "~/src/modules/session/session.schema"
+import { user } from "~/src/modules/user/user.schema"
+
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+
+import { ROUTES } from "~/src/routes"
+
+const BAN_SECONDS = TIME.SECONDS_PER_HOUR
+const MS_PER_SECOND = 1000
+const COUNTRY = "PL"
+const NEW_PASSWORD = "AdminChosenSecret1!"
+
+const adminInCountry = async () => {
+  const admin = await signedInAdmin()
+  admin.headers.set(HTTP.HEADER.COUNTRY, COUNTRY.toLowerCase())
+
+  return admin
+}
+
+const entriesAbout = (targetId: string) =>
+  db
+    .select({
+      action: auditLog.action,
+      actorId: auditLog.actorId,
+      banExpiresAt: auditLog.banExpiresAt,
+      banReason: auditLog.banReason,
+      country: auditLog.country,
+      role: auditLog.role,
+    })
+    .from(auditLog)
+    .where(eq(auditLog.targetId, targetId))
+    .orderBy(asc(auditLog.id))
+
+const impersonationOf = async (userId: string) => {
+  const sessions = await db
+    .select({ impersonatedBy: session.impersonatedBy, token: session.token })
+    .from(session)
+    .where(eq(session.userId, userId))
+
+  return testingZodSchemas.impersonation.parse(sessions.find(({ impersonatedBy }) => impersonatedBy))
+}
+
+describe("the audit log plugin", () => {
+  it("records who banned and unbanned a user, with the reason, the end of the ban and the request's country", async () => {
+    const admin = await adminInCountry()
+    const target = await signUpAndVerify()
+    const before = Date.now()
+
+    await auth.api.banUser({ body: { banExpiresIn: BAN_SECONDS, banReason: "Spam", userId: target.userId }, headers: admin.headers })
+    await auth.api.unbanUser({ body: { userId: target.userId }, headers: admin.headers })
+    await auth.api.banUser({ body: { userId: target.userId }, headers: admin.headers })
+
+    const [banned, unbanned, bannedAgain] = await entriesAbout(target.userId)
+
+    expect(banned).toMatchObject({ action: AUDIT_LOG.ACTION.BAN, actorId: admin.userId, banReason: "Spam", country: COUNTRY, role: null })
+    expect(banned?.banExpiresAt?.getTime()).toBeGreaterThanOrEqual(before + BAN_SECONDS * MS_PER_SECOND - MS_PER_SECOND)
+    expect(unbanned).toMatchObject({ action: AUDIT_LOG.ACTION.UNBAN, actorId: admin.userId, banExpiresAt: null, banReason: null })
+    expect(bannedAgain).toMatchObject({ action: AUDIT_LOG.ACTION.BAN, banExpiresAt: null, banReason: null })
+  })
+
+  it("records nothing when Better Auth refuses the action", async () => {
+    const admin = await adminInCountry()
+
+    await expect(auth.api.banUser({ body: { userId: admin.userId }, headers: admin.headers })).rejects.toThrow(
+      ERROR_CODES.YOU_CANNOT_BAN_YOURSELF.message,
+    )
+
+    await expect(entriesAbout(admin.userId)).resolves.toStrictEqual([])
+  })
+
+  it("records the role an admin gives and the name an admin changes", async () => {
+    const admin = await adminInCountry()
+    const target = await signUpAndVerify()
+
+    await auth.api.setRole({ body: { role: AUTH.ROLE.ADMIN, userId: target.userId }, headers: admin.headers })
+    await auth.api.adminUpdateUser({ body: { data: { name: "Renamed" }, userId: target.userId }, headers: admin.headers })
+
+    await expect(entriesAbout(target.userId)).resolves.toMatchObject([
+      { action: AUDIT_LOG.ACTION.SET_ROLE, actorId: admin.userId, role: AUTH.ROLE.ADMIN },
+      { action: AUDIT_LOG.ACTION.UPDATE, actorId: admin.userId, role: null },
+    ])
+  })
+
+  it("records the start and the end of an impersonation under the admin who impersonated", async () => {
+    const admin = await adminInCountry()
+    const target = await signUpAndVerify()
+
+    const started = await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers, returnHeaders: true })
+    await auth.api.stopImpersonating({ headers: browserHeaders({ cookie: freshCookies(started.headers) }) })
+
+    await expect(entriesAbout(target.userId)).resolves.toMatchObject([
+      { action: AUDIT_LOG.ACTION.IMPERSONATE, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG.ACTION.STOP_IMPERSONATING, actorId: admin.userId, country: null },
+    ])
+  })
+})
+
+describe("the audit log plugin, for staff changes to an account and its sessions", () => {
+  it("records an account an admin creates, the password an admin sets and the sessions an admin ends", async () => {
+    const admin = await adminInCountry()
+    const { email, name } = createTestAccount()
+
+    const { user: created } = await auth.api.createUser({ body: { email, name, password: AUTH_TEST_PASSWORD }, headers: admin.headers })
+    await db.update(user).set({ emailVerified: true }).where(eq(user.id, created.id))
+    await auth.api.setUserPassword({ body: { newPassword: NEW_PASSWORD, userId: created.id }, headers: admin.headers })
+    const signedIn = await signIn({ email, password: NEW_PASSWORD })
+    const revoked = testingZodSchemas.signedIn.parse(await auth.api.getSession({ headers: signedIn }))
+    await auth.api.revokeUserSession({ body: { sessionToken: revoked.session.token }, headers: admin.headers })
+    await signIn({ email, password: NEW_PASSWORD })
+    await auth.api.revokeUserSessions({ body: { userId: created.id }, headers: admin.headers })
+
+    await expect(auth.api.getSession({ headers: signedIn })).resolves.toBeNull()
+    await expect(entriesAbout(created.id)).resolves.toMatchObject([
+      { action: AUDIT_LOG.ACTION.CREATE, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG.ACTION.SET_PASSWORD, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG.ACTION.REVOKE_SESSION, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG.ACTION.REVOKE_SESSIONS, actorId: admin.userId, country: COUNTRY },
+    ])
+  })
+
+  it("records the end of an impersonation whose session is revoked or signed out, under the admin who impersonated", async () => {
+    const admin = await adminInCountry()
+    const target = await signUpAndVerify()
+
+    await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
+    const impersonation = await impersonationOf(target.userId)
+    await auth.api.revokeUserSession({ body: { sessionToken: impersonation.token }, headers: admin.headers })
+    const signedOut = await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers, returnHeaders: true })
+    await auth.api.signOut({ headers: browserHeaders({ cookie: freshCookies(signedOut.headers) }) })
+
+    await expect(entriesAbout(target.userId)).resolves.toMatchObject([
+      { action: AUDIT_LOG.ACTION.IMPERSONATE, actorId: admin.userId },
+      { action: AUDIT_LOG.ACTION.REVOKE_SESSION, actorId: admin.userId },
+      { action: AUDIT_LOG.ACTION.STOP_IMPERSONATING, actorId: admin.userId, country: COUNTRY },
+      { action: AUDIT_LOG.ACTION.IMPERSONATE, actorId: admin.userId },
+      { action: AUDIT_LOG.ACTION.STOP_IMPERSONATING, actorId: admin.userId, country: null },
+    ])
+  })
+
+  it("records no end for an impersonation that had already expired, nor for a session deleted outside a request", async () => {
+    const admin = await adminInCountry()
+    const target = await signUpAndVerify()
+    await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
+    await db
+      .update(session)
+      .set({ expiresAt: new Date(Date.now() - MS_PER_SECOND) })
+      .where(eq(session.userId, target.userId))
+
+    await auth.api.revokeUserSessions({ body: { userId: target.userId }, headers: admin.headers })
+    await auth.api.impersonateUser({ body: { userId: target.userId }, headers: admin.headers })
+    const { internalAdapter } = await auth.$context
+    const impersonation = await impersonationOf(target.userId)
+    await internalAdapter.deleteSession(impersonation.token)
+
+    await expect(entriesAbout(target.userId)).resolves.toMatchObject([
+      { action: AUDIT_LOG.ACTION.IMPERSONATE },
+      { action: AUDIT_LOG.ACTION.REVOKE_SESSIONS },
+      { action: AUDIT_LOG.ACTION.IMPERSONATE },
+    ])
+  })
+})
+
+describe("the audit log plugin, for deleted accounts", () => {
+  it("records an account an admin removes", async () => {
+    const admin = await adminInCountry()
+    const target = await signUpAndVerify()
+
+    await auth.api.removeUser({ body: { userId: target.userId }, headers: admin.headers })
+
+    await expect(entriesAbout(target.userId)).resolves.toMatchObject([{ action: AUDIT_LOG.ACTION.DELETE, actorId: admin.userId }])
+  })
+
+  it("records an account deleted by its owner with the emailed token, and not the request that only sends the email", async () => {
+    const { account, headers, userId } = await signUpAndVerify()
+
+    await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
+    await flushWaitUntil()
+
+    await expect(entriesAbout(userId)).resolves.toStrictEqual([])
+
+    await auth.api.deleteUser({
+      body: { token: emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email }) },
+      headers,
+    })
+
+    await expect(entriesAbout(userId)).resolves.toMatchObject([{ action: AUDIT_LOG.ACTION.DELETE, actorId: userId }])
+  })
+
+  it("records an account deleted through Better Auth's callback link, and nothing for a request without a session", async () => {
+    const { account, headers, userId } = await signUpAndVerify()
+    await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
+    await flushWaitUntil()
+    const callback = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.DELETE_USER_CALLBACK}`, TESTING.APP_URL)
+    callback.searchParams.set("token", emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email }))
+
+    await auth.handler(new Request(callback, { headers: browserHeaders() }))
+
+    await expect(entriesAbout(userId)).resolves.toStrictEqual([])
+
+    await auth.handler(new Request(callback, { headers }))
+
+    await expect(entriesAbout(userId)).resolves.toMatchObject([{ action: AUDIT_LOG.ACTION.DELETE, actorId: userId }])
+  })
+})

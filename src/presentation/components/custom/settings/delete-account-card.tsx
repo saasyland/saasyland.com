@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { requestAccountDeletionMutation } from "~/src/modules/user/use-cases/request-account-deletion"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
@@ -25,7 +25,7 @@ export const DeleteAccountCard = (): JSX.Element => {
   const t = useTranslations("auth.security.delete")
   const errorMessage = useErrorMessage()
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const user = useSuspenseQuery(currentSessionQuery).data?.user
 
   const requestDeletion = useMutation({
     ...requestAccountDeletionMutation,

@@ -85,7 +85,7 @@ const OrdersPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={ORDER_GRID_ID}
         label={t("title")}
-        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}
         search={t("filters.search")}
         selectable
       />
@@ -125,14 +125,13 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 export const Route = createFileRoute("/admin/orders/")({
-  beforeLoad: requirePermission({ order: ["read"] }),
   component: OrdersPage,
 
   loader: async ({ context: { queryClient, tables } }) => {
     const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
 
     await Promise.all([
-      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      request.success && queryClient.query({ ...ordersPageQuery(request.data), staleTime: "static" }),
       queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
     ])
   },

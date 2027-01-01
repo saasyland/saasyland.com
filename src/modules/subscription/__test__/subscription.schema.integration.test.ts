@@ -1,11 +1,10 @@
-import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
+import { openBrowser } from "~/src/integrations/better-auth/__test__/fixtures/auth.browser.fixture"
 import { signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { TESTING } from "~/src/modules/_core/constants/testing"
 import { subscriptionRow } from "~/src/modules/subscription/__test__/fixtures/subscription"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
@@ -23,7 +22,7 @@ describe("subscription table in D1", () => {
     const subscriber = await signUpAndVerify()
     const row = subscriptionRow({ userId: subscriber.userId })
     const [started] = await db.insert(subscription).values(row).returning()
-    vi.mocked(getRequest).mockReturnValue(new Request(TESTING.APP_URL, { headers: admin.headers }))
+    openBrowser(admin.headers)
 
     await expect(executeMutation({ options: deleteUserMutation, variables: { userId: subscriber.userId } })).resolves.toStrictEqual({
       success: true,

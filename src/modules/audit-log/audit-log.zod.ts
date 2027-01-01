@@ -33,35 +33,27 @@ const impersonator = zod.object({ session: zod.object({ impersonatedBy: zod.stri
 
 const withUser = zod.object({ user: zod.object({ id: zod.string() } satisfies ColumnFields<typeof user>) })
 
-const impersonation = withUser.extend(impersonator.shape)
+const adminCall = zod.object({ action: zod.enum(AUDIT_LOG.ACTIONS) } satisfies ColumnFields<typeof auditLog>).extend({ actor: withUser })
 
-const target = zod.object({ userId: zod.string() })
+const adminRequest = zod
+  .object({ banReason: zod.string().optional(), role: zod.string().optional() } satisfies ColumnFields<typeof auditLog>)
+  .extend({ userId: zod.string() })
 
-const ban = zod.object({ banReason: zod.string().optional() } satisfies ColumnFields<typeof user>)
+const temporarilyBanned = zod.object({ banExpires: zod.date() } satisfies ColumnFields<typeof user>)
 
-const updateUser = target.extend({ data: zod.looseObject({ banned: zod.boolean().optional() } satisfies ColumnFields<typeof user>) })
-
-const updatedBan = zod.object({ data: ban })
-
-const auditedUser = zod
-  .object({ banExpires: zod.date().nullable() } satisfies ColumnFields<typeof user>)
-  .extend({ role: zod.string() } satisfies ColumnFields<typeof auditLog>)
-
-const withAuditedUser = zod.object({ user: auditedUser })
+const temporaryBan = zod
+  .object({ action: zod.literal(AUDIT_LOG.ACTION.BAN) } satisfies ColumnFields<typeof auditLog>)
+  .extend({ returned: zod.object({ user: temporarilyBanned }) })
 
 export const auditLogZodSchemas = {
   account,
-  auditedUser,
-  ban,
+  adminCall,
+  adminRequest,
   callbackParams,
   endedSession,
   errorRedirect,
   getAuditLog,
-  impersonation,
   impersonator,
-  target,
-  updateUser,
-  updatedBan,
-  withAuditedUser,
+  temporaryBan,
   withUser,
 }

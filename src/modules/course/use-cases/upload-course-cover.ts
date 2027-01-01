@@ -5,7 +5,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
@@ -17,6 +17,7 @@ import { course } from "~/src/modules/course/course.schema"
 import { removeCoverObjects } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 

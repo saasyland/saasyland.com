@@ -171,9 +171,7 @@ describe("the comparisons question of the landing page's FAQ", () => {
       ),
     })
 
-    const link = screen
-      .getAllByRole("link")
-      .find((anchor) => anchor.getAttribute("href")?.endsWith(BLOG.COMPARISON_FAQ_POSTS.shipfast) === true)
+    const link = screen.getAllByRole("link").find((anchor) => anchor.getAttribute("href")?.endsWith(BLOG.COMPARISON_FAQ_POSTS.shipfast))
 
     expect(link).toHaveAttribute(
       "href",

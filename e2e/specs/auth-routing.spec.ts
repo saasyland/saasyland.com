@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page, Route } from "@playwright/test"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
@@ -10,6 +10,7 @@ import { CHROMIUM_TAG, slowDownCpu } from "~/e2e/fixtures/chromium"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import authSession from "~/messages/en-US/auth.session.json" with { type: "json" }
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
@@ -98,6 +99,9 @@ for (const account of TEST_ACCOUNTS) {
   })
 }
 
+const workspaceLink = ({ name, page }: { readonly name: string; readonly page: Page }): Locator =>
+  page.getByRole("navigation", { exact: true, name: "App navigation" }).getByRole("link", { exact: true, name })
+
 test("a client navigation once the cached session is stale rechecks an ended session despite cached workspace data", async ({
   appPage,
   authPage,
@@ -109,7 +113,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   await openWorkspace({ appPage, page })
   await signOutThroughTheApi({ origin, request: page.request })
   await page.clock.fastForward(SESSION.STALE_TIME_MS)
-  await page.getByRole("navigation", { exact: true, name: "App navigation" }).getByRole("link", { exact: true, name: "Settings" }).click()
+  await workspaceLink({ name: "Settings", page }).click()
   await expect(page).toHaveURL(
     (url) =>
       url.pathname === ROUTES.AUTH.SIGN_IN &&
@@ -126,45 +130,89 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   await expect(page.locator("#sign-up-form")).toBeVisible()
 })
 
-test("a workspace link pressed after hovering it, which already found the ended session, still says the session ended", async ({
+const expectSessionEnded = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === ROUTES.AUTH.SIGN_IN &&
+      url.searchParams.get("redirect") === ROUTES.APP.INDEX &&
+      url.searchParams.get("error") === ERROR_CODES.SESSION_EXPIRED.code,
+  )
+  await appPage.waitForAppReady()
+  await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Overview.")
+}
+
+test("a pointer on a workspace link that finds the ended session leaves the workspace without a click, saying the session ended", async ({
   appPage,
   origin,
   page,
 }) => {
-  const serverFunctions = { finished: 0, started: 0 }
-  page.on("request", (request) => {
-    if (request.url().includes(SERVER_FUNCTION_PATH)) {
-      serverFunctions.started += 1
-    }
-  })
-  page.on("requestfinished", (request) => {
-    if (request.url().includes(SERVER_FUNCTION_PATH)) {
-      serverFunctions.finished += 1
-    }
-  })
   await page.clock.install()
   await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   await openWorkspace({ appPage, page })
-  const navigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
-  await waitForHydration(navigation)
+  const settings = workspaceLink({ name: "Settings", page })
+  await waitForHydration(settings)
   await signOutThroughTheApi({ origin, request: page.request })
   await page.clock.fastForward(SESSION.STALE_TIME_MS)
-  const settings = navigation.getByRole("link", { exact: true, name: "Settings" })
-  const startedBeforeHover = serverFunctions.started
+
   await settings.hover()
-  await expect.poll(() => serverFunctions.started).toBeGreaterThan(startedBeforeHover)
-  await expect.poll(() => serverFunctions.started - serverFunctions.finished).toBe(0)
 
-  await settings.click()
+  await expectSessionEnded({ appPage, page })
+})
 
-  await expect(page).toHaveURL(
-    (url) =>
-      url.pathname === ROUTES.AUTH.SIGN_IN &&
-      url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX &&
-      url.searchParams.get("error") === ERROR_CODES.SESSION_EXPIRED.code,
+test("signing out in one tab takes the other one to sign-in when the visitor comes back to it after a minute, saying the session ended", async ({
+  appPage,
+  context,
+  origin,
+  page,
+}) => {
+  await page.clock.install()
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
+  await openWorkspace({ appPage, page })
+  await waitForHydration(workspaceLink({ name: "Settings", page }))
+  const otherTab = await context.newPage()
+  await new BasePage(otherTab).open(ROUTES.APP.INDEX)
+  await otherTab.getByRole("button", { exact: true, name: authSession.signOut }).click()
+  await expect(otherTab).toHaveURL(ROUTES.AUTH.SIGN_IN)
+  await expect(page).toHaveURL(ROUTES.APP.INDEX)
+
+  await page.clock.fastForward(SESSION.STALE_TIME_MS)
+  await page.evaluate(() => globalThis.dispatchEvent(new Event("visibilitychange")))
+
+  await expectSessionEnded({ appPage, page })
+  await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toHaveCount(0)
+})
+
+test("signing out while the session is being read keeps the visitor signed out once the answer arrives", async ({
+  appPage,
+  origin,
+  page,
+}) => {
+  await page.clock.install()
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
+  await openWorkspace({ appPage, page })
+  const settings = workspaceLink({ name: "Settings", page })
+  await waitForHydration(settings)
+  const sessionPath = await serverFunctionPath(SESSION_FUNCTION)
+  const answered = Promise.withResolvers<Route>()
+  await page.route(
+    `**${sessionPath}*`,
+    (route) => {
+      answered.resolve(route)
+    },
+    { times: 1 },
   )
-  await appPage.waitForAppReady()
-  await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
+  await page.clock.fastForward(SESSION.STALE_TIME_MS)
+  await settings.hover()
+  const read = await answered.promise
+  const response = await read.fetch()
+
+  await page.getByRole("button", { exact: true, name: authSession.signOut }).click()
+  await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
+  await read.fulfill({ response })
+  await page.getByRole("link", { exact: true, name: "Sign up" }).click()
+
+  await expect(page).toHaveURL(ROUTES.AUTH.SIGN_UP)
+  await expect(page.locator("#sign-up-form")).toBeVisible()
 })
 
 test("a workspace read refused because the session ended elsewhere sends the visitor to sign-in without retrying it, saying the session ended", async ({

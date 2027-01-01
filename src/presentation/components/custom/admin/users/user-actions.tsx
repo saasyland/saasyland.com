@@ -8,10 +8,10 @@ import { useTranslations } from "use-intl/react"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { removeUserData } from "~/src/integrations/better-auth/auth.session"
+import { expireSession } from "~/src/integrations/better-auth/auth.session"
 
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
 import { unbanUserMutation } from "~/src/modules/user/use-cases/unban-user"
@@ -53,7 +53,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const [dialog, setDialog] = useState<(typeof USER_DIALOG)[keyof typeof USER_DIALOG]>()
-  const isSelf = useSuspenseQuery(getCurrentSessionQuery).data?.user.id === user.id
+  const isSelf = useSuspenseQuery(currentSessionQuery).data?.user.id === user.id
   const canImpersonate = !isSelf && !user.banned && !hasPermission({ permission: { admin: ["access"] }, role: user.role })
 
   const onError = (error: Error): void => {
@@ -85,8 +85,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
     onError,
 
     onSuccess: async () => {
-      removeUserData(queryClient)
-      router.clearCache()
+      await expireSession(queryClient)
       await router.navigate({ replace: true, to: ROUTES.APP.INDEX })
       toast.success(t("actions.feedback.impersonateSuccess", { name: user.name }))
     },

@@ -5,14 +5,14 @@ import { useTranslations } from "use-intl/react"
 
 import { ROLES, isRole } from "~/src/integrations/better-auth/auth.access"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const AccountPermissions = (): JSX.Element => {
   const t = useTranslations("components.custom.settings.account.permissions")
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const user = useSuspenseQuery(currentSessionQuery).data?.user
 
   const permissions = isRole(user?.role) ? Object.entries(ROLES[user.role].statements) : []
 

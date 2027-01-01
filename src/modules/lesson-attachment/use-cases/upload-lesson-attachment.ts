@@ -5,7 +5,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
@@ -16,6 +16,7 @@ import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-at
 import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 

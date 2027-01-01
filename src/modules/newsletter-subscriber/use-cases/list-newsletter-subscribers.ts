@@ -71,7 +71,7 @@ export const listNewsletterSubscribers = createServerFn({ method: "GET" })
     return { rows, total: totalOf({ rows: totals, value: ({ total }) => total }) }
   })
 
-export const listNewsletterSubscribersPageQuery = (input: NewsletterSubscriber["listNewsletterSubscribers"] = {}) =>
+export const newsletterSubscribersPageQuery = (input: NewsletterSubscriber["listNewsletterSubscribers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof listNewsletterSubscribers>>>({
     queryFn: ({ signal }) => listNewsletterSubscribers({ data: input, signal }),
     queryKey: [...NEWSLETTER_SUBSCRIBER.QUERY_KEYS.LIST, newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input)],

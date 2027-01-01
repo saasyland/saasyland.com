@@ -16,6 +16,5 @@ export const ERROR_CODES = {
     PASSWORD_COMPROMISED: "The password you entered has been compromised. Please choose a different password.",
     TOO_MANY_REQUESTS: "Too many requests",
     UNAUTHORIZED: "You are not signed in",
-    YOU_CANNOT_CHANGE_YOUR_OWN_ROLE: "You cannot change your own role",
   }),
 }

@@ -6,7 +6,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
-import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
+import { newsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
@@ -34,16 +34,16 @@ describe("getNewsletterSubscription", () => {
       .insert(newsletterSubscriber)
       .values({ email: SESSION_EMAIL, id: "session", status, unsubscribeToken: "b".repeat(NEWSLETTER_SUBSCRIBER.TOKEN_LENGTH) })
 
-    await expect(executeQuery(getNewsletterSubscriptionQuery)).resolves.toStrictEqual({ isSubscribed })
+    await expect(executeQuery(newsletterSubscriptionQuery)).resolves.toStrictEqual({ isSubscribed })
   })
 
   it("answers false when the session address never signed up", async () => {
-    await expect(executeQuery(getNewsletterSubscriptionQuery)).resolves.toStrictEqual({ isSubscribed: false })
+    await expect(executeQuery(newsletterSubscriptionQuery)).resolves.toStrictEqual({ isSubscribed: false })
   })
 
   it("refuses a signed-out caller", async () => {
     signOut()
 
-    await expect(executeQuery(getNewsletterSubscriptionQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
+    await expect(executeQuery(newsletterSubscriptionQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED.code)
   })
 })

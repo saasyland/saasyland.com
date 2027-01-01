@@ -37,7 +37,7 @@ export const searchLessons = createServerFn({ method: "GET" })
     }))
   })
 
-export const searchLessonsQuery = ({ locale, text }: Lesson["searchLessons"]) =>
+export const lessonsSearchQuery = ({ locale, text }: Lesson["searchLessons"]) =>
   queryOptions({
     enabled: searchZodSchemas.localizedSearch.safeParse({ locale, text }).success,
     placeholderData: keepPreviousData,

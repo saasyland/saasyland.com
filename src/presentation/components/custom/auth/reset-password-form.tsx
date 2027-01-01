@@ -47,7 +47,7 @@ export const ResetPasswordForm = (): JSX.Element => {
     ...resetPasswordMutation,
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.ALL, refetchType: "none" })
       toast.success(t("success"), { position: "top-center" })
       await router.navigate({ to: ROUTES.AUTH.SIGN_IN })
     },
@@ -70,7 +70,7 @@ export const ResetPasswordForm = (): JSX.Element => {
 
             if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
               showFieldError({
-                fieldError: { controlId: "reset-password-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                fieldError: { controlId: "reset-password-password", field: "password", message: AUTH.FIELD_ERROR.PASSWORD_COMPROMISED },
                 form: formApi,
               })
             }

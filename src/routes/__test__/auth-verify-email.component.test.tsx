@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 
 import { seedApp } from "~/src/routes/__test__/data/app-pages"
@@ -86,21 +86,21 @@ describe("the page that asks to confirm an address", () => {
   })
 
   it("sends a customer whose address is confirmed to their workspace", async () => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
     const { router } = await renderPage({ account: {}, path: `${PAGE}?verified=true`, seed: seedApp })
 
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
   })
 
   it("keeps a signed-in customer whose address is not confirmed yet", async () => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ emailVerified: false }))
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ emailVerified: false }))
     const { router } = await renderPage({ account: { emailVerified: false }, path: PAGE })
 
     expect(router.state.location.pathname).toBe(PAGE)
   })
 
   it("offers a new link after a rejected one", async () => {
-    const sendLink = vi.spyOn(sendVerificationEmailMutation, "mutationFn").mockResolvedValue({ sent: true })
+    const sendLink = vi.spyOn(sendVerificationEmailMutation, "mutationFn").mockResolvedValue({ status: true })
     const { router, user } = await renderPage({ path: `${PAGE}?verified=true&error=expired&email=person%40example.com` })
 
     expect(screen.getByRole("heading", { level: 1, name: verifyEmailMessages.invalid.title })).toBeVisible()

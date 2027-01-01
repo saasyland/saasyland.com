@@ -6,9 +6,10 @@ import { UserRoundX } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { removeUserData } from "~/src/integrations/better-auth/auth.session"
+import { expireSession } from "~/src/integrations/better-auth/auth.session"
 
 import { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
+import type { User } from "~/src/modules/user/user.types"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
@@ -16,7 +17,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ROUTES } from "~/src/routes"
 
-export const StopImpersonatingButton = (): JSX.Element => {
+export const StopImpersonatingButton = ({ user }: { readonly user: Pick<User["select"], "id" | "name"> }): JSX.Element => {
   const t = useTranslations("components.custom.impersonation-banner")
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -29,9 +30,8 @@ export const StopImpersonatingButton = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onSuccess: async ({ id, name }) => {
-      removeUserData(queryClient)
-      router.clearCache()
+    onSuccess: async (_admin, { id, name }) => {
+      await expireSession(queryClient)
       await router.navigate({ params: { userId: id }, replace: true, to: ROUTES.ADMIN.USERS.USER })
       toast.success(t("stopped", { name }))
     },
@@ -42,7 +42,7 @@ export const StopImpersonatingButton = (): JSX.Element => {
       className="h-8 gap-2"
       isPending={stopImpersonating.isPending}
       onPress={() => {
-        stopImpersonating.mutate()
+        stopImpersonating.mutate(user)
       }}
       size="sm"
       variant="outline"

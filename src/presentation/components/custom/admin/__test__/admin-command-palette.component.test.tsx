@@ -9,11 +9,11 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { SEARCH } from "~/src/modules/_core/constants/search"
 import type { Search } from "~/src/modules/_core/types/search"
-import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
-import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
-import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
+import { coursesSearchQuery } from "~/src/modules/course/use-cases/search-courses"
+import { lessonsSearchQuery } from "~/src/modules/lesson/use-cases/search-lessons"
+import { ordersSearchQuery } from "~/src/modules/order/use-cases/search-orders"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { usersSearchQuery } from "~/src/modules/user/use-cases/search-users"
 
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { present } from "~/src/lib/testing/lib/present"
@@ -40,10 +40,10 @@ const seedSearch = ({
   const queryClient = adminQueryClient()
   const locale = I18N.DEFAULT_LOCALE
   const seeds = [
-    () => queryClient.setQueryData(searchUsersQuery({ text }).queryKey, hits.users ?? []),
-    () => queryClient.setQueryData(searchOrdersQuery({ text }).queryKey, hits.orders ?? []),
-    () => queryClient.setQueryData(searchCoursesQuery({ locale, text }).queryKey, hits.courses ?? []),
-    () => queryClient.setQueryData(searchLessonsQuery({ locale, text }).queryKey, []),
+    () => queryClient.setQueryData(usersSearchQuery({ text }).queryKey, hits.users ?? []),
+    () => queryClient.setQueryData(ordersSearchQuery({ text }).queryKey, hits.orders ?? []),
+    () => queryClient.setQueryData(coursesSearchQuery({ locale, text }).queryKey, hits.courses ?? []),
+    () => queryClient.setQueryData(lessonsSearchQuery({ locale, text }).queryKey, []),
   ]
   for (const seed of seeds) {
     seed()
@@ -202,7 +202,7 @@ describe("admin command palette", () => {
 
   it("searches no records the signed-in role may not read", async () => {
     const queryClient = seedSearch({ hits: { users: [ADA] }, text: "ada" })
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
+    queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
     const { user } = renderPalette(queryClient)
 
     const dialog = await openPalette(user)

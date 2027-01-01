@@ -9,7 +9,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { deleteVideoMutation } from "~/src/modules/video/use-cases/delete-video"
 import { videoPlaybackQuery } from "~/src/modules/video/use-cases/get-video-playback"
-import { getVideosPageQuery, getVideosQuery } from "~/src/modules/video/use-cases/get-videos"
+import { videosPageQuery, videosQuery } from "~/src/modules/video/use-cases/get-videos"
 import { VIDEO } from "~/src/modules/video/video.constants"
 import { video } from "~/src/modules/video/video.schema"
 import type { Video } from "~/src/modules/video/video.types"
@@ -54,7 +54,7 @@ beforeEach(async () => {
 
 describe("getVideos", () => {
   it("starts its query key with the module's prefix and keeps the type of each part", () => {
-    const { queryKey } = getVideosPageQuery()
+    const { queryKey } = videosPageQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
 
@@ -64,7 +64,7 @@ describe("getVideos", () => {
   it("lists the newest videos first with the total", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    const page = await executeQuery(getVideosQuery)
+    const page = await executeQuery(videosQuery)
 
     expect(page.total).toBe(2)
     expect(page.rows.map(({ id }) => id)).toStrictEqual([SECOND_ID, FIRST_ID])
@@ -74,7 +74,7 @@ describe("getVideos", () => {
   it("pages through the library", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    const page = await executeQuery(getVideosPageQuery({ pageIndex: 1, pageSize: 1 }))
+    const page = await executeQuery(videosPageQuery({ pageIndex: 1, pageSize: 1 }))
 
     expect(page).toMatchObject({ rows: [{ id: FIRST_ID }], total: 2 })
   })
@@ -82,7 +82,7 @@ describe("getVideos", () => {
   it("is closed to customers", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getVideosQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(videosQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })
 

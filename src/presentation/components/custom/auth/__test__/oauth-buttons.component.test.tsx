@@ -1,41 +1,39 @@
-import { BetterFetchError } from "@better-fetch/fetch"
 import { act, screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import type { authClient } from "~/src/integrations/better-auth/auth.client"
+import type { authClient } from "~/src/integrations/better-auth/auth.browser"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP } from "~/src/modules/_core/constants/http"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
 
-import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 import { renderPage } from "~/src/lib/testing/render/page"
 
-import authErrorsMessages from "~/messages/en-US/auth.errors.json"
 import authOauthMessages from "~/messages/en-US/auth.oauth.json"
+import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
 
-const STARTED = { data: { redirect: true, url: "https://github.com/login/oauth" }, error: null }
+const STARTED = { redirect: true, url: "https://github.com/login/oauth" }
 
 const signInSocial = vi.hoisted(() => vi.fn<typeof authClient.signIn.social>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/better-auth/auth.browser"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, authClient: { ...actual.authClient, signIn: { ...actual.authClient.signIn, social: signInSocial } } }
+  return {
+    ...actual,
+    authClient: {
+      ...actual.authClient,
+      getLastUsedLoginMethod: actual.authClient.getLastUsedLoginMethod,
+      signIn: { ...actual.authClient.signIn, social: signInSocial },
+    },
+  }
 })
-
-const REQUEST = {
-  body: undefined,
-  headers: new Headers(),
-  method: HTTP.METHOD.POST,
-  signal: new AbortController().signal,
-  url: createTestRequestUrl(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`),
-}
 
 const providerButton = (provider: string): HTMLElement =>
   screen.getByRole("button", { name: formattedText({ message: authOauthMessages.continueWith, values: { provider } }) })
@@ -127,9 +125,6 @@ describe("OAuth buttons", () => {
   })
 
   it("says that the sign-in started once Better Auth answers", async () => {
-    signInSocial.mockImplementationOnce(async ({ fetchOptions }) => {
-      await fetchOptions?.onSuccess?.({ data: STARTED.data, request: REQUEST, response: new Response() })
-    })
     const { user } = await renderPage({ path: ROUTES.AUTH.SIGN_IN })
 
     await user.click(providerButton("GitHub"))
@@ -140,17 +135,13 @@ describe("OAuth buttons", () => {
   })
 
   it("asks the visitor to wait when Better Auth rate-limits the start of OAuth", async () => {
-    signInSocial.mockImplementationOnce(async ({ fetchOptions }) => {
-      const status = HTTP.STATUS.TOO_MANY_REQUESTS
-      const error = new BetterFetchError(status, "Too Many Requests", { message: "Too many requests. Please try again later." })
-      await fetchOptions?.onError?.({ error, request: REQUEST, response: new Response(null, { status }) })
-    })
+    signInSocial.mockRejectedValueOnce(new AppError(ERROR_CODES.TOO_MANY_REQUESTS))
     const { user } = await renderPage({ path: ROUTES.AUTH.SIGN_IN })
 
     await user.click(providerButton("GitHub"))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(authErrorsMessages.tooManyRequests)
+      expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.TOO_MANY_REQUESTS)
     })
 
     expect(toast.success).not.toHaveBeenCalled()

@@ -1,7 +1,7 @@
-import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
+import { openBrowser } from "~/src/integrations/better-auth/__test__/fixtures/auth.browser.fixture"
 import { postJson, signUpAndVerify, signedInAdmin } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -10,7 +10,6 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { HTTP } from "~/src/modules/_core/constants/http"
-import { TESTING } from "~/src/modules/_core/constants/testing"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -27,12 +26,12 @@ describe("impersonating staff", () => {
   })
 
   it.each(STAFF_ROLES)(
-    "refuses a target with the %s role through the impersonateUser server function and straight to Better Auth, and opens no session",
+    "refuses a target with the %s role through the browser's client and straight to Better Auth, and opens no session",
     async (role) => {
       const target = await signUpAndVerify()
       await db.update(user).set({ role, twoFactorEnabled: true }).where(eq(user.id, target.userId))
       const admin = await signedInAdmin()
-      vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
+      openBrowser(admin.headers)
 
       await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })).rejects.toThrow(
         ERROR_CODES.YOU_CANNOT_IMPERSONATE_ADMINS.code,
@@ -53,7 +52,7 @@ describe("impersonating staff", () => {
   it("still opens a session for a customer, marked with the admin who asked", async () => {
     const target = await signUpAndVerify()
     const admin = await signedInAdmin()
-    vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
+    openBrowser(admin.headers)
 
     await executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })
 

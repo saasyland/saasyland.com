@@ -74,17 +74,17 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 Макет `/auth` (`auth.tsx`) не має guard-функції; їх мають окремі сторінки.
 
-| Шлях                     | Константа               | Файл маршруту               | Guard-функція                                                                        |
-| ------------------------ | ----------------------- | --------------------------- | ------------------------------------------------------------------------------------ |
-| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                 |
-| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                 |
-| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | немає                                                                                |
-| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | немає                                                                                |
-| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | немає                                                                                |
-| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                                                         |
-| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Перенаправляє `token` на ендпоінт верифікації Better Auth, далі `redirectIfVerified` |
-| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | немає                                                                                |
-| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                                                  |
+| Шлях                     | Константа               | Файл маршруту               | Guard-функція                                                                                                                      |
+| ------------------------ | ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                                                               |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                                                               |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | немає                                                                                                                              |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | немає                                                                                                                              |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | немає                                                                                                                              |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireSignedIn`, а потім надсилає далі користувача, якому нічого не треба налаштовувати                                          |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Перенаправляє `token` на ендпоінт верифікації Better Auth, а потім надсилає далі відвідувача, що увійшов і має підтверджену адресу |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | немає                                                                                                                              |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `requireSignedIn`, а потім надсилає користувача далі                                                                               |
 
 ## Клієнтський застосунок
 
@@ -102,7 +102,7 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 ## Адмін-панель
 
-Макет `/admin` (`admin.tsx`) використовує `requireAdmin`, а кожна сторінка адмінпанелі, якій потрібна власна декларація, викликає з нею `requirePermission` у `beforeLoad`.
+Макет `/admin` (`admin.tsx`) використовує `requireSignedIn` і `requireAdmin`, а кожна сторінка адмінпанелі, якій потрібна власна декларація, називає її як `permission` у `staticData`.
 
 | Шлях                                         | Константа                  | Файл маршруту                                                                          |
 | -------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------- |
@@ -141,7 +141,7 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 Шляхи API ліцензій для CLI беруться з його контракту, `API_BASE_PATH` і `API_ROUTE` у `@saasyland/stack/api`, а `src/routes/api/__test__/cli.v1.test.ts` перевіряє, що маршрутизатор передає кожен із них до його файлу маршруту (див. [API ліцензій для CLI](/docs/features/cli-licence-api)). Будь-який інший шлях під ним потрапляє до `api/cli.v1.$.ts`, що відповідає `invalidRequest` у JSON контракту.
 
-`ROUTES.API.AUTH` перелічує шляхи власних ендпоінтів Better Auth і ендпоінтів його плагінів admin і двофакторної автентифікації відносно `/api/auth`; `auth.server.ts` використовує їх, щоб обмежувати частоту запитів до ендпоінтів або звільняти їх від обмеження, а `authZodSchemas.requestBodies` в `auth.zod.ts` — щоб перевіряти ендпоінти, які встановлюють пароль, ім’я, адресу пошти, зображення чи роль. `ROUTES.API.AUTH.POLAR` перелічує шляхи плагіна Polar: вебхуки, які `auth.server.ts` звільняє від обмеження частоти запитів, і клієнтські ендпоінти, які він обмежує; цей список зникає разом із можливістю Polar, як і `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` і `API.AUTH.VERIFY_EMAIL` — це повні шляхи до ендпоінтів Better Auth, побудовані з `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` і `PREVIEW.BASE` не мають власної сторінки; разом з `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` і `COURSES.INDEX` вони позначають частини сайту, які ніколи не проходять пререндеринг (`REQUEST_RENDERED_ROUTES` у `src/routes.ts`, який читає `isRequestRenderedRoute`), а `verify-build.ts` провалює збірку, яка попередньо відрендерила сторінку під будь-яким із них. `AUTHORS.BASE` теж не має власної сторінки: із цього шляху починається адреса кожного автора.
+`ROUTES.API.AUTH` перелічує шляхи власних ендпоінтів Better Auth і ендпоінтів його плагінів admin і двофакторної автентифікації відносно `/api/auth`; `auth.server.ts` використовує їх, щоб обмежувати частоту запитів до ендпоінтів або звільняти їх від обмеження, а `authZodSchemas.requestBodies` в `auth.zod.ts` — щоб перевіряти вхідні дані ендпоінтів, які викликає браузер. `ROUTES.API.AUTH.POLAR` перелічує шляхи плагіна Polar: вебхуки, які `auth.server.ts` звільняє від обмеження частоти запитів, і клієнтські ендпоінти, які він обмежує; цей список зникає разом із можливістю Polar, як і `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` і `API.AUTH.VERIFY_EMAIL` — це повні шляхи до ендпоінтів Better Auth, побудовані з `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` і `PREVIEW.BASE` не мають власної сторінки; разом з `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` і `COURSES.INDEX` вони позначають частини сайту, які ніколи не проходять пререндеринг (`REQUEST_RENDERED_ROUTES` у `src/routes.ts`, який читає `isRequestRenderedRoute`), а `verify-build.ts` провалює збірку, яка попередньо відрендерила сторінку під будь-яким із них. `AUTHORS.BASE` теж не має власної сторінки: із цього шляху починається адреса кожного автора.
 
 ## Медіафайли
 

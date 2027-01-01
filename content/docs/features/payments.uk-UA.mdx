@@ -7,31 +7,21 @@ metaDescription: "Плагін Polar для Better Auth: оплата, стор�
 
 Ця сторінка описує власні платежі saasyland.com. Платежі в згенерованому проєкті визначає `CLI.BILLING_GENERATION` у `src/modules/_core/constants/cli.ts`, сьогодні це <RepositoryFact name="billingGeneration" />.
 
-Платежі проходять через Polar за допомогою плагіна `@polar-sh/better-auth`, який список `plugins` у `src/integrations/better-auth/auth.server.ts` перелічує разом з окремим плагіном одразу після нього:
+Платежі проходять через Polar за допомогою плагіна `@polar-sh/better-auth`, який список `plugins` у `src/integrations/better-auth/auth.server.ts` перелічує разом з нашим власним плагіном одразу після нього:
 
 ```ts title="src/integrations/better-auth/auth.server.ts"
     polar({
       client: polarCore,
       use: [portal(), webhooks({ onPayload: handlePolarEvent, secret: env.POLAR_WEBHOOK_SECRET })],
     }),
-    {
-      hooks: {
-        before: [
-          {
-            handler: requireVerifiedEmail,
-            matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.POLAR.CUSTOMER) === true,
-          },
-        ],
-      },
-      id: "polar-verified-customer",
-    },
+    verifiedCustomerPlugin(),
 ```
 
 Плагін додає клієнтський портал і вебхуки, які `[ROUTES.API.AUTH.POLAR.WEBHOOKS]: false` у `rateLimit.customRules` звільняє від обмежувача частоти запитів Better Auth, але не оплату: його `checkout()` створював би сеанс оплати лише з ID облікового запису, тож Polar знову питав би в покупця, який уже ввійшов, адресу електронної пошти. Better Auth не закриває жодного шляху для HTTP, тож `src/integrations/better-auth/__test__/auth.server.polar.integration.test.ts` перевіряє, що шлях оплати плагіна відповідає 404, і падає, щойно до плагіна додають `checkout()`. Натомість сеанси оплати створює модуль замовлень через SDK Polar (див. [Оплата](#checkout)).
 
-Другий елемент, `polar-verified-customer`, — окремий плагін, який запускає `requireVerifiedEmail` (`auth.hooks.ts`) перед кожним ендпоінтом під `/customer/`, тож клієнтський портал відповідає `403 EMAIL_NOT_VERIFIED`, доки адресу облікового запису не підтверджено ([Підтвердження електронної пошти](/docs/features/email-verification)). Кожен із цих ендпоінтів викликає API Polar, тому `rateLimit.customRules` обмежує їх для кожного клієнта лімітом `RATE_LIMIT.LIMITS.BILLING` ([Обмеження частоти запитів](/docs/features/security#rate-limits)).
+Другий елемент, плагін `verified-customer` (`auth.plugins.verified-customer.ts`), відповідає на кожен ендпоінт `/customer/` кодом `403 EMAIL_NOT_VERIFIED`, доки адресу облікового запису не підтверджено ([Підтвердження електронної пошти](/docs/features/email-verification)). Кожен із цих ендпоінтів викликає API Polar, тому `rateLimit.customRules` обмежує їх для кожного клієнта лімітом `RATE_LIMIT.LIMITS.BILLING` ([Обмеження частоти запитів](/docs/features/security#rate-limits)).
 
-Ще один окремий плагін, `polar-customer-email`, передає змінену адресу облікового запису клієнтові Polar, зовнішній ID якого — ID облікового запису (`updatePolarCustomerEmail` у `src/integrations/polar/polar.customers.ts`). Обліковий запис без клієнта в Polar пропускається; будь-яка інша помилка записується в лог і не зупиняє зміну.
+Щоразу, коли адресу підтверджено, `emailVerification.afterEmailVerification` після відповіді надсилає її клієнтові Polar, зовнішній ID якого — ID облікового запису (`updatePolarCustomerEmail` у `src/integrations/polar/polar.customers.ts`). Клієнт, якого Polar не знає, ігнорується; будь-яка інша помилка записується в лог і не зупиняє зміну.
 
 `src/integrations/polar/polar.config.ts` створює з `POLAR_ACCESS_TOKEN` і `POLAR_SERVER` клієнт `polarCore`, який використовує плагін, і `polar` — побудовані на ньому сервіси наданих переваг, сеансів оплати, клієнтів, знижок, спорів, ліцензійних ключів, замовлень, продуктів і повернень коштів. `POLAR_ORGANIZATION_ID` обмежує організацією кожен виклик Polar, що називає організацію; їх перелічує сторінка [Середовище та прив’язки](/docs/reference/environment). `src/integrations/polar/polar.constants.ts` містить власні значення Polar: `POLAR.ORDER_STATUS`, `POLAR.SUBSCRIPTION_STATUS`, `POLAR.RECURRING_INTERVAL` і `POLAR.LICENSE_KEY_STATUS`, кожне з яких звірено з типами SDK, `POLAR.CHECKOUT.ID_PLACEHOLDER`, `POLAR.CUSTOMER_SESSION_TOKEN_PARAM` і `POLAR.ID_MAX_LENGTH` — довжину кожного стовпця, що зберігає ідентифікатор Polar. Цей файл не читає змінних середовища, тож його імпортують також браузер і набір браузерних тестів. Назви подій вебхука, `POLAR_WEBHOOK_EVENT`, лежать поруч, у `polar.boot.ts`, який Worker читає під час кожного холодного старту ([Polar](/docs/integrations/polar)). Шляхи Polar, `API.AUTH.POLAR` і `API.AUTH.CUSTOMER_PORTAL`, лежать у `src/routes.ts`. [Налаштування Polar](/docs/getting-started/polar-setup) описує продукти, ліцензійні ключі, прапорець згоди, режим оподаткування, вебхук і токен, яких цей код очікує в Polar, а `bun run polar:verify:<environment>` їх перевіряє.
 
@@ -50,7 +40,7 @@ metaDescription: "Плагін Polar для Better Auth: оплата, стор�
 
 `PolarCheckoutButton` (`src/presentation/components/custom/billing/polar-checkout-button.tsx`) — це кнопка, яку рендерить можливість із власною оплатою, як це робить можливість ліцензій для своїх пакетів ([Ліцензії](/docs/features/licences#checkout)). Він приймає як `checkout` параметри мутації можливості з її власними колбеками, як `variables` функцію, що додає дані можливості до мови сторінки та `returnPath`, а як `onPaid` те, що відкрити після оплати. Поки оплата запускається, він вимикає інші кнопки тієї самої мутації й показує `pending` з `components.custom.checkout-button`. Він називає накладку текстом `overlay` з того самого простору імен, повідомляє про помилку через `toast.error` після колбеків можливості. Мутація відповідає запущеною оплатою (`Order["startedCheckout"]` в `order.types.ts`), тож можливість відмовляє в оплаті, кидаючи помилку.
 
-`startCheckout` ліцензії запускає `withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT })` перед `authorized()`, що дозволяє кожному клієнтові запустити <RepositoryFact name="checkoutsPerMinute" /> оплат на хвилину: кожна оплата — це запит до API Polar з токеном організації, ліміт запитів якого спільний для всіх покупців.
+`startCheckout` ліцензії запускає `withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT })` перед `signedIn`, що дозволяє кожному клієнтові запустити <RepositoryFact name="checkoutsPerMinute" /> оплат на хвилину: кожна оплата — це запит до API Polar з токеном організації, ліміт запитів якого спільний для всіх покупців.
 
 ## Вебхуки [#webhooks]
 
@@ -115,7 +105,7 @@ Polar надсилає події на `/api/auth/polar/webhooks`. Плагін 
 - `InvoiceButton` запитує рахунок замовлення в `requestCurrentOrderInvoice` (`request-current-order-invoice.ts`). Функція читає поточне замовлення в Polar і, щойно Polar виставив рахунок, відповідає його адресою, яку відкриває браузер. Інакше вона просить Polar згенерувати рахунок через `polar.orders.generateInvoice`, для чого не потрібен інший скоуп, крім `orders:read`, а кнопка читає `getCurrentOrderInvoice` кожні `ORDER.INVOICE.POLL_MS`, доки рахунок не з’явиться, і тоді відкриває його; після `ORDER.INVOICE.POLL_ATTEMPTS` спроб вона пропонує натиснути ще раз за хвилину. Для замовлення без імені та адреси для рахунку Polar рахунок не виставляє, тож кнопка пропонує додати їх у розділі **Керувати платежами**, де їх редагує клієнтський портал.
 - **Керувати платежами** (`ManageBillingButton`) відкриває клієнтський портал ([Клієнтський портал](#customer-portal)). Кнопка з’являється, щойно обліковий запис щось купив, бо для облікового запису без покупок Polar не має клієнта, і щойно адресу підтверджено.
 
-Усі чотири серверні функції запускають `authorized()` і читають лише власний обліковий запис сесії, тож адміністратор бачить тут власні покупки, а покупки всіх клієнтів — в адмінпанелі ([Замовлення і клієнти](/docs/features/orders)). На запит рахунку замовлення, яке належить іншому обліковому запису або жодному, функція відповідає `NOT_FOUND`, не звертаючись до Polar. `requestCurrentOrderInvoice` додатково запускає `withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE })` перед `authorized()`, бо кожен запит іде до API Polar з токеном організації.
+Усі чотири серверні функції запускають `signedIn` і читають лише власний обліковий запис сесії, тож адміністратор бачить тут власні покупки, а покупки всіх клієнтів — в адмінпанелі ([Замовлення і клієнти](/docs/features/orders)). На запит рахунку замовлення, яке належить іншому обліковому запису або жодному, функція відповідає `NOT_FOUND`, не звертаючись до Polar. `requestCurrentOrderInvoice` додатково запускає `withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE })` перед `signedIn`, бо кожен запит іде до API Polar з токеном організації.
 
 `AppBillingPending` (`custom/billing/app-billing-pending.tsx`) — скелетон сторінки: він читає кешовані замовлення й підписки та малює рядок для кожного вже завантаженого замовлення й підписки і кнопку порталу.
 

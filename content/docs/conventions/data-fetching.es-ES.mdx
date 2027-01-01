@@ -18,19 +18,20 @@ export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   })
 ```
 
-| Tipo de lectura               | Exportación                                                                                                                            | Ejemplo                                                               |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Recibe una entrada            | Una función que devuelve opciones, llamada `<noun>Query`                                                                               | `courseEditorQuery(input)`, `courseQuery(input)`                      |
-| No recibe entrada             | Una constante llamada `<noun>Query`                                                                                                    | `currentLicenseQuery`                                                 |
-| Lista paginada para una tabla | `get<Things>PageQuery(input)`, que el loader llama con la petición que `addressRequest` lee de la dirección y de la cookie de la tabla | `getOrdersPageQuery`, `addressRequest({ id: ORDER_GRID_ID, tables })` |
+| Tipo de lectura               | Exportación                                                                                                                         | Ejemplo                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Recibe una entrada            | Una función que devuelve opciones, llamada `<noun>Query`                                                                            | `courseEditorQuery(input)`, `courseQuery(input)`                   |
+| No recibe entrada             | Una constante llamada `<noun>Query`                                                                                                 | `currentLicenseQuery`                                              |
+| Lista paginada para una tabla | `<things>PageQuery(input)`, que el loader llama con la petición que `addressRequest` lee de la dirección y de la cookie de la tabla | `ordersPageQuery`, `addressRequest({ id: ORDER_GRID_ID, tables })` |
 
 Una `queryFn` que lee una lista cuya entrada cambia una persona, como una búsqueda o un número de página, pasa la `signal` que recibe a la función de servidor, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, de modo que TanStack Query detiene la petición que ya nadie espera ([cancelación de consultas](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). Una consulta que todavía no tiene nada que pedir toma [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) como `queryFn`. Las reglas del plugin de lint propio de TanStack para Query están activas, `exhaustive-deps` entre ellas, así que una clave que omite una entrada hace fallar el lint.
 
+`get`, `list` y `search` dan nombre a funciones de servidor, nunca a una consulta; el linter rechaza un nombre así (`QUERY_NAME` en `vite.config.ts`).
 Las opciones no llevan argumentos de tipo: TypeScript los infiere de `queryFn` y `queryKey`. Solo las opciones que un `DataGrid` recibe como `query` nombran su tipo de datos, porque `Table["query"]`, en `src/integrations/tanstack-table/table.types.ts`, espera una `queryFn` que acepte cualquier `QueryKey`, y una función para una clave inferida más estrecha no lo hace (los parámetros de función son contravariantes).
 
 ## Claves de consulta
 
-Una clave empieza por el prefijo del módulo definido en `<table>.constants.ts`, sigue con la operación y después con cada entrada que cambia el resultado:
+Una clave empieza por el prefijo del módulo definido en `<table>.constants.ts`, sigue con la operación y después con cada entrada que cambia el resultado. Toda clave está en `QUERY_KEYS` o `MUTATION_KEYS` de un objeto de constantes, y el linter rechaza una escrita como literal fuera de las pruebas (`LITERAL_KEY`):
 
 ```ts
 queryKey: [...COURSE.QUERY_KEYS.CATALOGUE, input.locale]
@@ -38,7 +39,7 @@ queryKey: [...COURSE.QUERY_KEYS.DETAIL, input.locale, input.slug]
 queryKey: [...COURSE.QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 ```
 
-La clave de la lista guarda la entrada ya parseada, así que `getCoursesPageQuery()` y `getCoursesPageQuery({ pageIndex: 0, pageSize: 10 })` apuntan a la misma entrada de caché. El idioma forma parte de la clave siempre que el servidor localiza el resultado. Nunca escribas una clave en línea en un componente: léela de las opciones o, para invalidar, del objeto `<MODULE>.QUERY_KEYS`.
+La clave de la lista guarda la entrada ya parseada, así que `coursesPageQuery()` y `coursesPageQuery({ pageIndex: 0, pageSize: 10 })` apuntan a la misma entrada de caché. El idioma forma parte de la clave siempre que el servidor localiza el resultado. Nunca escribas una clave en línea: léela de las opciones o, para invalidar, del objeto `<MODULE>.QUERY_KEYS`.
 
 ## Consultas públicas [#public-queries]
 
@@ -49,12 +50,12 @@ export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT.REFRESH_AFTER_MS,
   meta: { public: true },
   queryFn: () => getStarCount(),
-  queryKey: ["github", "stars"],
-  staleTime: starCountStaleTime(import.meta.env.MODE),
+  queryKey: STAR_COUNT.QUERY_KEYS.COUNT,
+  staleTime: STAR_COUNT.REFRESH_AFTER_MS,
 })
 ```
 
-Las traducciones (`messagesQuery`), el número de estrellas de GitHub (`starCountQuery`) y las listas de entradas de la página de inicio y del blog (`landingNotesQuery`, `comparedPostsQuery`) son públicos. Cualquier otra consulta pertenece al usuario con sesión iniciada. Cuando cambia el usuario, `removeUserData` en `auth.session.ts` elimina esas consultas y todas las mutaciones y conserva las públicas, así que el siguiente usuario nunca ve los datos del anterior y una página prerenderizada conserva los datos con los que se renderizó: el indicador viaja con cada consulta que el servidor deshidrata en la página. Una consulta sin el indicador se vuelve a pedir para el siguiente usuario, lo que cuesta una petición pero nunca filtra datos, así que marca una consulta como pública solo cuando su función de servidor nunca lee la sesión. `auth.session.test.ts` ejecuta cada consulta pública y falla si alguna lee la sesión, o si un archivo fuente declara una consulta pública que la prueba no ejecuta. La prueba las enumera en `PUBLIC_QUERIES`, cada una bajo la clave del archivo fuente que la declara.
+Las traducciones (`messagesQuery`), el número de estrellas de GitHub (`starCountQuery`), las listas de entradas de la página de inicio y del blog (`landingNotesQuery`, `comparedPostsQuery`), el programa de afiliados (`affonsoProgramQuery`) y el enlace de una invitación (`invitationQuery`) son públicos. Cualquier otra consulta pertenece al usuario con sesión iniciada. Cuando otra cuenta inicia sesión, `followSession` en `auth.session.ts` elimina esas consultas, salvo la consulta de sesión, y todas las mutaciones y conserva las públicas, así que el siguiente usuario nunca ve los datos del anterior y una página prerenderizada conserva los datos con los que se renderizó: el indicador viaja con cada consulta que el servidor deshidrata en la página. Una consulta sin el indicador se vuelve a pedir para el siguiente usuario, lo que cuesta una petición pero nunca filtra datos, así que marca una consulta como pública solo cuando su función de servidor nunca lee la sesión. `auth.session.test.ts` ejecuta cada consulta pública y falla si alguna lee la sesión, o si un archivo fuente declara una consulta pública que la prueba no ejecuta. La prueba las enumera en `PUBLIC_QUERIES`, cada una bajo la clave del archivo fuente que la declara.
 
 ## Frescura
 
@@ -83,7 +84,7 @@ export const getRouter = () => {
   })
 ```
 
-Una consulta que necesita otra frescura establece `staleTime` con una constante con nombre que explica el motivo: `LESSON.PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, dentro de la vida útil de una URL de reproducción firmada), `STAR_COUNT.REFRESH_AFTER_MS` para el número de estrellas de GitHub (`starCountStaleTime` lo cambia por `Infinity` en la build de pruebas) e `Infinity` para los mensajes de traducción, que solo cambian con un despliegue. Nunca crees un `QueryClient` a nivel de módulo; en el servidor compartiría los datos de un usuario con la siguiente petición.
+Una consulta que necesita otra frescura establece `staleTime` con una constante con nombre que explica el motivo: `LESSON.PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, dentro de la vida útil de una URL de reproducción firmada), `STAR_COUNT.REFRESH_AFTER_MS` para el número de estrellas de GitHub e `Infinity` para los mensajes de traducción, que solo cambian con un despliegue. Nunca crees un `QueryClient` a nivel de módulo; en el servidor compartiría los datos de un usuario con la siguiente petición.
 
 En el navegador, una consulta fallida solo se repite cuando el fallo puede pasar. `retryTransientFailures` (`src/integrations/tanstack-query/query.retry.ts`) la reintenta hasta `QUERY.MAX_RETRIES` veces, salvo que el servidor haya respondido con un código de `ERROR_CODES` distinto de `INTERNAL_ERROR`, que la misma petición volvería a recibir: un registro que no existe, una sesión rechazada o una entrada no válida llega a su error boundary al instante en lugar de tras la espera progresiva de TanStack Query. Tampoco se reintenta nunca un `redirect()` o un `notFound()` que lance una función de servidor, así que el router lo sigue al instante. Los loaders y los guards que llaman a `queryClient.query()` siguen la misma regla, porque aplica los valores por defecto del cliente. El servidor nunca reintenta, como hace TanStack Query por defecto allí ([Query Retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)).
 
@@ -108,7 +109,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 
 Así, una página cuyos datos ya están en caché se renderiza al instante al navegar a ella, y los datos obsoletos se refrescan en segundo plano en lugar de retener la navegación.
 
-Una lectura `"static"` también ignora la invalidación: devuelve los datos en caché incluso después de que una mutación los haya invalidado, y los datos nuevos solo llegan cuando el componente vuelve a pedirlos. Por eso, el loader espera la consulta con el `staleTime` propio de la consulta cuando la página nunca debe mostrar datos anteriores a algo que el visitante acaba de hacer, o cuando el loader necesita los datos en sí, para el título o para responder 404. Las páginas de cursos y el editor de cursos de la administración lo hacen así, porque terminar una lección o guardar en el editor debe mostrar el temario actualizado en la siguiente pantalla:
+Un loader lee con `staleTime: "static"`. Una lectura así también ignora la invalidación: devuelve los datos en caché incluso después de que una mutación los haya invalidado, y los datos nuevos solo llegan cuando el componente vuelve a pedirlos. Por eso, el loader espera la consulta con el `staleTime` propio de la consulta cuando la página nunca debe mostrar datos anteriores a algo que el visitante acaba de hacer, o cuando el loader necesita los datos en sí, para el título o para responder 404, como con el usuario de `/admin/users/$userId` y el pedido de `/admin/orders/$orderId`. Las páginas de cursos y el editor de cursos de la administración lo hacen así, porque terminar una lección o guardar en el editor debe mostrar el temario actualizado en la siguiente pantalla:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
 const { course } = await context.queryClient.query(courseQuery({ locale, slug: params.course }))
@@ -116,7 +117,7 @@ const { course } = await context.queryClient.query(courseQuery({ locale, slug: p
 
 - Usa `useSuspenseQuery` para los datos que precargó el loader, y `useQuery` solo para datos que pueden llegar más tarde sin bloquear la página, como el número de estrellas de `useStarCount`, que solo lo pide cuando el HTML de la página llegó sin él. Una consulta que el loader envía en streaming se lee siempre con `useSuspenseQuery` dentro de un límite de `Suspense`; leída con `useQuery`, se renderizaría sin sus datos en el servidor y con ellos en el navegador.
 - No pidas datos en `useEffect` ni pases los resultados de las consultas hacia abajo como props: cada componente llama a las opciones que necesita.
-- Un `DataGrid` recibe una función que convierte su petición en opciones, `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}`, y ejecuta la consulta por sí mismo.
+- Un `DataGrid` recibe una función que convierte su petición en opciones, `query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}`, y ejecuta la consulta por sí mismo.
 
 ## Mutaciones e invalidación
 
@@ -140,17 +141,17 @@ export const useLessonForm = () => {
 ```
 
 - Invalida el prefijo más estrecho que cubra todas las pantallas que muestran los datos modificados. Las mutaciones de capítulos y lecciones invalidan `COURSE.QUERY_KEYS.ALL`, porque los muestran el editor de cursos y las páginas públicas de los cursos. `useLessonProgress` invalida solo `COURSE.QUERY_KEYS.DETAIL`, y solo cuando se completa una lección.
-- Espera a que termine la invalidación antes de salir de la página o de cerrar un diálogo, para que la siguiente pantalla renderice datos frescos.
+- Una escritura que se queda en la página, aunque sea en un diálogo, espera a que termine la invalidación, para que la pantalla muestre datos frescos.
+- Una escritura que sale de la página marca los datos como antiguos con `invalidateQueries({ queryKey, refetchType: "none" })` y después navega, de modo que la página que se abandona no se vuelve a pedir y la siguiente lee lo que necesita, como hacen `create-user-form.tsx`, `use-course-form.ts` y `reset-password-form.tsx`. `checkout-button.tsx` marca la licencia como antigua antes de que se abra la ventana de Polar.
 - Los errores pasan por `useErrorMessage()`; consulta [Funciones de servidor y errores](/docs/conventions/server-functions).
 
 ## Escribir la caché a mano
 
-La aplicación llama a `setQueryData` solo en los cuatro casos de abajo; tras cualquier otra escritura, el componente invalida, como arriba.
+La aplicación llama a `setQueryData` solo en los tres casos de abajo; tras cualquier otra escritura, el componente invalida, como arriba.
 
 - **Datos que devolvió el servidor.** `replace-license-key-button.tsx` guarda la clave que devuelve `replaceLicenseKey`, una [actualización a partir de la respuesta de una mutación](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` en `get-lesson.ts` guarda la respuesta de la propia consulta de la lección, que obtiene por su cuenta para una precarga, salvo que `getLesson` responda con `withheld: true`.
 - **Un elemento que el servidor eliminó, cuando la fuente lee de una réplica con retraso.** `deactivate-activation-button.tsx` quita el dispositivo liberado de la lista en caché en cuanto `deactivateLicense` tiene éxito, porque Polar todavía puede listarlo durante un momento ([Pantallas del área de clientes](/docs/features/licences#customer-screens)).
 - **Un orden que el servidor ha guardado.** En cuanto se guarda un movimiento del temario o de los materiales de una lección, su orden se escribe en el curso de la caché, así que sigue en pantalla mientras otro cambio espera o cuando el curso no se puede volver a cargar. La lista pasa a `courseEditorMutation` la función que lo hace, `applySaved`, y antes de ejecutarla se cancela una carga aún en curso, como hace más abajo el botón del dispositivo liberado. Cada cambio del editor del curso, un movimiento, un capítulo añadido, editado o eliminado, una lección añadida o eliminada, un material de una lección eliminado, los detalles o la portada del curso guardados, o el final de la subida del vídeo de una lección, pasa por `courseEditorMutation` en `src/modules/course/course.utils.ts`. La función les da un mismo [ámbito](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), así que se ejecutan uno tras otro, e invalida solo cuando termina el último. Tras un éxito espera esa carga antes de ejecutar los callbacks propios del cambio, así que un diálogo se cierra con datos recientes. Tras un fallo no espera, así que el mensaje aparece en el acto. `applySaved` se ejecuta antes de esa carga: `onSuccess` se ejecuta después, así que allí un orden más antiguo sustituiría datos recientes.
-- **La sesión.** Cuando cambia el usuario con sesión iniciada, `loadRouteSession` en `auth.routes.ts` elimina los datos del usuario anterior con `removeUserData` y guarda la nueva sesión, para que ningún dato privado sobreviva a un cierre de sesión o a un cambio de cuenta. Consulta [Consultas públicas](#public-queries).
 
 Para el dispositivo liberado, el botón cancela primero una lectura de la clave que aún esté en curso, como hace la guía de actualizaciones optimistas de TanStack Query, para que su respuesta no devuelva el dispositivo a la lista. Después filtra con un updater la lista que guarda la caché, no la que renderizó:
 
@@ -168,6 +169,10 @@ Para el dispositivo liberado, el botón cancela primero una lectura de la clave 
 Una lista que muestra sus propios cambios mientras se guardan no escribe ninguno en la caché antes de que el servidor lo confirme. `use-curriculum-order.ts` y `lesson-materials-list.tsx` leen los movimientos aún pendientes con `useMutationState` y aplican el último sobre la lista guardada, con `curriculumInOrder` e `itemsInOrder`, como muestran las [actualizaciones optimistas a través de la UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) de TanStack Query. Basta con el último, porque cada movimiento guarda el orden completo. Un movimiento fallido simplemente deja de estar pendiente, aunque también falle la carga posterior, y uno guardado sigue pendiente mientras dura la carga posterior, así que el orden no salta hacia atrás entre medias.
 
 Nunca escribas datos que el servidor no haya confirmado.
+
+## La sesión [#the-session]
+
+`currentSessionQuery` es el único sitio de la sesión en el navegador, y nada la escribe a mano. Una acción que cambia la sesión llama a `expireSession` y navega, `followSession` elimina los datos de la cuenta anterior cuando inicia sesión otra, y una petición rechazada vuelve a leer la sesión ([Sesiones](/docs/features/sessions#cached-data-and-the-signed-in-account)).
 
 ## Páginas relacionadas
 

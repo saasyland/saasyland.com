@@ -1,13 +1,13 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
 export const getCurrentLicenseKey = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .handler(async ({ context: { auth } }): Promise<{ readonly isPending: boolean; readonly key?: string }> => {
     if (auth.user.emailVerified) {
       const license = await getLicense(auth.user.id)
@@ -22,5 +22,5 @@ export const currentLicenseKeyQuery = queryOptions({ queryFn: () => getCurrentLi
 
 export const licenseKeySetupQuery = queryOptions({
   ...currentLicenseKeyQuery,
-  refetchInterval: ({ state }) => (state.data?.isPending === true ? LICENSE.POLL_MS.KEY : false),
+  refetchInterval: ({ state }) => (state.data?.isPending ? LICENSE.POLL_MS.KEY : false),
 })

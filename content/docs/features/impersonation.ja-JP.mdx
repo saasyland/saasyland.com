@@ -4,36 +4,39 @@ description: "Better Auth による管理者の代理ログインです。管理
 metaTitle: "管理者による顧客アカウントへの代理ログイン"
 ---
 
-Better Auth の `admin` プラグインが代理ログイン機能を提供し、`src/modules/user/use-cases` がそれをラップしています。
+Better Auth の `admin` プラグインが代理ログイン機能を提供し、`src/modules/user/use-cases` のユースケースが `authClient` を通してそれを呼び出します。
 
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
-export const impersonateUser = createServerFn({ method: "POST" })
-  .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
-  .handler(async ({ context, data }) => {
-    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
-  })
+export const impersonateUserMutation = mutationOptions({
+  mutationFn: async (data: User["userIdInput"], { client }) => {
+    await settleQueries(client)
+
+    return authClient.admin.impersonateUser(data)
+  },
+
+  mutationKey: USER.MUTATION_KEYS.IMPERSONATE,
+})
 ```
 
-`stopImpersonatingUser` に必要なのはログイン済みのセッションだけです。両ファイルはミューテーションのオプション（`impersonateUserMutation`、`stopImpersonatingUserMutation`）をエクスポートします。
+`stopImpersonatingUserMutation` に必要なのはログイン済みのセッションだけです。
 
 ## 開始
 
-ユーザーのアクションメニュー（[ユーザー（管理）](/docs/features/users-admin)）にある **代理ログイン** は、`/admin/users/all` でもユーザーのプロフィールでも `impersonateUser` を呼び出します。Better Auth は `impersonatedBy` を記録したそのユーザーのセッションを作成し、管理者のセッショントークンを署名付きの `admin_session` Cookie に保存して、セッション Cookie を新しいセッションに切り替えます。`tanstackStartCookies()` が両方の Cookie をサーバー関数のレスポンスに載せます。その後、メニューは `removeUserData` で管理者のデータをクエリキャッシュから削除し、ルーターキャッシュをクリアして `/app` を開きます。
+ユーザーのアクションメニュー（[ユーザー（管理）](/docs/features/users-admin)）にある **代理ログイン** は、`/admin/users/all` でもユーザーのプロフィールでも `impersonateUserMutation` を実行します。Better Auth は `impersonatedBy` を記録したそのユーザーのセッションを作成し、管理者のセッショントークンを署名付きの `admin_session` Cookie に保存して、セッション Cookie を新しいセッションに切り替えます。エンドポイントのレスポンスが両方の Cookie を返します。その後、メニューは `expireSession` でセッションに古いものという印を付けて `/app` を開き、`followSession` が管理者のデータをキャッシュから削除します。
 
 この項目は、スタッフでも利用停止中でもないユーザーにだけ表示されます。`auth.server.ts` は `admin: ["access"]` を持つすべてのロール（`admin` と `editor`）を `adminRoles` として Better Auth に渡します。Better Auth は、呼び出し元が `user: ["impersonate-admins"]` を持たない限り、これらのロールを持つユーザーとしての代理ログインを拒否します。この権限は `auth.access.ts` のどのロールにも付与されていません。また、Better Auth のセッションフックは利用停止中のユーザーにセッションを与えません。`auth.server.ts` は `impersonationSessionDuration` を設定していないため、セッションは Better Auth のデフォルトが許す限り続きます。
 
 ## バナーと終了
 
-`ImpersonationBanner`（`src/presentation/components/custom/app/impersonation-banner.tsx`）は `/app` レイアウトのヘッダーの上に表示されます。`getCurrentSessionQuery` を読み取り、セッションに `impersonatedBy` がある場合にだけ描画されます。内容は `components.custom.impersonation-banner.json` でラベルを付けたリージョンで、代理ログインしている相手のユーザーとそのメールアドレスを示し、**代理ログインを終了** ボタンを備えます。ボタンは `stopImpersonatingUser` を呼び出し、代理ログインのセッションを削除して `admin_session` Cookie から管理者のセッションを復元します。その後、バナーはユーザーのデータをキャッシュから削除し、`/admin/users` でそのユーザーのプロフィールを開きます。
+`ImpersonationBanner`（`src/presentation/components/custom/app/impersonation-banner.tsx`）は `/app` レイアウトのヘッダーの上に表示されます。`currentSessionQuery` を読み取り、セッションに `impersonatedBy` がある場合にだけ描画されます。内容は `components.custom.impersonation-banner.json` でラベルを付けたリージョンで、代理ログインしている相手のユーザーとそのメールアドレスを示し、**代理ログインを終了** ボタンを備えます。`StopImpersonatingButton` は `stopImpersonatingUserMutation` を実行します。このミューテーションは代理ログインのセッションを削除して `admin_session` Cookie から管理者のセッションを復元し、その後、セッションに古いものという印を付けて、`/admin/users` でそのユーザーのプロフィールを開きます。
 
-どちらのミューテーションも、まず `settleQueries`（`src/integrations/tanstack-query/query.settle.ts`）を待ってから、サーバーを呼び出します。`settleQueries` は、取得中のクエリがなくなった時点で解決します。まだ処理中の読み取りは、離れようとしているセッションの Cookie を送っています。それが `stopImpersonatingUser` による代理ログインのセッションの削除後にサーバーへ届くと、Better Auth はセッション Cookie を失効させる応答を返し、その応答が停止の応答より後に届くと、復元された管理者の Cookie が消えて管理者はログアウトされます。代理ログイン中の顧客がメールアドレスを確認していない間に繰り返されるメール確認のチェックが、こうした読み取りにあたります。
+どちらのミューテーションも、まず `settleQueries`（`src/integrations/tanstack-query/query.settle.ts`）を待ってから、Better Auth を呼び出します。`settleQueries` は、取得中のクエリがなくなった時点で解決します。まだ処理中の読み取りは、離れようとしているセッションの Cookie を送っています。それが 代理ログインの終了処理がそのセッションを削除した後にサーバーへ届くと、Better Auth はセッション Cookie を失効させる応答を返し、その応答が停止の応答より後に届くと、復元された管理者の Cookie が消えて管理者はログアウトされます。代理ログイン中の顧客がメールアドレスを確認していない間に繰り返されるメール確認のチェックが、こうした読み取りにあたります。
 
 ## セッション
 
 - `getActiveSessions` は設定のセッション一覧から代理ログインのセッションを除外し、Better Auth 自身の `list-sessions` エンドポイントも同様に除外します。
 - ユーザーのプロフィールにあるセッションカードにはそれらも表示されるため、管理者は別の管理者が開いたままにした代理ログインのセッションを失効できます。
-- ルートガードはセッションのユーザーが変わると前のユーザーのデータをクエリキャッシュから削除するため、開始後や終了後のどの画面遷移でも正しいユーザーのデータが読み込まれます。
+- `followSession` は、サインイン中のユーザーが変わると前のユーザーのデータをクエリキャッシュから削除するため、開始後や終了後のページでは正しいユーザーのデータが読み込まれます。
 
 代理ログインの開始と終了は、それぞれ代理ログインした管理者の名義で[監査ログ](/docs/features/users-admin#audit-log)にエントリーを 1 件追加します。変更がメニュー、バナー、Better Auth のエンドポイントへ直接送られたリクエストのどれによるものでも同じです。期限切れになった代理ログインのセッションでは、終了は記録されません。管理者がセッションカードから取り消したセッションや、期限前にログアウトで削除されたセッションでは、終了が記録されます。
 

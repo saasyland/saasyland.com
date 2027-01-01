@@ -19,7 +19,7 @@ import { TIME } from "~/src/modules/_core/constants/time"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
@@ -103,7 +103,7 @@ const resendButton = (name: string) => screen.findByRole("button", { name: new R
 beforeEach(() => {
   vi.spyOn(globalThis, "scrollTo").mockReturnValue()
   sessionRequest.mockReset().mockResolvedValue(null)
-  resendMock.mockReset().mockResolvedValue({ sent: true })
+  resendMock.mockReset().mockResolvedValue({ status: true })
   changeEmailMock.mockReset().mockResolvedValue({ status: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
@@ -149,7 +149,7 @@ describe("verify email page, signed out", () => {
   })
 
   it("sends one new link with the return path, then counts down before it lets the visitor send another", async () => {
-    const pending = Promise.withResolvers<{ sent: true }>()
+    const pending = Promise.withResolvers<{ status: boolean }>()
     resendMock.mockReturnValue(pending.promise)
     const paddedEmail = ` ${TEST_EMAIL} `
     const { user } = await renderVerifyEmail({
@@ -159,7 +159,7 @@ describe("verify email page, signed out", () => {
     await user.click(await resendButton(messages.pending.send))
     await user.click(await resendButton(messages.pending.send))
     await act(async () => {
-      pending.resolve({ sent: true })
+      pending.resolve({ status: true })
       await pending.promise
     })
 
@@ -334,7 +334,7 @@ describe("verify email page, signed in", () => {
     await expect(screen.findByText(TEST_EMAIL, { selector: "strong" })).resolves.toBeVisible()
 
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
-    await act(() => queryClient.invalidateQueries({ queryKey: getCurrentSessionQuery.queryKey }))
+    await act(() => queryClient.invalidateQueries({ queryKey: currentSessionQuery.queryKey }))
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.AUTH.CALLBACK)

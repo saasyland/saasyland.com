@@ -7,8 +7,9 @@ Go through the list for every change that adds a page, an operation, an endpoint
 
 ## Access
 
-- [ ] Private pages sit under a guarded layout: `requireAdmin` (`/admin`) or `requireSignedIn` (`/app`) in `beforeLoad`, and an admin page that needs its own statement runs `requirePermission` with it.
-- [ ] Every protected server function has `authorized(permission)` or `authorized()`. The route guard does not protect the RPC call.
+- [ ] Private pages sit under a guarded layout: `requireAdmin` (`/admin`) or `requireSignedIn` (`/app`) in `beforeLoad`, and an admin page that needs its own statement names it as `permission` in `staticData`.
+- [ ] Every protected server function has `authorized(permission)` or `signedIn`. The route guard does not protect the RPC call.
+- [ ] An action that Better Auth's endpoint does completely goes through `authClient`, and its permission, input and limit are on the endpoint: `ac` and `ROLES`, `authZodSchemas.requestBodies` and `rateLimit.customRules`.
 - [ ] Server functions need no CSRF token of their own: `src/start.ts` refuses with `403` every server function request that the browser does not mark as coming from this origin (`Sec-Fetch-Site`, or else `Origin` or `Referer`), a sibling subdomain included. A route outside the server functions that a browser calls with cookies checks the origin itself, as Better Auth's endpoints do.
 - [ ] Operations on the caller's own data take the user from `context.auth.user.id`, never from the input.
 - [ ] New permissions are in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) and granted only to the roles that need them.
@@ -19,13 +20,13 @@ Go through the list for every change that adds a page, an operation, an endpoint
 - [ ] Every server function has a `.validator` that parses the module's Zod schema.
 - [ ] API handlers validate their query and body before using them.
 - [ ] Redirect targets are internal paths: `authZodSchemas.callbackPath` in `auth.zod.ts` accepts only paths that start with a single `/` (not `//` or `/\`). The auth pages' `redirect` search parameter, sign-up and email change use it. It also refuses a control character or a backslash anywhere in the path, which a URL parser would drop or read as `/`.
-- [ ] Rules the forms enforce also hold on Better Auth's own endpoints: add a schema to `authZodSchemas.requestBodies` in `auth.zod.ts` for every endpoint that sets a password, name, email, image or role.
+- [ ] Rules the forms enforce also hold on Better Auth's own endpoints: add a schema to `authZodSchemas.requestBodies` in `auth.zod.ts` for every endpoint that the browser calls with input.
 
 ## Abuse
 
 - [ ] Operations that send email, check a code or consume a token use `withRateLimit` with a named limit: `RATE_LIMIT.LIMITS.SENSITIVE`, `RATE_LIMIT.LIMITS.TOKEN`, or the module's own constant for an operation with a limit of its own, such as `INVITATION.RATE_LIMIT`.
 - [ ] Every email the site sends to an address on request, such as a verification link, a password reset, a newsletter confirmation or an invitation, passes the recipient limit in `rate-limit.server.ts` first: at most <RepositoryFact name="recipientEmailsPerHour" /> of a kind per address per hour, counted under a hash of the address. Every sender checks `withinRecipientRateLimit` and, over the limit, gives its normal answer and sends nothing, so the answer never shows whether an address has an account; the resend and reset forms say when to try again only from the requests they made themselves.
-- [ ] The rate limiter stores counters in D1 per operation and client IP (`cf-connecting-ip`) and rejects the request when its storage is unavailable. Better Auth's own endpoints use the same storage.
+- [ ] The rate limiter stores counters in D1 per operation and client IP (`cf-connecting-ip`) and rejects the request when its storage is unavailable. Better Auth's own endpoints use the same storage, with their limits in `rateLimit.customRules`.
 - [ ] Emails are sent with an idempotency key.
 
 ## Errors
@@ -46,9 +47,9 @@ Go through the list for every change that adds a page, an operation, an endpoint
 These are set in `auth.server.ts`; keep them when you change the configuration:
 
 - [ ] `requireEmailVerification: true` and `revokeSessionsOnPasswordReset: true`.
-- [ ] `AUTH.COOKIES.DEPLOYED` used outside local modes (`authCookiesForMode`) and `baseURL.allowedHosts` limited to the environment's hosts.
+- [ ] `AUTH.COOKIES.DEPLOYED` used outside local modes and `baseURL.allowedHosts` limited to the environment's hosts.
 - [ ] `encryptOAuthTokens: true` and `verification.storeIdentifier: "hashed"`.
-- [ ] Sign-in, sign-out and the guards, when the user changes, remove every query not marked `meta: { public: true }` and every mutation, and no public query reads the session.
+- [ ] `followSession` removes every query not marked `meta: { public: true }` and every mutation when another account signs in, and no public query reads the session.
 
 ## Webhooks and output
 

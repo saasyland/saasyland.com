@@ -219,8 +219,8 @@ describe("the upgrade of a licence", () => {
     })
     expect(polarLicenseKeyOf(upgradeGrant).status).toBe(POLAR.LICENSE_KEY_STATUS.DISABLED)
 
-    const confirmations = getSentEmails(buyer.account.email).filter(
-      ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
+    const confirmations = getSentEmails(buyer.account.email).filter(({ idempotencyKey }) =>
+      idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`),
     )
 
     expect(confirmations.map(({ subject }) => matchedText(subject))).toStrictEqual([

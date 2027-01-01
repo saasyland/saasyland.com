@@ -51,10 +51,10 @@ export const getCategories = createServerFn({ method: "GET" })
     return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 
-export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
+export const categoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
-export const getCategoriesQuery = getCategoriesPageQuery()
+export const categoriesQuery = categoriesPageQuery()

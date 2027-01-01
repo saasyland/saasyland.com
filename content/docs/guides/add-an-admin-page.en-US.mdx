@@ -61,7 +61,6 @@ export const Route = createFileRoute("/admin/analytics")({
   }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
-  beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
 
   loader: async ({ context, deps: { range } }) => {
@@ -74,11 +73,11 @@ export const Route = createFileRoute("/admin/analytics")({
 
   head: pageHead,
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS, permission: { analytics: ["read"], order: ["read"] } },
 })
 ```
 
-`requirePermission` names the statement the page's queries need and sends a member of staff without it back to `/admin` ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). A page every member of staff may open leaves it out.
+`permission` names the statement the page's queries need. `requireAdmin` on the `/admin` layout sends a member of staff without it back to `/admin`, and the menus leave the page out for them ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). A page every member of staff may open leaves it out.
 
 Queries the page's first flush needs go into the same `Promise.all`, for example `context.queryClient.query({ ...orderFiltersQuery, staleTime: "static" })` in `src/routes/admin.orders.index.tsx`; a section that can wait, such as a statistic or a panel, streams into its skeleton instead ([Streamed sections](/docs/conventions/routes#streamed-sections)). `pageHead` builds the title, description, canonical URL and alternate-locale links from the `metadata` of the page's messages. `AdminAnalyticsPending` is the page's own skeleton, shown only when a navigation takes longer than <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Write it in its own file beside the page's components, here `custom/admin/analytics/admin-analytics-pending.tsx`, from `PageHeaderPending` in `page-header-pending.tsx` for the header and the skeletons of its blocks, such as `DataGridPending` in `data-grid-pending.tsx`, so that it mirrors the page's layout. The admin layout skeleton reads it from the route, so it also shows when someone enters `/admin/analytics` from outside the admin area.
 
@@ -86,13 +85,12 @@ See [Skeletons](/docs/conventions/routes#skeletons).
 
 ## 3. Add the sidebar entry
 
-Add an entry to the `items` of its sidebar group in `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), where it should appear: after Dashboard in the overview group, for example. The entry names its `lucide-react` icon, the full key of its label, the statement the page requires and its path:
+Add an entry to the `items` of its sidebar group in `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), where it should appear: after Dashboard in the overview group, for example. The entry names its `lucide-react` icon, the full key of its label and its path:
 
 ```ts title="src/modules/_core/constants/admin-navigation.ts"
         {
           icon: ChartLine,
           label: "navigation.analytics.admin.analytics",
-          permission: { analytics: ["read"], order: ["read"] },
           to: ROUTES.ADMIN.ANALYTICS,
         },
 ```

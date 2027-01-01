@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -31,7 +31,7 @@ const UsersAllPage = (): JSX.Element => {
         empty={t("empty")}
         id={USER_GRID_ID}
         label={t("label")}
-        query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
+        query={(request) => usersPageQuery(userZodSchemas.getUsers.parse(request))}
         search={t("search")}
         selectable
       />
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/admin/users/all")({
     const request = userZodSchemas.getUsers.safeParse(addressRequest({ id: USER_GRID_ID, tables }))
 
     if (request.success) {
-      await queryClient.query({ ...getUsersPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...usersPageQuery(request.data), staleTime: "static" })
     }
   },
 

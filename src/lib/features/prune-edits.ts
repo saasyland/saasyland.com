@@ -79,7 +79,7 @@ const neighboursOf = ({
   return {
     keptAfter: kept.slice(index + 1).includes(true),
     keptBefore: kept.slice(0, index).includes(true),
-    keptPrevious: kept[index - 1] === true,
+    keptPrevious: Boolean(kept[index - 1]),
     next: items[index + 1],
     previous: items[index - 1],
   }

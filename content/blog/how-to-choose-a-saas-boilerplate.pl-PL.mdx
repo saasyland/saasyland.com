@@ -168,7 +168,7 @@ O większości długoterminowych kosztów uwierzytelniania decydują dwa pytania
 
 **Jak sprawdzić.** Znajdź chronioną akcję, na przykład usunięcie użytkownika w panelu administracyjnym, i prześledź ją aż do serwera. Kontrola powinna być w funkcji serwerowej albo w handlerze API, zanim jakiekolwiek dane zostaną odczytane lub zapisane. Potem poszukaj procesów, które są żmudne w budowie i łatwo o nich zapomnieć: weryfikacji adresu e-mail, resetu hasła, unieważniania sesji po zmianie hasła, uwierzytelniania dwuskładnikowego z kodami zapasowymi i usuwania konta.
 
-**Co robimy my.** Każda funkcja serwerowa w aplikacji wzorcowej uruchamia middleware, zanim ruszy jej handler: publiczny odczyt dostaje tylko nagłówki żądania, a każda inna funkcja odczytuje sesję i, jeśli go potrzebuje, sprawdza uprawnienie. [Przewodnik po rolach i uprawnieniach](/docs/guides/roles-and-permissions) pokazuje, jak deklaruje się uprawnienia. Logowanie obejmuje weryfikację adresu e-mail, reset hasła, GitHuba i Google oraz uwierzytelnianie dwuskładnikowe z kodami zapasowymi.
+**Co robimy my.** Każda funkcja serwerowa w aplikacji wzorcowej uruchamia middleware, zanim ruszy jej handler: publiczny odczyt dostaje tylko nagłówki żądania, a każda inna funkcja odczytuje sesję i, jeśli go potrzebuje, sprawdza uprawnienie. Usunięcie użytkownika w panelu administracyjnym trafia do endpointu samego Better Auth, który sprawdza uprawnienie na serwerze. [Przewodnik po rolach i uprawnieniach](/docs/guides/roles-and-permissions) pokazuje, jak deklaruje się uprawnienia. Logowanie obejmuje weryfikację adresu e-mail, reset hasła, GitHuba i Google oraz uwierzytelnianie dwuskładnikowe z kodami zapasowymi.
 
 ## 6. Płatności: ścieżki, których demo nigdy nie pokazuje
 

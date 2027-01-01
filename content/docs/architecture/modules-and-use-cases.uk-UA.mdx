@@ -20,7 +20,7 @@ description: "Як модуль володіє однією таблицею б�
 
 ## Сценарії використання
 
-Більшість сценаріїв використання — це серверні функції, які викликаються з браузера. Кожен файл експортує `createServerFn` і відповідні опції запиту чи мутації:
+Більшість сценаріїв використання — це серверні функції, які викликаються з браузера. Кожен такий файл експортує `createServerFn` і відповідні опції запиту чи мутації. Запис, який повністю виконує ендпоінт Better Auth, не має серверної функції: його файл експортує лише опції мутації, чия `mutationFn` викликає `authClient` ([Better Auth](/docs/integrations/better-auth#server-functions)).
 
 ```ts title="src/modules/course/use-cases/create-course.ts"
 import { mutationOptions } from "@tanstack/react-query"
@@ -58,11 +58,11 @@ export const createCourseMutation = mutationOptions({
 })
 ```
 
-- **Middleware** надходять із `src/integrations/better-auth/auth.middleware.ts`. `authorized()` вимагає сесію, `authorized({ course: ["create"] })` додатково перевіряє дозвіл, а `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` обмежує публічні операції.
+- **Middleware** надходять із `src/integrations/better-auth/auth.middleware.ts`. `signedIn` звідти вимагає сесію, а `authorized({ course: ["create"] })` додатково перевіряє дозвіл; `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` з `src/modules/rate-limit/rate-limit.middleware.ts` обмежує операцію.
 - **Валідація** розбирає вхідні дані Zod-схемою модуля ще до запуску обробника.
 - **Належність даних** визначається сесією. Операції з власними даними того, хто викликає, фільтрують за `context.auth.user.id` і ніколи не довіряють ідентифікатору користувача з вхідних даних.
-- **Помилки** викидаються як `new AppError(ERROR_CODES.X)`. `saveUnique` перетворює порушення обмеження унікальності, як-от уже зайнятий slug курсу, на `CONFLICT`. `authorized` і `withRateLimit` перетворюють помилку API Better Auth на `AppError` з тим самим кодом, а `withRequest` перетворює помилку Zod на `VALIDATION_ERROR`; будь-яка інша помилка логується й доходить до клієнта як `INTERNAL_ERROR`.
-- **Читання** натомість експортують `queryOptions`, наприклад `getCoursesPageQuery(input)`, який повертає `{ rows, total }` для таблиці даних.
+- **Помилки** викидаються як `new AppError(ERROR_CODES.X)`. `saveUnique` перетворює порушення обмеження унікальності, як-от уже зайнятий slug курсу, на `CONFLICT`. `signedIn` і `authorized` перетворюють помилку API Better Auth на `AppError` з тим самим кодом, а `withRequest` перетворює помилку Zod на `VALIDATION_ERROR`; будь-яка інша помилка логується й доходить до клієнта як `INTERNAL_ERROR`.
+- **Читання** натомість експортують `queryOptions`, наприклад `coursesPageQuery(input)`, який повертає `{ rows, total }` для таблиці даних.
 
 Деякі сценарії використання — це звичайні асинхронні функції, які виконуються лише на сервері й не мають RPC-ендпоінта, як-от `send-verify-email.ts` або `grant-license.ts`. Їх викликають хуки Better Auth та обробники вебхуків Polar.
 

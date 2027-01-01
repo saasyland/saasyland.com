@@ -9,16 +9,16 @@ description: "ページのリクエストとサーバー関数の呼び出しが
 2. **ロケール、次にプリレンダリング済みのページ。** ページへの `GET` と `HEAD` のリクエスト（`isPagePath`。`/api`、`/_serverFn`、`/media`、`/bundles`、サイトマップは除きます）では、`resolveLocale` が言語コードのみのプレフィックス、デフォルトロケールのプレフィックス、末尾のスラッシュ（`/pl/docs`、`/en-US/docs`、`/docs/`）を `308` で正規の形式（`/pl-PL/docs`、`/docs`）にリダイレクトし、ドキュメントリクエストの URL のロケールがロケールクッキーと異なる場合は、レスポンスでクッキーを更新します。続いて `appResponse` がページのプリレンダリング済み `index.html` を `ASSETS` バインディングに問い合わせます。ただし、ビルドも参照する `src/integrations/cloudflare-workers/workers.prerender.ts` の `shouldPrerender` が、`/admin` や `/pl-PL/app` のようにリクエストごとにレンダリングするページだと判断した場合は問い合わせません。見つかったものは `withNonce` を通してストリーミングします。これにより、このレスポンス用に作成された nonce がページのスクリプトに付きます。見つからなかった場合にのみ、TanStack Start のハンドラーを呼び出します。プリレンダリングされたページへのそれ以外のメソッドのリクエスト、たとえばページのハイドレーション前に送信されたフォームには、同じページへの `303 See Other` を返します。
 3. **ルーティング。** `getRouter` が新しいルーターと `QueryClient` を作成します。ルーターの `rewrite` がロケールプレフィックスを取り除くため、`/pl-PL/docs` は `/docs` のルートにマッチします。
 4. **root の `beforeLoad`。** ページの翻訳名前空間、つまり root のもの（`common`、`components.*`、`errors*`、および機能の `navigation.*` のラベル）とページのルートが指定するものの読み込みを始め、完了を待ちません。
-5. **ガード。** `requireAdmin` などのレイアウトの `beforeLoad` 関数がセッションクエリを読み込み、アクセスが許可されていない場合はリダイレクトします。
+5. **ガード。** レイアウトの `beforeLoad` にある `requireSignedIn` がセッションクエリを読み込み、`requireAdmin` がページの権限を確認します。どちらも、アクセスが許可されていない場合はリダイレクトします。
 6. **ローダー**はテキストの読み込みと並列に実行されます。各ローダーは、ページのデータをそのリクエストの `QueryClient` に読み込みます。その後 `head` がテキストを待ち、タイトルと説明を作ります。
 7. **レンダリング。** root シェルが `<html lang dir>` を描画し、body を `TranslationsProvider` でラップします。クエリキャッシュは HTML にシリアライズされるため、ブラウザが同じデータを再取得することはありません。
 8. **レスポンスヘッダー。** HTML レスポンスに対して、Worker はロケールのフォント用の `Link` プリロードヘッダーを追加し、必要に応じてロケールクッキーを設定します。さらに、Polar の価格スナップショットから現在の各プランの価格をページに書き込み、`cf-ipcountry` の国が割引の対象となる場合は地域別価格も書き込みます。そして、リクエストにセッションクッキーがある場合は `<html>` に `data-session` を設定します。ページの書き換えは `src/integrations/cloudflare-workers/workers.document-rewrites.ts` の `DOCUMENT_REWRITES` の順に実行されます。ティアの価格、GitHub のスター数、`data-session` の順です。これと並んで `PAGE_VIEW_TASKS` がページビューを数えます。その後、Worker が返すすべてのレスポンスにセキュリティヘッダー（`src/modules/_core/constants/security.ts` の `SECURITY.HEADERS`、および HTTPS では `SECURITY.HTTPS_HEADERS`）が付き、すでに設定されている値は置き換えられます。HTML レスポンスには、代わりに `documentPolicy` が Content Security Policy として付き、`workers.app-response.ts` がそのレスポンス用に作成した nonce が使われます。さらに、HTML レスポンスには <RepositoryFact name="cacheControlRevalidate" />（リクエストにセッションクッキーがある場合は <RepositoryFact name="cacheControlPrivate" />）と `Vary: Cookie` が付き、`ETag` も `Last-Modified` も持たないため、ブラウザーがそのレスポンスを別のレスポンスの nonce とともに再利用することはありません。
-9. **ハイドレーション。** ブラウザは、シリアライズされたキャッシュを使ってハイドレートします。以降のナビゲーションでは、ガードとローダーがブラウザで実行され、データはサーバー関数を通じて取得されます。
+9. **ハイドレーション。** ブラウザは、シリアライズされたキャッシュを使ってハイドレートします。以降のナビゲーションでは、ガードとローダーがブラウザで実行され、データはサーバー関数を通じて取得されます。Better Auth だけで完結する書き込みは、`authClient` を通して `/api/auth` に送られます。
 
 ## サーバー関数の呼び出し
 
 1. ブラウザがサーバー関数を呼び出します。この呼び出しは、ビルド時に `/_serverFn/…` への RPC リクエストに置き換えられています。Worker はこのパスではロケール処理をスキップします。URL にロケールのプレフィックスがないため、`getCurrentLocale()` はサーバーで `en-US` を返します。ロケールを必要とするサーバー関数は、ロケールを入力として受け取ります。ほかのどのミドルウェアよりも先に、`src/start.ts` の最初のリクエストミドルウェアである `refuseOtherOrigins`（`createCsrfMiddleware`）が、ブラウザーが `Sec-Fetch-Site`、なければ `Origin` か `Referer` でそのリクエストを同じオリジンからのものと示さない限り `403` を返します。2 つ目の `keepResponsesPrivate` が、レスポンスに <RepositoryFact name="cacheControlPrivate" /> を設定します。
-2. ミドルウェアが宣言された順に実行されます。`withRequest` はリクエストヘッダーを取得してエラーを正規化し、`withRateLimit` は D1 で試行回数をカウントし、`authorized` はセッションを読み込んで権限をチェックします。
+2. ミドルウェアが宣言された順に実行されます。`withRequest` はリクエストヘッダーを取得してエラーを正規化し、`withRateLimit` は D1 で試行回数をカウントし、`signedIn` または `authorized` はセッションを読み込みます。`authorized` はさらに権限もチェックします。
 3. バリデーターが、モジュールの Zod スキーマで入力をパースします。
 4. ハンドラーが D1 にクエリを発行するかプロバイダーを呼び出し、プレーンなデータを返します。
 5. コンポーネントは、データまたは `AppError` のコードを受け取ります。成功時はモジュールのクエリキーを無効化し、失敗時は `useErrorMessage()(error)` を表示します。
@@ -29,7 +29,7 @@ GET /pl-PL/admin/users/all
   workers.app-response.ts  immutable files, MOVED_PAGES, resolveLocale, TanStack Start handler
   router rewrite           /admin/users/all
   __root beforeLoad        starts loading the page's namespaces
-  /admin beforeLoad        requireAdmin
+  /admin beforeLoad        requireSignedIn, requireAdmin
   loaders                  the page's queries
   head                     title and description, once the texts are there
   SSR                      HTML with serialized query cache
@@ -38,7 +38,7 @@ GET /pl-PL/admin/users/all
 
 POST /_serverFn/…
   src/start.ts             same-origin check, Cache-Control
-  withRequest → withRateLimit → authorized → validator → handler → data or AppError
+  withRequest → withRateLimit → signedIn or authorized → validator → handler → data or AppError
 ```
 
 ## メディアのリクエスト

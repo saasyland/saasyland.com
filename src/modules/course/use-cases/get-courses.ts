@@ -91,7 +91,7 @@ export const getCourses = createServerFn({ method: "GET" })
     return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 
-export const getCoursesPageQuery = (input: Course["getCourses"] = {}) =>
+export const coursesPageQuery = (input: Course["getCourses"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getCourses>>>({
     queryFn: ({ signal }) => getCourses({ data: input, signal }),
     queryKey: [...COURSE.QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)],

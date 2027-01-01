@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import type { authClient } from "~/src/integrations/better-auth/auth.client"
+import type { authClient } from "~/src/integrations/better-auth/auth.browser"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import type { Router } from "~/src/integrations/tanstack-router/router.types"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -29,7 +29,7 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import type { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/accept-invitation"
 import type { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { User } from "~/src/modules/user/user.types"
 
 import { Route as InviteRoute } from "~/src/routes/auth.invite"
@@ -68,10 +68,17 @@ vi.mock(import("~/src/modules/invitation/use-cases/claim-invitation"), () => ({
 vi.mock(import("~/src/modules/account/use-cases/sign-out-user"), () => ({
   signOutUserMutation: { mutationFn: signOut, mutationKey: ACCOUNT.MUTATION_KEYS.SIGN_OUT },
 }))
-vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOriginal) => {
+vi.mock(import("~/src/integrations/better-auth/auth.browser"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, authClient: { ...actual.authClient, signIn: { ...actual.authClient.signIn, social: signInSocial } } }
+  return {
+    ...actual,
+    authClient: {
+      ...actual.authClient,
+      getLastUsedLoginMethod: actual.authClient.getLastUsedLoginMethod,
+      signIn: { ...actual.authClient.signIn, social: signInSocial },
+    },
+  }
 })
 
 const labels = pagesAuthInviteMessages
@@ -119,7 +126,7 @@ const renderInvite = async ({
   Object.assign(InviteRoute.options, { getParentRoute: () => root, id: ROUTES.AUTH.INVITE, path: ROUTES.AUTH.INVITE })
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(invitationQuery({ token: TOKEN }).queryKey, link)
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
   invitationRequest.mockResolvedValue(link)
   sessionRequest.mockResolvedValue(session)
   const router = createRouter({
@@ -168,7 +175,7 @@ beforeEach(() => {
   accept.mockResolvedValue({ role: AUTH.ROLE.CUSTOMER })
   claim.mockResolvedValue({ role: AUTH.ROLE.CUSTOMER })
   signOut.mockResolvedValue({ redirect: undefined, success: true, url: undefined })
-  signInSocial.mockResolvedValue({ data: { redirect: true, url: "https://github.com/login/oauth" }, error: null })
+  signInSocial.mockResolvedValue({ redirect: true, url: "https://github.com/login/oauth" })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })

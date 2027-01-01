@@ -115,7 +115,7 @@ const authSearch = zod.object({
 - **値がない可能性のある文字列**も真偽で調べ、空文字列はないものとして扱います。`if (user.image)`、`{logo && <Logo />}` のように書きます。常に存在する文字列は条件にせず、`typescript/strict-boolean-expressions` がこれを失敗させます。リストと同じように `search.length === 0` で空かどうかを確かめ、式の中では `{Boolean(summary) && <p>{summary}</p>}` と書きます。`typeof` は、文字列かリストかのように、型が本当に定まらない値にだけ使います。
 - **数値**も真偽では判定しません。`0` は値だからです。コードが読む場所でデフォルト値を与えるか、実際の境界値と比較するか、`typeof count === "number"` で確かめます。
 - **リスト**に何か入っているかを知るために、長さを尋ねることはしません。`src/integrations/polar/polar.webhooks.ts` の `handlePolarEvent` のように、`const [failure] = failures` として最初の項目を取り出し、`if (failure)` でそれを確かめるか、`failures.length === 0` で空かどうかを確かめて関数を抜けます。
-- **欠けうる真偽値**、たとえば null 許容のカラムは、値で確かめます：`user.banned === true`。
+- **欠けうる真偽値**、たとえば null 許容のカラムも、真かどうかで確かめます：`if (user.banned)`。関数が真偽値を返す必要がある場所では `Boolean(user?.banned)` と書きます。`typescript/no-unnecessary-boolean-literal-compare` は `=== true` と `!== true` をエラーにします。`false` との比較は、値がないことが別の意味を持つ場所だけで使います。たとえば `src/integrations/better-auth/auth.plugins.verified-customer.ts` の `session?.user.emailVerified === false` です。ログアウト中の訪問者には、確認するメールアドレスがありません。
 - **省略可能な真偽値**には、パラメーターリストでデフォルト値を与えます。
 - **2 回確認している値**には、早期リターンか、その値を必須の prop として受け取る独立したコンポーネントが足りません。
 - **必ず一緒に変わる 2 つの state** は 1 つの state です。state から計算する値は単純な式で書き、何も返さないことがある `useMemo` にはしません。
@@ -176,7 +176,7 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 }
 ```
 
-`RESTRICTED_SYNTAX.POSITIVE_FIRST` は、`!` または `!==` で始まる `if` のうち、2 つの部分を入れ替えられるものを失敗させます。後に別のチェックが続く場合は、拒否を先に置けます。たとえば `requireAdmin` は、権限を確認してから二段階認証を確認します。入れ替えると、各チェックが直前のチェックの中に入れ子になってしまうためです。`0` との比較は、値があるかどうかを問うものなので、肯定として扱います。
+`RESTRICTED_SYNTAX.POSITIVE_FIRST` は、`!` または `!==` で始まる `if` のうち、2 つの部分を入れ替えられるものを失敗させます。後に別のチェックが続く場合は、拒否を先に置けます。たとえば `requireAdmin` は、二段階認証を設定していないスタッフを拒否してから権限を確認します。入れ替えると、2 つ目のチェックが 1 つ目の中に入れ子になってしまうためです。`0` との比較は、値があるかどうかを問うものなので、肯定として扱います。
 
 直すのはコードではなく問いのほうです。条件に `!` が必要なときは、述語が逆のことを尋ねているのかもしれません。`shouldIgnorePath` の呼び出し側はすべてそれを否定する必要がありましたが、代わりに置いた `src/integrations/use-intl/i18n.paths.ts` の `isPagePath` はそのまま読めます。`if` の 2 つの分岐を入れ替えた結果、同じ `return` が 2 回現れたり、片方が空になったりするのは、取り除いた `!` より悪い状態です。
 
@@ -208,7 +208,7 @@ const STATUS = {
 - モジュールの定数はそのモジュールの `<module>.constants.ts` に置き（`LESSON.ACCESS`、`LICENSE.TIER`）、プロバイダーの値は連携の `*.constants.ts` に置きます（`polar.constants.ts` の `POLAR.ORDER_STATUS`、`auth.constants.ts` の `AUTH.PROVIDER`）。
 - カラムと入力の長さは、モジュールの定数で一度だけ名前を付け、Drizzle のスキーマと Zod スキーマの両方がそれを読み取ります（`video.constants.ts` の `VIDEO.TITLE_MAX_LENGTH`）。
 - 定数ファイルは、そのオブジェクト内のキーと同じくアルファベット順に並べます。名前は探した場所で見つかり、新しい名前を置く場所も 1 つに決まります。名前はトピックで始め（`AUTH.LIMITS.passwordMaxLength`、`AUTH.LIMITS.passwordMinLength`）、関連するものがまとまるようにします。ファイル内のほかの定数から組み立てる定数はそのうち最後のものの直後に置き、型はその定数の直後に置きます。この順序は `src/__test__/source-layout.test.ts` が確認します。
-- 1 つの概念には、表記を統一したマップを 1 つだけ用意します。エラーコードには `ERROR_CODES`、Better Auth の各コードのメッセージには `AUTH.ERROR_MESSAGES`、ロールには `AUTH.ROLE` を使います。
+- 1 つの概念には、表記を統一したマップを 1 つだけ用意します。エラーコードには `ERROR_CODES`、ロールには `AUTH.ROLE` を使います。
 - 環境名と HTTP ステータスコードは `src/modules/_core/constants/environment.ts` と `src/modules/_core/constants/http.ts` で一度だけ宣言します。`src/lib/seo/seo.ts` とデプロイ用スクリプトは `ENVIRONMENT.NAME.PRODUCTION` を、Worker のメディアハンドラーは `HTTP.STATUS.PARTIAL_CONTENT` を使います。どちらについても、ファイルごとに独自のマップを宣言することはありません。`vite.config.ts` もこれを読み込み、`mode` を `ENVIRONMENT.NAME.TEST` と比較します。Vite は `~` エイリアスを解決する前にこのファイルを読み込むため、相対パスでインポートします。
 - エラーコードはすべて 1 つの表 `ERROR_CODES` から取り、投げる場所でも、比較する場所でも、テストでも文字列で書きません。この表は Better Auth の表を展開し、そこにないコードだけを Better Auth の `defineErrorCodes` で追加しています。このプロジェクトのサーバー関数は `new AppError(ERROR_CODES.CONFLICT)`、Better Auth のフックは `APIError.from(HTTP.STATUS.FORBIDDEN, ERROR_CODES.EMAIL_NOT_VERIFIED)` で拒否し、比較には `ERROR_CODES.CONFLICT.code` を使います。それ以外の場所で Better Auth の表をインポートすると、`no-restricted-imports` がエラーにします。
 - ライブラリがエクスポートしている値は、そのライブラリからインポートし、二重に宣言しません。
@@ -220,7 +220,7 @@ const STATUS = {
 
 2 つ以上の引数を取る関数は、1 つのオブジェクトを受け取って分割代入します。そうすると、どの呼び出しも渡す値に名前を付けます。`withSecurityHeaders(url, response)` ではなく `withSecurityHeaders({ request, response })` と書きます。呼び出しは定義を横に置かなくても読め、引数を追加したり、省略可能にしたり、並べ替えたりしても、ほかの引数はずれません。オブジェクトの型は各プロパティを `readonly` にします。
 
-`eslint-js/no-restricted-syntax` は、2 つ以上の引数を取る関数宣言、`const` の関数、`const` のオブジェクトの中の関数、クラスのメソッドを失敗させます。ほかの API が決めるシグネチャは位置引数のままです。`items.map((item, index) => …)` のようにその場で書くコールバック、`toSorted` が受け取る比較関数のように実装する関数型で型付けした `const`、ほかのクラスを継承または実装するクラスのメソッド、`src/modules/audit-log/audit-log.plugin.ts` のフック `after` のようにライブラリの型で型付けしたオブジェクトの中の関数がそれにあたります。`canUpgrade` のような型ガードも位置引数のままです。TypeScript は引数を絞り込めても、そこから分割代入したプロパティは絞り込めないためです。ここでいうほかの API とは、ライブラリ、プラットフォーム、言語のことです。リポジトリが自分のコード向けに宣言する関数型は、位置引数のシグネチャにする理由になりません。
+`eslint-js/no-restricted-syntax` は、2 つ以上の引数を取る関数宣言、`const` の関数、`const` のオブジェクトの中の関数、クラスのメソッドを失敗させます。ほかの API が決めるシグネチャは位置引数のままです。`items.map((item, index) => …)` のようにその場で書くコールバック、`toSorted` が受け取る比較関数のように実装する関数型で型付けした `const`、ほかのクラスを継承または実装するクラスのメソッド、`src/integrations/better-auth/auth.plugins.audit-log.ts` のフック `after` のようにライブラリの型で型付けしたオブジェクトの中の関数がそれにあたります。`canUpgrade` のような型ガードも位置引数のままです。TypeScript は引数を絞り込めても、そこから分割代入したプロパティは絞り込めないためです。ここでいうほかの API とは、ライブラリ、プラットフォーム、言語のことです。リポジトリが自分のコード向けに宣言する関数型は、位置引数のシグネチャにする理由になりません。
 
 ## 空行 [#blank-lines]
 
@@ -263,15 +263,14 @@ const serveRequest = async (request: Request): Promise<Response> => {
 
 ## コンポーネント内のフック
 
-単一の値を返すフックの呼び出しを先に書き、空行を挟んでから、分割代入するフックの結果をそれぞれ書きます。こうすると、コンポーネントが分解して取り出す値が独立したグループとして読めます。`src/presentation/components/custom/auth/sign-in-form.tsx` の例です。
+単一の値を返すフックの呼び出しを先に書き、空行を挟んでから、分割代入するフックの結果をそれぞれ書きます。こうすると、コンポーネントが分解して取り出す値が独立したグループとして読めます。`src/presentation/components/custom/app/license/checkout-button.tsx` の例です。
 
-```tsx title="src/presentation/components/custom/auth/sign-in-form.tsx"
-export const SignInForm = (): JSX.Element => {
-  const t = useTranslations()
-  const prefilledEmail = usePrefilledEmail()
+```tsx title="src/presentation/components/custom/app/license/checkout-button.tsx"
+export const CheckoutButton = ({ children, featured, tier }: PropsWithChildren<CheckoutButtonProps>): JSX.Element => {
+  const queryClient = useQueryClient()
+  const router = useRouter()
 
-  const isLastUsed = useLastLoginMethod()
-  const { failure, request } = useSignInRequest()
+  const { redirect } = useSearch({ strict: false })
 ```
 
 コンポーネントは `useTranslations` を 1 回だけ呼び出し、その結果を `t` と名付けます。理由は[翻訳とコンテンツ](/docs/conventions/translations)を参照してください。

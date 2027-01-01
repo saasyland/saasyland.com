@@ -98,7 +98,7 @@ const unhandledServerFunctionUses = (files: ReadonlyMap<string, string>): string
             const caller = callerOf({ node: reference, parents: module.parents })
 
             return (throwing.get(name) ?? [])
-              .filter((thrown) => HANDLED_BY.get(thrown)?.has(caller) !== true)
+              .filter((thrown) => !HANDLED_BY.get(thrown)?.has(caller))
               .map(
                 (thrown) =>
                   `${path}:${lineOf({ node: reference, text })}: ${name} throws ${thrown}() and reaches ${caller}, which does not handle it`,

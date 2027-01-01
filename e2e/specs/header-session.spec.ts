@@ -69,7 +69,7 @@ const labelInsets = ({ name = navigationMessages.ariaLabel, page }: { readonly n
           const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT)
           const label = document.createRange()
           for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-            if (text.parentElement?.checkVisibility() === true) {
+            if (text.parentElement?.checkVisibility()) {
               label.selectNodeContents(text)
               break
             }

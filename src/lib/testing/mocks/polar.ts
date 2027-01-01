@@ -465,7 +465,7 @@ const activateLicenseKey = readsBody({
 const deactivateLicenseKey = readsBody({
   answer: ({ data }) => {
     const licenseKey = [...licenseKeys.values()].find(({ key }) => key === data.key)
-    if (licenseKey?.activations.some(({ id }) => id === data.activation_id) === true) {
+    if (licenseKey?.activations.some(({ id }) => id === data.activation_id)) {
       licenseKeys.set(licenseKey.id, { ...licenseKey, activations: licenseKey.activations.filter(({ id }) => id !== data.activation_id) })
 
       return new Response(undefined, { status: HTTP.STATUS.NO_CONTENT })

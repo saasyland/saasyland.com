@@ -4,7 +4,6 @@ export const LOG_EVENT = {
     WRITE: "analytics.write.failed",
   },
   AUTH: {
-    EMAIL: "auth.email.failed",
     LIBRARY: "auth.library.logged",
     OTHER_SESSIONS: "auth.other-sessions.failed",
     REQUEST: "auth.request.failed",

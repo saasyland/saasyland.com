@@ -28,7 +28,7 @@ import { FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevi
 import { expectPasswordChangedEmail } from "~/e2e/fixtures/emails"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
-import { SERVER_FUNCTIONS, SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
+import { SERVER_FUNCTIONS, builtServerFunction, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
 import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
 import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { accountDetail, chooseUserAction, reloadProfile, userActions, usersTable } from "~/e2e/fixtures/users"
@@ -43,6 +43,8 @@ import { ROUTES } from "~/src/routes"
 const { headers } = usersMessages.table
 
 const NEW_PASSWORD = "AdminChosenPassword789!"
+
+const GET_USERS_FUNCTION = "getUsers"
 
 const BROWSER_TIMEZONE = "America/Los_Angeles"
 const BROWSER_TIME = new Date("2026-11-16T00:05:00Z")
@@ -269,6 +271,23 @@ test("admin adds a user, renames them and makes them an admin, who opens the con
   })
 })
 
+test("a new user's profile opens without a request for the list the admin leaves, and the list shows the user when the admin goes back", async ({
+  appPage,
+  page,
+}) => {
+  await signInAsAdmin(page)
+  const { id: list } = await builtServerFunction(GET_USERS_FUNCTION)
+  const requests = serverFunctionRequests(page)
+
+  const { email } = await addUser({ appPage, name: "Listed Customer", page })
+  await appPage.waitForAppReady()
+  expect(requests.filter((url) => url.includes(list))).toStrictEqual([])
+
+  await page.goBack()
+  await expect(page).toHaveURL((url) => url.pathname === ROUTES.ADMIN.USERS.ALL)
+  await expect(usersTable(page).getByText(email, { exact: true })).toBeVisible()
+})
+
 test("admin impersonates a customer and stops impersonating", async ({ appPage, page }) => {
   await signInAsAdmin(page)
   const { email, id } = await addUser({ appPage, name: "Impersonated Customer", page })
@@ -318,7 +337,7 @@ test("stopping an impersonation waits for the session read in flight, and the ad
 
   const stops: Request[] = []
   page.on("request", (request) => {
-    if (request.method() === "POST" && request.url().includes(SERVER_FUNCTION_PATH)) {
+    if (request.url().includes(ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING)) {
       stops.push(request)
     }
   })
@@ -417,7 +436,7 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
   await test.step("the customer is signed out, and their sign-in says the account is suspended", async () => {
     await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
     await device.authPage.submitSignIn({ email })
-    await expect(device.page.getByText(authErrors.accountSuspended)).toBeVisible()
+    await expect(device.page.getByText(authErrors.BANNED_USER)).toBeVisible()
     await expect(device.page).toHaveURL(/\/auth\/sign-in/u)
   })
 
@@ -453,7 +472,7 @@ test("the admin sets a new password for a user, which signs them out everywhere 
   await expectPasswordChangedEmail({ recipient: email, request })
   await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
   await device.authPage.submitSignIn({ email })
-  await expect(device.page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
+  await expect(device.page.getByText(authErrors.INVALID_EMAIL_OR_PASSWORD)).toBeVisible()
   await device.authPage.submitSignIn({ email, password: NEW_PASSWORD })
   await expect(device.page).toHaveURL(/\/app\/?$/u)
 })
@@ -479,7 +498,7 @@ test("deleting a user removes them from the table, and their address can no long
 
   await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
   await device.authPage.submitSignIn({ email })
-  await expect(device.page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
+  await expect(device.page.getByText(authErrors.INVALID_EMAIL_OR_PASSWORD)).toBeVisible()
 })
 
 test("admin reads a buyer's licence, consent, first uses and refund terms on the profile", async ({ appPage, page, request }, testInfo) => {

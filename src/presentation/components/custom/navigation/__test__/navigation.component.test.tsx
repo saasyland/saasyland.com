@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-libra
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createFollowedSession } from "~/src/integrations/better-auth/__test__/fixtures/auth.followed-session.fixture"
 import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
@@ -15,7 +16,6 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
-import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION } from "~/src/modules/session/session.constants"
 
 import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
@@ -464,7 +464,7 @@ describe("signed-in visitors", () => {
   it("removes the mark of a page whose session has ended, and keeps its link on sign-in", async () => {
     document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
     sessionRequest.mockResolvedValue(createMissingAuthSessionResult())
-    renderNavigation({ queryClient: createMarkingQueryClient() })
+    renderNavigation({ queryClient: createFollowedSession().queryClient })
 
     await waitFor(() => {
       expect(document.documentElement).not.toHaveAttribute(SESSION.ATTRIBUTE)

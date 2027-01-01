@@ -9,7 +9,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
@@ -22,7 +22,7 @@ import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 const READ_AT = new Date("2026-12-13T09:00:00.000Z")
 
 const idsOf = async (input: User["getUsers"]): Promise<string[]> => {
-  const { rows } = await executeQuery(getUsersPageQuery(input))
+  const { rows } = await executeQuery(usersPageQuery(input))
 
   return rows.map(({ id }) => id)
 }
@@ -46,7 +46,7 @@ describe("getUsers", () => {
   it("returns the moment it read them, from which the dashboard counts how long ago each joined", async () => {
     vi.setSystemTime(READ_AT)
 
-    const { readAt } = await executeQuery(getUsersPageQuery())
+    const { readAt } = await executeQuery(usersPageQuery())
 
     expect(readAt).toStrictEqual(READ_AT)
   })
@@ -54,7 +54,7 @@ describe("getUsers", () => {
   it("lists users for admins", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    const result = await executeQuery(getUsersPageQuery())
+    const result = await executeQuery(usersPageQuery())
 
     expect(result.rows.map((row) => row.id)).toStrictEqual([
       "row-11",
@@ -76,23 +76,23 @@ describe("getUsers", () => {
   it("rejects when the caller is not an admin", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(usersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects an editor", async () => {
     signInAs({ role: AUTH.ROLE.EDITOR })
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(usersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects when the caller is signed out", async () => {
     signOut()
 
-    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
+    await expect(executeQuery(usersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 
   it("returns the remaining page and keeps the database total", async () => {
-    const result = await executeQuery(getUsersPageQuery({ pageIndex: 1 }))
+    const result = await executeQuery(usersPageQuery({ pageIndex: 1 }))
 
     expect(result.rows.map((row) => row.id)).toStrictEqual(["row-01", "row-00"])
     expect(result.total).toBe(12)
@@ -100,7 +100,7 @@ describe("getUsers", () => {
 
   it("returns an empty page for an empty table", async () => {
     await db.delete(user)
-    const result = await executeQuery(getUsersPageQuery())
+    const result = await executeQuery(usersPageQuery())
 
     expect(result).toMatchObject({ rows: [], total: 0 })
   })
@@ -109,7 +109,7 @@ describe("getUsers", () => {
     { desc: false, names: ["Member 02", "Member 03"] },
     { desc: true, names: ["Member 09", "Member 08"] },
   ])("sorts across pages, not just within the current page (descending: $desc)", async ({ desc, names }) => {
-    const result = await executeQuery(getUsersPageQuery({ pageIndex: 1, pageSize: 2, sorting: [{ desc, id: "user" }] }))
+    const result = await executeQuery(usersPageQuery({ pageIndex: 1, pageSize: 2, sorting: [{ desc, id: "user" }] }))
 
     expect(result.rows.map((row) => row.name)).toStrictEqual(names)
     expect(result.pendingVerification).toBe(6)
@@ -118,7 +118,7 @@ describe("getUsers", () => {
   it("sorts by the status the table shows, from active through banned to pending", async () => {
     await db.update(user).set({ banned: true }).where(eq(user.id, "row-11"))
 
-    const result = await executeQuery(getUsersPageQuery({ pageSize: 12, sorting: [{ desc: false, id: "status" }] }))
+    const result = await executeQuery(usersPageQuery({ pageSize: 12, sorting: [{ desc: false, id: "status" }] }))
 
     expect(result.rows.map(getUserStatus)).toStrictEqual([
       ...Array.from({ length: 6 }, () => USER.STATUS.ACTIVE),
@@ -157,7 +157,7 @@ describe("getUsers", () => {
       idsOf({ filters: { updatedAt: { from: november, to: new Date("2026-11-03T00:00:00Z").getTime() } } }),
     ).resolves.toStrictEqual(["row-03"])
 
-    const filtered = await executeQuery(getUsersPageQuery({ filters: { emailVerified: PAGINATION.FLAG_FILTER.NO } }))
+    const filtered = await executeQuery(usersPageQuery({ filters: { emailVerified: PAGINATION.FLAG_FILTER.NO } }))
 
     expect(filtered.total).toBe(6)
     expect(filtered.pendingVerification).toBe(5)
@@ -175,6 +175,6 @@ describe("getUsers", () => {
   })
 
   it("rejects unsupported sort columns from table state", () => {
-    expect(() => getUsersPageQuery({ sorting: [{ desc: false, id: "password" }] })).toThrow(zod.ZodError)
+    expect(() => usersPageQuery({ sorting: [{ desc: false, id: "password" }] })).toThrow(zod.ZodError)
   })
 })

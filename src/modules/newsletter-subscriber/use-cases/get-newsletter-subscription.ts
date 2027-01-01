@@ -2,14 +2,14 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { eq } from "drizzle-orm"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
 export const getNewsletterSubscription = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .handler(async ({ context }) => {
     const address = context.auth.user.email.toLowerCase()
 
@@ -22,7 +22,7 @@ export const getNewsletterSubscription = createServerFn({ method: "GET" })
     return { isSubscribed: row?.status === NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED }
   })
 
-export const getNewsletterSubscriptionQuery = queryOptions({
+export const newsletterSubscriptionQuery = queryOptions({
   queryFn: () => getNewsletterSubscription(),
   queryKey: NEWSLETTER_SUBSCRIBER.QUERY_KEYS.SUBSCRIPTION,
 })

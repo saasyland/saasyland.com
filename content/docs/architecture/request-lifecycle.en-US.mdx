@@ -9,16 +9,16 @@ description: "The steps a page request and a server function call go through, fr
 2. **Locale, then the prerendered page.** For a `GET` or `HEAD` request for a page (`isPagePath`, which leaves out `/api`, `/_serverFn`, `/media`, `/bundles` and the sitemaps), `resolveLocale` redirects a language-only or default-locale prefix or a trailing slash (`/pl/docs`, `/en-US/docs`, `/docs/`) with `308` to its canonical form (`/pl-PL/docs`, `/docs`), and when the URL locale of a document request differs from the locale cookie, the cookie is updated on the response. `appResponse` then asks the `ASSETS` binding for the page's prerendered `index.html`, unless `shouldPrerender` in `src/integrations/cloudflare-workers/workers.prerender.ts`, which the build asks too, knows that the page is rendered on request, as `/admin` and `/pl-PL/app` are. It streams one it finds through `withNonce`, which puts a nonce created for this response on its scripts. Only when there is none does it call TanStack Start's handler. A request with another method for a prerendered page, such as a form posted before the page hydrated, gets `303 See Other` to the same page.
 3. **Routing.** `getRouter` creates a new router and `QueryClient`. The router's `rewrite` removes the locale prefix, so `/pl-PL/docs` matches the `/docs` routes.
 4. **Root `beforeLoad`** starts loading the translation namespaces of the page, the root ones (`common`, `components.*`, `errors*`, and the features' `navigation.*` labels) and those its routes name, and does not wait for them.
-5. **Guards.** Layout `beforeLoad` functions such as `requireAdmin` load the session query and redirect when access is not allowed.
+5. **Guards.** `requireSignedIn`, in the `beforeLoad` of a layout, loads the session query, and `requireAdmin` checks the permissions of the pages. Both redirect when access is not allowed.
 6. **Loaders** run in parallel, beside the texts. Each loads the page's data into the request's `QueryClient`. `head` then waits for the texts and builds the title and the description from them.
 7. **Rendering.** The root shell renders `<html lang dir>` and wraps the body in `TranslationsProvider`. The query cache is serialized into the HTML so the browser does not fetch the same data again.
 8. **Response headers.** For HTML responses the Worker adds a `Link` preload header for the locale's fonts, sets the locale cookie if needed, writes the current tier prices from the Polar price snapshot into the page, with the regional prices when the `cf-ipcountry` country qualifies for a discount, and sets `data-session` on `<html>` when the request carries the session cookie. The page rewrites run in the order of `DOCUMENT_REWRITES` in `src/integrations/cloudflare-workers/workers.document-rewrites.ts`: the tier prices, the GitHub star count and `data-session`. `PAGE_VIEW_TASKS` beside it counts the page view. Every response the Worker returns then gets the security headers (`SECURITY.HEADERS`, plus `SECURITY.HTTPS_HEADERS` over HTTPS, from `src/modules/_core/constants/security.ts`), replacing any value already set. An HTML response gets `documentPolicy` as its Content Security Policy instead, with the nonce `workers.app-response.ts` created for it, and is sent with <RepositoryFact name="cacheControlRevalidate" /> (<RepositoryFact name="cacheControlPrivate" /> when the request carries the session cookie) and `Vary: Cookie`, without `ETag` or `Last-Modified`, so a browser never reuses it with another response's nonce.
-9. **Hydration.** The browser hydrates with the serialized cache. Later navigations run guards and loaders in the browser and fetch data through server functions.
+9. **Hydration.** The browser hydrates with the serialized cache. Later navigations run guards and loaders in the browser and fetch data through server functions. Writes that Better Auth does on its own go to `/api/auth` through `authClient`.
 
 ## Server function call
 
 1. The browser calls the server function, which the build replaced with an RPC request to `/_serverFn/…`. The Worker skips locale handling for this path. The URL has no locale prefix, so `getCurrentLocale()` returns `en-US` on the server; a server function that needs the locale takes it as input. Before any other middleware, `refuseOtherOrigins`, the first request middleware of `src/start.ts` (`createCsrfMiddleware`), answers `403` unless the browser marks the request as coming from this origin, through `Sec-Fetch-Site` or else `Origin` or `Referer`. The second, `keepResponsesPrivate`, sets <RepositoryFact name="cacheControlPrivate" /> on the response.
-2. Middleware runs in the declared order. `withRequest` captures the request headers and normalizes errors, `withRateLimit` counts the attempt in D1, and `authorized` loads the session and checks the permission.
+2. Middleware runs in the declared order. `withRequest` captures the request headers and normalizes errors, `withRateLimit` counts the attempt in D1, and `signedIn` or `authorized` loads the session, `authorized` also checking the permission.
 3. The validator parses the input with the module's Zod schema.
 4. The handler queries D1 or calls a provider and returns plain data.
 5. The component receives the data or an `AppError` code. On success it invalidates the module's query keys; on failure it shows `useErrorMessage()(error)`.
@@ -29,7 +29,7 @@ GET /pl-PL/admin/users/all
   workers.app-response.ts  immutable files, MOVED_PAGES, resolveLocale, TanStack Start handler
   router rewrite           /admin/users/all
   __root beforeLoad        starts loading the page's namespaces
-  /admin beforeLoad        requireAdmin
+  /admin beforeLoad        requireSignedIn, requireAdmin
   loaders                  the page's queries
   head                     title and description, once the texts are there
   SSR                      HTML with serialized query cache
@@ -38,7 +38,7 @@ GET /pl-PL/admin/users/all
 
 POST /_serverFn/…
   src/start.ts             same-origin check, Cache-Control
-  withRequest → withRateLimit → authorized → validator → handler → data or AppError
+  withRequest → withRateLimit → signedIn or authorized → validator → handler → data or AppError
 ```
 
 ## Media request

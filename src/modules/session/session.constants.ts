@@ -32,7 +32,6 @@ export const SESSION = {
     ACTIVE: ["session", "getActiveSessions"],
     ALL: ["session"],
     CURRENT: ["session", "getCurrentSession"],
-    RECHECK: ["session", "recheckCurrentSession"],
     USER: ["session", "listUserSessions"],
   },
   STALE_TIME_MS: 60_000,

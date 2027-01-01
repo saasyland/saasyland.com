@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { desc, eq } from "drizzle-orm"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { moneyOf } from "~/src/modules/order/order.server"
@@ -10,7 +10,7 @@ import { SUBSCRIPTION } from "~/src/modules/subscription/subscription.constants"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 
 export const getCurrentSubscriptions = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .handler(async ({ context }) => {
     const rows = await db
       .select({

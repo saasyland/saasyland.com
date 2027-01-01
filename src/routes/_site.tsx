@@ -12,7 +12,7 @@ import { Navigation } from "~/src/presentation/components/custom/navigation/navi
 const PAINT_AFTER_HEADER = { blocking: "render", href: `#${ELEMENT_IDS.SITE_HEADER}`, rel: "expect" } as const
 
 const SiteLayout = (): JSX.Element => {
-  const isDark = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.dark === true) })
+  const isDark = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.dark) })
 
   return (
     <div className={cn("relative isolate min-h-svh bg-background text-foreground", { dark: isDark })}>

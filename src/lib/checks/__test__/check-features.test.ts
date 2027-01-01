@@ -52,7 +52,7 @@ const SOURCES: Readonly<Record<string, string>> = {
     '    NEWSLETTER: { COMPOSE: "/admin/newsletter/compose", INDEX: "/admin/newsletter", ISSUES: "/admin/newsletter/issues" },',
     '    USERS: { ALL: "/admin/users/all", INVITATIONS: "/admin/users/invitations" },',
     "  },",
-    '  API: { AUTH: { ACCEPT_INVITATION: "/invitation/accept", GET_SESSION: "/get-session" } },',
+    '  API: { AUTH: { GET_SESSION: "/get-session" } },',
     '  AUTH: { INVITE: "/auth/invite", SIGN_IN: "/auth/sign-in" },',
     '  HOME: "/",',
     '  NEWSLETTER: { BASE: NEWSLETTER, CONFIRM: "/newsletter/confirm", UNSUBSCRIBE: "/newsletter/unsubscribe" },',

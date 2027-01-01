@@ -5,15 +5,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createFollowedSession } from "~/src/integrations/better-auth/__test__/fixtures/auth.followed-session.fixture"
 import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useVisitorWorkspace } from "~/src/hooks/site/use-visitor-workspace"
 
@@ -33,7 +33,7 @@ const isMarked = (): boolean => document.documentElement.hasAttribute(SESSION.AT
 
 beforeEach(() => {
   document.documentElement.removeAttribute(SESSION.ATTRIBUTE)
-  vi.spyOn(getCurrentSessionQuery, "queryFn")
+  vi.spyOn(currentSessionQuery, "queryFn")
 })
 
 describe(useVisitorWorkspace, () => {
@@ -42,8 +42,8 @@ describe(useVisitorWorkspace, () => {
     document.body.replaceChildren(container)
     container.innerHTML = renderToString(withQueries(new QueryClient()))
     document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
-    const cached = createMarkingQueryClient(new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } }))
-    cached.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
+    const { queryClient: cached } = createFollowedSession(new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } }))
+    cached.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
     const onRecoverableError = vi.fn<() => void>()
 
     render(withQueries(cached), { container, hydrate: true, onRecoverableError })
@@ -55,29 +55,29 @@ describe(useVisitorWorkspace, () => {
 
   it("asks a page the Worker marked as signed in for its session, and leads a customer to the customer workspace", async () => {
     document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
-    render(withQueries(createMarkingQueryClient()))
+    render(withQueries(createFollowedSession().queryClient))
 
     await expect(screen.findByText(ROUTES.APP.INDEX)).resolves.toBeVisible()
-    expect(getCurrentSessionQuery.queryFn).toHaveBeenCalledOnce()
+    expect(currentSessionQuery.queryFn).toHaveBeenCalledOnce()
   })
 
   it("asks for no session on a page the Worker left unmarked, whatever cookies the browser kept from an earlier sign-in", () => {
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture())
 
-    render(withQueries(createMarkingQueryClient()))
+    render(withQueries(createFollowedSession().queryClient))
 
     expect(screen.getByText(SIGNED_OUT)).toBeVisible()
-    expect(getCurrentSessionQuery.queryFn).not.toHaveBeenCalled()
+    expect(currentSessionQuery.queryFn).not.toHaveBeenCalled()
     expect(isMarked()).toBe(false)
   })
 
   it("removes the mark when the session behind the cookie has ended, so the page shows sign-in again", async () => {
     document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
-    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createMissingAuthSessionResult())
+    vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(createMissingAuthSessionResult())
 
-    render(withQueries(createMarkingQueryClient()))
+    render(withQueries(createFollowedSession().queryClient))
 
     await waitFor(() => {
       expect(isMarked()).toBe(false)
@@ -87,15 +87,15 @@ describe(useVisitorWorkspace, () => {
   })
 
   it("marks the page once the visitor signs in without reloading it", async () => {
-    const queryClient = createMarkingQueryClient()
+    const { queryClient } = createFollowedSession()
     render(withQueries(queryClient))
 
     act(() => {
-      queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
+      queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
     })
 
     await expect(screen.findByText(ROUTES.APP.INDEX)).resolves.toBeVisible()
     expect(isMarked()).toBe(true)
-    expect(getCurrentSessionQuery.queryFn).not.toHaveBeenCalled()
+    expect(currentSessionQuery.queryFn).not.toHaveBeenCalled()
   })
 })

@@ -8,7 +8,7 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
 import { bodyRows, cellsOf, exportedLines, showColumn } from "~/src/routes/__test__/fixtures/admin-grid"
 
@@ -75,8 +75,8 @@ const renderAuditLog = (rows: AuditLog["listRow"][]) =>
     path: ROUTES.ADMIN.USERS.AUDIT_LOG,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getAuditLogPageQuery().queryKey, { readAt: fixtureDate, rows, total: rows.length })
-      queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, {
+      queryClient.setQueryData(auditLogPageQuery().queryKey, { readAt: fixtureDate, rows, total: rows.length })
+      queryClient.setQueryData(auditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, {
         readAt: fixtureDate,
         rows,
         total: rows.length,

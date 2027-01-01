@@ -2,6 +2,7 @@ import type { MutationOptions } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { openBrowser } from "~/src/integrations/better-auth/__test__/fixtures/auth.browser.fixture"
 import { postJson } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -48,7 +49,7 @@ const createUser = async ({ emailVerified }: { emailVerified: boolean }): Promis
   return email
 }
 
-const callServerFunction = async <TData, TVariables>({
+const sendFromBrowser = async <TData, TVariables>({
   cookie = OTHER_TAB_COOKIE,
   data,
   mutation,
@@ -57,16 +58,15 @@ const callServerFunction = async <TData, TVariables>({
   readonly data: TVariables
   readonly mutation: MutationOptions<TData, Error, TVariables>
 }) => {
-  vi.mocked(getRequest).mockReturnValue(request({ cookie, method: "POST", url: `${ORIGIN}/_serverFn/auth` }))
+  openBrowser(request({ cookie, url: ORIGIN }).headers)
   await executeMutation({ options: mutation, variables: data })
-  await flushWaitUntil()
 }
 
 describe("auth emails follow the page the flow started on, not the locale cookie", () => {
   it("writes the password reset email in the locale of the forgot-password page", async () => {
     const email = await createUser({ emailVerified: true })
 
-    await callServerFunction({ data: { email, redirectTo: `/pl-PL${ROUTES.AUTH.RESET_PASSWORD}` }, mutation: requestPasswordResetMutation })
+    await sendFromBrowser({ data: { email, redirectTo: `/pl-PL${ROUTES.AUTH.RESET_PASSWORD}` }, mutation: requestPasswordResetMutation })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: resetPasswordMessages.subject, to: [email] })])
   })
@@ -74,7 +74,7 @@ describe("auth emails follow the page the flow started on, not the locale cookie
   it("writes the resent verification email in the locale of the verify-email page", async () => {
     const email = await createUser({ emailVerified: false })
 
-    await callServerFunction({ data: { callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}`, email }, mutation: sendVerificationEmailMutation })
+    await sendFromBrowser({ data: { callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}`, email }, mutation: sendVerificationEmailMutation })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: verifyEmailMessages.subject, to: [email] })])
     expect(getSentEmails(email)[0]?.html).toContain(`${ORIGIN}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?token=`)
@@ -91,7 +91,7 @@ describe("auth emails follow the page the flow started on, not the locale cookie
       .map((cookie) => cookie.split(";")[0])
       .join("; ")
 
-    await callServerFunction({
+    await sendFromBrowser({
       cookie: `${session}; ${OTHER_TAB_COOKIE}`,
       data: { callbackURL: `/pl-PL${ROUTES.APP.INDEX}`, newEmail },
       mutation: changeEmailMutation,

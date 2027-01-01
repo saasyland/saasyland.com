@@ -11,7 +11,7 @@ Visitors sign up for the build log from the footer and confirm their address by 
 
 `/admin/newsletter` (`src/routes/admin.newsletter.index.tsx`) lists every row of `newsletter_subscriber` in the `DataGrid` ([Data grid](/docs/ui/data-grid)) with `useNewsletterSubscriberColumns` (`newsletter-subscriber-columns.tsx`).
 
-- `listNewsletterSubscribersPageQuery` calls `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Paging, sorting, the search by email and the filters run on the server, validated by `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
+- `newsletterSubscribersPageQuery` calls `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Paging, sorting, the search by email and the filters run on the server, validated by `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Each row shows the address, the status (waiting for confirmation, confirmed or unsubscribed), when the address signed up, when it confirmed, and the language its emails are written in. Where it signed up (the footer, the blog or the app) waits in the Columns menu. The filters are the statuses, the languages, where it signed up, and the sign-up and confirmation days.
 - Export writes the rows the search and filters find, or the ones ticked, to a CSV. A cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe (`csvOf` in `src/integrations/tanstack-table/table.csv.ts`), so a spreadsheet shows an address such as `=cmd@example.com` as text instead of running it as a formula.
 
@@ -55,7 +55,7 @@ Every email ends with a line saying why the reader gets it and a link to `/newsl
 
 ## In the workspace
 
-A signed-in customer turns the build log on and off in the Preferences section of `/app/settings`, where `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) follows the time zone ([Account settings](/docs/features/settings#newsletter)). The page's loader prefetches `getNewsletterSubscriptionQuery`, which says whether the account's address is subscribed, and the switch calls `setNewsletterSubscription` with the language of the page. Both run `authorized()` and take the address from the session, so an account changes only its own subscription.
+A signed-in customer turns the build log on and off in the Preferences section of `/app/settings`, where `NewsletterCard` (`src/presentation/components/custom/newsletter/newsletter-card.tsx`) follows the time zone ([Account settings](/docs/features/settings#newsletter)). The page's loader prefetches `newsletterSubscriptionQuery`, which says whether the account's address is subscribed, and the switch calls `setNewsletterSubscription` with the language of the page. Both run `signedIn` and take the address from the session, so an account changes only its own subscription.
 
 - Turning the switch on subscribes the address at once with the source `app`, without a confirmation email, because the account has confirmed the address already. While it is not confirmed, the switch cannot turn the build log on and says to confirm the address first, and `setNewsletterSubscription` refuses with `FORBIDDEN`.
 - Turning it off unsubscribes the address and records when, as the unsubscribe link does, whether the address is confirmed or not.

@@ -116,7 +116,7 @@ oxlint は、`eslint-plugin-sonarjs` が提供する JavaScript と TypeScript �
 
 oxlint は JavaScript プラグインに TypeScript のプログラムを渡しません。それでも見える範囲をチェックできるルールは、そのまま実行されます。正規表現のルールは、すべての正規表現リテラルと `new RegExp("…")` をチェックし、`match`、`matchAll`、`search` に文字列として渡したパターンだけを見逃します。残りの <RepositoryFact name="sonarStandIns" /> 個の推奨ルールは何もチェックできないため、下の表の 2 列目に、それぞれを代わりに何がチェックするかを示します。
 
-- `typeAware` が与える型情報で同じ誤りを検出する oxlint のルール。`typescript/require-array-sort-compare` は `ignoreStringArrays: false` で実行するので、文字列のソートにも比較関数が必要です。`typescript/strict-boolean-expressions` は `allowNumber: false` と `allowString: false` で実行し、条件に使った数値や文字列も失敗させます。ただし、文字列が省略可能な場合は除きます（`allowNullableString: true`）。
+- `typeAware` が与える型情報で同じ誤りを検出する oxlint のルール。`typescript/require-array-sort-compare` は `ignoreStringArrays: false` で実行するので、文字列のソートにも比較関数が必要です。`typescript/strict-boolean-expressions` は `allowNumber: false` と `allowString: false` で実行し、条件に使った数値や文字列も失敗させます。ただし、文字列が省略可能な場合は除きます（`allowNullableString: true`）。欠けうる真偽値も条件に使えます（`allowNullableBoolean: true`）。React はその値に対して何も表示しないためです。
 - `typeCheck` が報告する TypeScript コンパイラーのエラー。エラーコードで示します。
 - 実行時にテストを失敗させる Vitest のオプション。アサーションのないテストには `expect.requireAssertions` です。
 - なし（空のセル）。<RepositoryFact name="sonarUncoveredRules" /> 個のルールは、TypeScript のプログラムを自ら読む SonarQube Cloud のスキャンでだけ実行されます。

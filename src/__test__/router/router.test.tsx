@@ -8,7 +8,7 @@ import { runWithStartContext } from "@tanstack/start-storage-context"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 
-import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
+import { followSession, recheckRefusedSession } from "~/src/integrations/better-auth/auth.session"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -22,11 +22,10 @@ import { getRouter } from "~/src/router"
 
 const beforeLoad = vi.hoisted(() => vi.fn<() => void>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.routes"), async (importOriginal) => ({
+vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({
   ...(await importOriginal()),
+  followSession: vi.fn<typeof followSession>(),
   recheckRefusedSession: vi.fn<typeof recheckRefusedSession>().mockResolvedValue(undefined),
-  recordUserDataOwner: vi.fn<typeof recordUserDataOwner>(),
-  rerouteRevalidatedSession: vi.fn<typeof rerouteRevalidatedSession>(),
 }))
 
 vi.mock(import("~/src/routeTree.gen"), async (importOriginal) => {
@@ -43,7 +42,6 @@ vi.mock(import("~/src/routeTree.gen"), async (importOriginal) => {
 afterEach(() => {
   beforeLoad.mockReset()
   vi.mocked(recheckRefusedSession).mockClear()
-  vi.mocked(recordUserDataOwner).mockClear()
 })
 
 const NONCE = "0123456789abcdef0123456789abcdef"
@@ -201,13 +199,10 @@ describe("the queries of the router", () => {
     ])
   })
 
-  it("shows every change to the query cache to the record of whose data it holds and to the background session check", () => {
-    const router = getRouter()
-    const { queryClient } = router.options.context
-    queryClient.setQueryData(["router-data"], "Router content")
+  it("follows no session on the server, where every request starts without one", () => {
+    getRouter()
 
-    expect(vi.mocked(recordUserDataOwner).mock.calls).toContainEqual([{ queryClient, router }])
-    expect(vi.mocked(rerouteRevalidatedSession).mock.calls).toContainEqual([{ queryClient, router }])
+    expect(vi.mocked(followSession)).not.toHaveBeenCalled()
   })
 
   it("hydrates the page's messages without a removal timer per namespace, which would lengthen the first task", async () => {

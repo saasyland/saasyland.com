@@ -10,13 +10,15 @@ import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, readSession, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { cardTitled } from "~/e2e/fixtures/cards"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
-import { SERVER_FUNCTIONS, SERVER_FUNCTION_PATH, headersWithoutCookies, serverErrorCode } from "~/e2e/fixtures/server-functions"
+import { SERVER_FUNCTION_PATH, headersWithoutCookies, serverErrorCode } from "~/e2e/fixtures/server-functions"
 import { accountDetail, banUser, chooseUserAction, createUser, reloadProfile, userActions, usersTable } from "~/e2e/fixtures/users"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
 const NEW_PASSWORD = "AdminChosenPassword789!"
+
+const isServerWrite = ({ pathname }: URL): boolean => pathname.startsWith(SERVER_FUNCTION_PATH) || pathname.startsWith(ROUTES.API.AUTH.BASE)
 
 interface ServerCall {
   readonly body: Buffer | null
@@ -68,7 +70,7 @@ const interceptMutation = async ({
   readonly page: Page
 }): Promise<ServerCall> => {
   const intercepted = Promise.withResolvers<ServerCall>()
-  await page.route(SERVER_FUNCTIONS, async (route) => {
+  await page.route(isServerWrite, async (route) => {
     if (route.request().method() === "POST" && carries({ marker, request: route.request() })) {
       intercepted.resolve(serverCallOf(route.request()))
       await route.abort()
@@ -80,27 +82,27 @@ const interceptMutation = async ({
   })
   await act()
   const call = await intercepted.promise
-  await page.unroute(SERVER_FUNCTIONS)
+  await page.unroute(isServerWrite)
 
   return call
 }
 
 const expectRefusal = async ({
-  code,
   origin,
+  refusal: { code, status },
   requester,
   serverCall: { body, headers: sent, method, url },
   who,
 }: {
-  readonly code: string
   readonly origin: string
+  readonly refusal: { readonly code: string; readonly status: number }
   readonly requester: APIRequestContext
   readonly serverCall: ServerCall
   readonly who: string
 }): Promise<void> => {
   const response = await requester.fetch(url, { headers: { ...sent, origin }, method, ...(body ? { data: body } : {}) })
-  expect(response.ok()).toBe(true)
-  expect(await serverErrorCode(response), `${method} ${url} ${who}`).toBe(code)
+  const answer = url.includes(SERVER_FUNCTION_PATH) ? await serverErrorCode(response) : response.status()
+  expect([code, status], `${method} ${url} ${who}`).toContain(answer)
 }
 
 const verifiedRequest = async ({
@@ -127,6 +129,8 @@ const verifiedRequest = async ({
 }
 
 const REFUSED_PROBE = "Refused Probe"
+const NO_PERMISSION = { code: ERROR_CODES.FORBIDDEN.code, status: HTTP.STATUS.FORBIDDEN }
+const NO_SESSION = { code: ERROR_CODES.UNAUTHORIZED.code, status: HTTP.STATUS.UNAUTHORIZED }
 
 interface Refusal extends AsyncDisposable {
   readonly attacker: E2e["createdUser"]
@@ -183,8 +187,8 @@ const expectRefused = async ({
 }): Promise<void> => {
   await Promise.all(
     calls.flatMap((call) => [
-      expectRefusal({ code: ERROR_CODES.FORBIDDEN.code, origin, requester: customer, serverCall: call, who: "as a customer" }),
-      expectRefusal({ code: ERROR_CODES.UNAUTHORIZED.code, origin, requester: visitor, serverCall: call, who: "signed out" }),
+      expectRefusal({ origin, refusal: NO_PERMISSION, requester: customer, serverCall: call, who: "as a customer" }),
+      expectRefusal({ origin, refusal: NO_SESSION, requester: visitor, serverCall: call, who: "signed out" }),
     ]),
   )
 }

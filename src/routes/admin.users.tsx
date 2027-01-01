@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
@@ -37,10 +36,10 @@ const AdminUsersLayout = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/users")({
-  beforeLoad: requirePermission({ user: ["list"] }),
   component: AdminUsersLayout,
   pendingComponent: AdminUsersPending,
   staticData: {
+    permission: { user: ["list"] },
     sharedNamespaces: [
       NAMESPACES.PAGES.ADMIN.CUSTOMERS,
       NAMESPACES.PAGES.ADMIN.ORDERS,

@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
+import { invitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 
 import { pageHead } from "~/src/lib/seo/page-head"
 
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/admin/users/invitations")({
   component: InvitationsPage,
 
   loader: async ({ context }) => {
-    await context.queryClient.query({ ...listInvitationsQuery, staleTime: "static" })
+    await context.queryClient.query({ ...invitationsQuery, staleTime: "static" })
   },
 
   head: pageHead,

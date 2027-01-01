@@ -31,7 +31,7 @@ import {
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
 import { POLAR_AMOUNTS } from "~/src/modules/order/__test__/fixtures/polar-amounts"
 import { order } from "~/src/modules/order/order.schema"
-import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { orderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -76,7 +76,7 @@ describe("getOrder", () => {
       productId: POLAR_PRODUCT_IDS[LICENSE.TIER.CORE],
     })
 
-    const { order: copy, polarUrl } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+    const { order: copy, polarUrl } = await executeQuery(orderQuery({ orderId: PAID_CORE.id }))
     const { polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
     expect(copy).toStrictEqual({
@@ -121,7 +121,7 @@ describe("getOrder", () => {
     const refunded = orderRow(TAXED_ORDER.REFUNDED)
     await db.insert(order).values(refunded)
 
-    const { order: copy } = await executeQuery(getOrderQuery({ orderId: refunded.id }))
+    const { order: copy } = await executeQuery(orderQuery({ orderId: refunded.id }))
 
     expect(copy.refunded).toStrictEqual(copy.total)
   })
@@ -136,7 +136,7 @@ describe("getOrder", () => {
 
   it("falls back to the saved copy alone when Polar cannot answer, logs why, and keeps a guest order without an account", async () => {
     const logged = vi.spyOn(console, "error").mockReturnValue()
-    const { order: copy } = await executeQuery(getOrderQuery({ orderId: REFUNDED_GUEST.id }))
+    const { order: copy } = await executeQuery(orderQuery({ orderId: REFUNDED_GUEST.id }))
     const { polar } = await executeQuery(orderPolarQuery({ orderId: REFUNDED_GUEST.id }))
 
     expect(copy.user).toBeNull()
@@ -152,19 +152,19 @@ describe("getOrder", () => {
   })
 
   it("says when the copy does not hold the discount and billing country yet", async () => {
-    const { order: copy } = await executeQuery(getOrderQuery({ orderId: PENDING_CORE.id }))
+    const { order: copy } = await executeQuery(orderQuery({ orderId: PENDING_CORE.id }))
 
     expect(copy).toMatchObject({ billingCountry: undefined, discount: undefined, termsCopied: false })
   })
 
   it("answers not found for an order the copy does not have", async () => {
-    await expect(executeQuery(getOrderQuery({ orderId: "ord_missing" }))).rejects.toSatisfy(isNotFound)
+    await expect(executeQuery(orderQuery({ orderId: "ord_missing" }))).rejects.toSatisfy(isNotFound)
   })
 
   it("rejects a caller without the permission to read orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
-    await expect(executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(orderQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
     await expect(executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 })

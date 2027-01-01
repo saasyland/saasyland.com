@@ -74,17 +74,17 @@ Layout `/courses` (`_site._marketing.courses.tsx`) znajduje się, tak jak blog, 
 
 Layout `/auth` (`auth.tsx`) nie ma guarda; mają go poszczególne strony.
 
-| Ścieżka                  | Stała                   | Plik trasy                  | Guard                                                                                        |
-| ------------------------ | ----------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
-| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                         |
-| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                         |
-| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | brak                                                                                         |
-| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | brak                                                                                         |
-| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | brak                                                                                         |
-| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                                                                 |
-| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Przekierowuje `token` do endpointu weryfikacyjnego Better Auth, a potem `redirectIfVerified` |
-| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | brak                                                                                         |
-| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                                                          |
+| Ścieżka                  | Stała                   | Plik trasy                  | Guard                                                                                                                                     |
+| ------------------------ | ----------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                                                                      |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                                                                      |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | brak                                                                                                                                      |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | brak                                                                                                                                      |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | brak                                                                                                                                      |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireSignedIn`, a potem kieruje dalej użytkownika, który nie musi niczego konfigurować                                                 |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Przekierowuje `token` do endpointu weryfikacyjnego Better Auth, a potem kieruje dalej zalogowanego odwiedzającego z potwierdzonym adresem |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | brak                                                                                                                                      |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `requireSignedIn`, a potem kieruje użytkownika dalej                                                                                      |
 
 ## Panel klienta
 
@@ -102,7 +102,7 @@ Layout `/app` (`app.tsx`) używa `requireSignedIn`.
 
 ## Panel administracyjny
 
-Layout `/admin` (`admin.tsx`) używa `requireAdmin`, a każda strona panelu, która wymaga własnego uprawnienia, wywołuje z nim `requirePermission` w `beforeLoad`.
+Layout `/admin` (`admin.tsx`) używa `requireSignedIn` i `requireAdmin`, a każda strona panelu, która wymaga własnego uprawnienia, podaje je jako `permission` w `staticData`.
 
 | Ścieżka                                      | Stała                      | Plik trasy                                                                              |
 | -------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
@@ -141,7 +141,7 @@ Layout `/admin` (`admin.tsx`) używa `requireAdmin`, a każda strona panelu, kt�
 
 Ścieżki API licencji CLI pochodzą z jego kontraktu, czyli z `API_BASE_PATH` i `API_ROUTE` w `@saasyland/stack/api`, a `src/routes/api/__test__/cli.v1.test.ts` sprawdza, czy router kieruje każdą z nich do jej pliku trasy (zobacz [API licencji CLI](/docs/features/cli-licence-api)). Każda inna ścieżka pod nim trafia do `api/cli.v1.$.ts`, który odpowiada `invalidRequest` w JSON-ie kontraktu.
 
-`ROUTES.API.AUTH` zawiera ścieżki własnych endpointów Better Auth oraz endpointów jego wtyczek administracyjnej i dwuskładnikowej, względem `/api/auth`; `auth.server.ts` używa ich, aby objąć endpointy limitami żądań albo je z nich wyłączyć, a `authZodSchemas.requestBodies` w `auth.zod.ts`, aby walidować endpointy ustawiające hasło, imię, adres e-mail, obraz lub rolę. `ROUTES.API.AUTH.POLAR` zawiera ścieżki wtyczki Polara: webhooki, które `auth.server.ts` wyłącza z limitów żądań, i endpointy klienta, które obejmuje limitem, i znika razem z funkcją Polar, tak jak `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` i `API.AUTH.VERIFY_EMAIL` to pełne ścieżki do endpointów Better Auth, zbudowane z `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` i `PREVIEW.BASE` nie mają własnych stron; razem z `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` i `COURSES.INDEX` oznaczają sekcje serwisu, które nigdy nie są prerenderowane (`REQUEST_RENDERED_ROUTES` w `src/routes.ts`, które odczytuje `isRequestRenderedRoute`), a `verify-build.ts` przerywa build, który prerenderował stronę pod którymkolwiek z nich. `AUTHORS.BASE` też nie ma własnej strony: od tej ścieżki zaczyna się adres każdego autora.
+`ROUTES.API.AUTH` zawiera ścieżki własnych endpointów Better Auth oraz endpointów jego wtyczek administracyjnej i dwuskładnikowej, względem `/api/auth`; `auth.server.ts` używa ich, aby objąć endpointy limitami żądań albo je z nich wyłączyć, a `authZodSchemas.requestBodies` w `auth.zod.ts`, aby walidować dane wejściowe endpointów wywoływanych przez przeglądarkę. `ROUTES.API.AUTH.POLAR` zawiera ścieżki wtyczki Polara: webhooki, które `auth.server.ts` wyłącza z limitów żądań, i endpointy klienta, które obejmuje limitem, i znika razem z funkcją Polar, tak jak `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` i `API.AUTH.VERIFY_EMAIL` to pełne ścieżki do endpointów Better Auth, zbudowane z `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` i `PREVIEW.BASE` nie mają własnych stron; razem z `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` i `COURSES.INDEX` oznaczają sekcje serwisu, które nigdy nie są prerenderowane (`REQUEST_RENDERED_ROUTES` w `src/routes.ts`, które odczytuje `isRequestRenderedRoute`), a `verify-build.ts` przerywa build, który prerenderował stronę pod którymkolwiek z nich. `AUTHORS.BASE` też nie ma własnej strony: od tej ścieżki zaczyna się adres każdego autora.
 
 ## Media
 

@@ -6,6 +6,7 @@ export const AFFONSO = {
   PIXEL_URL: "https://affonso.io/js/pixel.min.js",
   PORTAL_URL: "https://saasyland.affonso.io",
   PROGRAM: FEATURE.STATUS.ARRIVING,
+  QUERY_KEYS: { PROGRAM: ["affonso", "programId"] },
   REFERRAL_COOKIE: "affonso_referral",
   REFERRAL_PARAMS: ["affonso", "atp", "aff", "via", "ref"],
   TERMS: {

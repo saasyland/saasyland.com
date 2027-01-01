@@ -5,7 +5,7 @@ import { useRouter } from "@tanstack/react-router"
 import { ChevronsUpDown, Keyboard, LayoutDashboard, Settings } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { getUserInitials } from "~/src/modules/user/user.utils"
 
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "~/src/presentation/components/shadcn/dropdown-menu"
@@ -17,14 +17,13 @@ import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/ke
 import { ROUTES } from "~/src/routes"
 
 export const UserWidget = (): JSX.Element | undefined => {
-  const session = useSuspenseQuery(getCurrentSessionQuery).data
+  const session = useSuspenseQuery(currentSessionQuery).data
   const router = useRouter()
   const t = useTranslations()
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
 
   if (session) {
-    const { email } = session.user
-    const name = session.user.name.length === 0 ? email : session.user.name
+    const initials = getUserInitials(session.user.name)
 
     const handleOpenSettings = () => {
       void router.navigate({ to: ROUTES.ADMIN.SETTINGS })
@@ -47,11 +46,11 @@ export const UserWidget = (): JSX.Element | undefined => {
                   aria-hidden
                   className="flex aspect-square size-7 shrink-0 items-center justify-center rounded-full bg-muted text-label font-semibold text-foreground"
                 >
-                  {getUserInitials(name)}
+                  {initials}
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5 text-left leading-none">
-                  <span className="truncate text-body-sm font-medium text-foreground">{name}</span>
-                  <span className="truncate text-spec text-muted-foreground">{email}</span>
+                  <span className="truncate text-body-sm font-medium text-foreground">{session.user.name}</span>
+                  <span className="truncate text-spec text-muted-foreground">{session.user.email}</span>
                 </span>
                 <ChevronsUpDown aria-hidden className="ml-auto size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
               </SidebarMenuButton>

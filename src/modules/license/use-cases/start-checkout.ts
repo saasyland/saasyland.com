@@ -2,7 +2,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
@@ -17,6 +17,7 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { createCheckout } from "~/src/modules/order/order.checkout"
 import { ORDER } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { ROUTES } from "~/src/routes"
 
@@ -60,7 +61,7 @@ const checkoutTerms = async ({
 }
 
 export const startCheckout = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT }), authorized()])
+  .middleware([withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT }), signedIn])
   .validator((input: License["startCheckout"]) => licenseZodSchemas.startCheckout.parse(input))
   .handler(async ({ context, data: { locale, redirect, returnPath, tier } }) => {
     const current = await getLicense(context.auth.user.id)

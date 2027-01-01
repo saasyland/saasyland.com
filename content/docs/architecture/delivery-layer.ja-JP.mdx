@@ -32,7 +32,7 @@ metaDescription: "ルートファイルがどの URL に対応するか、ルー
 - インテントによるプリロードと <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> の `defaultPreloadStaleTime`。プリロード済みのページや再訪したページが何かを取得し直すかどうかは、ルーターではなく TanStack Query が決めます（[キャッシュと SSR](/docs/architecture/caching-and-ssr) と [パフォーマンス](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click) を参照）
 - 受信した URL からロケールプレフィックスを取り除き、生成するリンクには付け直す `rewrite`
 - `setupRouterSsrQueryIntegration` による SSR クエリ統合
-- `PAGE_PRELOADS` のプリロード。訪問者が表示中のページを操作すると、次のページを読み込みます（[パフォーマンス](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)を参照）
+- `BROWSER_LISTENERS` のプリロード。訪問者が表示中のページを操作すると、次のページを読み込みます（[パフォーマンス](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)を参照）
 
 ## デプロイの後 [#after-a-deploy]
 

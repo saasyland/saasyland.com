@@ -2,7 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, eq } from "drizzle-orm"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
@@ -12,6 +12,7 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationExpiry, issueInvitationToken, unansweredInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-invitation-email"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 export const resendInvitation = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...INVITATION.RATE_LIMIT, mutationKey: INVITATION.MUTATION_KEYS.RESEND }), authorized({ user: ["create"] })])

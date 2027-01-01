@@ -1,7 +1,7 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
@@ -10,6 +10,7 @@ import { ORDER } from "~/src/modules/order/order.constants"
 import { ownedOrderInvoice } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { attemptExpected } from "~/src/lib/errors/result"
 
@@ -25,7 +26,7 @@ const generateInvoice = async (orderId: Order["select"]["id"]) => {
 }
 
 export const requestCurrentOrderInvoice = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE }), authorized()])
+  .middleware([withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE }), signedIn])
   .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(async ({ context, data: { orderId } }) => {
     const invoice = await ownedOrderInvoice({ orderId, userId: context.auth.user.id })

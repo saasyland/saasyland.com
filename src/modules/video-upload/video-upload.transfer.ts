@@ -109,7 +109,7 @@ const sendParts = async (
   plan: PartPlan & { readonly lessonId: Lesson["select"]["id"]; readonly queue: Iterator<number> },
 ): Promise<void> => {
   const next = plan.queue.next()
-  if (next.done === true) {
+  if (next.done) {
     return
   }
 

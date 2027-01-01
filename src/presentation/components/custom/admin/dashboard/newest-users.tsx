@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
@@ -29,7 +29,7 @@ export const NewestUsers = (): JSX.Element => {
   const format = useFormat()
   const t = useTranslations("pages.admin.dashboard.users")
 
-  const { readAt, rows } = useSuspenseQuery(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW })).data
+  const { readAt, rows } = useSuspenseQuery(usersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW })).data
 
   return (
     <Card>

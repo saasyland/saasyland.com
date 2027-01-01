@@ -263,5 +263,19 @@
       "export const label = () => {\n  if (isNew) {\n    create()\n  }\n  save()\n}"
     ],
     "accepts": ["export const label = () => {\n  const text = read()\n\n  return text\n}"]
+  },
+  {
+    "fault": "a boolean that may be missing compared with true",
+    "rule": "typescript(no-unnecessary-boolean-literal-compare)",
+    "message": "nullable boolean value to true",
+    "refuses": [
+      "export const isLocked = (user?: { banned?: boolean }) => user?.banned === true",
+      "export const isOpen = (user?: { banned?: boolean }) => user?.banned !== true"
+    ],
+    "accepts": [
+      "export const stateOf = (user?: { banned?: boolean }) => (user?.banned ? 'locked' : 'open')",
+      "export const isLocked = (user?: { banned?: boolean }) => Boolean(user?.banned)",
+      "export const isOpen = (user?: { banned?: boolean }) => user?.banned === false"
+    ]
   }
 ]

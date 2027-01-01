@@ -287,7 +287,7 @@ const signatureDeclarations = (node: ESTree.Node): SyntaxTree["declared"][] => {
 }
 
 const isSkipped = ({ key, node }: { readonly key: string; readonly node: ESTree.Node }): boolean =>
-  SKIPPED_KEYS[node.type]?.includes(key) === true ||
+  Boolean(SKIPPED_KEYS[node.type]?.includes(key)) ||
   (node.type === "ExportNamedDeclaration" && Boolean(node.source) && key === "specifiers")
 
 const roleOf = ({ binding, key, node }: { readonly binding: boolean; readonly key: string; readonly node: ESTree.Node }): Role => {

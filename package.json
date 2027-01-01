@@ -294,7 +294,7 @@
         },
         {
           "files": [
-            "src/modules/invitation/invitation.plugin.ts"
+            "src/modules/invitation/use-cases/accept-invitation.ts"
           ],
           "rules": [
             "react-doctor/server-sequential-independent-await"

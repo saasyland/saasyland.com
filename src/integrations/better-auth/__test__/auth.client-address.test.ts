@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { clientAddress } from "~/src/integrations/better-auth/auth.middleware"
-
 import { HTTP } from "~/src/modules/_core/constants/http"
+import { clientAddress } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 vi.mock(import("better-auth/api"), async (importOriginal) => ({ ...(await importOriginal()), getIP: () => null }))
 

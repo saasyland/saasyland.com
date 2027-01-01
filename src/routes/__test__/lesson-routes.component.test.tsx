@@ -12,7 +12,7 @@ import { saveLessonProgressMutation } from "~/src/modules/lesson-progress/use-ca
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { LICENSE } from "~/src/modules/license/license.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 
 import { signedInUnlock, signedOutUnlock } from "~/src/routes/__test__/data/course-license-links"
@@ -112,7 +112,7 @@ describe("lesson locks", () => {
   })
 
   it("asks a holder who has not confirmed their email to confirm it, and resends the link to their address", async () => {
-    const resend = vi.spyOn(sendVerificationEmailMutation, "mutationFn").mockResolvedValue({ sent: true })
+    const resend = vi.spyOn(sendVerificationEmailMutation, "mutationFn").mockResolvedValue({ status: true })
     const { queryClient, user } = await renderCourses({
       account: { emailVerified: false },
       data: { ...CUSTOMER_PAGE, viewer: { mustConfirmEmail: true, signedIn: true } },
@@ -140,7 +140,7 @@ describe("lesson locks", () => {
     expect(queryClient.getQueryState(queryKey)).toHaveProperty("isInvalidated", false)
 
     act(() => {
-      queryClient.setQueryData(getCurrentSessionQuery.queryKey, confirmed)
+      queryClient.setQueryData(currentSessionQuery.queryKey, confirmed)
     })
 
     await waitFor(() => {

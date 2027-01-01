@@ -1,3 +1,5 @@
+import { env } from "cloudflare:workers"
+
 import { eq } from "drizzle-orm"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
@@ -8,6 +10,7 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Testing } from "~/src/modules/_core/types/testing"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 
@@ -15,12 +18,14 @@ import { present } from "~/src/lib/testing/lib/present"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
+import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const AUTH_TEST_PASSWORD = "SecretPass1!"
 
 const OCTET = 256
+const RESET_TOKEN = /\/reset-password\/(?<token>[^/]+)$/u
 const LINK = /href="(?<href>[^"]+)"/gu
 
 const clientNumbers = Array.from({ length: OCTET ** 2 }).keys()
@@ -52,6 +57,13 @@ export const sessionCookie = ({ cookieCache = false, response }: { readonly cook
     .getSetCookie()
     .map((cookie) => cookie.split(";", 1).join(""))
     .filter((cookie) => cookieCache || !cookie.startsWith(`${COOKIE_CACHE}=`))
+    .join("; ")
+
+export const freshCookies = (response: Headers): string =>
+  response
+    .getSetCookie()
+    .map((cookie) => cookie.split(";", 1).join(""))
+    .filter((cookie) => !cookie.endsWith("="))
     .join("; ")
 
 export const withoutCookieCache = (browser: Headers): Headers => {
@@ -96,6 +108,12 @@ export const emailLink = ({ path, recipient }: { readonly path: string; readonly
 
 export const emailToken = ({ path, recipient }: { readonly path: string; readonly recipient: string }): string =>
   testingZodSchemas.token.parse(emailLink({ path, recipient }).searchParams.get("token"))
+
+export const resetToken = (email: string): string => {
+  const link = emailLink({ path: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.RESET_PASSWORD}/`, recipient: email })
+
+  return RESET_TOKEN.exec(link.pathname)?.groups?.["token"] ?? ""
+}
 
 export const signUp = async (account: Testing["account"] = createTestAccount()): Promise<Testing["account"]> => {
   await auth.api.signUpEmail({ body: account, headers: browserHeaders() })
@@ -156,6 +174,12 @@ export const promoteToAdmin = async ({
   readonly userId: User["select"]["id"]
 }): Promise<void> => {
   await db.update(user).set({ role: AUTH.ROLE.ADMIN, twoFactorEnabled }).where(eq(user.id, userId))
+}
+
+export const turnOnTwoFactor = async (userId: User["select"]["id"]): Promise<void> => {
+  const { backupCodes, secret } = await encryptedTestTwoFactor(env.AUTH_SECRET)
+  await db.insert(twoFactor).values({ backupCodes, id: crypto.randomUUID(), secret, userId })
+  await db.update(user).set({ twoFactorEnabled: true }).where(eq(user.id, userId))
 }
 
 export const signedInAdmin = async () => {

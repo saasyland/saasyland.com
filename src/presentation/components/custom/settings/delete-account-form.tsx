@@ -9,7 +9,6 @@ import { useTranslations } from "use-intl/react"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
-import type { requestAccountDeletion } from "~/src/modules/user/use-cases/request-account-deletion"
 import type { User } from "~/src/modules/user/user.types"
 
 import { useHasPassword } from "~/src/hooks/auth/use-has-password"
@@ -20,7 +19,7 @@ import { PasswordField } from "~/src/presentation/components/custom/settings/pas
 import { ROUTES } from "~/src/routes"
 
 interface DeleteAccountFormProps {
-  readonly requestDeletion: UseMutationResult<Awaited<ReturnType<typeof requestAccountDeletion>>, Error, User["requestAccountDeletion"]>
+  readonly requestDeletion: Pick<UseMutationResult<object, Error, User["requestAccountDeletion"]>, "isPending" | "mutate">
 }
 
 export const DeleteAccountForm = ({ requestDeletion }: DeleteAccountFormProps): JSX.Element => {

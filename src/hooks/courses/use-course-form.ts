@@ -29,7 +29,7 @@ export const useCourseForm = (course?: Course["select"]) => {
     ...createCourseMutation,
 
     onSuccess: async ({ id }) => {
-      await queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL, refetchType: "none" })
       toast.success(t("created"))
       await router.navigate({ ignoreBlocker: true, params: { courseId: id }, to: ROUTES.ADMIN.COURSES.COURSE })
     },

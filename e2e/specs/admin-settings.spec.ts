@@ -183,7 +183,7 @@ test.describe("admin security settings", () => {
 
     await page.context().clearCookies()
     await authPage.submitSignIn({ email, password: TEST_PASSWORD })
-    await expect(page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
+    await expect(page.getByText(authErrors.INVALID_EMAIL_OR_PASSWORD)).toBeVisible()
     await authPage.submitSignIn({ email, password: NEW_PASSWORD })
     await authPage.completeTwoFactor()
     await expect(page).toHaveURL(ADMIN_HOME)

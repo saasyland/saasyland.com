@@ -1,9 +1,8 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { getRequest } from "@tanstack/react-start/server"
 import { and, asc, count, eq, isNotNull, sql } from "drizzle-orm"
 
-import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
@@ -15,7 +14,7 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { hasLessonAccess, mustConfirmEmail } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveViewer } from "~/src/modules/lesson/lesson.server"
+import { viewerOf } from "~/src/modules/lesson/lesson.server"
 import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
 import { playableVideo } from "~/src/modules/video/video.server"
@@ -59,10 +58,14 @@ const readCourses = () =>
 export const getCatalogue = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
-  .handler(async ({ data: { locale } }) => {
+  .handler(async ({ context, data: { locale } }) => {
     const published = readCourses()
-    const session = await getRequestSession(getRequest())
-    const [viewer, rows, completed] = await Promise.all([resolveViewer(), published, session ? readCompleted(session.user.id) : []])
+    const session = await auth.api.getSession({ headers: context.requestHeaders })
+    const [viewer, rows, completed] = await Promise.all([
+      session?.user && viewerOf(session.user),
+      published,
+      session ? readCompleted(session.user.id) : [],
+    ])
     const completedByCourse = new Map(completed.map((entry) => [entry.courseId, entry.completed]))
 
     const courses = rows.map((row) => ({

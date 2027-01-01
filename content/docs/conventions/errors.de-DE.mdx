@@ -77,13 +77,13 @@ Was sich nicht selbst schließen kann, kommt mit `defer` auf einen `DisposableSt
 
 Jeder Einstiegspunkt hat eine Stelle, die entgegennimmt, was niemand erwartet hat. Auf dem Server protokolliert sie den Fehler und antwortet ohne dessen Details. Im Browser zeigt sie, was der Besucher als Nächstes tun kann:
 
-| Einstiegspunkt                     | Fehlergrenze                                                                                            |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Eine Serverfunktion                | `withRequest` in `src/lib/http/with-request.ts`, das auch `authorized` und `withRateLimit` ausführen    |
-| Better Auth und die CLI-Lizenz-API | `auth.handler.ts` und `license.api.ts`, die in dem Format antworten, das ihre Clients lesen             |
-| Jede andere Anfrage an den Worker  | `appResponse` in `src/integrations/cloudflare-workers/workers.app-response.ts`                          |
-| Eine geplante Aufgabe              | `runScheduledTasks` in `workers.scheduled-tasks.ts`; die anderen Aufgaben des Zeitplans laufen trotzdem |
-| Eine Seite im Browser              | Die Fehlerkomponente des Routers, `DefaultError`, und die Error Boundaries der Abschnitte               |
+| Einstiegspunkt                     | Fehlergrenze                                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Eine Serverfunktion                | `withRequest` in `src/lib/http/with-request.ts`, das auch `signedIn`, `authorized` und `withRateLimit` ausführen |
+| Better Auth und die CLI-Lizenz-API | `auth.handler.ts` und `license.api.ts`, die in dem Format antworten, das ihre Clients lesen                      |
+| Jede andere Anfrage an den Worker  | `appResponse` in `src/integrations/cloudflare-workers/workers.app-response.ts`                                   |
+| Eine geplante Aufgabe              | `runScheduledTasks` in `workers.scheduled-tasks.ts`; die anderen Aufgaben des Zeitplans laufen trotzdem          |
+| Eine Seite im Browser              | Die Fehlerkomponente des Routers, `DefaultError`, und die Error Boundaries der Abschnitte                        |
 
 ```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
@@ -127,7 +127,7 @@ Jeder Logeintrag der App läuft über `logger` aus `src/lib/errors/logger.ts`, u
 ## Was ein Mensch liest [#messages]
 
 - Logs und die Meldungen geworfener Fehler sind für Entwickler, daher sind sie englisch und werden nie übersetzt oder angezeigt.
-- Nur ein Code erreicht den Browser. `useErrorMessage()` aus `src/hooks/intl/use-error-message.ts` übersetzt ihn in die Sprache des Besuchers, aus `errors.codes` oder `auth.errors`. Ein neuer Code braucht seine Meldung in jeder Locale.
+- Nur ein Code erreicht den Browser, von einer Serverfunktion wie von `authClient`. `useErrorMessage()` aus `src/hooks/intl/use-error-message.ts` übersetzt ihn in die Sprache des Besuchers, aus `errors.codes` oder `auth.errors`. Ein neuer Code braucht seine Meldung in jeder Locale.
 - Ein Formular, ein Button oder jede andere Mutation zeigt ihn mit `toast.error(errorMessage(error))`. Keine Komponente zeigt `error.message`. Ein Button, der etwas kopiert, ruft `copyText` aus `src/lib/browser/copy-text.ts` auf, das den Erfolg oder den Fehler anzeigt.
 - Ein `Result` enthält den ursprünglichen Fehler, daher gibt keine Serverfunktion eines zurück. Eine Ablehnung ist ein `AppError`, den die Seite wie oben anzeigt. Eine Antwort mit mehreren Zuständen nennt ihren Zustand in einem Feld, `outcome`, mit einer Konstante: `READ_OUTCOME` für das, was ein Anbieter womöglich nicht liefert, `GITHUB.POST_SAVE` für einen gespeicherten Beitrag. Die Seite vergleicht dieses Feld und sucht nie nach einer Eigenschaft, die nur manche Antworten haben.
 

@@ -85,7 +85,7 @@ const askForResetLink = async ({
   await page.setExtraHTTPHeaders(clientHeaders())
   await authPage.gotoForgotPassword()
   await authPage.emailField().fill(email)
-  const answer = page.waitForResponse((response) => response.url().includes(SERVER_FUNCTION_PATH) && response.request().method() === "POST")
+  const answer = page.waitForResponse((response) => response.url().endsWith(ROUTES.API.AUTH.REQUEST_PASSWORD_RESET))
   await page.getByRole("button", { exact: true, name: "Send reset link" }).click()
   const response = await answer
   const body = await response.text()
@@ -342,7 +342,7 @@ test.describe("email verification", () => {
     await expect(owner.page).toHaveURL(/\/app\/?$/u)
 
     await authPage.submitSignIn({ email, password: EARLIER_PASSWORD })
-    await expect(page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
+    await expect(page.getByText(authErrorMessages.INVALID_EMAIL_OR_PASSWORD, { exact: true })).toBeVisible()
     expect(await readSession(page.request)).toBeNull()
 
     await owner.context.clearCookies()
@@ -528,7 +528,7 @@ test.describe("sign-up with an address that is taken", () => {
       await visitor.authPage.emailField().fill(existing)
       await visitor.authPage.passwordField().fill(SIGN_UP_PASSWORD)
       await visitor.authPage.signInSubmitButton().click()
-      await expect(visitor.page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
+      await expect(visitor.page.getByText(authErrorMessages.INVALID_EMAIL_OR_PASSWORD, { exact: true })).toBeVisible()
       await expect(visitor.page).toHaveURL(/\/auth\/sign-in$/u)
       expect(await readSession(visitor.page.request)).toBeNull()
     })
@@ -580,7 +580,7 @@ test.describe("the password reset", () => {
 
     await test.step("only the password set with the first link signs in", async () => {
       await authPage.submitSignIn({ email, password: EARLIER_PASSWORD })
-      await expect(page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
+      await expect(page.getByText(authErrorMessages.INVALID_EMAIL_OR_PASSWORD, { exact: true })).toBeVisible()
       await authPage.submitSignIn({ email, password: NEW_PASSWORD })
       await expect(page).toHaveURL(/\/app\/?$/u)
     })

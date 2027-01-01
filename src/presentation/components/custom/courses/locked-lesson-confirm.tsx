@@ -5,7 +5,6 @@ import { Link, useLocation } from "@tanstack/react-router"
 import { MailWarning } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { useEmailConfirmed } from "~/src/hooks/auth/use-email-confirmed"
@@ -30,7 +29,7 @@ export const LockedLessonConfirm = (): JSX.Element => {
     isUnconfirmed: true,
 
     onConfirmed: () => {
-      void refreshUserData(queryClient)
+      void queryClient.invalidateQueries()
     },
   })
 

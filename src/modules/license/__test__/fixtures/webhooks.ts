@@ -75,7 +75,7 @@ export const currentLicense = async (buyer: Testing["checkoutBuyer"]) => {
 
 export const emailSubjects = ({ email, purpose }: { readonly email: User["select"]["email"]; readonly purpose: string }): string[] =>
   getSentEmails(email)
-    .filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`) === true)
+    .filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`))
     .map(({ subject }) => matchedText(subject))
 
 export const buyLicense = async ({

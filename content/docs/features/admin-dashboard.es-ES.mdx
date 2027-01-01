@@ -7,7 +7,7 @@ metaDescription: "El panel de control de /admin: cifras frente al periodo anteri
 
 ## Estructura de la consola de administración [#admin-shell]
 
-`src/routes/admin.tsx` protege todas las páginas de administración con `requireAdmin` y precarga los espacios de nombres compartidos de la consola, y cada página que necesita más exige su propia declaración con `requirePermission` ([Roles y permisos](/docs/guides/roles-and-permissions#pages-and-menus)). El layout muestra:
+`src/routes/admin.tsx` protege todas las páginas de administración con `requireAdmin` y precarga los espacios de nombres compartidos de la consola, y cada página que necesita más indica su propia declaración como `permission` en `staticData` ([Roles y permisos](/docs/guides/roles-and-permissions#pages-and-menus)). El layout muestra:
 
 - `AdminSidebar`, construida a partir de `ADMIN_NAVIGATION` en `src/modules/_core/constants/admin-navigation.ts`, que agrupa las entradas que aportan las [funcionalidades](/docs/conventions/testing#tests-follow-the-features), cada una con su icono: Resumen (Panel de control, Analítica), Catálogo (Productos, Códigos de descuento), Ventas (Pedidos), Contenido (Cursos, Boletín, Blog) y Administración (Gestión de usuarios, Ajustes). Solo muestra las entradas cuya página puede abrir el rol con sesión iniciada, así que un editor ve Panel de control, Cursos, Boletín, Blog y Ajustes. Cada entrada abre una pantalla que funciona; una pantalla sin una fuente de datos real no tiene ruta, ni entrada en el menú, ni entrada en la paleta (consulta [Solo datos reales](#real-data-only)). La entrada de la página en pantalla lleva `aria-current="page"` y una barra de acento. El botón junto a las migas de pan pliega la barra lateral a sus iconos, cada uno con su nombre en un tooltip, y en el móvil la abre como panel.
 - `AdminBreadcrumbs`, el botón de búsqueda de `AdminCommandPalette` y `KeyboardShortcutsListener` en la barra superior.
@@ -74,8 +74,8 @@ La página compone los widgets de `src/presentation/components/custom/admin/dash
 | ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ingresos                     | `payments`    | `revenueQuery` en `src/modules/order/use-cases/get-revenue.ts`, consulta [Ingresos](#revenue)                                                |
 | Nuevos usuarios              | `auth`        | `userSignupsQuery` en `src/modules/user/use-cases/get-user-signups.ts`, consulta [Nuevos usuarios](#new-users)                               |
-| Actividad reciente           | `auth`        | `getAuditLogPageQuery` en `src/modules/audit-log/use-cases/get-audit-log.ts`, consulta [Actividad reciente](#recent-activity)                |
-| Usuarios más recientes       | `auth`        | `getUsersPageQuery` en `src/modules/user/use-cases/get-users.ts`, consulta [Usuarios más recientes](#newest-users)                           |
+| Actividad reciente           | `auth`        | `auditLogPageQuery` en `src/modules/audit-log/use-cases/get-audit-log.ts`, consulta [Actividad reciente](#recent-activity)                   |
+| Usuarios más recientes       | `auth`        | `usersPageQuery` en `src/modules/user/use-cases/get-users.ts`, consulta [Usuarios más recientes](#newest-users)                              |
 | Pedidos pagados sin licencia | `license`     | `unlicensedOrdersQuery` (consulta [Licencias](/docs/features/licences#orders-that-match-no-account))                                         |
 | Licencias por paquete        | `license`     | `licenseCountsQuery` en `src/modules/license/use-cases/get-license-counts.ts`, consulta [Licencias por paquete](#licences-by-tier)           |
 | Progreso de los cursos       | `courses`     | `courseProgressQuery` en `src/modules/lesson-progress/use-cases/get-course-progress.ts`, consulta [Progreso de los cursos](#course-progress) |

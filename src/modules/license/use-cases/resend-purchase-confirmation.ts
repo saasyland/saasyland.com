@@ -2,7 +2,7 @@ import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { v7 } from "uuid"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
@@ -11,6 +11,7 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 import { getActiveLicenseHolder } from "~/src/modules/license/use-cases/get-license-holder"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 

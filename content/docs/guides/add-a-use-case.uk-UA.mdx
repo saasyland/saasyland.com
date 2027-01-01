@@ -6,6 +6,8 @@ metaTitle: "Сценарій використання із серверною ф
 
 Сценарій використання — це одна операція над однією таблицею. Він розміщується в `src/modules/<table>/use-cases/<operation>.ts` і експортує серверну функцію разом із параметрами, які використовують компоненти. Будівельні блоки описано на сторінці [Серверні функції та помилки](/docs/conventions/server-functions).
 
+Запис, який Better Auth виконує сам, як-от зміна імені чи блокування користувача, не потребує серверної функції: файл експортує лише опції мутації, чия `mutationFn` викликає `authClient`, як у `ban-user.ts`. Пишіть серверну функцію лише тоді, коли вона додає власну роботу.
+
 ## Напишіть мутацію
 
 `src/modules/category/use-cases/create-category.ts`:
@@ -50,16 +52,16 @@ export const createCategoryMutation = mutationOptions({
 Запити експортують параметри, ключ яких містить провалідовані вхідні дані, тож кожна сторінка чи фільтр має власний запис у кеші (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts title="src/modules/category/use-cases/get-categories.ts"
-export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
+export const categoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
-export const getCategoriesQuery = getCategoriesPageQuery()
+export const categoriesQuery = categoriesPageQuery()
 ```
 
-Попередньо завантажте запит у `Promise.all` loader маршруту через `context.queryClient.query({ ...getCategoriesQuery, staleTime: "static" })` і прочитайте його в компоненті через `useSuspenseQuery(getCategoriesQuery)`.
+Попередньо завантажте запит у `Promise.all` loader маршруту через `context.queryClient.query({ ...categoriesQuery, staleTime: "static" })` і прочитайте його в компоненті через `useSuspenseQuery(categoriesQuery)`.
 
 ## Обробляйте збої
 
@@ -105,7 +107,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
   })
 ```
 
-`useErrorMessage` зіставляє код із `errors.codes.<CODE>`, код Better Auth — з `auth.errors.<key>`, а все невідоме — з `errors.codes.INTERNAL_ERROR`. Інвалідуйте лише ті модулі, чиї дані змінює мутація.
+`useErrorMessage` зіставляє код із `errors.codes.<CODE>`, код Better Auth — з `auth.errors.<CODE>`, а все невідоме — з `errors.codes.INTERNAL_ERROR`. Інвалідуйте лише ті модулі, чиї дані змінює мутація.
 
 ## Протестуйте його
 

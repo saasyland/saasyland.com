@@ -72,6 +72,7 @@ const VISUAL_SCREENSHOTS = "e2e/specs/__screenshots__/**/*.png"
 const MODULES_PATH = "src/modules"
 const SERVER_FUNCTION_SOURCES = ["src/lib/*/*.ts", "src/integrations/*/*.ts"]
 const SERVER_FUNCTION = "createServerFn"
+const BROWSER_CLIENT = "authClient."
 const EXPORTED_SERVER_FUNCTION = /export const (?<name>\w+) = createServerFn\(/gu
 const HANDLER_CALL = ".handler("
 
@@ -83,7 +84,7 @@ const NUMBERED_ITEM = /^\d+\. /gmu
 const BASE_RADIUS = /--radius:\s*(?<rem>[\d.]+)rem;/u
 const RADIUS_STEP = /--radius-(?<step>sm|md|lg):\s*(?:calc\(var\(--radius\) \* (?<factor>[\d.]+)\)|var\(--radius\));/gu
 const TABLE_DECLARATION = /sqliteTable\(\s*"(?<table>\w+)"/gu
-const AUTHORIZED_CALL = /\bauthorized\((?:\{[^)]*\})?\)/u
+const SESSION_CHECK = /\bauthorized\(\{[^)]*\}\)|\bsignedIn\b/u
 const PERMISSION_ENTRY = /(?<!\w)(?<resource>\w+): \[(?<actions>[^\]]*)\]/gu
 const QUOTED_ACTION = /"(?<action>[\w-]+)"/gu
 const SMALL_TEXT = /--text-(?<token>body-sm|spec|label):\s*(?<rem>[\d.]+)rem;/gu
@@ -259,6 +260,7 @@ export const collectFlowTables = (flows: readonly E2e["flow"][] = FLOWS) => {
 }
 
 interface UseCase {
+  readonly callsBetterAuth: boolean
   readonly checks: readonly string[]
   readonly module: string
   readonly name: string
@@ -269,7 +271,8 @@ const readUseCase = ({ module, path }: { readonly module: string; readonly path:
   const source = readFileSync(path, "utf8")
 
   return {
-    checks: [...(AUTHORIZED_CALL.exec(source) ?? [])],
+    callsBetterAuth: source.includes(BROWSER_CLIENT),
+    checks: [...(SESSION_CHECK.exec(source) ?? [])],
     module,
     name: posix.basename(path, ".ts"),
     serverFunction: source.includes(SERVER_FUNCTION),
@@ -280,7 +283,8 @@ const readServerFunctions = (path: string): UseCase[] => {
   const source = readFileSync(path, "utf8")
 
   return [...source.matchAll(EXPORTED_SERVER_FUNCTION)].map(({ groups, index }) => ({
-    checks: [...(AUTHORIZED_CALL.exec(source.slice(index, source.indexOf(HANDLER_CALL, index))) ?? [])],
+    callsBetterAuth: false,
+    checks: [...(SESSION_CHECK.exec(source.slice(index, source.indexOf(HANDLER_CALL, index))) ?? [])],
     module: posix.dirname(path),
     name: buildZodSchemas.nameMatch.parse(groups).name,
     serverFunction: true,
@@ -315,6 +319,7 @@ export const collectModuleTables = ({
   const useCasesByCheck = [...Map.groupBy(checked, ({ check }) => check)].toSorted(([first], [second]) => codeUnitOrder(first, second))
 
   return {
+    betterAuthUseCases: useCases.filter(({ callsBetterAuth }) => callsBetterAuth).map(({ name }) => name),
     checkedPermissions: [...new Set(useCasesByCheck.flatMap(([check]) => permissionsOf(check)))].toSorted(codeUnitOrder),
     modules: modules.map(
       (module) =>
@@ -327,7 +332,7 @@ export const collectModuleTables = ({
         ] as const,
     ),
     permissions: useCasesByCheck.map(([check, protectedUseCases]) => [check, protectedUseCases.map(({ name }) => name)] as const),
-    plainUseCases: useCases.filter(({ serverFunction }) => !serverFunction).map(({ name }) => name),
+    plainUseCases: useCases.filter(({ callsBetterAuth, serverFunction }) => !callsBetterAuth && !serverFunction).map(({ name }) => name),
     publicUseCases: callable.filter((useCase) => useCase.serverFunction && useCase.checks.length === 0).map(({ name }) => name),
     serverFunctions: serverFunctions.map(({ name }) => name),
   }

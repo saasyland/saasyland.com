@@ -14,7 +14,7 @@ import { course } from "~/src/modules/course/course.schema"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveStoredViewer } from "~/src/modules/lesson/lesson.server"
+import { resolveViewer } from "~/src/modules/lesson/lesson.server"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { recordLessonOpened } from "~/src/modules/license/use-cases/record-lesson-opened"
@@ -27,7 +27,7 @@ import { withRequest } from "~/src/lib/http/with-request"
 export const getLessonPlayback = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Lesson["getLessonPlayback"]) => lessonZodSchemas.getLessonPlayback.parse(input))
-  .handler(async ({ data: { courseSlug, lessonSlug } }) => {
+  .handler(async ({ context, data: { courseSlug, lessonSlug } }) => {
     const rows = await db
       .select({ captionLocales: video.captionLocales, id: video.id, lesson: { access: lesson.access, id: lesson.id } })
       .from(lesson)
@@ -45,7 +45,7 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
 
     const row = foundRow(rows)
 
-    const viewer = await resolveStoredViewer()
+    const viewer = await resolveViewer({ headers: context.requestHeaders, query: { disableCookieCache: true } })
     if (hasLessonAccess({ access: row.lesson.access, viewer })) {
       const [playback] = await Promise.all([
         createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row }),

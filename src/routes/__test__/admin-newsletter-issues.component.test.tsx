@@ -10,7 +10,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import { sendNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/send-newsletter-issue"
 
 import { bodyRows, cellsOf, exportedLines } from "~/src/routes/__test__/fixtures/admin-grid"
@@ -53,8 +53,8 @@ const renderIssues = async (rows: NewsletterIssue["listRow"][]) => {
     path: ROUTES.ADMIN.NEWSLETTER.ISSUES,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getNewsletterIssuesPageQuery().queryKey, { rows, total: rows.length })
-      queryClient.setQueryData(getNewsletterIssuesPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(newsletterIssuesPageQuery().queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(newsletterIssuesPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
     },
   })
   vi.spyOn(page.queryClient, "invalidateQueries").mockResolvedValue()

@@ -5,12 +5,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
-import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { newsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 
@@ -40,8 +40,8 @@ export const newsletterIssueRow = (overrides: Partial<NewsletterIssue["listRow"]
 
 export const seedNewsletterQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(newsletterSubscribersQuery.queryKey, { total: 0 })
-  queryClient.setQueryData(listNewsletterSubscribersPageQuery().queryKey, { rows: [], total: 0 })
-  queryClient.setQueryData(getNewsletterIssuesPageQuery().queryKey, { rows: [], total: 0 })
+  queryClient.setQueryData(newsletterSubscribersPageQuery().queryKey, { rows: [], total: 0 })
+  queryClient.setQueryData(newsletterIssuesPageQuery().queryKey, { rows: [], total: 0 })
 
   for (const period of TIME_SERIES.PERIODS) {
     queryClient.setQueryData(newSubscribersQuery({ period }).queryKey, { current: 0, previous: 0 })

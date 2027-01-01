@@ -7,6 +7,7 @@ import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.custome
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 
 import { polarCustomer } from "~/src/lib/testing/lib/polar"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 const ACCOUNT = { email: "moved@example.test", id: "01900000-0000-7000-8000-0000000000c1" }
 
@@ -16,7 +17,8 @@ describe(updatePolarCustomerEmail, () => {
     vi.spyOn(polar.customers, "updateExternal").mockRejectedValue(outage)
     const failure = vi.spyOn(console, "error").mockReturnValue()
 
-    await expect(updatePolarCustomerEmail(ACCOUNT)).resolves.toBeUndefined()
+    await updatePolarCustomerEmail(ACCOUNT)
+    await flushWaitUntil()
 
     expect(failure).toHaveBeenCalledWith({ event: LOG_EVENT.POLAR.CUSTOMER_EMAIL, userId: ACCOUNT.id }, outage)
   })
@@ -27,6 +29,7 @@ describe(updatePolarCustomerEmail, () => {
       .mockResolvedValue(polarCustomer({ externalId: ACCOUNT.id, organizationId: "organization-sample" }))
 
     await updatePolarCustomerEmail(ACCOUNT)
+    await flushWaitUntil()
 
     expect(update).toHaveBeenCalledWith(ACCOUNT.id, { email: ACCOUNT.email }, { timeout: POLAR.REQUEST_TIMEOUT_SECONDS })
   })

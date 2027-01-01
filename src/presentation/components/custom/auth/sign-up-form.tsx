@@ -55,7 +55,7 @@ export const SignUpForm = (): JSX.Element => {
           onError: (error) => {
             if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
               showFieldError({
-                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.FIELD_ERROR.PASSWORD_COMPROMISED },
                 form: formApi,
               })
             }

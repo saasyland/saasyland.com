@@ -33,8 +33,8 @@ export const Route = createFileRoute("/api/auth/$")({
 Inside a handler:
 
 - Validate the query or body with a Zod schema and return `HTTP.STATUS.BAD_REQUEST` (from `src/modules/_core/constants/http.ts`) when it fails. Add a status there if the handler needs a new one.
-- Read the session with `getRequestSession(request)` and check it with `hasPermission`. Function middleware such as `authorized` applies to server functions, not to handlers.
-- Rate-limit public endpoints with `withinRateLimit({ key, limit, windowSeconds })` from `src/modules/rate-limit/rate-limit.server.ts` and `clientAddress(request.headers)` from `src/integrations/better-auth/auth.middleware.ts`.
+- Read the session with `auth.api.getSession({ headers: request.headers })` and check it with `hasPermission`. Function middleware such as `authorized` applies to server functions, not to handlers.
+- Rate-limit public endpoints with `withinRateLimit({ key, limit, windowSeconds })` from `src/modules/rate-limit/rate-limit.server.ts` and `clientAddress(request.headers)` from `src/modules/rate-limit/rate-limit.middleware.ts`.
 - Verify signatures before trusting a webhook payload.
 - Return safe error bodies; log details with `logger.error`.
 

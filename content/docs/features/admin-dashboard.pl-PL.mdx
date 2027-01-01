@@ -7,7 +7,7 @@ metaDescription: "Układ /admin i pulpit z danymi z D1: wskaźniki w porównaniu
 
 ## Struktura panelu [#admin-shell]
 
-`src/routes/admin.tsx` chroni każdą stronę panelu przez `requireAdmin` i wczytuje z wyprzedzeniem wspólne przestrzenie nazw panelu, a każda strona, która potrzebuje więcej, wymaga przez `requirePermission` własnego uprawnienia ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Layout wyświetla:
+`src/routes/admin.tsx` chroni każdą stronę panelu przez `requireAdmin` i wczytuje z wyprzedzeniem wspólne przestrzenie nazw panelu, a każda strona, która potrzebuje więcej, podaje własne uprawnienie jako `permission` w `staticData` ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Layout wyświetla:
 
 - `AdminSidebar`, zbudowany z `ADMIN_NAVIGATION` w `src/modules/_core/constants/admin-navigation.ts`, który grupuje wpisy dodane przez [funkcje](/docs/conventions/testing#tests-follow-the-features), każdy z ikoną: Przegląd (Pulpit, Analityka), Katalog (Produkty, Kody rabatowe), Sprzedaż (Zamówienia), Treści (Kursy, Newsletter, Blog) i Administracja (Użytkownicy, Ustawienia). Pokazuje tylko wpisy, których stronę rola zalogowanego konta może otworzyć, więc redaktor widzi Pulpit, Kursy, Newsletter, Blog i Ustawienia. Każdy wpis otwiera działający ekran; ekran bez prawdziwego źródła danych nie ma trasy, wpisu w menu ani wpisu w palecie (zobacz [Tylko prawdziwe dane](#real-data-only)). Wpis wyświetlanej strony ma `aria-current="page"` i pasek akcentu. Przycisk obok ścieżki nawigacyjnej zwija pasek boczny do ikon, z nazwą każdej w podpowiedzi, a na telefonie otwiera go jako wysuwany panel.
 - `AdminBreadcrumbs`, przycisk wyszukiwania `AdminCommandPalette` i `KeyboardShortcutsListener` na górnym pasku.
@@ -74,8 +74,8 @@ Strona składa widżety z `src/presentation/components/custom/admin/dashboard` z
 | -------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Przychody                        | `payments` | `revenueQuery` w `src/modules/order/use-cases/get-revenue.ts`, zobacz [Przychody](#revenue)                                          |
 | Nowi użytkownicy                 | `auth`     | `userSignupsQuery` w `src/modules/user/use-cases/get-user-signups.ts`, zobacz [Nowi użytkownicy](#new-users)                         |
-| Ostatnia aktywność               | `auth`     | `getAuditLogPageQuery` w `src/modules/audit-log/use-cases/get-audit-log.ts`, zobacz [Ostatnia aktywność](#recent-activity)           |
-| Najnowsi użytkownicy             | `auth`     | `getUsersPageQuery` w `src/modules/user/use-cases/get-users.ts`, zobacz [Najnowsi użytkownicy](#newest-users)                        |
+| Ostatnia aktywność               | `auth`     | `auditLogPageQuery` w `src/modules/audit-log/use-cases/get-audit-log.ts`, zobacz [Ostatnia aktywność](#recent-activity)              |
+| Najnowsi użytkownicy             | `auth`     | `usersPageQuery` w `src/modules/user/use-cases/get-users.ts`, zobacz [Najnowsi użytkownicy](#newest-users)                           |
 | Opłacone zamówienia bez licencji | `license`  | `unlicensedOrdersQuery` (zobacz [Licencje](/docs/features/licences#orders-that-match-no-account))                                    |
 | Licencje według pakietu          | `license`  | `licenseCountsQuery` w `src/modules/license/use-cases/get-license-counts.ts`, zobacz [Licencje według pakietu](#licences-by-tier)    |
 | Postępy w kursach                | `courses`  | `courseProgressQuery` w `src/modules/lesson-progress/use-cases/get-course-progress.ts`, zobacz [Postępy w kursach](#course-progress) |

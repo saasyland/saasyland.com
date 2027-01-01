@@ -7,7 +7,7 @@ metaDescription: "Le tableau de bord /admin, lu dans D1 : chiffres comparés à
 
 ## Structure d’administration [#admin-shell]
 
-`src/routes/admin.tsx` protège toutes les pages d’administration avec `requireAdmin` et précharge les espaces de noms communs, et chaque page qui en demande davantage exige sa propre déclaration avec `requirePermission` ([Rôles et permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Le layout affiche :
+`src/routes/admin.tsx` protège toutes les pages d’administration avec `requireAdmin` et précharge les espaces de noms communs, et chaque page qui en demande davantage nomme sa propre déclaration comme `permission` dans `staticData` ([Rôles et permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Le layout affiche :
 
 - `AdminSidebar`, construite à partir de `ADMIN_NAVIGATION` dans `src/modules/_core/constants/admin-navigation.ts`, qui regroupe les entrées apportées par les [fonctionnalités](/docs/conventions/testing#tests-follow-the-features), chacune avec son icône : Vue d’ensemble (Tableau de bord, Statistiques), Catalogue (Produits, Codes de réduction), Ventes (Commandes), Contenu (Cours, Newsletter, Blog) et Administration (Gestion des utilisateurs, Paramètres). Elle n’affiche que les entrées dont le rôle connecté peut ouvrir la page : un éditeur voit donc Tableau de bord, Cours, Newsletter, Blog et Paramètres. Chaque entrée ouvre un écran qui fonctionne ; un écran sans vraie source de données n’a ni route, ni entrée de menu, ni entrée dans la palette (voir [Données réelles uniquement](#real-data-only)). L’entrée de la page affichée porte `aria-current="page"` et une barre d’accent. Le bouton à côté du fil d’Ariane replie la barre latérale sur ses icônes, chacune nommée dans une infobulle, et l’ouvre en panneau sur un téléphone.
 - `AdminBreadcrumbs`, le bouton de recherche de `AdminCommandPalette` et `KeyboardShortcutsListener` dans la barre du haut.
@@ -74,8 +74,8 @@ La page compose les widgets de `src/presentation/components/custom/admin/dashboa
 | ----------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Revenus                       | `payments`     | `revenueQuery` dans `src/modules/order/use-cases/get-revenue.ts`, voir [Revenus](#revenue)                                                |
 | Nouveaux utilisateurs         | `auth`         | `userSignupsQuery` dans `src/modules/user/use-cases/get-user-signups.ts`, voir [Nouveaux utilisateurs](#new-users)                        |
-| Activité récente              | `auth`         | `getAuditLogPageQuery` dans `src/modules/audit-log/use-cases/get-audit-log.ts`, voir [Activité récente](#recent-activity)                 |
-| Derniers utilisateurs         | `auth`         | `getUsersPageQuery` dans `src/modules/user/use-cases/get-users.ts`, voir [Derniers utilisateurs](#newest-users)                           |
+| Activité récente              | `auth`         | `auditLogPageQuery` dans `src/modules/audit-log/use-cases/get-audit-log.ts`, voir [Activité récente](#recent-activity)                    |
+| Derniers utilisateurs         | `auth`         | `usersPageQuery` dans `src/modules/user/use-cases/get-users.ts`, voir [Derniers utilisateurs](#newest-users)                              |
 | Commandes payées sans licence | `license`      | `unlicensedOrdersQuery` (voir [Licences](/docs/features/licences#orders-that-match-no-account))                                           |
 | Licences par forfait          | `license`      | `licenseCountsQuery` dans `src/modules/license/use-cases/get-license-counts.ts`, voir [Licences par forfait](#licences-by-tier)           |
 | Progression des cours         | `courses`      | `courseProgressQuery` dans `src/modules/lesson-progress/use-cases/get-course-progress.ts`, voir [Progression des cours](#course-progress) |

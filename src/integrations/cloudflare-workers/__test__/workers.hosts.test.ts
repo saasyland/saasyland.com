@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { appHostsForMode, isLocalMode, isRequestHost, requestHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
+import {
+  appHostsForMode,
+  isLocalMode,
+  isRequestHost,
+  requestHostsForMode,
+  siteOriginForMode,
+} from "~/src/integrations/cloudflare-workers/workers.hosts"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 
@@ -85,13 +91,16 @@ describe("the origin a person opens the site on", () => {
       [ENVIRONMENT.NAME.DEVELOPMENT]: "http://localhost:3000",
       [ENVIRONMENT.NAME.PREVIEW]: `https://${APP_PREVIEW_DOMAIN}`,
       [ENVIRONMENT.NAME.PRODUCTION]: `https://${APP_DOMAIN}`,
+      [ENVIRONMENT.NAME.TEST]: "http://127.0.0.1:3000",
     })
   })
 
-  it.each([ENVIRONMENT.NAME.DEVELOPMENT, ENVIRONMENT.NAME.PREVIEW, ENVIRONMENT.NAME.PRODUCTION] as const)(
-    "is on a host the app trusts in %s",
-    (mode) => {
-      expect(appHostsForMode(mode)).toContain(new URL(ENVIRONMENT.SITE_ORIGINS[mode]).host)
-    },
-  )
+  it.each(Object.values(ENVIRONMENT.NAME))("is on a host the app trusts in %s", (mode) => {
+    expect(siteOriginForMode(mode)).toBe(ENVIRONMENT.SITE_ORIGINS[mode])
+    expect(appHostsForMode(mode)).toContain(new URL(ENVIRONMENT.SITE_ORIGINS[mode]).host)
+  })
+
+  it("is the local development server in a mode without an address of its own", () => {
+    expect(siteOriginForMode("storybook")).toBe(ENVIRONMENT.SITE_ORIGINS[ENVIRONMENT.NAME.DEVELOPMENT])
+  })
 })

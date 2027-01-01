@@ -9,13 +9,13 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
-import { getCategoriesPageQuery, getCategoriesQuery } from "~/src/modules/category/use-cases/get-categories"
+import { categoriesPageQuery, categoriesQuery } from "~/src/modules/category/use-cases/get-categories"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const idsOf = async (input: Category["getCategories"]): Promise<string[]> => {
-  const { rows } = await executeQuery(getCategoriesPageQuery(input))
+  const { rows } = await executeQuery(categoriesPageQuery(input))
 
   return rows.map(({ id }) => id)
 }
@@ -35,7 +35,7 @@ beforeEach(async () => {
 
 describe("getCategories", () => {
   it("starts its query key with the module's prefix and keeps the type of each part", () => {
-    const { queryKey } = getCategoriesPageQuery()
+    const { queryKey } = categoriesPageQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
 
@@ -45,7 +45,7 @@ describe("getCategories", () => {
   it("lists categories for admins", async () => {
     signInAs({ role: AUTH.ROLE.ADMIN })
 
-    const result = await executeQuery(getCategoriesQuery)
+    const result = await executeQuery(categoriesQuery)
 
     expect(result.rows.map((row) => row.id)).toStrictEqual([
       "row-11",
@@ -67,17 +67,17 @@ describe("getCategories", () => {
   it("rejects when the caller is not an admin", async () => {
     signInAs({ role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(executeQuery(categoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
   })
 
   it("rejects when the caller is signed out", async () => {
     signOut()
 
-    await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
+    await expect(executeQuery(categoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 
   it("returns the remaining page and keeps the database total", async () => {
-    const result = await executeQuery(getCategoriesPageQuery({ pageIndex: 1 }))
+    const result = await executeQuery(categoriesPageQuery({ pageIndex: 1 }))
 
     expect(result.rows.map((row) => row.id)).toStrictEqual(["row-01", "row-00"])
     expect(result.total).toBe(12)
@@ -85,13 +85,13 @@ describe("getCategories", () => {
 
   it("returns an empty page for an empty table", async () => {
     await db.delete(category)
-    const result = await executeQuery(getCategoriesQuery)
+    const result = await executeQuery(categoriesQuery)
 
     expect(result).toMatchObject({ rows: [], total: 0 })
   })
 
   it("filters categories before paging and counts only matching records", async () => {
-    const result = await executeQuery(getCategoriesPageQuery({ kind: CATEGORY.KIND.COLLECTION, pageIndex: 1, pageSize: 2 }))
+    const result = await executeQuery(categoriesPageQuery({ kind: CATEGORY.KIND.COLLECTION, pageIndex: 1, pageSize: 2 }))
 
     expect(result.rows.map((row) => row.id)).toStrictEqual(["row-07", "row-05"])
     expect(result.total).toBe(6)

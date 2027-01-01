@@ -5,10 +5,9 @@ import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { orderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { usePermission } from "~/src/hooks/auth/use-permission"
@@ -37,7 +36,7 @@ const OrderPage = (): JSX.Element => {
 
   const { orderId } = Route.useParams()
 
-  const { order, polarUrl } = useSuspenseQuery(getOrderQuery({ orderId })).data
+  const { order, polarUrl } = useSuspenseQuery(orderQuery({ orderId })).data
 
   return (
     <div className="flex w-full animate-in flex-col gap-6 pb-6 duration-500 fade-in-50">
@@ -88,17 +87,16 @@ const OrderPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/orders/$orderId")({
-  beforeLoad: requirePermission({ order: ["read"] }),
   component: OrderPage,
 
   loader: async ({ context, params }) => {
-    void attemptAsync(() => context.queryClient.query(orderPolarQuery({ orderId: params.orderId })))
-    const { order } = await context.queryClient.query(getOrderQuery({ orderId: params.orderId }))
+    void attemptAsync(() => context.queryClient.query({ ...orderPolarQuery({ orderId: params.orderId }), staleTime: "static" }))
+    const { order } = await context.queryClient.query(orderQuery({ orderId: params.orderId }))
 
     return { metadata: { title: order.description } }
   },
 
   head: pageHead,
   pendingComponent: AdminOrderPending,
-  staticData: { sharedNamespaces: [NAMESPACES.PAGES.ADMIN.ORDERS] },
+  staticData: { permission: { order: ["read"] }, sharedNamespaces: [NAMESPACES.PAGES.ADMIN.ORDERS] },
 })

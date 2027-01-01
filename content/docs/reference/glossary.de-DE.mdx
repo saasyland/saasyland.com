@@ -11,10 +11,10 @@ metaTitle: "Glossar der Begriffe in der Dokumentation"
 - **Integration:** ein Ordner in `src/integrations`, der genau einen Anbieter konfiguriert, etwa Better Auth oder Resend.
 - **Layout-Route:** eine Route, die ein `Outlet` für ihre Kindrouten rendert und gemeinsame `sharedNamespaces` deklariert, zum Beispiel `admin.tsx`.
 - **Locale-Präfix:** das Pfadsegment `/<locale>` für jede Locale außer en-US, zum Beispiel `/pl-PL`.
-- **Middleware:** eine Funktion, die vor dem Handler einer Serverfunktion läuft: `withRequest`, `authorized` oder `withRateLimit`.
+- **Middleware:** eine Funktion, die vor dem Handler einer Serverfunktion läuft: `withRequest`, `signedIn`, `authorized` oder `withRateLimit`.
 - **Modus:** einer der Modi `development`, `test`, `preview` oder `production`, den Vite mit `--mode` erhält; `cloudflare.config.ts` gibt für jeden einen Worker mit eigenen Bindings und Secrets zurück.
 - **Modul:** ein Ordner in `src/modules`, der genau eine Datenbanktabelle und ihre Use-Cases besitzt.
-- **Mutation-Optionen:** das `mutationOptions`-Objekt, das neben einer Serverfunktion exportiert wird, die Daten ändert.
+- **Mutation-Optionen:** das `mutationOptions`-Objekt, eines Use-Cases, der Daten ändert, über eine Serverfunktion oder `authClient`.
 - **Namespace:** eine Übersetzungsdatei, deren Dateiname zugleich ihr Name ist, zum Beispiel `pages.admin.users`.
 - **Prerendering:** das Rendern öffentlicher Seiten zu HTML zur Build-Zeit, damit der Worker sie als statische Assets ausliefern kann.
 - **Query-Optionen:** das `queryOptions`-Objekt, das neben einer Serverfunktion exportiert wird, die Daten liest. Loader und Komponenten nutzen es gemeinsam.

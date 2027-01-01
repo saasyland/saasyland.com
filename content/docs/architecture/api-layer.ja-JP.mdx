@@ -3,7 +3,7 @@ title: "TanStack Start の HTTP ハンドラー"
 description: "/api 配下の HTTP エンドポイント（Better Auth、OAuth、Polar の Webhook、CLI）、Worker が直接応答する /media/ のパス、エンドポイントを追加すべき場面。"
 ---
 
-アプリケーション自身の処理はサーバー関数で実装します。HTTP ハンドラーを置くのは、アプリケーションの RPC クライアント以外のものが URL を呼び出す場合だけです。具体的には、Better Auth のブラウザクライアント、OAuth プロバイダー、Polar の Webhook、`saasyland` CLI です。ドキュメントの検索には HTTP ハンドラーは要りません。ブラウザーで静的なインデックスを検索するからです（[ドキュメントサイト](/docs/features/docs-site#search) を参照）。
+アプリケーション自身の処理はサーバー関数で実装します。ただし、Better Auth のエンドポイントだけで完結する書き込みは例外で、ブラウザーが `authClient` を通して送ります。HTTP ハンドラーを置くのは、アプリケーションの RPC クライアント以外のものが URL を呼び出す場合だけです。具体的には、Better Auth のブラウザクライアント、OAuth プロバイダー、Polar の Webhook、`saasyland` CLI です。ドキュメントの検索には HTTP ハンドラーは要りません。ブラウザーで静的なインデックスを検索するからです（[ドキュメントサイト](/docs/features/docs-site#search) を参照）。
 
 | ファイル                     | パス                                         | メソッド          | 処理内容                                                                                                                                              |
 | ---------------------------- | -------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/auth/$")({
 ## ルール
 
 - このアプリケーションからしか呼ばれない処理のために REST エンドポイントを追加しないでください。代わりに `createServerFn` でユースケースを書きます。そうすれば、型付きの入力、ミドルウェア、クエリオプションを利用できます。
-- ハンドラーは入力の検証と権限のチェックを自分で行います。サーバー関数のミドルウェア（`authorized`、`withRateLimit`）はハンドラーでは実行されません。CLI ライセンス API は、`src/modules/rate-limit/rate-limit.server.ts` の `rateLimitBatch` を使って、すべてのリクエストのカウントとライセンスの読み取りを 1 つの D1 バッチで行い、許可したリクエストだけをコントラクトの `readApiRequest` で読み取り、D1 や Polar の失敗など自身のあらゆる失敗には、コントラクトの `serviceUnavailable` を返します。
+- ハンドラーは入力の検証と権限のチェックを自分で行います。サーバー関数のミドルウェア（`signedIn`、`authorized`、`withRateLimit`）はハンドラーでは実行されません。CLI ライセンス API は、`src/modules/rate-limit/rate-limit.server.ts` の `rateLimitBatch` を使って、すべてのリクエストのカウントとライセンスの読み取りを 1 つの D1 バッチで行い、許可したリクエストだけをコントラクトの `readApiRequest` で読み取り、D1 や Polar の失敗など自身のあらゆる失敗には、コントラクトの `serviceUnavailable` を返します。
 - ベンダー固有の検証はインテグレーション内に置きます。Polar の Webhook 署名は、独自のハンドラーではなく、Better Auth 内の Polar プラグインが検証します。
 - `/api` と `/media` のパスはローカライズもプリレンダリングもされず、Worker のロケール処理もスキップします。
 - Worker は `/api` と `/_serverFn` に言語のリダイレクトを適用しません。これらの URL には言語が含まれないため、サーバーでは `getCurrentLocale()` がこれらに対して `en-US` を返します。言語を必要とするコードは、それを入力として受け取るか、`callbackURL` から読み取ります。

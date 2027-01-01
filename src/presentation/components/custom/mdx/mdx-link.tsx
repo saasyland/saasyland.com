@@ -8,7 +8,7 @@ import { followAttributes } from "~/src/lib/seo/seo"
 const INTERNAL_PREFIX = "/"
 
 export const MdxLink = ({ children, href, ...props }: ComponentProps<"a">): JSX.Element => {
-  if (href?.startsWith(INTERNAL_PREFIX) === true) {
+  if (href?.startsWith(INTERNAL_PREFIX)) {
     return (
       <a href={localizeHref({ href, locale: getCurrentLocale() })} {...followAttributes(href)} {...props}>
         {children}

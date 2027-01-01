@@ -77,13 +77,13 @@ export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
 
 Кожна точка входу має одне місце, яке приймає те, чого ніхто не очікував. На сервері воно записує помилку в лог і відповідає без її подробиць. У браузері показує, що відвідувач може зробити далі:
 
-| Точка входу                        | Межа помилок                                                                                        |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Серверна функція                   | `withRequest` у `src/lib/http/with-request.ts`, який виконують також `authorized` і `withRateLimit` |
-| Better Auth та ліцензійний API CLI | `auth.handler.ts` і `license.api.ts`, які відповідають у форматі, який читають їхні клієнти         |
-| Будь-який інший запит до Worker    | `appResponse` у `src/integrations/cloudflare-workers/workers.app-response.ts`                       |
-| Заплановане завдання               | `runScheduledTasks` у `workers.scheduled-tasks.ts`; інші завдання розкладу все одно виконуються     |
-| Сторінка в браузері                | Компонент помилки маршрутизатора, `DefaultError`, і межі помилок розділів                           |
+| Точка входу                        | Межа помилок                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Серверна функція                   | `withRequest` у `src/lib/http/with-request.ts`, який виконують також `signedIn`, `authorized` і `withRateLimit` |
+| Better Auth та ліцензійний API CLI | `auth.handler.ts` і `license.api.ts`, які відповідають у форматі, який читають їхні клієнти                     |
+| Будь-який інший запит до Worker    | `appResponse` у `src/integrations/cloudflare-workers/workers.app-response.ts`                                   |
+| Заплановане завдання               | `runScheduledTasks` у `workers.scheduled-tasks.ts`; інші завдання розкладу все одно виконуються                 |
+| Сторінка в браузері                | Компонент помилки маршрутизатора, `DefaultError`, і межі помилок розділів                                       |
 
 ```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
@@ -127,7 +127,7 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 ## Що читає людина [#messages]
 
 - Логи й повідомлення кинутих помилок призначені для розробників, тому вони англійською, і їх ніколи не перекладають і не показують.
-- До браузера доходить лише код. `useErrorMessage()` з `src/hooks/intl/use-error-message.ts` перетворює його на текст мовою відвідувача з `errors.codes` або `auth.errors`. Новому коду потрібне повідомлення в кожній локалі.
+- До браузера доходить лише код, однаково від серверної функції та від `authClient`. `useErrorMessage()` з `src/hooks/intl/use-error-message.ts` перетворює його на текст мовою відвідувача з `errors.codes` або `auth.errors`. Новому коду потрібне повідомлення в кожній локалі.
 - Форма, кнопка чи будь-яка інша мутація показує його через `toast.error(errorMessage(error))`. Жоден компонент не показує `error.message`. Кнопка, яка копіює, викликає `copyText` з `src/lib/browser/copy-text.ts`, а той показує, вдалося це чи ні.
 - `Result` містить початкову помилку, тому жодна серверна функція його не повертає. Відмова — це `AppError`, який сторінка показує так, як описано вище. Відповідь, що має кілька станів, називає свій стан в одному полі, `outcome`, за допомогою константи: `READ_OUTCOME` для того, що провайдер може не надати, `GITHUB.POST_SAVE` для збереженого допису. Сторінка порівнює це поле й ніколи не шукає властивість, яку мають лише деякі відповіді.
 

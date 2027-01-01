@@ -7,7 +7,7 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/auth/invite")({
   loader: async ({ context, deps }) => {
     const request = invitationZodSchemas.tokenInput.safeParse(deps)
     await Promise.all([
-      context.queryClient.query({ ...getCurrentSessionQuery, staleTime: "static" }),
+      context.queryClient.query({ ...currentSessionQuery, staleTime: "static" }),
       ...(request.success ? [context.queryClient.query({ ...invitationQuery(request.data), staleTime: "static" })] : []),
     ])
   },

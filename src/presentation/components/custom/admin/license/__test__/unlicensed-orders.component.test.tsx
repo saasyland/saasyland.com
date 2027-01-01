@@ -10,7 +10,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { License } from "~/src/modules/license/license.types"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UnlicensedOrders } from "~/src/presentation/components/custom/admin/license/unlicensed-orders"
@@ -46,7 +46,7 @@ const renderPanel = ({
   readonly rows: readonly License["unlicensedOrder"][]
 }) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
+  queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [...rows] })
 
   return renderAdmin({ queryClient, ui: <UnlicensedOrders /> })

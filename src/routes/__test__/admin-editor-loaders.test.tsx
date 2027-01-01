@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
@@ -9,7 +8,7 @@ import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { leafMatch, openPage } from "~/src/lib/testing/lib/page"
 
@@ -18,14 +17,24 @@ import { ROUTES } from "~/src/routes"
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: () => Promise.resolve([]) }))
 
-const MENU_ENTRIES = [
+const MENU_PAGES = [
   ...ADMIN_NAVIGATION.GROUPS.flatMap(({ items }) => items),
   ...ADMIN_NAVIGATION.COMMAND_ACTIONS,
   ...ADMIN_NAVIGATION.DASHBOARD_ACTIONS,
-].filter(({ to }) => to.startsWith(ROUTES.ADMIN.INDEX))
+]
+  .map(({ to }) => to)
+  .filter((to) => to.startsWith(ROUTES.ADMIN.INDEX))
+
+const EDITOR_PAGES = new Set<string>([
+  ROUTES.ADMIN.INDEX,
+  ROUTES.ADMIN.BLOG.INDEX,
+  ROUTES.ADMIN.COURSES.CREATE,
+  ROUTES.ADMIN.COURSES.INDEX,
+  ROUTES.ADMIN.NEWSLETTER.INDEX,
+  ROUTES.ADMIN.SETTINGS,
+])
 
 const GUARDED_ROUTES = [
-  ROUTES.ADMIN.INDEX,
   ROUTES.ADMIN.ANALYTICS,
   "/admin/blog/",
   ROUTES.ADMIN.BLOG.POST,
@@ -38,40 +47,33 @@ const GUARDED_ROUTES = [
   ROUTES.ADMIN.ORDERS.ORDER,
   "/admin/products/",
   ROUTES.ADMIN.USERS.INDEX,
-  "/admin/users/",
   ROUTES.ADMIN.USERS.USER,
   ROUTES.ADMIN.USERS.AUDIT_LOG,
   ROUTES.ADMIN.USERS.CUSTOMERS,
 ]
 
 describe("the admin pages an editor loads", () => {
-  it("guards every admin page but the dashboard and the settings, which need only the console's own permission", () => {
+  it("names the permission of every admin page but the dashboard and the settings, which need only the console's own", () => {
     const guarded = Object.values(getRouter().routesById)
       .map((route) => testingZodSchemas.routeOptions.parse(route))
-      .filter(({ options }) => options?.beforeLoad)
+      .filter(({ options }) => options?.staticData?.permission)
       .map(({ id }) => id)
       .filter((id) => id.startsWith(ROUTES.ADMIN.INDEX))
 
     expect(new Set(guarded)).toStrictEqual(new Set(GUARDED_ROUTES))
   })
 
-  it.each(MENU_ENTRIES.filter(({ permission }) => hasPermission({ permission, role: AUTH.ROLE.EDITOR })))(
-    "opens $to, which the menus show to an editor",
-    async ({ to }) => {
-      const router = await openPage({ account: { role: AUTH.ROLE.EDITOR }, path: to })
+  it.each(MENU_PAGES.filter((to) => EDITOR_PAGES.has(to)))("opens %s to an editor", async (to) => {
+    const router = await openPage({ account: { role: AUTH.ROLE.EDITOR }, path: to })
 
-      expect(leafMatch(router).status).toBe("success")
-    },
-  )
+    expect(leafMatch(router).status).toBe("success")
+  })
 
-  it.each(MENU_ENTRIES.filter(({ permission }) => !hasPermission({ permission, role: AUTH.ROLE.EDITOR })))(
-    "stops an editor at $to, which the menus hide from one",
-    async ({ to }) => {
-      const router = await openPage({ account: { role: AUTH.ROLE.EDITOR }, path: to })
+  it.each(MENU_PAGES.filter((to) => !EDITOR_PAGES.has(to)))("stops an editor at %s", async (to) => {
+    const router = await openPage({ account: { role: AUTH.ROLE.EDITOR }, path: to })
 
-      expect(router.state.matches).toStrictEqual([])
-    },
-  )
+    expect(router.state.matches).toStrictEqual([])
+  })
 
   it.each([ROUTES.ADMIN.USERS.ALL, ROUTES.ADMIN.USERS.AUDIT_LOG, ROUTES.ADMIN.USERS.INVITATIONS, `${ROUTES.ADMIN.USERS.INDEX}/someone`])(
     "stops an editor at %s before the page or its data loads",
@@ -96,7 +98,7 @@ describe("the admin pages an editor loads", () => {
     })
 
     expect(queryClient.getQueryData(courseProgressQuery.queryKey)).toStrictEqual({ learners: 0, rows: [] })
-    expect(queryClient.getQueryState(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toBeUndefined()
+    expect(queryClient.getQueryState(usersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey)).toBeUndefined()
     expect(queryClient.getQueryState(revenueQuery().queryKey)).toBeUndefined()
   })
 

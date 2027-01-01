@@ -10,7 +10,7 @@ import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
-import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
+import { ordersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 
 import { bodyRows, cellsOf, exportedLines, showColumn } from "~/src/routes/__test__/fixtures/admin-grid"
 
@@ -54,8 +54,8 @@ const renderOrders = (rows: Order["listRow"][]) =>
     path: ROUTES.ADMIN.ORDERS.INDEX,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getOrdersPageQuery().queryKey, { rows, total: rows.length })
-      queryClient.setQueryData(getOrdersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(ordersPageQuery().queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(ordersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
       queryClient.setQueryData(orderFiltersQuery.queryKey, {
         countries: ["DE", "PL"],
         discounts: [

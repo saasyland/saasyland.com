@@ -10,6 +10,7 @@ import type { AbstractIntlMessages } from "use-intl"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
 import type { Translations } from "~/src/modules/_core/types/translations"
@@ -275,7 +276,7 @@ const checkTranslationKeys = (root: string): boolean => {
     read: (file) => readFileSync(join(root, file), "utf8"),
   })
 
-  recordContractNames({ modules: [STACK, STACK_API, STACK_CLI], usage })
+  recordContractNames({ modules: [STACK, STACK_API, STACK_CLI, ERROR_CODES], usage })
 
   return checkStaticKeys({ root, usage }) && checkUnusedKeys({ root, usage }) && checkHeadingPunctuation({ root, usage })
 }

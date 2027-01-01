@@ -7,7 +7,7 @@ import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 
 import { pageHead } from "~/src/lib/seo/page-head"
 
@@ -30,7 +30,7 @@ const NewsletterIssuesPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={NEWSLETTER_ISSUE_GRID_ID}
         label={t("title")}
-        query={(request) => getNewsletterIssuesPageQuery(newsletterIssueZodSchemas.getNewsletterIssues.parse(request))}
+        query={(request) => newsletterIssuesPageQuery(newsletterIssueZodSchemas.getNewsletterIssues.parse(request))}
         search={t("search")}
       />
     </div>
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/admin/newsletter/issues")({
     const request = newsletterIssueZodSchemas.getNewsletterIssues.safeParse(addressRequest({ id: NEWSLETTER_ISSUE_GRID_ID, tables }))
 
     if (request.success) {
-      await queryClient.query({ ...getNewsletterIssuesPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...newsletterIssuesPageQuery(request.data), staleTime: "static" })
     }
   },
 

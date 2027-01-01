@@ -3,7 +3,7 @@ title: "Uwierzytelnianie dwuskładnikowe"
 description: "Uwierzytelnianie dwuskładnikowe TOTP z kodem QR, kodami zapasowymi do skopiowania lub pobrania i nowymi kodami na żądanie, konfigurowane w ustawieniach."
 ---
 
-Wtyczka `twoFactor` z Better Auth używa `APP_NAME` jako wystawcy. Jej funkcje serwerowe leżą w `src/modules/two-factor/use-cases`:
+Wtyczka `twoFactor` z Better Auth używa `APP_NAME` jako wystawcy. Jej przypadki użycia leżą w `src/modules/two-factor/use-cases` i wywołują endpointy Better Auth przez `authClient`:
 
 | Przypadek użycia      | Middleware            | Używany przez                              |
 | --------------------- | --------------------- | ------------------------------------------ |
@@ -27,22 +27,22 @@ Gdy 2FA jest włączone, przycisk **Utwórz nowe kody zapasowe** prosi o hasło,
 
 Dla konta z 2FA Better Auth odpowiada na próbę logowania wartością `twoFactorRedirect`, a `SignInForm` otwiera `/auth/two-factor`, zachowując `redirect`. `TwoFactorForm` przyjmuje kod <RepositoryFact name="twoFactorCodeLength" />-cyfrowy (`InputOTP`) albo, po przełączeniu, kod zapasowy. Po udanej weryfikacji `finishSignIn` z `useFinishSignIn` przechodzi do `/auth/callback`. Każdy kod zapasowy pozwala zalogować się jeden raz.
 
-Logowanie przez GitHuba lub Google także wymaga drugiego składnika. Wtyczka Better Auth odpowiada w ten sposób tylko na własne logowanie e-mailem, dlatego po callbacku OAuth działa wtyczka `social-two-factor` (`challengeSocialSignIn` w `auth.hooks.ts`): gdy callback otworzył sesję konta z 2FA, usuwa tę sesję i jej pliki cookie, tworzy tę samą weryfikację co logowanie e-mailem, czyli podpisany plik cookie `two_factor` z jego wpisami w tabeli `verification` (`AUTH.TWO_FACTOR_CHALLENGE` w `auth.constants.ts`, którego czasu ważności używa też `twoFactor`), i kieruje przeglądarkę do `/auth/two-factor` w języku callbacku, zachowując `redirect`. Logowanie tokenem identyfikacyjnym Google jest wyłączone (`disableIdTokenSignIn`), więc każde logowanie przez Google przechodzi przez callback.
+Logowanie przez GitHuba lub Google także wymaga drugiego składnika. Wtyczka Better Auth odpowiada w ten sposób tylko na własne logowanie e-mailem, dlatego po callbacku OAuth działa wtyczka `social-two-factor` (`auth.plugins.social-two-factor.ts`): gdy callback otworzył sesję konta z 2FA, usuwa tę sesję i jej pliki cookie, tworzy tę samą weryfikację co logowanie e-mailem, czyli podpisany plik cookie `two_factor` z jego wpisami w tabeli `verification` (`AUTH.TWO_FACTOR_CHALLENGE` w `auth.constants.ts`, którego czasu ważności używa też `twoFactor`), i kieruje przeglądarkę do `/auth/two-factor` w języku callbacku, zachowując `redirect`. Logowanie tokenem identyfikacyjnym Google jest wyłączone (`disableIdTokenSignIn`), więc każde logowanie przez Google przechodzi przez callback.
 
-Każde logowanie prosi o kod. Better Auth potrafi też po podaniu kodu zaufać przeglądarce, czego serwis nie oferuje: jego formularze nigdy o to nie proszą, a `ignoreShortcutCookiesOnWrites` w `auth.hooks.ts` usuwa plik cookie `trust_device` z każdego żądania logowania, więc o kod prosi także przeglądarka, której kiedyś zaufano.
+Każde logowanie prosi o kod. Better Auth potrafi też po podaniu kodu zaufać przeglądarce, co serwis wyłącza przez `trustDeviceMaxAge: 0` w wtyczce `twoFactor`.
 
 Długości kodów są określone w `auth.constants.ts`: `AUTH.LIMITS.twoFactorCodeLength` wynosi <RepositoryFact name="twoFactorCodeLength" />, a kody zapasowe mają od <RepositoryFact name="backupCodeMinLength" /> do <RepositoryFact name="backupCodeMaxLength" /> znaków.
 
 ## Sesje po włączeniu 2FA [#sessions-when-2fa-is-turned-on]
 
-Sesja otwarta przed włączeniem 2FA nigdy nie przeszła weryfikacji drugim składnikiem. Dlatego wtyczka `two-factor-sessions` (`endOtherSessionsOnTwoFactor` w `auth.hooks.ts`) kończy wszystkie pozostałe sesje konta, gdy zostaje potwierdzony jego pierwszy kod, i zachowuje sesję przeglądarki, która go potwierdziła. Błędny kod niczego nie kończy, a późniejsze logowanie z kodem zostawia pozostałe sesje w spokoju.
+Sesja otwarta przed włączeniem 2FA nigdy nie przeszła weryfikacji drugim składnikiem. Dlatego wtyczka `two-factor-sessions` (`auth.plugins.two-factor-sessions.ts`) kończy wszystkie pozostałe sesje konta, gdy zostaje potwierdzony jego pierwszy kod, i zachowuje sesję przeglądarki, która go potwierdziła. Błędny kod niczego nie kończy, a późniejsze logowanie z kodem zostawia pozostałe sesje w spokoju.
 
 ## Obowiązkowe dla pracowników [#staff]
 
-Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (obecnie administrator i redaktor), korzystają z panelu administracyjnego tylko z włączonym 2FA. Trzy miejsca wywołują `hasPermission({ permission: { admin: ["access"] }, role })` i odczytują `twoFactorEnabled` z sesji:
+Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (obecnie administrator i redaktor), korzystają z panelu administracyjnego tylko z włączonym 2FA. `needsTwoFactor` (`src/modules/two-factor/two-factor.utils.ts`) na podstawie roli i `twoFactorEnabled` użytkownika sesji ustala, kto musi je jeszcze włączyć, a wywołują ją trzy miejsca:
 
-- `requireAdmin` kieruje pracownika bez 2FA z każdej strony `/admin` do `/auth/two-factor-setup`, zachowując tę stronę w `redirect`. Krok wyjaśnia, dlaczego panel administracyjny wymaga 2FA, wymienia, czego potrzeba do konfiguracji, i otwiera `TwoFactorDialog`; `requireStaffTwoFactorSetup` nie wpuszcza tam nikogo innego. Po zapisaniu kodów zapasowych `finishSignIn` odczytuje sesję na nowo i bez przeładowania strony przechodzi do `redirect` lub `/admin` z toastem, że panel administracyjny jest otwarty. Późniejsze wyłączenie 2FA znów kieruje go do tego kroku.
-- `authorized(...)` odrzuca z kodem `TWO_FACTOR_NOT_ENABLED` każdą funkcję serwerową, która wymaga uprawnienia, a funkcje bez uprawnienia, w tym ustawienia własnego konta, działają dalej.
+- `requireAdmin` kieruje pracownika bez 2FA z każdej strony `/admin` do `/auth/two-factor-setup`, zachowując tę stronę w `redirect`. Krok wyjaśnia, dlaczego panel administracyjny wymaga 2FA, wymienia, czego potrzeba do konfiguracji, i otwiera `TwoFactorDialog`; strona kieruje wszystkich pozostałych dalej, do `redirect` albo do ich panelu klienta. Po zapisaniu kodów zapasowych `finishSignIn` odczytuje sesję na nowo i bez przeładowania strony przechodzi do `redirect` lub `/admin` z toastem, że panel administracyjny jest otwarty. Późniejsze wyłączenie 2FA znów kieruje go do tego kroku.
+- `authorized(permission)` odrzuca z kodem `TWO_FACTOR_NOT_ENABLED` każdą funkcję serwerową, która za nim stoi, a funkcje z `signedIn`, w tym ustawienia własnego konta, działają dalej.
 - Wtyczka `staff-two-factor` odrzuca z kodem `TWO_FACTOR_NOT_ENABLED` endpointy `/admin/*` z Better Auth, z wyjątkiem `/admin/stop-impersonating`, aby administrator zawsze mógł zakończyć logowanie jako inny użytkownik.
 
 Każda sesja konta z 2FA przeszła weryfikację drugim składnikiem: każde logowanie prosi o kod ([Weryfikacja przy logowaniu](#sign-in-challenge)), a włączenie 2FA kończy wcześniejsze sesje. Dlatego `twoFactorEnabled` oznacza sesję po tej weryfikacji, niezależnie od sposobu logowania. Nikt nie ustawi tego pola innemu kontu: `authZodSchemas.requestBodies` w `auth.zod.ts` odrzuca je w `/admin/update-user` Better Auth.

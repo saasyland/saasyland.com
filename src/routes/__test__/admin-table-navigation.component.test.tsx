@@ -7,14 +7,14 @@ import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
-import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
-import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
-import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
-import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
+import { auditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { coursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { customersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
-import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { ordersPageQuery } from "~/src/modules/order/use-cases/get-orders"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
 import { fill } from "~/src/lib/testing/lib/fill"
@@ -41,13 +41,13 @@ const search = "ada"
 const NO_ROWS = { pendingVerification: 0, rows: [], total: 0 }
 
 const QUERIES = [
-  { data: NO_ROWS, queryKey: getAuditLogPageQuery().queryKey },
-  { data: NO_ROWS, queryKey: getCoursesPageQuery().queryKey },
-  { data: NO_ROWS, queryKey: getCustomersPageQuery().queryKey },
-  { data: NO_ROWS, queryKey: getNewsletterIssuesPageQuery().queryKey },
-  { data: NO_ROWS, queryKey: getOrdersPageQuery().queryKey },
-  { data: NO_ROWS, queryKey: getUsersPageQuery().queryKey },
-  { data: NO_ROWS, queryKey: listNewsletterSubscribersPageQuery().queryKey },
+  { data: NO_ROWS, queryKey: auditLogPageQuery().queryKey },
+  { data: NO_ROWS, queryKey: coursesPageQuery().queryKey },
+  { data: NO_ROWS, queryKey: customersPageQuery().queryKey },
+  { data: NO_ROWS, queryKey: newsletterIssuesPageQuery().queryKey },
+  { data: NO_ROWS, queryKey: ordersPageQuery().queryKey },
+  { data: NO_ROWS, queryKey: usersPageQuery().queryKey },
+  { data: NO_ROWS, queryKey: newsletterSubscribersPageQuery().queryKey },
   { data: [], queryKey: blogPostsQuery.queryKey },
   { data: { countries: [], discounts: [], products: [] }, queryKey: orderFiltersQuery.queryKey },
   { data: { discounts: [], outcome: READ_OUTCOME.READY }, queryKey: polarDiscountsQuery.queryKey },
@@ -99,13 +99,13 @@ describe("the view of an admin table", () => {
   })
 
   it.each([
-    { foundPage: getAuditLogPageQuery({ search }), path: ROUTES.ADMIN.USERS.AUDIT_LOG },
-    { foundPage: getCoursesPageQuery({ search }), path: ROUTES.ADMIN.COURSES.INDEX },
-    { foundPage: getCustomersPageQuery({ search }), path: ROUTES.ADMIN.USERS.CUSTOMERS },
-    { foundPage: getNewsletterIssuesPageQuery({ search }), path: ROUTES.ADMIN.NEWSLETTER.ISSUES },
-    { foundPage: getOrdersPageQuery({ search }), path: ROUTES.ADMIN.ORDERS.INDEX },
-    { foundPage: getUsersPageQuery({ search }), path: ROUTES.ADMIN.USERS.ALL },
-    { foundPage: listNewsletterSubscribersPageQuery({ search }), path: ROUTES.ADMIN.NEWSLETTER.INDEX },
+    { foundPage: auditLogPageQuery({ search }), path: ROUTES.ADMIN.USERS.AUDIT_LOG },
+    { foundPage: coursesPageQuery({ search }), path: ROUTES.ADMIN.COURSES.INDEX },
+    { foundPage: customersPageQuery({ search }), path: ROUTES.ADMIN.USERS.CUSTOMERS },
+    { foundPage: newsletterIssuesPageQuery({ search }), path: ROUTES.ADMIN.NEWSLETTER.ISSUES },
+    { foundPage: ordersPageQuery({ search }), path: ROUTES.ADMIN.ORDERS.INDEX },
+    { foundPage: usersPageQuery({ search }), path: ROUTES.ADMIN.USERS.ALL },
+    { foundPage: newsletterSubscribersPageQuery({ search }), path: ROUTES.ADMIN.NEWSLETTER.INDEX },
   ])("leaves the table at $path on screen while it waits for the rows from the server", async ({ foundPage: { queryKey }, path }) => {
     const { queryClient, table, user } = await openTable(path)
 

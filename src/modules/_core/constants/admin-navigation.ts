@@ -24,28 +24,25 @@ export const ADMIN_NAVIGATION: AdminNavigation["navigation"] = {
     {
       icon: SquarePen,
       label: "navigation.courses.command.newCourse",
-      permission: { course: ["read", "create"] },
       to: ROUTES.ADMIN.COURSES.CREATE,
     },
-    { icon: Globe, label: "navigation.auth.command.viewSite", permission: { admin: ["access"] }, to: ROUTES.HOME },
+    { icon: Globe, label: "navigation.auth.command.viewSite", to: ROUTES.HOME },
   ],
   DASHBOARD_ACTIONS: [
-    { icon: ReceiptText, label: "navigation.payments.dashboard.orders", permission: { order: ["read"] }, to: ROUTES.ADMIN.ORDERS.INDEX },
+    { icon: ReceiptText, label: "navigation.payments.dashboard.orders", to: ROUTES.ADMIN.ORDERS.INDEX },
     {
       icon: UsersRound,
       label: "navigation.payments.dashboard.customers",
-      permission: { order: ["read"], user: ["list"] },
       to: ROUTES.ADMIN.USERS.CUSTOMERS,
     },
   ],
   GROUPS: [
     {
       items: [
-        { icon: Home, label: "navigation.auth.admin.dashboard", permission: { admin: ["access"] }, to: ROUTES.ADMIN.INDEX },
+        { icon: Home, label: "navigation.auth.admin.dashboard", to: ROUTES.ADMIN.INDEX },
         {
           icon: ChartLine,
           label: "navigation.analytics.admin.analytics",
-          permission: { analytics: ["read"], order: ["read"] },
           to: ROUTES.ADMIN.ANALYTICS,
         },
       ],
@@ -56,22 +53,18 @@ export const ADMIN_NAVIGATION: AdminNavigation["navigation"] = {
         {
           icon: Package,
           label: "navigation.products.admin.products",
-          permission: { order: ["read"], product: ["read"] },
           to: ROUTES.ADMIN.PRODUCTS,
         },
         {
           icon: TicketPercent,
           label: "navigation.products.admin.discounts",
-          permission: { product: ["read"] },
           to: ROUTES.ADMIN.DISCOUNTS,
         },
       ],
       key: NAVIGATION_GROUP.ADMIN.CATALOG,
     },
     {
-      items: [
-        { icon: ReceiptText, label: "navigation.payments.admin.orders", permission: { order: ["read"] }, to: ROUTES.ADMIN.ORDERS.INDEX },
-      ],
+      items: [{ icon: ReceiptText, label: "navigation.payments.admin.orders", to: ROUTES.ADMIN.ORDERS.INDEX }],
       key: NAVIGATION_GROUP.ADMIN.SALES,
     },
     {
@@ -80,7 +73,6 @@ export const ADMIN_NAVIGATION: AdminNavigation["navigation"] = {
           breadcrumbs: [{ label: "navigation.courses.breadcrumbs.create", to: ROUTES.ADMIN.COURSES.CREATE }],
           icon: GraduationCap,
           label: "navigation.courses.admin.courses",
-          permission: { course: ["read"] },
           to: ROUTES.ADMIN.COURSES.INDEX,
         },
         {
@@ -90,17 +82,16 @@ export const ADMIN_NAVIGATION: AdminNavigation["navigation"] = {
           ],
           icon: Mail,
           label: "navigation.newsletter.admin.newsletter",
-          permission: { newsletter: ["read"] },
           to: ROUTES.ADMIN.NEWSLETTER.INDEX,
         },
-        { icon: Newspaper, label: "navigation.post-editor.admin.blog", permission: { blog: ["read"] }, to: ROUTES.ADMIN.BLOG.INDEX },
+        { icon: Newspaper, label: "navigation.post-editor.admin.blog", to: ROUTES.ADMIN.BLOG.INDEX },
       ],
       key: NAVIGATION_GROUP.ADMIN.CONTENT,
     },
     {
       items: [
-        { icon: Users, label: "navigation.auth.admin.userManagement", permission: { user: ["list"] }, to: ROUTES.ADMIN.USERS.INDEX },
-        { icon: Settings, label: "navigation.auth.admin.settings", permission: { admin: ["access"] }, to: ROUTES.ADMIN.SETTINGS },
+        { icon: Users, label: "navigation.auth.admin.userManagement", to: ROUTES.ADMIN.USERS.INDEX },
+        { icon: Settings, label: "navigation.auth.admin.settings", to: ROUTES.ADMIN.SETTINGS },
       ],
       key: NAVIGATION_GROUP.ADMIN.ADMINISTRATION,
     },

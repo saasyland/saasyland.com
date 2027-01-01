@@ -16,8 +16,7 @@ A module exists only for a real database table. Each table is registered in `src
 Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` and `use-cases/`. Some also have `<table>.form.ts`, the values its forms start with, `<table>.server.ts`, the functions its use cases share on the server, or a file for one large topic:
 
 - `account/account.server.ts`: `accountEmailLinks`, the sign-in and password-reset links in the locale of an account email's callback
-- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, the server-only Better Auth after hooks that record bans, unbans, role changes, the start and end of an impersonation and account deletions
-- `audit-log/audit-log.security.ts`: `logSecurityEvent`, which writes one structured entry to the Worker's logs for a sign-in, a two-factor code, a refused permission check or an admin action, and `securityLogPlugin`, the server-only Better Auth after hooks that call it for sign-ins, two-factor codes and admin actions
+- `audit-log/audit-log.security.ts`: `logSecurityEvent`, which writes one structured entry to the Worker's logs for a sign-in, a two-factor code, a refused permission check or a failed admin call; the `security-log` plugin (`auth.plugins.security-log.ts`) calls it for sign-ins, two-factor codes and failed admin calls
 - `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, which answers `/media/logos/` requests from the edge cache or R2
 - `course/course.cover.ts`: the cover's R2 keys, sizes and formats, its upload form and the image a course page shows (`courseCoverImage`)
 - `course/course.curriculum.ts`: the curriculum as one list of chapter and lesson rows, the places a dragged chapter or lesson may go and the order a move leads to (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); pure
@@ -29,13 +28,12 @@ Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.typ
 - `course/course.seo.ts`: the structured data, the share image and the page titles of the courses and lessons
 - `course/course.server.ts`: `readCourseOutline`, a published course's chapters and lessons for a viewer, shared by `get-course` and `get-lesson`; `readCourseRows`, every course with its chapters, lessons, materials and uploads; `titleOrSlugContains`, the search condition over a course's title in every language and its slug; and `removeCoverObjects`, which deletes a replaced or removed cover from R2
 - `course/course.sync.ts`: `syncCourses`, which `scripts/sync-courses.ts` runs to copy the published courses from one D1 database to another
-- `invitation/invitation.plugin.ts`: `invitationPlugin`, the server-only Better Auth endpoint that creates the invited account, spends the invitation and starts the session
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, which answers `/media/downloads/` requests from R2
 - `lesson-attachment/lesson-attachment.download.ts`: signed download paths (`signDownload`, `verifyDownload`)
 - `lesson-attachment/lesson-attachment.server.ts`: the lesson a new file or link goes to (`attachmentTarget`), the links and files of a lesson, and the removal of the files of deleted lessons from R2
 - `lesson/lesson.access.ts`: `hasLessonAccess`, who may open a lesson, `mustConfirmEmail`, whether the viewer has to confirm their address first, and `opensPurchase`, whether opening it is the first use of a licence
 - `lesson/lesson.form.ts`: the values that the lesson forms start with, for a new lesson (`newLessonValues`) and a stored one (`lessonFormValues`)
-- `lesson/lesson.server.ts`: `resolveViewer`, which builds the viewer from the session, the role and the licence, and `resolveStoredViewer`, which builds it from the session in D1 for `getLesson` and `getLessonPlayback`
+- `lesson/lesson.server.ts`: `resolveViewer`, which builds the viewer from the session, the role and the licence; `getLesson` and `getLessonPlayback` pass it `disableCookieCache`, so it reads the session in D1
 - `license/license.api.ts`: `licenseApiHandlers`, the CLI licence API that `src/routes/api/cli.v1.*.ts` serve
 - `license/license.bundles.ts`: the R2 key and the signed URL of a release's template bundle (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.checkout.ts`: what the buyer of the current request pays: `buyerTierAmount`, the price of a tier from the Polar price snapshot, less the buyer's regional discount, and `upgradePrice`, the higher tier's price less what the customer has paid for licences
@@ -50,8 +48,9 @@ Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.typ
 - `order/order.form.ts`: the refund form of the admin: its first values and the refund that its typed text stands for (`newRefund`, `refundTerms`)
 - `order/order.server.ts`: what the server reads from an order: its locale, net amount, billing country, discount and address in Polar's dashboard; the revenue rows and their sum in each currency; `orderDisputes`, the payment disputes Polar records on it, newest first; and `ownedOrderInvoice`, which answers `NOT_FOUND` for an order the account does not own and otherwise reads from Polar whether its invoice is issued
 - `product/product.form.ts`: the product form of the admin: its first values and the product that its typed text stands for (`newProductValues`, `productTerms`)
+- `rate-limit/rate-limit.middleware.ts`: `withRateLimit`, the middleware that limits a server function per client, and `clientAddress`, the address it counts by
 - `rate-limit/rate-limit.server.ts`: the D1 rate limiter: `withinRateLimit`, `consumeRateLimit`, `countRequest` and `rateLimitBatch` count requests against `RATE_LIMIT.LIMITS`, `releaseRateLimit` frees a key, and `withinRecipientRateLimit` limits the emails one address gets an hour; and `holdLock`, which lets one request at a time work on a record and frees the lock afterwards, with `lockCounter`, the counter in the `rate_limit` table that holds it
-- `session/session.document.ts`: `isMarkedSignedIn`, which reads the mark in the browser, `subscribeToSessionMark`, which tells `useVisitorWorkspace` when the mark comes or goes, and `markSessionOnDocument`, the query cache listener of `getRouter` that sets the mark when the session query receives a session and removes it when it receives none
+- `session/session.document.ts`: `isMarkedSignedIn`, which reads the mark in the browser, and `subscribeToSessionMark`, which tells `useVisitorWorkspace` when the mark comes or goes
 - `session/session.server.ts`: `capSessionExpiry`, which ends every session a fixed time after its sign-in, `markSession`, the document rewrite that sets `data-session` (`SESSION.ATTRIBUTE`) on `<html>` for a request that carries the session cookie and sends that page with <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, which looks for the cookie without reading the database; `SESSION.ATTRIBUTE` and the cookie's names as Better Auth sets them (`SESSION.COOKIE_NAMES`) are in `session.constants.ts`, so browser code and the browser tests import them without the Worker's types
 - `verification/verification.server.ts`: `verifyEmailLink`, the server-only link to the verify page that a verification email and a repeated sign-up's email carry, with the locale of the page it returns to
 - `video-upload/video-upload.encoder.ts`: the queries the encoder runs on an upload (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), shared by `scripts/encode-videos.ts` and the browser suite's test Worker
@@ -66,6 +65,8 @@ Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.typ
 - `withdrawal/withdrawal.server.ts`: `matchContract` and `accountContract`, the active licence a withdrawal statement names and its refund terms at that moment
 
 ## Plain server-side use cases
+
+These use cases call Better Auth's endpoints from the browser through `authClient`, so they have no server function either: <RepositoryFact name="betterAuthUseCases" />.
 
 These use cases are async functions without an RPC endpoint. Better Auth hooks, Polar webhook handlers or other use cases call them: <RepositoryFact name="plainUseCases" />.
 

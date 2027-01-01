@@ -4,9 +4,11 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import {
+  createAuthSessionFixture,
+  createAuthUserMutationResult,
+} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -14,11 +16,11 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { banUserMutation } from "~/src/modules/user/use-cases/ban-user"
 import type { createUserMutation } from "~/src/modules/user/use-cases/create-user"
 import type { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import type { renameUserMutation } from "~/src/modules/user/use-cases/rename-user"
 import type { setUserPasswordMutation } from "~/src/modules/user/use-cases/set-user-password"
@@ -53,12 +55,7 @@ const create = vi.hoisted(() => vi.fn<NonNullable<typeof createUserMutation.muta
 const update = vi.hoisted(() => vi.fn<NonNullable<typeof renameUserMutation.mutationFn>>())
 const setRole = vi.hoisted(() => vi.fn<NonNullable<typeof setUserRoleMutation.mutationFn>>())
 const impersonate = vi.hoisted(() => vi.fn<NonNullable<typeof impersonateUserMutation.mutationFn>>())
-const removeUserDataMock = vi.hoisted(() => vi.fn<typeof removeUserData>())
 
-vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  removeUserData: removeUserDataMock,
-}))
 vi.mock(import("~/src/modules/user/use-cases/ban-user"), () => ({
   banUserMutation: { mutationFn: ban, mutationKey: USER.MUTATION_KEYS.BAN },
 }))
@@ -91,8 +88,8 @@ const FORBIDDEN = new AppError(ERROR_CODES.FORBIDDEN)
 
 const renderUsers = ({ signedInAs = "admin", users = [ada] }: { readonly signedInAs?: string; readonly users?: User["select"][] } = {}) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ id: signedInAs, role: AUTH.ROLE.ADMIN }))
-  queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: users, total: users.length })
+  queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ id: signedInAs, role: AUTH.ROLE.ADMIN }))
+  queryClient.setQueryData(usersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: users, total: users.length })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   const Page = present(UsersRoute.options.component)
@@ -124,16 +121,18 @@ const openRoles = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("menuitem", { name: labels.actions.row.changeRole }))
 }
 
+const CHANGED = createAuthUserMutationResult()
+
 const menuItems = (): string[] => screen.getAllByRole("menuitem").map((item) => item.textContent)
 
 beforeEach(() => {
-  ban.mockResolvedValue()
-  unban.mockResolvedValue()
+  ban.mockResolvedValue(CHANGED)
+  unban.mockResolvedValue(CHANGED)
   remove.mockResolvedValue({ success: true })
   resetPassword.mockResolvedValue({ status: true })
-  create.mockResolvedValue({ id: "grace", name: "Test User" })
-  update.mockResolvedValue()
-  setRole.mockResolvedValue()
+  create.mockResolvedValue(createAuthUserMutationResult({ id: "grace" }))
+  update.mockResolvedValue(CHANGED.user)
+  setRole.mockResolvedValue(CHANGED)
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -141,7 +140,7 @@ beforeEach(() => {
 describe("admin user management", () => {
   it("shows when each account was created and updated in the admin's own time zone, labelled, beside the account's zone", async () => {
     const queryClient = adminQueryClient()
-    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: [ada], total: 1 })
+    queryClient.setQueryData(usersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: [ada], total: 1 })
 
     const Page = present(UsersRoute.options.component)
 
@@ -205,7 +204,7 @@ describe("admin user management", () => {
       Object.assign(adminUser({ id: "legacy", name: "Legacy" }), { role: "external-role" }),
     ]
     const { queryClient, user } = renderUsers({ users })
-    queryClient.setQueryData(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, {
+    queryClient.setQueryData(usersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, {
       pendingVerification: 0,
       readAt: fixtureDate,
       rows: users,
@@ -280,7 +279,7 @@ describe("adding a user", () => {
       { email: "grace@example.com", name: "Grace Hopper", password: "StrongerPass1!", role: AUTH.ROLE.ADMIN },
       expect.anything(),
     )
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL, refetchType: "none" })
     expect(toast.success).toHaveBeenCalledWith(
       formattedText({ message: labels.actions.feedback.createSuccess, values: { name: "Test User" } }),
     )
@@ -429,16 +428,16 @@ describe("changing a user's role", () => {
 })
 
 describe("impersonating a user", () => {
-  it("signs in as the user, drops the admin's cached data and opens their workspace", async () => {
-    const pending = Promise.withResolvers<void>()
+  it("signs in as the user, marks the admin's session as old and opens the user's workspace", async () => {
+    const pending = Promise.withResolvers<Awaited<ReturnType<typeof impersonate>>>()
     impersonate.mockReturnValueOnce(pending.promise)
-    const { queryClient, router, user } = renderUsers()
+    const { invalidateQueries, router, user } = renderUsers()
     await chooseAction({ action: labels.actions.row.impersonate, user })
 
     expect(screen.getByRole("button", { name: menuLabel(ada.name) })).toHaveAttribute("data-pending", "true")
 
     await act(async () => {
-      pending.resolve()
+      pending.resolve({ ...createAuthSessionFixture(), ...CHANGED })
       await pending.promise
     })
     await waitFor(() => {
@@ -449,7 +448,7 @@ describe("impersonating a user", () => {
 
     expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
     expect(impersonate).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
-    expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION.QUERY_KEYS.CURRENT, refetchType: "none" })
   })
 
   it.each([
@@ -457,14 +456,14 @@ describe("impersonating a user", () => {
     ["a missing permission", FORBIDDEN, errorsMessages.codes.FORBIDDEN],
   ])("reports %s and stays signed in as the admin", async (_kind, error, message) => {
     impersonate.mockRejectedValueOnce(error)
-    const { router, user } = renderUsers()
+    const { invalidateQueries, router, user } = renderUsers()
     await chooseAction({ action: labels.actions.row.impersonate, user })
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
 
-    expect(removeUserDataMock).not.toHaveBeenCalled()
+    expect(invalidateQueries).not.toHaveBeenCalled()
     expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
   })
 })
@@ -648,15 +647,15 @@ describe("server user pagination", () => {
   it("requests another server page and resets to page one when sorting changes", async () => {
     const queryClient = adminQueryClient()
     const firstPage = Array.from({ length: 10 }, (_, index) => adminUser({ id: `first-${index}`, name: `Member ${index}` }))
-    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: firstPage, total: 11 })
-    queryClient.setQueryData(getUsersPageQuery({ pageIndex: 1 }).queryKey, {
+    queryClient.setQueryData(usersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: firstPage, total: 11 })
+    queryClient.setQueryData(usersPageQuery({ pageIndex: 1 }).queryKey, {
       pendingVerification: 0,
       readAt: fixtureDate,
       rows: [adminUser({ name: "Last member" })],
       total: 11,
     })
     for (const desc of [false, true]) {
-      queryClient.setQueryData(getUsersPageQuery({ sorting: [{ desc, id: "user" }] }).queryKey, {
+      queryClient.setQueryData(usersPageQuery({ sorting: [{ desc, id: "user" }] }).queryKey, {
         pendingVerification: 0,
         readAt: fixtureDate,
         rows: [adminUser({ name: "Sorted member" })],

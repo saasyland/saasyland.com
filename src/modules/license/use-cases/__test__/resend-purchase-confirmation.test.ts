@@ -38,9 +38,7 @@ const holdLicense = (fields: Partial<License["insert"]> = {}) =>
   })
 
 const confirmations = () =>
-  getSentEmails(HOLDER.email).filter(
-    ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
-  )
+  getSentEmails(HOLDER.email).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`))
 
 const signIn = (role: string = AUTH.ROLE.ADMIN): void => {
   signInAs({ id: ADMIN_ID, role })

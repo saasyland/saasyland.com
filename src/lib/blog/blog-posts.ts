@@ -8,6 +8,7 @@ import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
+import { BLOG } from "~/src/modules/_core/constants/blog"
 import type { Blog } from "~/src/modules/_core/types/blog"
 import { blogZodSchemas } from "~/src/modules/_core/zod/blog"
 
@@ -65,5 +66,5 @@ export const getBlogPosts = createServerFn({ method: "GET" })
 
 export const blogPostsQuery = queryOptions({
   queryFn: () => getBlogPosts(),
-  queryKey: ["blog", "getBlogPosts"],
+  queryKey: BLOG.QUERY_KEYS.POSTS,
 })

@@ -3,7 +3,6 @@ import { type JSX, Suspense } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
@@ -35,7 +34,6 @@ const ProductsPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/products/")({
-  beforeLoad: requirePermission({ order: ["read"], product: ["read"] }),
   component: ProductsPage,
 
   loader: ({ context }) => {
@@ -45,5 +43,5 @@ export const Route = createFileRoute("/admin/products/")({
 
   head: pageHead,
   pendingComponent: AdminProductsPending,
-  staticData: { namespace: NAMESPACES.PAGES.ADMIN.PRODUCTS },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.PRODUCTS, permission: { order: ["read"], product: ["read"] } },
 })

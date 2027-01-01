@@ -1,5 +1,4 @@
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 
 import type { LiveSite } from "~/src/modules/_core/types/live-site"
 import { liveSiteZodSchemas } from "~/src/modules/_core/zod/live-site"
@@ -18,9 +17,9 @@ const findSignInProblems =
   async ({ origin, response }: { readonly origin: string; readonly response: Response }): Promise<readonly string[]> => {
     const signIn = liveSiteZodSchemas.signInResponse.safeParse(await response.json())
     if (signIn.success) {
-      const { authorizeOrigin, clientIdFormat } = AUTH.OAUTH.CLIENTS[id]
+      const { authorizeOrigin, callbackPath, clientIdFormat } = AUTH.OAUTH.CLIENTS[id]
       const authorize = new URL(signIn.data.url)
-      const redirectUri = `${origin}${oauthCallbackPath(id)}`
+      const redirectUri = `${origin}${callbackPath}`
 
       return [
         { found: authorize.origin !== authorizeOrigin, problem: `the authorize URL is not on ${authorizeOrigin}` },

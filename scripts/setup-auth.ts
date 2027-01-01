@@ -4,7 +4,6 @@ import { readFile, writeFile } from "node:fs/promises"
 import process from "node:process"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { gitHubAppForm, readGitHubAppCredentials } from "~/src/integrations/better-auth/auth.oauth.github"
 import { readGoogleClient } from "~/src/integrations/better-auth/auth.oauth.google"
 import type { Auth } from "~/src/integrations/better-auth/auth.types"
@@ -32,14 +31,14 @@ const [environmentArgument, providerArgument, detail] = scriptArguments()
 const environmentAnswer = scriptsZodSchemas.authEnvironment.safeParse(environmentArgument)
 
 const providerAnswer = scriptsZodSchemas.authProvider.safeParse(providerArgument)
-if (!environmentAnswer.success || !providerAnswer.success) {
+if (environmentAnswer.error || providerAnswer.error) {
   throw new Error(USAGE)
 }
 
 const environment = environmentAnswer.data
 const provider = providerAnswer.data
 const siteUrl = ENVIRONMENT.SITE_ORIGINS[environment]
-const callbackUrl = `${siteUrl}${oauthCallbackPath(provider)}`
+const callbackUrl = `${siteUrl}${AUTH.OAUTH.CLIENTS[provider].callbackPath}`
 
 const saveCredentials = async ({ clientId, clientSecret }: Auth["oauthCredentials"]): Promise<void> => {
   const { clientIdVariable, clientSecretVariable } = AUTH.OAUTH.CLIENTS[provider]

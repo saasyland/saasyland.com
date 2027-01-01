@@ -1,6 +1,5 @@
 import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 
 import { TIME } from "~/src/modules/_core/constants/time"
 import { SESSION } from "~/src/modules/session/session.constants"
@@ -9,6 +8,7 @@ import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 import { uncheckedStatements } from "~/src/lib/docs/repository-facts"
 
 import { moduleTables } from "~/.source/repository-facts/tables"
+import { ROUTES } from "~/src/routes"
 
 export const ACCOUNT_FACTS = {
   backupCodeMaxLength: AUTH.LIMITS.backupCodeMaxLength,
@@ -19,9 +19,9 @@ export const ACCOUNT_FACTS = {
   emailLinkHours: AUTH.EMAIL_LINK_LIFETIME_HOURS,
   emailMaxLength: AUTH.LIMITS.emailMaxLength,
   nameMaxLength: AUTH.LIMITS.nameMaxLength,
-  oauthCallbackPath: oauthCallbackPath("<provider>"),
-  oauthCallbackPaths: AUTH.OAUTH.PROVIDERS.map(({ id }) => oauthCallbackPath(id)),
-  oauthCallbackUrls: AUTH.OAUTH.PROVIDERS.map(({ id }) => `https://<host>${oauthCallbackPath(id)}`),
+  oauthCallbackPath: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}/<provider>`,
+  oauthCallbackPaths: AUTH.OAUTH.PROVIDERS.map(({ id }) => AUTH.OAUTH.CLIENTS[id].callbackPath),
+  oauthCallbackUrls: AUTH.OAUTH.PROVIDERS.map(({ id }) => `https://<host>${AUTH.OAUTH.CLIENTS[id].callbackPath}`),
   oauthClientIdVariables: AUTH.OAUTH.PROVIDERS.map(({ id }) => AUTH.OAUTH.CLIENTS[id].clientIdVariable),
   oauthProviderIds: AUTH.OAUTH.PROVIDERS.map(({ id }) => id),
   passwordMaxLength: AUTH.LIMITS.passwordMaxLength,

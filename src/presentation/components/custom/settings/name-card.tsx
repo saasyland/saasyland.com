@@ -2,7 +2,6 @@ import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { useRouter } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -14,7 +13,7 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
@@ -33,10 +32,9 @@ const NAME_ERROR_ID = "account-name-error"
 export const NameCard = (): JSX.Element => {
   const t = useTranslations("auth.security.name")
   const queryClient = useQueryClient()
-  const router = useRouter()
   const errorMessage = useErrorMessage()
 
-  const name = useSuspenseQuery(getCurrentSessionQuery).data?.user.name ?? ""
+  const name = useSuspenseQuery(currentSessionQuery).data?.user.name ?? ""
 
   const changeName = useMutation({
     ...changeNameMutation,
@@ -47,7 +45,6 @@ export const NameCard = (): JSX.Element => {
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.CURRENT })
-      await router.invalidate()
       toast.success(t("saved"))
     },
   })

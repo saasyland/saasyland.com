@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { replaceLessonVideoMutation } from "~/src/modules/lesson/use-cases/replace-lesson-video"
 import { deleteVideoMutation } from "~/src/modules/video/use-cases/delete-video"
-import { getVideosPageQuery } from "~/src/modules/video/use-cases/get-videos"
+import { videosPageQuery } from "~/src/modules/video/use-cases/get-videos"
 import { VIDEO } from "~/src/modules/video/video.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
@@ -134,7 +134,7 @@ describe("video picker", () => {
   it("shows placeholders while the list loads, and says when there is no video yet", async () => {
     const { promise, resolve } = Promise.withResolvers<{ rows: []; total: number }>()
     const { queryClient, user } = await renderLessonVideo()
-    const videos = getVideosPageQuery({ pageSize: VIDEO.LIBRARY_PAGE_SIZE })
+    const videos = videosPageQuery({ pageSize: VIDEO.LIBRARY_PAGE_SIZE })
     queryClient.removeQueries({ queryKey: videos.queryKey })
     void queryClient.query({ ...videos, queryFn: () => promise })
 

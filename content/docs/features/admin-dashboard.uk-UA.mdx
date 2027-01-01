@@ -7,7 +7,7 @@ metaDescription: "Каркас /admin і панель керування: пок
 
 ## Каркас адмінпанелі [#admin-shell]
 
-`src/routes/admin.tsx` захищає кожну сторінку адмінпанелі за допомогою `requireAdmin` і попередньо завантажує спільні простори імен, а кожна сторінка, якій потрібно більше, вимагає власну декларацію через `requirePermission` ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Макет показує:
+`src/routes/admin.tsx` захищає кожну сторінку адмінпанелі за допомогою `requireAdmin` і попередньо завантажує спільні простори імен, а кожна сторінка, якій потрібно більше, називає власну декларацію як `permission` у `staticData` ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Макет показує:
 
 - `AdminSidebar`, побудована з `ADMIN_NAVIGATION` у `src/modules/_core/constants/admin-navigation.ts`, що групує пункти, які додають [можливості](/docs/conventions/testing#tests-follow-the-features), кожен зі своєю іконкою: Огляд (Панель керування, Аналітика), Каталог (Продукція, Коди знижок), Продажі (Замовлення), Контент (Курси, Розсилка, Блог) і Адміністрування (Керування користувачами, Налаштування). Вона показує лише пункти, сторінку яких може відкрити роль облікового запису, що ввійшов, тож редактор бачить «Панель керування», «Курси», «Розсилка», «Блог» і «Налаштування». Кожен пункт відкриває робочий екран; екран без справжнього джерела даних не має ні маршруту, ні пункту меню, ні пункту в палітрі (див. [Лише справжні дані](#real-data-only)). Пункт відкритої сторінки має `aria-current="page"` і акцентну смужку. Кнопка поруч із хлібними крихтами згортає бічну панель до іконок, кожну з яких називає підказка, а на телефоні відкриває її як висувну панель.
 - `AdminBreadcrumbs`, кнопка пошуку `AdminCommandPalette` і `KeyboardShortcutsListener` на верхній панелі.
@@ -74,8 +74,8 @@ metaDescription: "Каркас /admin і панель керування: пок
 | -------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Дохід                            | `payments` | `revenueQuery` у `src/modules/order/use-cases/get-revenue.ts`, див. [Дохід](#revenue)                                             |
 | Нові користувачі                 | `auth`     | `userSignupsQuery` у `src/modules/user/use-cases/get-user-signups.ts`, див. [Нові користувачі](#new-users)                        |
-| Остання активність               | `auth`     | `getAuditLogPageQuery` у `src/modules/audit-log/use-cases/get-audit-log.ts`, див. [Остання активність](#recent-activity)          |
-| Найновіші користувачі            | `auth`     | `getUsersPageQuery` у `src/modules/user/use-cases/get-users.ts`, див. [Найновіші користувачі](#newest-users)                      |
+| Остання активність               | `auth`     | `auditLogPageQuery` у `src/modules/audit-log/use-cases/get-audit-log.ts`, див. [Остання активність](#recent-activity)             |
+| Найновіші користувачі            | `auth`     | `usersPageQuery` у `src/modules/user/use-cases/get-users.ts`, див. [Найновіші користувачі](#newest-users)                         |
 | Оплачені замовлення без ліцензії | `license`  | `unlicensedOrdersQuery` (див. [Ліцензії](/docs/features/licences#orders-that-match-no-account))                                   |
 | Ліцензії за пакетами             | `license`  | `licenseCountsQuery` у `src/modules/license/use-cases/get-license-counts.ts`, див. [Ліцензії за пакетами](#licences-by-tier)      |
 | Прогрес у курсах                 | `courses`  | `courseProgressQuery` у `src/modules/lesson-progress/use-cases/get-course-progress.ts`, див. [Прогрес у курсах](#course-progress) |

@@ -5,11 +5,13 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
@@ -39,7 +41,6 @@ beforeEach(() => {
 const renderSignOut = () => {
   const router = createTestRouter()
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
-  const clearCache = vi.spyOn(router, "clearCache")
   const result = renderWithRouter({
     router,
     ui: (
@@ -50,16 +51,16 @@ const renderSignOut = () => {
       </IntlProvider>
     ),
   })
-  result.queryClient.setQueryData(["private-data"], { secret: "cached" })
+  result.queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture())
 
-  return { ...result, clearCache, navigate, user: userEvent.setup({ delay: null }) }
+  return { ...result, navigate, user: userEvent.setup({ delay: null }) }
 }
 
 describe("sign out", () => {
-  it("disables repeat requests, dismisses the workspace's toasts, clears private caches and replaces history with sign in", async () => {
+  it("disables repeat requests, dismisses the workspace's toasts, marks the session as old and replaces history with sign in", async () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<SignOut>>>()
     signOut.mockReturnValueOnce(pending.promise)
-    const { clearCache, navigate, queryClient, user } = renderSignOut()
+    const { navigate, queryClient, user } = renderSignOut()
     await user.click(screen.getByRole("menuitem", { name: labels.signOut }))
     const pendingItem = await screen.findByRole("menuitem", { name: labels.signingOut })
 
@@ -78,15 +79,14 @@ describe("sign out", () => {
     })
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ replace: true, to: ROUTES.AUTH.SIGN_IN })
-    expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
-    expect(clearCache).toHaveBeenCalledOnce()
+    expect(queryClient.getQueryState(currentSessionQuery.queryKey)).toHaveProperty("isInvalidated", true)
     expect(toast.dismiss).toHaveBeenCalledOnce()
     expect(vi.mocked(toast.dismiss).mock.invocationCallOrder[0]).toBeLessThan(present(vi.mocked(toast.success).mock.invocationCallOrder[0]))
   })
 
   it("keeps the current page and cache intact when sign out fails", async () => {
     signOut.mockRejectedValueOnce(new Error("Connection lost"))
-    const { clearCache, navigate, queryClient, user } = renderSignOut()
+    const { navigate, queryClient, user } = renderSignOut()
     await user.click(screen.getByRole("menuitem", { name: labels.signOut }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledOnce()
@@ -94,8 +94,7 @@ describe("sign out", () => {
 
     expect(screen.getByRole("menuitem", { name: labels.signOut })).not.toHaveAttribute("aria-disabled", "true")
     expect(navigate).not.toHaveBeenCalled()
-    expect(clearCache).not.toHaveBeenCalled()
     expect(toast.dismiss).not.toHaveBeenCalled()
-    expect(queryClient.getQueryData(["private-data"])).toStrictEqual({ secret: "cached" })
+    expect(queryClient.getQueryState(currentSessionQuery.queryKey)).toHaveProperty("isInvalidated", false)
   })
 })

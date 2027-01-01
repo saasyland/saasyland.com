@@ -11,7 +11,7 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { COURSE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
+import { coursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
@@ -78,7 +78,7 @@ const CoursesPage = (): JSX.Element => {
         onReorder={async ({ offset, row }) => {
           await move.mutateAsync({ courseId: row.id, offset })
         }}
-        query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
+        query={(request) => coursesPageQuery(courseZodSchemas.getCourses.parse(request))}
         search={t("table.search")}
         selectable
       />
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/admin/courses/")({
     const request = courseZodSchemas.getCourses.safeParse(addressRequest({ id: COURSE_GRID_ID, tables }))
 
     if (request.success) {
-      await queryClient.query({ ...getCoursesPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...coursesPageQuery(request.data), staleTime: "static" })
     }
   },
 

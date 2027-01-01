@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
-import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
+import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.guards"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 

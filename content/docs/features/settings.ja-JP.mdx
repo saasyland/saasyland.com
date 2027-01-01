@@ -5,7 +5,7 @@ metaTitle: "顧客と管理者のアカウント設定"
 metaDescription: "/app/settings と /admin/settings の画面で、環境設定、ニュースレター、メール、パスワード、二段階認証、連携アカウント、セッション、アカウント削除を扱います。"
 ---
 
-`src/routes/app.settings.tsx` と `src/routes/admin.settings.tsx` は、ページヘッダーの下に `SettingsTabs`（`src/presentation/components/custom/settings/settings-tabs.tsx`）を表示します。これは、選んだセクションの横に並ぶセクションのメニューです。セクションは `src/modules/_core/constants/settings.ts` の `SETTINGS.TABS` で、**プロフィール**、**環境設定**、**セキュリティ**、**セッション**、**連携アカウント**、**事業者**、**アカウント** の順です。セクションは `tab` 検索パラメーターで表し、`authZodSchemas.settingsSearch` が検証して、既定のプロフィールのときはアドレスから省きます。そのため、OAuth のリンクは `?tab=connected-accounts` に戻り、`?tab=security` へのリンクはこれまでどおりパスワードと二段階認証を開きます。`/app/settings` には事業者セクションがなく、`/admin/settings` は `settings: ["manage"]` を持つロールにだけ表示します。メニューにないセクションを指定するとプロフィールが開きます。各行の文言は `/app` と `/admin` のレイアウトが読み込む `auth.security` 名前空間に残し、セクションのタイトルと説明、アカウントの概要は `components.custom.settings` にあります。どちらのローダーもセッション一覧（`getActiveSessionsQuery`）とログイン方法（`listAccountsQuery`）をプリロードし、`/app/settings` はさらにニュースレターの購読状態をプリロードし、アカウント削除の案内の読み込みも実行します。
+`src/routes/app.settings.tsx` と `src/routes/admin.settings.tsx` は、ページヘッダーの下に `SettingsTabs`（`src/presentation/components/custom/settings/settings-tabs.tsx`）を表示します。これは、選んだセクションの横に並ぶセクションのメニューです。セクションは `src/modules/_core/constants/settings.ts` の `SETTINGS.TABS` で、**プロフィール**、**環境設定**、**セキュリティ**、**セッション**、**連携アカウント**、**事業者**、**アカウント** の順です。セクションは `tab` 検索パラメーターで表し、`authZodSchemas.settingsSearch` が検証して、既定のプロフィールのときはアドレスから省きます。そのため、OAuth のリンクは `?tab=connected-accounts` に戻り、`?tab=security` へのリンクはこれまでどおりパスワードと二段階認証を開きます。`/app/settings` には事業者セクションがなく、`/admin/settings` は `settings: ["manage"]` を持つロールにだけ表示します。メニューにないセクションを指定するとプロフィールが開きます。各行の文言は `/app` と `/admin` のレイアウトが読み込む `auth.security` 名前空間に残し、セクションのタイトルと説明、アカウントの概要は `components.custom.settings` にあります。どちらのローダーもセッション一覧（`activeSessionsQuery`）とログイン方法（`accountsQuery`）をプリロードし、`/app/settings` はさらにニュースレターの購読状態をプリロードし、アカウント削除の案内の読み込みも実行します。
 
 | セクション     | `/app/settings`                       | `/admin/settings`                         |
 | -------------- | ------------------------------------- | ----------------------------------------- |
@@ -39,7 +39,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 - 検索可能なコンボボックスが、`TIMEZONES`（`src/modules/_core/constants/timezone.ts`）のすべてのタイムゾーンを、`timezones` 名前空間での名前で一覧表示します。この名前空間は `/admin` と `/app` のレイアウトが読み込みます。
 - **このブラウザから検出** は、ブラウザーが報告するタイムゾーンを選択します。タイムゾーンは `Intl.DateTimeFormat` が解決した形で比較するため、`Asia/Calcutta` のようなエイリアスからでも `Asia/Kolkata` が見つかります。一覧にないタイムゾーンの場合はメッセージを表示し、現在の選択を維持します。
-- **環境設定を保存** は `updatePreferences`（`src/modules/user/use-cases/update-preferences.ts`、ログイン必須）を呼び出します。このユースケースは `userZodSchemas.updatePreferences` でタイムゾーンを検証し、Better Auth の `updateUser` を通じて保存します。その後、カードは現在のセッションクエリとルーターを無効化します。ルートガードが新しいタイムゾーンを返し、ページ上のすべての日付がそれで表示されます（[国際化とロケール](/docs/features/internationalization)）。
+- **環境設定を保存** は `updatePreferencesMutation`（`src/modules/user/use-cases/update-preferences.ts`）を実行し、`authClient.updateUser` でタイムゾーンを保存します。タイムゾーンはサーバー側で `TIMEZONES` と照合されます。その後、カードは現在のセッションクエリとルーターを無効化します。ルートガードが新しいタイムゾーンを返し、ページ上のすべての日付がそれで表示されます（[国際化とロケール](/docs/features/internationalization)）。
 
 言語は保存されません。言語は URL 内のロケールで、`LocaleSelect` で切り替えます。日付の順序、12 時間制か 24 時間制か、数値の区切り文字もロケールで決まります。
 
@@ -49,11 +49,11 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## メールアドレス [#email-address]
 
-`EmailCard` はアドレスとその確認状況を表示し、**メールアドレスを変更** で `ChangeEmailForm`（`custom/auth/change-email-form.tsx`）を開きます。これはメール確認のバナーと同じフォームで、`changeEmail`（ログイン必須、レート制限）を呼び出します。確認済みのアドレスは 2 段階で変わります。まず Better Auth が現在のアドレスに確認リンク（`ChangeEmailConfirmationEmail`）を送り、そのリンクが開かれると新しいアドレスに確認リンクを送ります。このリンクを開くと変更が保存されます。どちらのリンクも、変更を始めたページに戻ります。未確認のアドレスはすぐに変わり、新しい確認リンクが届きます。 新しいアドレスが保存されると、`polar-customer-email` プラグインがバックグラウンドで Polar にあるそのアカウントの顧客レコードに送ります（`polar.customers.ts` の `updatePolarCustomerEmail`）。これにより、以後の注文の Polar からの領収書やメールが新しいアドレスに届きます。一度も購入していないアカウントには Polar 側のレコードがなく、Polar が拒否した場合はログに記録され、変更はそのまま残ります。新しいアドレスにすでにアカウントがある場合、Better Auth は何も送らず、ほかのアドレスと同じように応答します。そのため、トーストは、そのアドレスが使える場合はリンクを送信中であると伝えます。
+`EmailCard` はアドレスとその確認状況を表示し、**メールアドレスを変更** で `ChangeEmailForm`（`custom/auth/change-email-form.tsx`）を開きます。これはメール確認のバナーと同じフォームで、`authClient.changeEmail`（ログイン必須、レート制限）を呼び出します。確認済みのアドレスは 2 段階で変わります。まず Better Auth が現在のアドレスに確認リンク（`ChangeEmailConfirmationEmail`）を送り、そのリンクが開かれると新しいアドレスに確認リンクを送ります。このリンクを開くと変更が保存されます。どちらのリンクも、変更を始めたページに戻ります。未確認のアドレスはすぐに変わり、新しい確認リンクが届きます。 初回も含め、アドレスが確認されるたびに、`emailVerification.afterEmailVerification` が応答の後で、Polar にあるそのアカウントの顧客レコードにそのアドレスを送ります（`polar.customers.ts` の `updatePolarCustomerEmail`）。これにより、以後の注文の Polar からの領収書やメールが新しいアドレスに届きます。Polar が知らない顧客は無視し、そのほかの失敗はログに記録され、変更はそのまま残ります。新しいアドレスにすでにアカウントがある場合、Better Auth は何も送らず、ほかのアドレスと同じように応答します。そのため、トーストは、そのアドレスが使える場合はリンクを送信中であると伝えます。
 
 ## パスワード
 
-`PasswordCard` はログイン方法を読み取ります。パスワードがあれば現在のパスワードと新しいパスワードを入力させ、`changePassword`（ログイン必須、レート制限）を呼び出します。このユースケースは、ほかのセッションを必ずすべてログアウトさせます。GitHub または Google だけでログインするアカウントには、代わりに **パスワードを設定** が表示され、`setPassword`（ログイン必須、レート制限）を呼び出します。これは Better Auth のサーバー専用の `setPassword` を実行してから `endOtherSessions` を実行します。どちらのフォームも長さのルールに `PasswordRequirements` でチェックを付け、既知のデータ漏洩に含まれるパスワードは入力欄の下に示し、最後にアカウントへ `PasswordChangedEmail` を送ります。変更のときは `password-change-notice` フックが、新しいパスワードのときは `setPassword` が送信します。
+`PasswordCard` はログイン方法を読み取ります。パスワードがあれば現在のパスワードと新しいパスワードを入力させ、`authClient.changePassword`（ログイン必須、レート制限）を呼び出します。ここではこの呼び出しが、ほかのセッションを必ずすべてログアウトさせます。GitHub または Google だけでログインするアカウントには、代わりに **パスワードを設定** が表示され、`setPassword`（ログイン必須、レート制限）を呼び出します。これは Better Auth のサーバー専用の `setPassword` を実行してから `endOtherSessions` を実行します。どちらのフォームも長さのルールに `PasswordRequirements` でチェックを付け、既知のデータ漏洩に含まれるパスワードは入力欄の下に示し、最後にアカウントへ `PasswordChangedEmail` を送ります。変更のときは `password-change` プラグインが、新しいパスワードのときは `setPassword` が送信します。
 
 ## 二段階認証
 
@@ -61,7 +61,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## 連携アカウント
 
-`ConnectedAccountsCard` は `AUTH.OAUTH.PROVIDERS` の GitHub と Google を、それぞれを連携した日付とともに一覧表示します。**連携する** はブラウザーから Better Auth の `linkSocial` を呼び出します。これはプロバイダーを経由して `?tab=connected-accounts` に戻ってきます。失敗した場合は `?error=` 付きで戻り、カードにその `auth.errors` のメッセージを表示します。Better Auth は、プロバイダー側のアドレスがアカウントのアドレスと異なるアカウントも連携します（`accountLinking.allowDifferentEmails`）。連携を始めるのはログイン中の所有者本人だからです。**連携を解除** は、アカウントの行 ID を渡して `unlinkAccount`（ログイン必須、レート制限）を呼び出します。カードがこれを表示するのは、アカウントにほかのログイン方法がある間だけで、Better Auth もいずれにせよ最後の 1 つの連携解除を拒否します。プロバイダーでしかログインできないアカウントには、先にパスワードを設定するか別のアカウントを連携するよう案内します。**連携を解除** は、先にプロバイダー名を示して確認を求めます。
+`ConnectedAccountsCard` は `AUTH.OAUTH.PROVIDERS` の GitHub と Google を、それぞれを連携した日付とともに一覧表示します。**連携する** はブラウザーから Better Auth の `linkSocial` を呼び出します。これはプロバイダーを経由して `?tab=connected-accounts` に戻ってきます。失敗した場合は `?error=` 付きで戻り、カードにその `auth.errors` のメッセージを表示します。Better Auth は、プロバイダー側のアドレスがアカウントのアドレスと異なるアカウントも連携します（`accountLinking.allowDifferentEmails`）。連携を始めるのはログイン中の所有者本人だからです。**連携を解除** は、アカウントの行 ID を渡して `authClient.unlinkAccount`（ログイン必須、レート制限）を呼び出します。カードがこれを表示するのは、アカウントにほかのログイン方法がある間だけで、Better Auth もいずれにせよ最後の 1 つの連携解除を拒否します。プロバイダーでしかログインできないアカウントには、先にパスワードを設定するか別のアカウントを連携するよう案内します。**連携を解除** は、先にプロバイダー名を示して確認を求めます。
 
 ## セッション
 
@@ -69,37 +69,37 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## アカウントの概要 [#account-summary]
 
-**アカウント** セクションは `AccountSummary`（`account-summary.tsx`）から始まり、ほかの場所で変更する情報を 1 行ずつ表示します。名前とアドレス（アドレスが確認済みかどうかを示す `Badge` とプロフィールへのリンク付き）、ロール（表示名とコード）、ロールが与える権限（`auth.access.ts` の `ROLES[role].statements` から読み、リソースごとにその操作をコードとして表示。権限のない顧客のロールには 1 文だけ表示）、`listAccountsQuery` のログイン方法（連携アカウントへのリンク付き）、そしてアカウントの作成日時（`common.dateTime` の形式）です。サイトが定義していないロールは `AUTH.DEFAULT_ROLE` として扱います。`/app/settings` では、`DeleteAccountCard` がこのセクションの最後に来ます。
+**アカウント** セクションは `AccountSummary`（`account-summary.tsx`）から始まり、ほかの場所で変更する情報を 1 行ずつ表示します。名前とアドレス（アドレスが確認済みかどうかを示す `Badge` とプロフィールへのリンク付き）、ロール（表示名とコード）、ロールが与える権限（`auth.access.ts` の `ROLES[role].statements` から読み、リソースごとにその操作をコードとして表示。権限のない顧客のロールには 1 文だけ表示）、`accountsQuery` のログイン方法（連携アカウントへのリンク付き）、そしてアカウントの作成日時（`common.dateTime` の形式）です。サイトが定義していないロールは `AUTH.DEFAULT_ROLE` として扱います。`/app/settings` では、`DeleteAccountCard` がこのセクションの最後に来ます。
 
 ## アカウントの削除 [#delete-account]
 
 `DeleteAccountCard` は、削除によって消えるもの、つまりプロフィール、ログイン方法、二段階認証の設定、コースの進捗を一覧表示し、続けて `ACCOUNT_DELETION_NOTICES` の案内を表示します。このリストは `custom/settings/account-deletion-consequences.tsx` が、それを表示するコンポーネントの隣で宣言します。各案内は、コンポーネントと、2 つの設定ページがその案内のために読み込むデータを指定し、どの案内も自分が属する[機能](/docs/conventions/testing#tests-follow-the-features)のコンポーネントを指すので、その機能を外して構築したサイトにはその案内がありません。最初に表示されるのは法務ページの機能の `AccountDeletionRecords` で、決済記録や税務記録、ライセンスとその提供記録は、プライバシーポリシーに記載のとおり、アカウントとの紐付けを外したうえで保存されることを伝えます。続いてライセンス機能の `LicenseDeletionNotice` が、アカウントが有効なライセンスを持つ間に表示され、ライセンスはアカウントの削除とともに終了すること、キーが使えなくなること、削除しても返金されないこと、撤回機能を先に使うことを伝えます。
 
-**アカウントを削除** は現在のパスワードを求めるダイアログを開き（パスワードのないアカウントでは何も求めません）、`requestAccountDeletion`（ログイン必須、レート制限）を呼び出します。Better Auth がパスワードを確認して `sendDeleteAccountVerification` を呼び出し、`sendDeleteAccountEmail` が `/app/settings/delete-account?token=…` へのリンクをページの言語でメール送信します。このリンクは `AUTH.EMAIL_LINK_LIFETIME_HOURS` の間有効です。そのページ（`src/routes/app.settings_.delete-account.tsx`）はログインが必要な `/app` の配下にあり、削除の影響をもう一度示して、**アカウントを削除する** が押されたときにだけアカウントを削除します。`confirmAccountDeletion`（ログイン必須、トークンとしてレート制限）がトークンを Better Auth の `deleteUser` に渡し、`deleteUser` がユーザーとそのセッションを削除して Cookie を失効させます。その後ページはクエリキャッシュからアカウントのデータを削除し、ホームページへ移動して削除したことを伝えます。別の場所で開いたリンクは先にログインを求め、トークンのないページは設定へ戻る道を示します。リンクを開いただけでは何も起こらないため、リンクをたどるメールスキャナーがアカウントを削除することはありません。
+**アカウントを削除** は現在のパスワードを求めるダイアログを開き（パスワードのないアカウントでは何も求めません）、`authClient.deleteUser`（ログイン必須、レート制限）を呼び出します。Better Auth がパスワードを確認して `sendDeleteAccountVerification` を呼び出し、`sendDeleteAccountEmail` が `/app/settings/delete-account?token=…` へのリンクをページの言語でメール送信します。このリンクは `AUTH.EMAIL_LINK_LIFETIME_HOURS` の間有効です。そのページ（`src/routes/app.settings_.delete-account.tsx`）はログインが必要な `/app` の配下にあり、削除の影響をもう一度示して、**アカウントを削除する** が押されたときにだけアカウントを削除します。`confirmAccountDeletion`（ログイン必須、レート制限）がトークンを `authClient.deleteUser` に渡し、この呼び出しがユーザーとそのセッションを削除して Cookie を失効させます。その後ページはセッションに古いものという印を付けて、ホームページへ移動して削除したことを伝えます。別の場所で開いたリンクは先にログインを求め、トークンのないページは設定へ戻る道を示します。リンクを開いただけでは何も起こらないため、リンクをたどるメールスキャナーがアカウントを削除することはありません。
 
 ユーザーを削除すると、そのセッション、ログイン方法、二段階認証の行、コースの進捗も連鎖して削除されます。ライセンス、Polar の注文とサブスクリプションのコピー、および撤回の意思表示は、[プライバシーポリシー](/privacy)のとおり、ユーザーを外したまま行が残り、有効なライセンスは先に取り消されます（[ライセンス](/docs/features/licences#records-and-refunds)）。
 
-サイトから最後の管理者がいなくならないように、管理者は自分のアカウントを削除できません。`admin` ロールの場合、`DeleteAccountCard` は削除の影響とボタンの代わりに、他の管理者がアカウントを削除するかロールを変更できることを短く伝えます。サーバーでは、`auth.server.ts` が `user.deleteUser.beforeDelete` に設定する `auth.hooks.ts` の `refuseAdminDeletion` が同じ規則を守ります。ライセンスの失効やセッションの終了より前に、`YOU_CANNOT_REMOVE_YOURSELF` を付けた `400` を返します。アカウントが管理者になる前に送られたリンクでも、`/api/auth` に直接送られたリクエストでも同じです。
+サイトから最後の管理者がいなくならないように、管理者は自分のアカウントを削除できません。`admin` ロールの場合、`DeleteAccountCard` は削除の影響とボタンの代わりに、他の管理者がアカウントを削除するかロールを変更できることを短く伝えます。サーバーでは、`auth.server.ts` が `user.deleteUser.beforeDelete` に設定する `refuseAdminDeletion`（`src/modules/user/use-cases/refuse-admin-deletion.ts`）が同じ規則を守ります。ライセンスの失効やセッションの終了より前に、`YOU_CANNOT_REMOVE_YOURSELF` を付けた `400` を返します。アカウントが管理者になる前に送られたリンクでも、`/api/auth` に直接送られたリクエストでも同じです。
 
 ## ユースケース
 
 `src/modules/account` は Better Auth の `account` テーブル（`account.schema.ts`）を所有します。ユーザーに紐づく認証情報または OAuth プロバイダーごとに 1 行あり、その中の OAuth トークンは暗号化されています。
 
-| ユースケース                       | ミドルウェア             | 利用箇所                                                                                        |
+| ユースケース                       | アクセス                 | 利用箇所                                                                                        |
 | ---------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | `signUpWithPassword`               | レート制限               | `SignUpForm`                                                                                    |
-| `signOutUser`                      | ログイン必須             | `useSignOut`                                                                                    |
+| `signOutUser`                      | だれでも                 | `useSignOut`                                                                                    |
 | `changePassword`                   | ログイン必須、レート制限 | `PasswordCard`                                                                                  |
 | `setPassword`                      | ログイン必須、レート制限 | `PasswordCard`                                                                                  |
 | `changeEmail`                      | ログイン必須、レート制限 | `ChangeEmailForm`                                                                               |
 | `listAccounts`                     | ログイン必須             | `PasswordCard`、`TwoFactorCard`、`ConnectedAccountsCard`、`DeleteAccountCard`、`AccountSummary` |
 | `unlinkAccount`                    | ログイン必須、レート制限 | `ConnectedAccountsCard`                                                                         |
 | `changeName`                       | ログイン必須             | 設定の **名前** の行                                                                            |
-| `sendChangeEmailConfirmationEmail` | Better Auth のフック     | `auth.server.ts` の `user.changeEmail`                                                          |
-| `sendExistingAccountEmail`         | Better Auth のフック     | `emailAndPassword.onExistingUserSignUp`, `restartUnconfirmedSignUp`                             |
-| `sendPasswordChangedEmail`         | Better Auth のフック     | `onPasswordReset`, `password-change-notice`, `setPassword`                                      |
+| `sendChangeEmailConfirmationEmail` | Better Auth が呼び出す   | `auth.server.ts` の `user.changeEmail`                                                          |
+| `sendExistingAccountEmail`         | Better Auth が呼び出す   | `repeated-sign-up` プラグイン                                                                   |
+| `sendPasswordChangedEmail`         | Better Auth が呼び出す   | `onPasswordReset`、`password-change` プラグイン、`setPassword`                                  |
 
-`sendChangeEmailConfirmationEmail` は、Better Auth が発行した確認リンクを含む `ChangeEmailConfirmationEmail` を現在のアドレスへ送信します。`listAccounts` は、`authorized` がセッションを読んだあとに、各ログイン方法の行 ID、プロバイダー、作成日を `account` テーブルから古い順にトークンなしで読み取ります（Better Auth の `listUserAccounts` はセッションをもう一度読んでいました）。`unlinkAccount` は行 ID を Better Auth の `unlinkAccount` に渡します。Better Auth は最後の 1 つの連携解除を拒否します。
+`sendChangeEmailConfirmationEmail` は、Better Auth が発行した確認リンクを含む `ChangeEmailConfirmationEmail` を現在のアドレスへ送信します。`listAccounts` は、`signedIn` がセッションを読んだあとに、各ログイン方法の行 ID、プロバイダー、作成日を `account` テーブルから古い順にトークンなしで読み取ります（Better Auth の `listUserAccounts` はセッションをもう一度読んでいました）。`unlinkAccount` は行 ID を Better Auth の `unlinkAccount` に渡します。Better Auth は最後の 1 つの連携解除を拒否します。`setPassword` と `listAccounts` はサーバー関数で、それ以外は `authClient` を呼び出します。
 
 ## スケルトン
 

@@ -349,8 +349,8 @@ test("writes every docs page of every locale as Markdown, and lists the English 
 test("the landing page links every comparison post of its locale", () => {
   const problems = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
     const html = prerendered(localizePathname({ locale, pathname: ROUTES.HOME }))
-    const comparisons = globSync(`content/blog/*.${locale}.mdx`).filter(
-      (file) => readContentFrontmatter(file).tags?.includes(BLOG.TAG.COMPARISON) === true,
+    const comparisons = globSync(`content/blog/*.${locale}.mdx`).filter((file) =>
+      readContentFrontmatter(file).tags?.includes(BLOG.TAG.COMPARISON),
     )
     assert.ok(comparisons.some(Boolean), `No comparison post in ${locale}`)
 

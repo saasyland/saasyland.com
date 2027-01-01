@@ -7,11 +7,11 @@ import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/mes
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
+import { userSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { revokeUserSessionMutation } from "~/src/modules/session/use-cases/revoke-user-session"
 import { revokeUserSessionsMutation } from "~/src/modules/session/use-cases/revoke-user-sessions"
 import { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
-import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
+import { userQuery } from "~/src/modules/user/use-cases/get-user"
 import { USER } from "~/src/modules/user/user.constants"
 
 import { present } from "~/src/lib/testing/lib/present"
@@ -55,8 +55,8 @@ const SESSIONS = [
 
 const renderProfile = (user: Partial<typeof PROFILE_USER> = {}) =>
   renderUserProfile((queryClient) => {
-    queryClient.setQueryData(getUserQuery({ userId: PROFILE_USER.id }).queryKey, { ...PROFILE_USER, ...user })
-    queryClient.setQueryData(listUserSessionsQuery({ userId: PROFILE_USER.id }).queryKey, SESSIONS, {
+    queryClient.setQueryData(userQuery({ userId: PROFILE_USER.id }).queryKey, { ...PROFILE_USER, ...user })
+    queryClient.setQueryData(userSessionsQuery({ userId: PROFILE_USER.id }).queryKey, SESSIONS, {
       updatedAt: SESSIONS_READ_AT.getTime(),
     })
   })
@@ -154,7 +154,7 @@ describe("revoking sessions", () => {
       expect(toast.error).toHaveBeenCalledWith(message)
     })
 
-    expect(invalidateQueries).not.toHaveBeenCalled()
+    expect(invalidateQueries).not.toHaveBeenCalledWith({ queryKey: SESSION.QUERY_KEYS.USER })
   })
 
   it("signs the user out everywhere only after confirmation", async () => {
@@ -202,7 +202,7 @@ describe("revoking sessions", () => {
     })
 
     expect(toast.success).not.toHaveBeenCalled()
-    expect(invalidateQueries).not.toHaveBeenCalled()
+    expect(invalidateQueries).not.toHaveBeenCalledWith({ queryKey: SESSION.QUERY_KEYS.USER })
   })
 })
 

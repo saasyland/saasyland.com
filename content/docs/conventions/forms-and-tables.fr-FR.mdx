@@ -66,7 +66,7 @@ Chaque formulaire suit le [guide TanStack Form de shadcn](https://ui.shadcn.com/
       <UnsavedChangesDialog form={form} />
 ```
 
-- **Le schéma est celui du serveur.** Le validateur est le schéma avec lequel la fonction serveur analyse l’entrée, comme `accountZodSchemas.changeName` dans `name-card.tsx`, ou le schéma du formulaire que le module construit à partir des mêmes champs, comme `chapterZodSchemas.chapterForm`, qu’utilise `chapter-dialog.tsx` et qu’étend `createChapter`. Un composant ou un hook ne construit jamais de schéma : celui-ci se trouve dans le `<table>.zod.ts` du module. Un formulaire dont les éléments de liste portent des ids valide avec `courseZodSchemas.courseForm`, que le module construit à partir des mêmes champs et qui retire les ids quand il analyse l’entrée ([Listes de champs](#lists-of-fields)). N’écrivez jamais un second schéma propre au formulaire.
+- **Le schéma est celui du serveur.** Le validateur est le schéma avec lequel le serveur vérifie l’entrée, dans une fonction serveur ou dans `authZodSchemas.requestBodies`, comme `accountZodSchemas.changeName` dans `name-card.tsx`, ou le schéma du formulaire que le module construit à partir des mêmes champs, comme `chapterZodSchemas.chapterForm`, qu’utilise `chapter-dialog.tsx` et qu’étend `createChapter`. Un composant ou un hook ne construit jamais de schéma : celui-ci se trouve dans le `<table>.zod.ts` du module. Un formulaire dont les éléments de liste portent des ids valide avec `courseZodSchemas.courseForm`, que le module construit à partir des mêmes champs et qui retire les ids quand il analyse l’entrée ([Listes de champs](#lists-of-fields)). N’écrivez jamais un second schéma propre au formulaire.
 - **Le fichier du formulaire lit ce qui est saisi dans la langue du lecteur.** Un montant se saisit comme la langue l’écrit, en allemand `1.189,50 €`. `refundTerms`, dans `src/modules/order/order.form.ts`, transforme donc les textes du formulaire en entrée de la fonction serveur, et le validateur contrôle le résultat avec le schéma du serveur : `fieldErrorsOf(refundSchema.safeParse(refundTerms(…)))`. Un fichier `.zod.ts` ne le fait jamais : le Worker charge certains schémas à chaque démarrage à froid, et les analyseurs de `@internationalized` viendraient avec eux. `src/__test__/type-and-schema-files.test.ts` refuse un fichier de schémas qui les importe.
 - **Un seul validateur, `onChange`.** TanStack Form l’exécute à chaque modification, puis de nouveau à l’envoi. N’ajoutez pas de copie `onSubmit` : une erreur du validateur d’envoi ne disparaît que lorsque son propre champ change, si bien qu’une erreur portant sur plusieurs champs, comme `passwordsMustMatch`, restait rouge après la correction de l’autre champ.
 - **Validez le champ que le visiteur quitte.** `listeners: { onBlur: validateOnBlur }` exécute le même validateur quand un champ perd le focus : un champ que le visiteur n’a fait que traverser reçoit donc son erreur à ce moment-là plutôt qu’à une frappe ultérieure dans un autre champ.
@@ -158,7 +158,7 @@ Quand le serveur rejette un seul champ, l’erreur va sous ce champ plutôt que 
           onError: (error) => {
             if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
               showFieldError({
-                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.FIELD_ERROR.PASSWORD_COMPROMISED },
                 form: formApi,
               })
             }
@@ -211,7 +211,7 @@ const OrdersPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={ORDER_GRID_ID}
         label={t("title")}
-        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}
         search={t("filters.search")}
         selectable
       />

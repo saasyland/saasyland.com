@@ -9,16 +9,16 @@ description: "Les étapes que suivent une requête de page et un appel de foncti
 2. **D’abord la locale, puis la page prérendue.** Pour une requête `GET` ou `HEAD` vers une page (`isPagePath`, qui écarte `/api`, `/_serverFn`, `/media`, `/bundles` et les sitemaps), `resolveLocale` redirige en `308` un préfixe limité à la langue ou correspondant à la locale par défaut, ou une barre oblique finale (`/pl/docs`, `/en-US/docs`, `/docs/`), vers sa forme canonique (`/pl-PL/docs`, `/docs`), et quand la locale de l’URL d’une requête de document diffère de celle du cookie de locale, le cookie est mis à jour dans la réponse. `appResponse` demande ensuite au binding `ASSETS` l’`index.html` prérendu de la page, sauf si `shouldPrerender`, dans `src/integrations/cloudflare-workers/workers.prerender.ts`, que le build interroge aussi, sait que la page est rendue à la demande, comme le sont `/admin` et `/pl-PL/app`. Il fait passer en flux celui qu’il trouve par `withNonce`, qui pose sur ses scripts un nonce créé pour cette réponse. Ce n’est que s’il n’y en a pas qu’il appelle le handler de TanStack Start. Une requête avec une autre méthode vers une page prérendue, comme un formulaire envoyé avant l’hydratation de la page, reçoit `303 See Other` vers la même page.
 3. **Routage.** `getRouter` crée un nouveau routeur et un nouveau `QueryClient`. Le `rewrite` du routeur retire le préfixe de locale, si bien que `/pl-PL/docs` correspond aux routes `/docs`.
 4. **Le `beforeLoad` racine** commence à charger les namespaces de traduction de la page, ceux de la racine (`common`, `components.*`, `errors*`, ainsi que les libellés `navigation.*` des fonctionnalités) et ceux que nomment ses routes, et ne les attend pas.
-5. **Guards.** Les fonctions `beforeLoad` des layouts, comme `requireAdmin`, chargent la query de session et redirigent lorsque l’accès n’est pas autorisé.
+5. **Guards.** `requireSignedIn`, dans le `beforeLoad` d’un layout, charge la query de session, et `requireAdmin` vérifie les permissions des pages. Les deux redirigent lorsque l’accès n’est pas autorisé.
 6. **Les loaders** s’exécutent en parallèle, en même temps que les textes. Chacun charge les données de la page dans le `QueryClient` de la requête. Ensuite, `head` attend les textes et en tire le titre et la description.
 7. **Rendu.** Le shell racine rend `<html lang dir>` et enveloppe le body dans `TranslationsProvider`. Le cache de queries est sérialisé dans le HTML afin que le navigateur ne récupère pas à nouveau les mêmes données.
 8. **En-têtes de réponse.** Pour les réponses HTML, le Worker ajoute un en-tête `Link` de préchargement pour les polices de la locale, définit le cookie de locale si nécessaire, écrit dans la page les prix actuels des forfaits tirés de l’instantané des prix Polar, avec les prix régionaux lorsque le pays de `cf-ipcountry` donne droit à une réduction, et pose `data-session` sur `<html>` lorsque la requête porte le cookie de session. Les réécritures de la page suivent l’ordre de `DOCUMENT_REWRITES` dans `src/integrations/cloudflare-workers/workers.document-rewrites.ts` : les prix des niveaux, le nombre d’étoiles GitHub et `data-session`. `PAGE_VIEW_TASKS`, à côté, comptent la vue de page. Chaque réponse renvoyée par le Worker reçoit ensuite les en-têtes de sécurité (`SECURITY.HEADERS`, plus `SECURITY.HTTPS_HEADERS` en HTTPS, issus de `src/modules/_core/constants/security.ts`), qui remplacent toute valeur déjà définie. Une réponse HTML reçoit à la place `documentPolicy` comme Content Security Policy, avec le nonce que `workers.app-response.ts` a créé pour elle, et elle est envoyée avec <RepositoryFact name="cacheControlRevalidate" /> (<RepositoryFact name="cacheControlPrivate" /> lorsque la requête porte le cookie de session) et `Vary: Cookie`, sans `ETag` ni `Last-Modified`, si bien qu’un navigateur ne la réutilise jamais avec le nonce d’une autre réponse.
-9. **Hydratation.** Le navigateur hydrate la page avec le cache sérialisé. Les navigations suivantes exécutent les guards et les loaders dans le navigateur et récupèrent les données via des fonctions serveur.
+9. **Hydratation.** Le navigateur hydrate la page avec le cache sérialisé. Les navigations suivantes exécutent les guards et les loaders dans le navigateur et récupèrent les données via des fonctions serveur. Les écritures que Better Auth effectue lui-même partent vers `/api/auth` par `authClient`.
 
 ## Appel de fonction serveur
 
 1. Le navigateur appelle la fonction serveur, que le build a remplacée par une requête RPC vers `/_serverFn/…`. Le Worker ignore la gestion des locales pour ce chemin. L’URL n’a pas de préfixe de locale, donc `getCurrentLocale()` renvoie `en-US` côté serveur ; une fonction serveur qui a besoin de la locale la reçoit en entrée. Avant tout autre middleware, `refuseOtherOrigins`, le premier middleware de requête de `src/start.ts` (`createCsrfMiddleware`), répond `403` sauf si le navigateur marque la requête comme provenant de cette origine, par `Sec-Fetch-Site` ou, à défaut, par `Origin` ou `Referer`. Le second, `keepResponsesPrivate`, pose <RepositoryFact name="cacheControlPrivate" /> sur la réponse.
-2. Les middlewares s’exécutent dans l’ordre déclaré. `withRequest` capture les en-têtes de la requête et normalise les erreurs, `withRateLimit` comptabilise la tentative dans D1, et `authorized` charge la session et vérifie la permission.
+2. Les middlewares s’exécutent dans l’ordre déclaré. `withRequest` capture les en-têtes de la requête et normalise les erreurs, `withRateLimit` comptabilise la tentative dans D1, et `signedIn` ou `authorized` charge la session ; `authorized` vérifie en outre la permission.
 3. Le validateur analyse l’entrée avec le schéma Zod du module.
 4. Le handler interroge D1 ou appelle un fournisseur, puis renvoie des données simples.
 5. Le composant reçoit les données ou un code `AppError`. En cas de succès, il invalide les clés de query du module ; en cas d’échec, il affiche `useErrorMessage()(error)`.
@@ -29,7 +29,7 @@ GET /pl-PL/admin/users/all
   workers.app-response.ts  immutable files, MOVED_PAGES, resolveLocale, TanStack Start handler
   router rewrite           /admin/users/all
   __root beforeLoad        starts loading the page's namespaces
-  /admin beforeLoad        requireAdmin
+  /admin beforeLoad        requireSignedIn, requireAdmin
   loaders                  the page's queries
   head                     title and description, once the texts are there
   SSR                      HTML with serialized query cache
@@ -38,7 +38,7 @@ GET /pl-PL/admin/users/all
 
 POST /_serverFn/…
   src/start.ts             same-origin check, Cache-Control
-  withRequest → withRateLimit → authorized → validator → handler → data or AppError
+  withRequest → withRateLimit → signedIn or authorized → validator → handler → data or AppError
 ```
 
 ## Requête de média

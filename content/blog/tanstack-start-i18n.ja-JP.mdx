@@ -164,7 +164,7 @@ export const Route = createFileRoute("/admin/courses/")({
     const request = courseZodSchemas.getCourses.safeParse(addressRequest({ id: COURSE_GRID_ID, tables }))
 
     if (request.success) {
-      await queryClient.query({ ...getCoursesPageQuery(request.data), staleTime: "static" })
+      await queryClient.query({ ...coursesPageQuery(request.data), staleTime: "static" })
     }
   },
 

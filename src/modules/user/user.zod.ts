@@ -4,7 +4,6 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
 import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
-import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
 import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
 import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
@@ -15,11 +14,11 @@ import type { user } from "~/src/modules/user/user.schema"
 const userIdInput = zod.object({ userId: fieldsZodSchemas.id })
 
 const banUser = userIdInput
-  .extend({ banReason: zod.string().trim().max(USER.BAN_REASON_MAX_LENGTH).optional() } satisfies ColumnFields<typeof user>)
+  .extend({ banReason: authZodSchemas.banReason.optional() } satisfies ColumnFields<typeof user>)
   .extend({ banExpiresIn: zod.int().positive().optional() })
 
 const confirmAccountDeletion = zod.object({
-  token: zod.string().min(ZOD_FIELDS.MIN_LENGTH),
+  token: authZodSchemas.linkToken,
 })
 
 const createUser = zod

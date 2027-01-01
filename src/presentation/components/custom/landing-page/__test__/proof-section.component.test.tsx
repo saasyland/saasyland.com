@@ -4,7 +4,7 @@ import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
+import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.guards"
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
@@ -23,10 +23,8 @@ const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
 
 vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
-  const { ENVIRONMENT } = await import("~/src/modules/_core/constants/environment")
-  const staleTime = actual.starCountStaleTime(ENVIRONMENT.NAME.PRODUCTION)
 
-  return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock, staleTime } }
+  return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock } }
 })
 
 vi.mock(import("~/src/modules/session/use-cases/get-current-session"), { spy: true })
@@ -129,7 +127,7 @@ describe("landing page proof statistics", () => {
     hydrate(queryClient, dehydrate(server))
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
 
-    await expect(redirectIfSignedIn({ context: { queryClient }, search: {} })).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
+    await expect(redirectIfSignedIn({ context: { queryClient } })).rejects.toHaveProperty("options.to", ROUTES.AUTH.CALLBACK)
 
     renderProof()
 

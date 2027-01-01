@@ -6,10 +6,10 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
-import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { newsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
-import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { newsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 import { bodyRows, cellsOf, exportedLines, showColumn } from "~/src/routes/__test__/fixtures/admin-grid"
 
@@ -51,9 +51,9 @@ const renderNewsletter = ({
 
     seed: (queryClient) => {
       const page = { rows, total: rows.length }
-      queryClient.setQueryData(listNewsletterSubscribersPageQuery().queryKey, page)
-      queryClient.setQueryData(listNewsletterSubscribersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, page)
-      queryClient.setQueryData(getNewsletterIssuesPageQuery().queryKey, { rows: [], total: 0 })
+      queryClient.setQueryData(newsletterSubscribersPageQuery().queryKey, page)
+      queryClient.setQueryData(newsletterSubscribersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, page)
+      queryClient.setQueryData(newsletterIssuesPageQuery().queryKey, { rows: [], total: 0 })
     },
   })
 

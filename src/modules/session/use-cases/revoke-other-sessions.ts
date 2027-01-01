@@ -1,13 +1,13 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 
 import { SESSION } from "~/src/modules/session/session.constants"
 import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 
 export const revokeOtherSessions = createServerFn({ method: "POST" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .handler(async ({ context }) => {
     await endOtherSessions(context.auth.session)
 

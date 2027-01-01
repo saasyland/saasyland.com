@@ -9,7 +9,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
-import { getVideosQuery } from "~/src/modules/video/use-cases/get-videos"
+import { videosQuery } from "~/src/modules/video/use-cases/get-videos"
 
 const COURSE_UPDATED_AT = new Date("2026-11-01T12:00:00Z")
 
@@ -38,7 +38,7 @@ export const COURSE_EDITOR_EVENT = {
 
 export const seedCoursesQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(courseProgressQuery.queryKey, { learners: 0, rows: [] })
-  queryClient.setQueryData(getVideosQuery.queryKey, { rows: [], total: 0 })
+  queryClient.setQueryData(videosQuery.queryKey, { rows: [], total: 0 })
 
   for (const period of TIME_SERIES.PERIODS) {
     queryClient.setQueryData(newLearnersQuery({ period }).queryKey, { current: 0, previous: 0 })

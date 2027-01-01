@@ -5,8 +5,8 @@ import { vi } from "vite-plus/test"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
-import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
+import { userSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
+import { userQuery } from "~/src/modules/user/use-cases/get-user"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { renderPage } from "~/src/lib/testing/render/page"
@@ -25,8 +25,8 @@ export const renderUserProfile = async (seed: (queryClient: QueryClient) => void
 
     seed: (queryClient) => {
       seedAdminQueries(queryClient)
-      queryClient.setQueryData(getUserQuery({ userId: PROFILE_USER.id }).queryKey, PROFILE_USER)
-      queryClient.setQueryData(listUserSessionsQuery({ userId: PROFILE_USER.id }).queryKey, [])
+      queryClient.setQueryData(userQuery({ userId: PROFILE_USER.id }).queryKey, PROFILE_USER)
+      queryClient.setQueryData(userSessionsQuery({ userId: PROFILE_USER.id }).queryKey, [])
       seed(queryClient)
     },
   })

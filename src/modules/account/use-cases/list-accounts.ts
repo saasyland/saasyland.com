@@ -2,14 +2,14 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { asc, eq } from "drizzle-orm"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
 
 export const listAccounts = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .handler(({ context }) =>
     db
       .select({ createdAt: account.createdAt, id: account.id, providerId: account.providerId })
@@ -18,4 +18,4 @@ export const listAccounts = createServerFn({ method: "GET" })
       .orderBy(asc(account.createdAt), asc(account.id)),
   )
 
-export const listAccountsQuery = queryOptions({ queryFn: () => listAccounts(), queryKey: ACCOUNT.QUERY_KEYS.LIST })
+export const accountsQuery = queryOptions({ queryFn: () => listAccounts(), queryKey: ACCOUNT.QUERY_KEYS.LIST })

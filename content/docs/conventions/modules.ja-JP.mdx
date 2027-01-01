@@ -217,7 +217,7 @@ export interface Lesson {
 
 ## ユースケース
 
-`use-cases/` の各ファイルは 1 つの操作を持ち、そのサーバー関数の名前をケバブケースにして命名します。`get-course-editor.ts` は `getCourseEditor` と `courseEditorQuery` を、`update-course.ts` は `updateCourse` と `updateCourseMutation` をエクスポートします。パターン、ミドルウェア、エラーについては[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。 [モジュールカタログ](/docs/reference/modules)と[権限マトリクス](/docs/reference/permissions)は、各モジュールのテーブル、ユースケース、各ユースケースが実行する `authorized` 呼び出しを表示します。これらは毎回のビルドの前に `src/lib/build/repository-facts-collector.ts` の `collectModuleTables` がコードから読み取るため、新しいユースケースは編集なしでそこに現れ、標準のファイル以外のモジュールファイルをカタログが載せていないと `src/__test__/module-tables.test.ts` が失敗します。
+`use-cases/` の各ファイルは 1 つの操作を持ち、そのサーバー関数の名前をケバブケースにして命名します。`get-course-editor.ts` は `getCourseEditor` と `courseEditorQuery` を、`update-course.ts` は `updateCourse` と `updateCourseMutation` をエクスポートします。パターン、ミドルウェア、エラーについては[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。 [モジュールカタログ](/docs/reference/modules)と[権限マトリクス](/docs/reference/permissions)は、各モジュールのテーブル、ユースケース、各ユースケースが実行する `authorized` または `signedIn` ミドルウェアを表示します。これらは毎回のビルドの前に `src/lib/build/repository-facts-collector.ts` の `collectModuleTables` がコードから読み取るため、新しいユースケースは編集なしでそこに現れ、標準のファイル以外のモジュールファイルをカタログが載せていないと `src/__test__/module-tables.test.ts` が失敗します。
 
 ブラウザーからではなく Better Auth のフックや Polar の Webhook から呼び出され、サーバー上でのみ実行されるユースケースは、`import "@tanstack/react-start/server-only"` で始まるファイル内の通常の `async` 関数です。`license/use-cases/grant-license.ts` や、`send-verify-email.ts` などのメール送信の処理がその例です。
 
@@ -227,7 +227,6 @@ export interface Lesson {
 
 | ファイル                                                                                       | トピック                                                                                                                                          |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `audit-log.plugin.ts`、`invitation.plugin.ts`                                                  | 監査ログを記録し、招待を受け入れる Better Auth のプラグイン                                                                                       |
 | `audit-log.security.ts`                                                                        | Worker のログに記録するサインインのイベント                                                                                                       |
 | `business-profile`、`course`、`lesson-attachment`、`license`、`video` の `<table>.delivery.ts` | ファイルとサイトマップに対する Worker の応答。事業者のロゴ、コースのカバー画像とコースのサイトマップ、`/media/downloads/`、`/bundles/`、`/media/` |
 | `course.cover.ts`                                                                              | コースのカバー画像のサイズとオブジェクトキー、ブラウザーでの準備                                                                                  |
@@ -243,7 +242,7 @@ export interface Lesson {
 | `license.pricing.ts`、`license.rewrite.ts`                                                     | ページが価格を読み取る方法と、価格をすべての HTML ページに書き込むドキュメントの書き換え                                                          |
 | `license.refunds.ts`                                                                           | 購入をまだ返金できるかどうか。純粋な関数                                                                                                          |
 | `license.webhooks.ts`                                                                          | ライセンスの Polar Webhook ハンドラー。`polar.webhooks.ts` から呼び出される                                                                       |
-| `session.document.ts`                                                                          | ページ上の、サインイン済みの訪問者の印。読み取り、変化の追跡、セッションとの同期                                                                  |
+| `session.document.ts`                                                                          | ページ上の、サインイン済みの訪問者の印。読み取りと変化の追跡                                                                                      |
 | `video.encoding.ts`、`video.pipeline.ts`                                                       | 録画の画質設定と、エンコードしてアップロードする手順                                                                                              |
 | `video.playback.ts`                                                                            | 再生アドレスの署名                                                                                                                                |
 | `video-upload.encoder.ts`、`video-upload.transfer.ts`                                          | アップロードに対するエンコーダーの問い合わせと、ブラウザーから録画を分割して送る処理                                                              |

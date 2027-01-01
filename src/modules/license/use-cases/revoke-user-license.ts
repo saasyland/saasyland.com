@@ -1,7 +1,7 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
+import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 
@@ -12,6 +12,7 @@ import { getActiveLicenseHolder } from "~/src/modules/license/use-cases/get-lice
 import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
 import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 

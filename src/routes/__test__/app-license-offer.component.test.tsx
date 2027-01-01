@@ -195,7 +195,7 @@ describe("buying a licence", () => {
     expect(within(region).getByRole("button", { name: plPricingMessages.tiers.core.cta })).toBeEnabled()
   })
 
-  it("refreshes the licence before it opens Polar's checkout over the page", async () => {
+  it("marks the licence as old, without waiting to read it again, before it opens Polar's checkout over the page", async () => {
     vi.spyOn(startCheckoutMutation, "mutationFn").mockResolvedValue(CHECKOUT)
     const { queryClient, router, user } = await renderWithoutLicense()
     const refresh = vi.spyOn(queryClient, "invalidateQueries")
@@ -208,7 +208,7 @@ describe("buying a licence", () => {
       )
     })
 
-    expect(refresh).toHaveBeenCalledWith({ queryKey: LICENSE.QUERY_KEYS.ALL })
+    expect(refresh).toHaveBeenCalledWith({ queryKey: LICENSE.QUERY_KEYS.ALL, refetchType: "none" })
     expect(refresh).toHaveBeenCalledBefore(vi.mocked(openCheckoutOverlay))
     expect(router.state.location.href).toBe(ROUTES.APP.LICENSE)
   })

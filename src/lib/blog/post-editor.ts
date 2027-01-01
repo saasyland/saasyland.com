@@ -26,6 +26,7 @@ import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
+import { BLOG } from "~/src/modules/_core/constants/blog"
 import { HTTP } from "~/src/modules/_core/constants/http"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import type { Blog } from "~/src/modules/_core/types/blog"
@@ -109,7 +110,7 @@ export const getPostEditor = createServerFn({ method: "GET" })
 export const postEditorQuery = ({ slug }: Blog["postSlug"]) =>
   queryOptions({
     queryFn: () => getPostEditor({ data: { slug } }),
-    queryKey: ["post-editor", "getPostEditor", slug],
+    queryKey: [...BLOG.QUERY_KEYS.POST_EDITOR, slug],
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
   })
@@ -165,7 +166,7 @@ export const savePostDraft = createServerFn({ method: "POST" })
 
 export const savePostDraftMutation = mutationOptions({
   mutationFn: (data: Blog["savePostDraft"]) => savePostDraft({ data }),
-  mutationKey: ["post-editor", "savePostDraft"],
+  mutationKey: BLOG.MUTATION_KEYS.SAVE_DRAFT,
 })
 
 const changelogEntry = async ({
@@ -268,7 +269,7 @@ export const publishPost = createServerFn({ method: "POST" })
 
 export const publishPostMutation = mutationOptions({
   mutationFn: (data: Blog["publishPost"]) => publishPost({ data }),
-  mutationKey: ["post-editor", "publishPost"],
+  mutationKey: BLOG.MUTATION_KEYS.PUBLISH_POST,
 })
 
 const readPublishStatus = async (slug: string) => {
@@ -303,5 +304,5 @@ export const getPublishStatus = createServerFn({ method: "GET" })
 export const publishStatusQuery = ({ slug }: Blog["postSlug"]) =>
   queryOptions({
     queryFn: () => getPublishStatus({ data: { slug } }),
-    queryKey: ["post-editor", "getPublishStatus", slug],
+    queryKey: [...BLOG.QUERY_KEYS.PUBLISH_STATUS, slug],
   })

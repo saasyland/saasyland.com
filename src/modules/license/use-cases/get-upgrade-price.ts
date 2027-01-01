@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
@@ -18,7 +18,7 @@ import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
 export const getUpgradePrice = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .validator((input: License["getUpgradePrice"]) => licenseZodSchemas.getUpgradePrice.parse(input))
   .handler(async ({ context, data: { tier } }) => {
     const license = await getLicense(context.auth.user.id)

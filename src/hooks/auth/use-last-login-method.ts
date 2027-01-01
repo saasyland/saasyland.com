@@ -1,12 +1,9 @@
 import { useHydrated } from "@tanstack/react-router"
-import { createClientOnlyFn } from "@tanstack/react-start"
 
-import { getLastUsedLoginMethod } from "~/src/integrations/better-auth/auth.client"
-
-const readLastLoginMethod = createClientOnlyFn(() => getLastUsedLoginMethod())
+import { authClient } from "~/src/integrations/better-auth/auth.browser"
 
 export const useLastLoginMethod = (): ((method: string) => boolean) => {
   const hydrated = useHydrated()
 
-  return (method) => hydrated && readLastLoginMethod() === method
+  return (method) => hydrated && authClient.getLastUsedLoginMethod() === method
 }

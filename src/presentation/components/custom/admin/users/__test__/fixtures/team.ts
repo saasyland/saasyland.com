@@ -5,7 +5,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationExpiry } from "~/src/modules/invitation/invitation.utils"
-import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
+import { invitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 
@@ -22,5 +22,5 @@ export const adminInvitation = (overrides: Partial<Invitation["open"]> = {}): In
 })
 
 export const seedTeamQueries = (queryClient: QueryClient): void => {
-  queryClient.setQueryData(listInvitationsQuery.queryKey, [])
+  queryClient.setQueryData(invitationsQuery.queryKey, [])
 }

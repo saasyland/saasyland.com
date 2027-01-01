@@ -18,7 +18,7 @@ metaTitle: "キャッシュと SSR：クエリ、プリレンダリング、KV"
 これらの既定値の背後にあるルール、つまり何が新しいかを TanStack Query だけが決める理由、ローダーがコンポーネントの読むキャッシュをどう埋めるか、コースのページが独自の `staleTime` を保つ理由は、[データの取得とキャッシュ](/docs/conventions/data-fetching)で説明しています。
 
 - **翻訳メッセージ**は、ロケールと名前空間ごとに、`staleTime` と `gcTime` を無限に設定してキャッシュされます。`getRouter` はこの 2 つをそのキーに対するクエリクライアントの既定値にもするので（`I18N.MESSAGES.CACHING`）、サーバーの状態からハイドレートされるクエリもこれらを持ちます（[レンダリングとハイドレーション](/docs/conventions/performance/hydration#messages-hydrate-without-a-timer-each)）。
-- **セッションクエリ**（`getCurrentSessionQuery`）の `staleTime` は <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" /> です。ルートガードは、キャッシュ済みのセッションが新しいうちはそれでナビゲーションを通し、古くなったら再取得します。サーバー関数が `UNAUTHORIZED` または `FORBIDDEN` を返すと、`auth.routes.ts` の `recheckRefusedSession` がセッションを確認し直し、変わっていればガードがもう一度実行されます。サインイン中のユーザーが変わると、ガードは `meta: { public: true }` が付いていないすべてのクエリを削除します。翻訳や、プリレンダリングされたページのレンダリングに使われたスター数などの公開クエリは、キャッシュに残ります。[公開クエリ](/docs/conventions/data-fetching#public-queries) を参照してください。
+- **セッションクエリ**（`currentSessionQuery`）の `staleTime` は <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" /> です。ルートガードは、キャッシュ済みのセッションでナビゲーションを通し、古くなっていればバックグラウンドで読み直します。呼び出しが `UNAUTHORIZED` または `FORBIDDEN` で失敗すると、`auth.session.ts` の `recheckRefusedSession` がセッションを読み直します。別のアカウントがサインインすると、`followSession` が `meta: { public: true }` の付いていないすべてのクエリを削除し、ガードをもう一度実行します。翻訳や、プリレンダリングされたページのレンダリングに使われたスター数などの公開クエリは、キャッシュに残ります。[公開クエリ](/docs/conventions/data-fetching#public-queries) を参照してください。
 - **ミューテーション**は成功後、そのモジュールのクエリキー（例：`USER.QUERY_KEYS.ALL`）を無効化します。
 
 ## プリレンダリング [#prerendering]
@@ -32,7 +32,7 @@ Worker は、アプリケーションを読み込む前に、`ASSETS` バイン�
 ## KV と D1
 
 - **KV（`CACHE`）** には、`src/integrations/github/github.stars.ts` 用の GitHub スター数、各ページの価格の元になる Polar の価格スナップショット、ブログエディターの GitHub App トークンを保存します（[Cloudflare KV](/docs/integrations/cloudflare-kv)）。スター数と価格スナップショットは Cron Trigger が<RepositoryFact name="refreshScheduleHours" unit="hour" />ごとに更新するため、ページビューがこれらを書き込むことはありません。価格スナップショットは、その合間に Polar の製品と割引の Webhook でも更新されます。
-- **D1（`DB`）** にはセッションとレート制限のカウンターを保存します。書き込みと、権限を確認するすべてのサーバー関数は呼び出しのたびにセッションを D1 から読み、Better Auth の署名付きクッキーキャッシュ（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは、権限を確認しない `GET` の読み取りだけです。セッションチェックはリクエストの残りの処理の間メモ化されます（[セキュリティと堅牢化](/docs/features/security)）。
+- **D1（`DB`）** にはセッションとレート制限のカウンターを保存します。書き込みと権限の確認は、呼び出しのたびにセッションを D1 から読み、Better Auth の署名付きクッキーキャッシュ（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは、権限を確認しない読み取りだけです（[セキュリティと堅牢化](/docs/features/security)）。
 - **Workers のキャッシュ** には、`serveMedia` が R2 から読み取った動画ファイルを、署名を除いた `/media/_/<videoId>/<file>` の下に保持します。そのため、同じエッジロケーションの視聴者は、キャッシュされた 1 つのコピーを共有します。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。 `serveCover` は、コースのカバー画像を専用の Workers キャッシュ `covers` に公開パスのまま保持し、新しいカバー画像には毎回新しい ID が付くため、<RepositoryFact name="cacheControlImmutable" />（<RepositoryFact name="assetCacheDays" unit="day" />） で送ります。
 - サーバー関数が、キャッシュされたデータをもとに権限を判断することはありません。
 

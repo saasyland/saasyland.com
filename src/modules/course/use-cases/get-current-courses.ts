@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, asc, eq } from "drizzle-orm"
 
-import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
@@ -15,7 +15,7 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveViewer } from "~/src/modules/lesson/lesson.server"
+import { viewerOf } from "~/src/modules/lesson/lesson.server"
 import { isBeingRecorded } from "~/src/modules/lesson/lesson.utils"
 import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
@@ -69,11 +69,11 @@ const latest = (dates: readonly Date[]): Date | undefined => {
 }
 
 export const getCurrentCourses = createServerFn({ method: "GET" })
-  .middleware([authorized()])
+  .middleware([signedIn])
   .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
   .handler(async ({ context, data: { locale } }) => {
     const [viewer, courses, lessons, progress] = await Promise.all([
-      resolveViewer(),
+      viewerOf(context.auth.user),
       readCourses(),
       readLessons(),
       readProgress(context.auth.user.id),

@@ -4,7 +4,6 @@ import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router"
 import { SquarePen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
@@ -45,8 +44,7 @@ const AdminNewsletterLayout = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/admin/newsletter")({
-  beforeLoad: requirePermission({ newsletter: ["read"] }),
   component: AdminNewsletterLayout,
   pendingComponent: AdminNewsletterPending,
-  staticData: { sharedNamespaces: [NAMESPACES.PAGES.ADMIN.NEWSLETTER.INDEX] },
+  staticData: { permission: { newsletter: ["read"] }, sharedNamespaces: [NAMESPACES.PAGES.ADMIN.NEWSLETTER.INDEX] },
 })

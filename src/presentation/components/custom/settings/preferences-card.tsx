@@ -13,7 +13,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
@@ -34,7 +34,7 @@ export const PreferencesCard = (): JSX.Element => {
   const queryClient = useQueryClient()
   const router = useRouter()
   const errorMessage = useErrorMessage()
-  const timezone = useSuspenseQuery(getCurrentSessionQuery).data?.user.timezone ?? I18N.DEFAULT_TIMEZONE
+  const timezone = useSuspenseQuery(currentSessionQuery).data?.user.timezone ?? I18N.DEFAULT_TIMEZONE
 
   const updatePreferences = useMutation({
     ...updatePreferencesMutation,

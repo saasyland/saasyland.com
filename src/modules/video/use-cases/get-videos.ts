@@ -32,10 +32,10 @@ export const getVideos = createServerFn({ method: "GET" })
     return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 
-export const getVideosPageQuery = (input: Video["getVideos"] = {}) =>
+export const videosPageQuery = (input: Video["getVideos"] = {}) =>
   queryOptions({
     queryFn: () => getVideos({ data: input }),
     queryKey: [...VIDEO.QUERY_KEYS.LIST, paginationZodSchemas.pagination.parse(input)],
   })
 
-export const getVideosQuery = getVideosPageQuery()
+export const videosQuery = videosPageQuery()

@@ -11,9 +11,11 @@ import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { fill } from "~/src/lib/testing/lib/fill"
 import { presetLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import {
+  SEARCH,
   TEAMS,
   closePopover,
   columnTexts,
@@ -100,6 +102,21 @@ describe("data grid filters", () => {
     await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(columnTexts("Name")).toHaveLength(3)
+  })
+
+  it("keeps both a search and the filter chosen before the search was sent", async () => {
+    const user = controlTimers()
+    const { router } = renderGrid({ props: { id: "people", ...SEARCH } })
+
+    await fill({ field: screen.getByRole("searchbox"), text: "a", user })
+    const dialog = await openFilter({ column: "Team", user })
+    await user.click(within(dialog).getByRole("option", { name: "Compilers" }))
+    await passTime(TABLE.TYPING_DELAY_MS)
+
+    expect(router.state.location.search).toHaveProperty("tables", {
+      people: { columnFilters: [{ id: "team", value: "compilers" }], globalFilter: "a" },
+    })
+    expect(screen.getByRole("searchbox", { hidden: true })).toHaveValue("a")
   })
 
   it("keeps one option of a single choice and lets the visitor take it back", async () => {

@@ -21,7 +21,7 @@ import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-a
 import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-license"
 import { resendPurchaseConfirmationMutation } from "~/src/modules/license/use-cases/resend-purchase-confirmation"
 import { revokeUserLicenseMutation } from "~/src/modules/license/use-cases/revoke-user-license"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { omit } from "~/src/lib/collections/omit"
 import { present } from "~/src/lib/testing/lib/present"
@@ -42,6 +42,7 @@ import commonMessages from "~/messages/en-US/common.json"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.users.license.json"
+import { ROUTES } from "~/src/routes"
 
 const { actions } = labels
 const { email } = PROFILE_USER
@@ -321,11 +322,11 @@ describe("the admin's licence actions", () => {
     expect(screen.queryByRole("button", { name: actions.revoke })).toBeNull()
   })
 
-  it("takes the actions away once the admin's role may not change licences", async () => {
-    const { queryClient } = await renderLicense()
+  it("leaves the user for the dashboard once the admin's role may no longer read users", async () => {
+    const { queryClient, router } = await renderLicense()
 
     act(() => {
-      queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
+      queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
     })
 
     await waitFor(() => {
@@ -333,6 +334,9 @@ describe("the admin's licence actions", () => {
     })
 
     expect(screen.queryByRole("button", { name: actions.revoke })).toBeNull()
-    expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(ROUTES.ADMIN.INDEX)
+    })
   })
 })

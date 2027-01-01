@@ -5,7 +5,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-import { getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { omit } from "~/src/lib/collections/omit"
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -20,8 +20,8 @@ describe("current session query", () => {
 
     const clientSession = omit({ keys: ["token"], object: session.session })
 
-    await expect(executeQuery(getCurrentSessionQuery)).resolves.toStrictEqual({ session: clientSession, user: session.user })
-    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })
+    await expect(executeQuery(currentSessionQuery)).resolves.toStrictEqual({ session: clientSession, user: session.user })
+    expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers })
   })
 
   it("reads the stored session when the cookie's copy says that the address is not confirmed, so a link opened on another device counts", async () => {
@@ -31,7 +31,7 @@ describe("current session query", () => {
     const copy = createAuthSessionFixture({ emailVerified: false })
     const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValueOnce(copy).mockResolvedValueOnce(stored)
 
-    await expect(executeQuery(getCurrentSessionQuery)).resolves.toMatchObject({ user: { emailVerified: true } })
+    await expect(executeQuery(currentSessionQuery)).resolves.toMatchObject({ user: { emailVerified: true } })
     expect(getSession).toHaveBeenLastCalledWith({ headers: request.headers, query: { disableCookieCache: true } })
   })
 
@@ -39,16 +39,7 @@ describe("current session query", () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
     signOut()
 
-    await expect(executeQuery(getCurrentSessionQuery)).resolves.toBeNull()
-  })
-
-  it("rechecks through the same server function into an entry of its own that it keeps for no one", async () => {
-    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
-    signOut()
-
-    await expect(executeQuery(recheckSessionQuery)).resolves.toBeNull()
-    expect(recheckSessionQuery.queryKey).not.toStrictEqual(getCurrentSessionQuery.queryKey)
-    expect(recheckSessionQuery).toMatchObject({ gcTime: 0, staleTime: 0 })
+    await expect(executeQuery(currentSessionQuery)).resolves.toBeNull()
   })
 })
 
@@ -58,7 +49,7 @@ describe("current session failures", () => {
     vi.spyOn(auth.api, "getSession").mockRejectedValue(new Error("D1 is unavailable at 10.0.0.3"))
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
-    await expect(executeQuery(getCurrentSessionQuery)).rejects.toMatchObject({
+    await expect(executeQuery(currentSessionQuery)).rejects.toMatchObject({
       code: ERROR_CODES.INTERNAL_ERROR.code,
       message: ERROR_CODES.INTERNAL_ERROR.code,
     })

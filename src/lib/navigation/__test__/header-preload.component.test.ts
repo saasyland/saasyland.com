@@ -7,7 +7,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 import { SESSION } from "~/src/modules/session/session.constants"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { preloadHeaderPages } from "~/src/lib/navigation/header-preload"
 import { becomeIdle, cancelIdle, stubIdleCallback } from "~/src/lib/testing/lib/idle-callback"
@@ -68,7 +68,7 @@ describe(preloadHeaderPages, () => {
 
   it("loads only the code of the workspace the account link leads to, so a marketing page never runs the console's guard or loaders", async () => {
     const { loadRouteChunk, preloadedPaths, router } = startRouter()
-    router.options.context.queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
+    router.options.context.queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
     showPage({ path: ROUTES.LICENCE, router })
     interact()
     becomeIdle()
@@ -81,12 +81,12 @@ describe(preloadHeaderPages, () => {
 
     expect(preloadedPaths()).toStrictEqual(PAGE_PATHS)
 
-    router.options.context.queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
+    router.options.context.queryClient.setQueryData(currentSessionQuery.queryKey, null)
   })
 
   it("loads the pages of a signed-out visitor when the session that marked the page has ended", async () => {
     document.documentElement.toggleAttribute(SESSION.ATTRIBUTE, true)
-    const readSession = vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(null)
+    const readSession = vi.spyOn(currentSessionQuery, "queryFn").mockResolvedValue(null)
     const { preloadedPaths, router } = startRouter()
     showPage({ path: ROUTES.LICENCE, router })
     interact()

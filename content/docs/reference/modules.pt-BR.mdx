@@ -16,8 +16,7 @@ Um módulo existe apenas para uma tabela real do banco de dados. Cada tabela é 
 A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` e `use-cases/`. Alguns têm também `<table>.form.ts`, os valores com que seus formulários começam, `<table>.server.ts`, as funções que seus casos de uso compartilham no servidor, ou um arquivo para um assunto grande:
 
 - `account/account.server.ts`: `accountEmailLinks`, os links de login e de redefinição de senha no locale do callback de um e-mail da conta
-- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, os hooks do Better Auth apenas de servidor, executados depois dos endpoints, que registram bloqueios, desbloqueios, alterações de função, o início e o fim de um acesso como usuário e exclusões de conta
-- `audit-log/audit-log.security.ts`: `logSecurityEvent`, que escreve uma entrada estruturada nos logs do Worker para um login, um código de dois fatores, uma verificação de permissão recusada ou uma ação de administração, e `securityLogPlugin`, os hooks do Better Auth apenas de servidor, executados depois dos endpoints, que o chamam para logins, códigos de dois fatores e ações de administração
+- `audit-log/audit-log.security.ts`: `logSecurityEvent`, que escreve uma entrada estruturada nos logs do Worker para um login, um código de dois fatores, uma verificação de permissão recusada ou uma chamada de administração malsucedida; o plugin `security-log` (`auth.plugins.security-log.ts`) o chama para logins, códigos de dois fatores e chamadas de administração malsucedidas
 - `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, que responde às requisições de `/media/logos/` a partir do cache do edge ou do R2
 - `course/course.cover.ts`: as chaves no R2, os tamanhos e os formatos da capa, o formulário de upload e a imagem que uma página de curso mostra (`courseCoverImage`)
 - `course/course.curriculum.ts`: o currículo como uma única lista de linhas de capítulos e aulas, os lugares para onde um capítulo ou uma aula arrastados podem ir e a ordem resultante de um movimento (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); puro
@@ -29,13 +28,12 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `course/course.seo.ts`: os dados estruturados, a imagem de compartilhamento e os títulos de página dos cursos e das aulas
 - `course/course.server.ts`: `readCourseOutline`, os capítulos e as aulas de um curso publicado para um espectador, compartilhado por `get-course` e `get-lesson`; `readCourseRows`, cada curso com seus capítulos, aulas, materiais e uploads; `titleOrSlugContains`, a condição de busca no título de um curso em todos os idiomas e no seu slug; e `removeCoverObjects`, que apaga do R2 uma capa substituída ou removida
 - `course/course.sync.ts`: `syncCourses`, que `scripts/sync-courses.ts` executa para copiar os cursos publicados de um banco D1 para outro
-- `invitation/invitation.plugin.ts`: `invitationPlugin`, o endpoint do Better Auth apenas de servidor que cria a conta convidada, consome o convite e inicia a sessão
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, que responde às requisições `/media/downloads/` a partir do R2
 - `lesson-attachment/lesson-attachment.download.ts`: os caminhos de download assinados (`signDownload`, `verifyDownload`)
 - `lesson-attachment/lesson-attachment.server.ts`: a aula para a qual vai um arquivo ou link novo (`attachmentTarget`), os links e arquivos de uma aula, e a remoção do R2 dos arquivos das aulas excluídas
 - `lesson/lesson.access.ts`: `hasLessonAccess`, quem pode abrir uma aula, `mustConfirmEmail`, se o espectador precisa confirmar o endereço antes, e `opensPurchase`, se abri-la é o primeiro uso de uma licença
 - `lesson/lesson.form.ts`: os valores com que os formulários de aula começam, para uma aula nova (`newLessonValues`) e para uma salva (`lessonFormValues`)
-- `lesson/lesson.server.ts`: `resolveViewer`, que monta o espectador a partir da sessão, do papel e da licença, e `resolveStoredViewer`, que o monta a partir da sessão no D1 para `getLesson` e `getLessonPlayback`
+- `lesson/lesson.server.ts`: `resolveViewer`, que monta o espectador a partir da sessão, do papel e da licença; `getLesson` e `getLessonPlayback` passam `disableCookieCache` a ele, para que leia a sessão no D1
 - `license/license.api.ts`: `licenseApiHandlers`, a API de licenças da CLI que `src/routes/api/cli.v1.*.ts` servem
 - `license/license.bundles.ts`: a chave do R2 e a URL assinada do pacote de templates de uma versão (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.checkout.ts`: o que o comprador da requisição atual paga: `buyerTierAmount`, o preço de um plano a partir do snapshot de preços da Polar, menos o desconto regional do comprador, e `upgradePrice`, o preço do plano superior menos o que o cliente pagou por licenças
@@ -50,8 +48,9 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `order/order.form.ts`: o formulário de reembolso do admin: os valores iniciais e o reembolso que o texto digitado representa (`newRefund`, `refundTerms`)
 - `order/order.server.ts`: o que o servidor lê de um pedido: o locale, o valor líquido, o país de cobrança, o desconto e o endereço no painel da Polar; as linhas de receita e a soma delas em cada moeda; `orderDisputes`, as contestações de pagamento que a Polar registra sobre ele, a mais recente primeiro; e `ownedOrderInvoice`, que responde `NOT_FOUND` para um pedido que não pertence à conta e, caso contrário, lê na Polar se a fatura foi emitida
 - `product/product.form.ts`: o formulário de produto do admin: os valores iniciais e o produto que o texto digitado representa (`newProductValues`, `productTerms`)
+- `rate-limit/rate-limit.middleware.ts`: `withRateLimit`, o middleware que limita uma função de servidor por cliente, e `clientAddress`, o endereço pelo qual ele conta
 - `rate-limit/rate-limit.server.ts`: o limitador de requisições no D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` e `rateLimitBatch` contam as requisições em relação a `RATE_LIMIT.LIMITS`, `releaseRateLimit` libera uma chave, e `withinRecipientRateLimit` limita os e-mails que um endereço recebe por hora; e `holdLock`, que deixa uma requisição de cada vez trabalhar em um registro e libera o lock depois, com `lockCounter`, o contador na tabela `rate_limit` que o mantém
-- `session/session.document.ts`: `isMarkedSignedIn`, que lê a marca no navegador, `subscribeToSessionMark`, que avisa `useVisitorWorkspace` quando a marca aparece ou desaparece, e `markSessionOnDocument`, o listener do cache de queries de `getRouter` que define a marca quando a query da sessão recebe uma sessão e a remove quando não recebe nenhuma
+- `session/session.document.ts`: `isMarkedSignedIn`, que lê a marca no navegador, e `subscribeToSessionMark`, que avisa `useVisitorWorkspace` quando a marca aparece ou desaparece
 - `session/session.server.ts`: `capSessionExpiry`, que encerra cada sessão um tempo fixo depois do login, `markSession`, a reescrita de documento que define `data-session` (`SESSION.ATTRIBUTE`) no `<html>` para uma requisição que traz o cookie de sessão e envia essa página com <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, que procura o cookie sem ler o banco de dados; `SESSION.ATTRIBUTE` e os nomes do cookie como o Better Auth os define (`SESSION.COOKIE_NAMES`) ficam em `session.constants.ts`, para que o código do navegador e os testes no navegador os importem sem os tipos do Worker
 - `verification/verification.server.ts`: `verifyEmailLink`, o link, só do servidor, para a página de verificação que o e-mail de verificação e o de um cadastro repetido trazem, com o idioma da página para a qual volta
 - `video-upload/video-upload.encoder.ts`: as consultas que o codificador executa sobre um envio (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), compartilhadas por `scripts/encode-videos.ts` e pelo Worker de teste da suíte do navegador
@@ -67,6 +66,7 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 
 ## Casos de uso comuns do lado do servidor
 
+Estes casos de uso chamam os endpoints do Better Auth do navegador pelo `authClient`, então também não têm função de servidor: <RepositoryFact name="betterAuthUseCases" />.
 Estes casos de uso são funções assíncronas sem endpoint RPC. Quem os chama são os hooks do Better Auth, os handlers de webhooks da Polar ou outros casos de uso: <RepositoryFact name="plainUseCases" />.
 
 ## Páginas relacionadas

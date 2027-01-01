@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 
-import { requireSignedIn } from "~/src/integrations/better-auth/auth.routes"
+import { requireSignedIn } from "~/src/integrations/better-auth/auth.guards"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"

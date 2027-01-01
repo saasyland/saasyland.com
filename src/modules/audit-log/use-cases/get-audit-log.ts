@@ -102,7 +102,7 @@ export const getAuditLog = createServerFn({ method: "GET" })
     }
   })
 
-export const getAuditLogPageQuery = (input: AuditLog["getAuditLog"] = {}) =>
+export const auditLogPageQuery = (input: AuditLog["getAuditLog"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getAuditLog>>>({
     queryFn: ({ signal }) => getAuditLog({ data: input, signal }),
     queryKey: [...AUDIT_LOG.QUERY_KEYS.LIST, auditLogZodSchemas.getAuditLog.parse(input)],

@@ -30,11 +30,11 @@ const describeAccount = ({ emailVerified, id, role }: Account): string =>
   `${email} (${id}), role ${role}, email ${emailVerified ? "verified" : "not verified"}`
 
 const grantableAccount = (account?: Account): Account => {
-  if (account?.banned === true) {
+  if (account?.banned) {
     throw new Error(`${email} is banned. Lift the ban before granting the ${AUTH.ROLE.ADMIN} role.`)
   }
 
-  if (account?.emailVerified === true) {
+  if (account?.emailVerified) {
     return account
   }
 

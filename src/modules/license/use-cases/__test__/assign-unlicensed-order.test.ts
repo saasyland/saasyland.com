@@ -74,9 +74,7 @@ const holdLicense = (fields: Partial<License["insert"]>) =>
   })
 
 const confirmations = (recipient: string) =>
-  getSentEmails(recipient).filter(
-    ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
-  )
+  getSentEmails(recipient).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`))
 
 const linkedAccount = async (orderId: string) => {
   const { customer } = await polar.orders.get(orderId)

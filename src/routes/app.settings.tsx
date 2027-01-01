@@ -7,9 +7,9 @@ import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { SETTINGS } from "~/src/modules/_core/constants/settings"
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { accountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { newsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
 import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -71,9 +71,9 @@ export const Route = createFileRoute("/app/settings")({
 
   loader: async ({ context }) => {
     await Promise.all([
-      context.queryClient.query({ ...getActiveSessionsQuery, staleTime: "static" }),
-      context.queryClient.query({ ...listAccountsQuery, staleTime: "static" }),
-      context.queryClient.query({ ...getNewsletterSubscriptionQuery, staleTime: "static" }),
+      context.queryClient.query({ ...activeSessionsQuery, staleTime: "static" }),
+      context.queryClient.query({ ...accountsQuery, staleTime: "static" }),
+      context.queryClient.query({ ...newsletterSubscriptionQuery, staleTime: "static" }),
       ...ACCOUNT_DELETION_NOTICES.map(({ load }) => load({ queryClient: context.queryClient })),
     ])
   },

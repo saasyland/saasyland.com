@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { Verification } from "~/src/modules/verification/verification.types"
 
 import { useEmailConfirmed } from "~/src/hooks/auth/use-email-confirmed"
@@ -23,7 +23,7 @@ const renderConfirmed = ({
   readonly session?: Session
 }) => {
   const queryClient = new QueryClient()
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
+  queryClient.setQueryData(currentSessionQuery.queryKey, session)
   const onConfirmed = vi.fn<() => void>()
 
   const wrapper = ({ children }: { readonly children: ReactNode }) => (
@@ -41,7 +41,7 @@ const renderConfirmed = ({
 
   const setSession = (next: Session): void => {
     act(() => {
-      queryClient.setQueryData(getCurrentSessionQuery.queryKey, next)
+      queryClient.setQueryData(currentSessionQuery.queryKey, next)
     })
   }
 

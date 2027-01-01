@@ -7,7 +7,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ## 管理画面の骨格 [#admin-shell]
 
-`src/routes/admin.tsx` はすべての管理ページを `requireAdmin` で保護し、共通の名前空間をプリロードします。それ以上の権限が必要なページは、`requirePermission` で自分のステートメントを要求します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。レイアウトは次を表示します。
+`src/routes/admin.tsx` はすべての管理ページを `requireAdmin` で保護し、共通の名前空間をプリロードします。それ以上の権限が必要なページは、自分のステートメントを `staticData` の `permission` に指定します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。レイアウトは次を表示します。
 
 - `AdminSidebar`。`src/modules/_core/constants/admin-navigation.ts` の `ADMIN_NAVIGATION` から構築されます。これは各[機能](/docs/conventions/testing#tests-follow-the-features)が追加した項目をアイコンとともにグループにまとめたもので、概要（ダッシュボード、アナリティクス）、カタログ（製品、割引コード）、販売（注文）、コンテンツ（コース、ニュースレター、ブログ）、管理（ユーザー管理、設定）のグループがあります。ログイン中のロールが開けるページの項目だけを表示するため、編集者にはダッシュボード、コース、ニュースレター、ブログ、設定が表示されます。どの項目も動作する画面を開きます。実際のデータの取得元がない画面には、ルートも、メニュー項目も、コマンドパレットの項目もありません（[実データのみ](#real-data-only)を参照）。表示中のページの項目には `aria-current="page"` とアクセントの線が付きます。パンくずリストの横のボタンでサイドバーをアイコンだけに折りたたみ、各アイコンの名前はツールチップに表示されます。スマートフォンでは同じボタンでシートとして開きます。
 - 上部バーの `AdminBreadcrumbs`、`AdminCommandPalette` の検索ボタン、`KeyboardShortcutsListener`。
@@ -74,8 +74,8 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 | ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | 売上                           | `payments` | `src/modules/order/use-cases/get-revenue.ts` の `revenueQuery`。[売上](#revenue)を参照                                          |
 | 新規ユーザー                   | `auth`     | `src/modules/user/use-cases/get-user-signups.ts` の `userSignupsQuery`。[新規ユーザー](#new-users)を参照                        |
-| 最近のアクティビティ           | `auth`     | `src/modules/audit-log/use-cases/get-audit-log.ts` の `getAuditLogPageQuery`。[最近のアクティビティ](#recent-activity)を参照    |
-| 最新のユーザー                 | `auth`     | `src/modules/user/use-cases/get-users.ts` の `getUsersPageQuery`。[最新のユーザー](#newest-users)を参照                         |
+| 最近のアクティビティ           | `auth`     | `src/modules/audit-log/use-cases/get-audit-log.ts` の `auditLogPageQuery`。[最近のアクティビティ](#recent-activity)を参照       |
+| 最新のユーザー                 | `auth`     | `src/modules/user/use-cases/get-users.ts` の `usersPageQuery`。[最新のユーザー](#newest-users)を参照                            |
 | ライセンスのない支払い済み注文 | `license`  | `unlicensedOrdersQuery`（[ライセンス](/docs/features/licences#orders-that-match-no-account)を参照）                             |
 | プラン別のライセンス           | `license`  | `src/modules/license/use-cases/get-license-counts.ts` の `licenseCountsQuery`。[プラン別のライセンス](#licences-by-tier)を参照  |
 | コースの進捗                   | `courses`  | `src/modules/lesson-progress/use-cases/get-course-progress.ts` の `courseProgressQuery`。[コースの進捗](#course-progress)を参照 |

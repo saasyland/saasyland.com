@@ -47,7 +47,7 @@ export const ROLES = {
 - I `defaultStatements` di Better Auth aggiungono le risorse `user` e `session` (ad esempio `user: ["list", "set-role", "ban", "impersonate", "delete"]` e `session: ["list", "revoke"]`).
 - `admin` riceve ogni dichiarazione e anche le dichiarazioni di amministrazione di Better Auth. `editor` riceve `admin`, `blog`, `category`, `course`, `newsletter`, `page` e `video`: un editore lavora al blog, ai corsi e alla newsletter nella console di amministrazione, apre l’anteprima della landing page e non raggiunge mai gli utenti, gli ordini, i prodotti o il profilo aziendale. A `customer`, il ruolo predefinito dei nuovi utenti, non ne viene concessa nessuna.
 - Una funzionalità che un progetto esclude porta con sé le proprie dichiarazioni: `src/modules/_core/constants/optional-feature.ts` le nomina, come `APP_STATEMENTS.course`, e la regola di potatura le elimina dall’oggetto ([Test](/docs/conventions/testing#tests-follow-the-features)).
-- `AUTH.ROLES` tipizza la colonna `user.role` e gli schemi di ruolo in `user.zod.ts`, e `enforceInputPolicy` (`auth.hooks.ts`) accetta solo uno di questi ruoli su `/admin/create-user`, `/admin/set-role` e `/admin/update-user` di Better Auth, così una richiesta inviata direttamente a `/api/auth` non può salvare un altro ruolo né più ruoli insieme.
+- `AUTH.ROLES` tipizza la colonna `user.role` e gli schemi di ruolo in `user.zod.ts`, e il plugin `input-policy` accetta solo uno di questi ruoli su `/admin/create-user` e `/admin/set-role` di Better Auth e nessun ruolo su `/admin/update-user`, così una richiesta inviata direttamente a `/api/auth` non può salvare un altro ruolo né più ruoli insieme.
 - `Permission`, il tipo che accettano `authorized` e `hasPermission`, è costruito da `APP_STATEMENTS`, quindi una dichiarazione o un’azione che non vi compare non compila.
 
 ## I ruoli sono globali [#roles-are-global]
@@ -65,28 +65,29 @@ Per aggiungere le organizzazioni, parti dal plugin delle organizzazioni di Bette
 | Livello                 | Controllo                                                                                                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Guardia della route     | `requireAdmin` richiede `admin: ["access"]` per tutta l’area `/admin`, e l’autenticazione a due fattori per il personale ([Autenticazione a due fattori](/docs/features/two-factor#staff)) |
-| Guardia della pagina    | `requirePermission({ course: ["read"] })` nel `beforeLoad` di una pagina di amministrazione richiede la dichiarazione propria di quella pagina                                             |
+| Pagina                  | `permission: { course: ["read"] }` nello `staticData` di una pagina o di un layout di amministrazione, che anche `requireAdmin` richiede                                                   |
 | Funzione server         | `authorized({ product: ["update"] })` su ogni operazione protetta                                                                                                                          |
-| Solo utenti autenticati | `authorized()` per le operazioni sui dati del chiamante                                                                                                                                    |
-| Menu                    | `can(permission)`, la funzione che `usePermission()` (`src/hooks/auth/use-permission.ts`) restituisce, nasconde ciò che il ruolo non può aprire o leggere                                  |
+| Better Auth             | Il plugin `admin` controlla il permesso di ogni endpoint di amministrazione in base ad `ac` e `ROLES`                                                                                      |
+| Solo utenti autenticati | `signedIn` per le operazioni sui dati del chiamante                                                                                                                                        |
+| Menu                    | `useCanOpen()` (`src/hooks/auth/use-can-open.ts`) restituisce `canOpen(path)`, che nasconde i link alle pagine che il ruolo non può aprire                                                 |
+| Componenti              | `usePermission()` (`src/hooks/auth/use-permission.ts`) restituisce `can(permission)`, che nasconde ciò che il ruolo non può leggere o fare                                                 |
 | Ovunque altrove         | `hasPermission({ permission, role })` restituisce un booleano                                                                                                                              |
 
-Le guardie della route e della pagina decidono solo quali pagine vengono mostrate. Le funzioni server possono essere chiamate direttamente via RPC, quindi ognuna deve controllare il proprio permesso. Nascondere un pulsante è presentazione, non autorizzazione.
+Le guardie delle route e i permessi delle pagine decidono solo quali pagine vengono mostrate. Le funzioni server possono essere chiamate direttamente via RPC, quindi ognuna deve controllare il proprio permesso. Nascondere un pulsante è presentazione, non autorizzazione.
 
 ## Pagine e menu [#pages-and-menus]
 
-Ogni pagina di amministrazione che richiede più di `admin: ["access"]` esige la propria dichiarazione con `requirePermission` in `beforeLoad`, che rimanda a `/admin` un membro dello staff autenticato che non ce l’ha:
+Ogni pagina di amministrazione che richiede più di `admin: ["access"]` indica la propria dichiarazione come `permission` in `staticData`. `requireAdmin`, sul layout `/admin`, chiede a `hasPermission` la dichiarazione di ogni route che corrisponde all’indirizzo, prima che una qualsiasi carichi i suoi dati, e rimanda a `/admin` un membro dello staff autenticato a cui ne manca una:
 
 ```tsx title="src/routes/admin.courses.tsx"
 export const Route = createFileRoute("/admin/courses")({
-  beforeLoad: requirePermission({ course: ["read"] }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
+  staticData: { permission: { course: ["read"] }, sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
 - Il permesso di un layout copre le sue pagine: `admin.users.tsx` richiede `user: ["list"]`, e `admin.users.audit-log.tsx` aggiunge `auditLog: ["read"]` per la propria pagina. La dashboard e le impostazioni richiedono solo `admin: ["access"]`.
-- Una voce di menu indica la stessa dichiarazione come `permission` in `src/modules/_core/constants/admin-navigation.ts` e compare solo se il ruolo connesso ce l’ha: nella barra laterale (`useAdminNavigation`), tra le pagine, le azioni rapide e le voci recenti della palette dei comandi, e tra le azioni della dashboard. Lo scheletro della barra laterale disegna le stesse voci. `admin-editor-loaders.test.tsx` apre ogni voce con il ruolo `editor` e fallisce se un menu e la sua pagina non concordano.
+- Una voce di menu in `src/modules/_core/constants/admin-navigation.ts` non indica alcun permesso: `useCanOpen` trova le route dietro il suo percorso e chiede le stesse dichiarazioni della guard. Quindi una voce compare solo se il ruolo connesso può aprire la sua pagina: nella barra laterale (`useAdminNavigation`), tra le pagine, le azioni rapide e le voci recenti della palette dei comandi, e tra le azioni della dashboard. Lo scheletro della barra laterale disegna le stesse voci. `admin-editor-loaders.test.tsx` apre la pagina di ogni voce con il ruolo `editor` ed elenca quelle che devono aprirsi.
 - Gli elenchi le cui voci leggono dati invece di aprire una pagina indicano il permesso che serve alla loro query: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` e `DASHBOARD_PANELS`. Il loader della dashboard precarica solo le voci di cui il ruolo ha il permesso, e la pagina e il suo scheletro mostrano solo quelle. Gli utenti più recenti della dashboard richiedono `user: ["list"]` e la sua attività recente `auditLog: ["read"]`, e le card del profilo aziendale e del logo nelle impostazioni richiedono `settings: ["manage"]`.
 
 ## Aggiungi un permesso
@@ -102,10 +103,10 @@ export const Route = createFileRoute("/admin/courses")({
 2. Aggiungilo a `ROLES` in `auth.access.ts` con le dichiarazioni che può usare.
 3. Aggiungi l’etichetta del ruolo in tutte le lingue: `filters.role.options` in `pages.admin.users.json`, `account.roles` in `components.custom.settings.json` e `roles` in `emails.invitation-email.json` e `pages.auth.invite.json`, che nominano il ruolo all’interno di una frase.
 
-Il client di autenticazione (`auth.client.ts`) riceve `ac` e `ROLES`, quindi le azioni di amministrazione nel browser usano le stesse definizioni.
+Il client di autenticazione (`auth.browser.ts`) riceve `ac` e `ROLES`, quindi le azioni di amministrazione nel browser usano le stesse definizioni.
 
 ## Amministrazione di utenti e sessioni
 
-I moduli di utenti e sessioni incapsulano l’API di amministrazione di Better Auth in casi d’uso, ciascuno con il proprio permesso: `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSession` e altri. Le operazioni sui dati del chiamante, come `revokeSession`, usano `authorized()` e filtrano per `context.auth.user.id`.
+I moduli di utenti e sessioni hanno un caso d’uso per ogni azione di amministrazione: `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSessions` e altri. La maggior parte chiama gli endpoint di Better Auth tramite `authClient`. Le operazioni sui dati del chiamante che richiedono una server function, come `revokeSession`, usano `signedIn` e filtrano per `context.auth.user.id`.
 
 In locale, `bun run db:seed:local` crea un amministratore. Su preview e in produzione, il primo amministratore lo crea uno script, come mostra [Creare il primo amministratore](/docs/getting-started/deploy-preview#create-the-first-admin); gli amministratori successivi si nominano in **Admin → Gestione degli utenti** con **Cambia ruolo**. Un amministratore esistente può anche invitare un nuovo indirizzo con il ruolo `admin`; vedi [Inviti](/docs/features/users-admin#invitations).

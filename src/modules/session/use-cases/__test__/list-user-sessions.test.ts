@@ -8,7 +8,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import type { Session } from "~/src/modules/session/session.types"
-import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
+import { userSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -62,7 +62,7 @@ describe("listUserSessions", () => {
     ])
     signInAs({ id: ADMIN_USER_ID, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([
+    await expect(executeQuery(userSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([
       {
         country: null,
         createdAt: impersonated.createdAt,
@@ -93,23 +93,19 @@ describe("listUserSessions", () => {
     signInAs({ id: ADMIN_USER_ID, role: AUTH.ROLE.ADMIN })
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
 
-    await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([])
-    await expect(queryClient.query(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }))).resolves.toMatchObject([
-      { id: "other-target" },
-    ])
+    await expect(queryClient.query(userSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([])
+    await expect(queryClient.query(userSessionsQuery({ userId: OTHER_TARGET_USER_ID }))).resolves.toMatchObject([{ id: "other-target" }])
 
     await db.insert(session).values([createSessionRow({ id: "arrived-later" })])
 
-    await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([])
+    await expect(queryClient.query(userSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([])
 
-    expect(queryClient.getQueryData(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }).queryKey)).toMatchObject([
-      { id: "other-target" },
-    ])
+    expect(queryClient.getQueryData(userSessionsQuery({ userId: OTHER_TARGET_USER_ID }).queryKey)).toMatchObject([{ id: "other-target" }])
   })
 
   it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("returns a domain error when the caller's role is %s", async (role) => {
     signInAs({ id: ADMIN_USER_ID, role })
 
-    await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
+    await expect(executeQuery(userSessionsQuery({ userId: TARGET_USER_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN.code)
   })
 })

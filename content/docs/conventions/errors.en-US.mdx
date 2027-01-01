@@ -77,13 +77,13 @@ What cannot close itself goes on a `DisposableStack`, or an `AsyncDisposableStac
 
 Each entry point has one place that receives what nobody expected. On the server it logs the error and answers without its details. In the browser it shows what the visitor can do next:
 
-| Entry point                         | Boundary                                                                                        |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
-| A server function                   | `withRequest` in `src/lib/http/with-request.ts`, which `authorized` and `withRateLimit` run too |
-| Better Auth and the CLI licence API | `auth.handler.ts` and `license.api.ts`, which answer in the format their clients read           |
-| Any other request to the Worker     | `appResponse` in `src/integrations/cloudflare-workers/workers.app-response.ts`                  |
-| A scheduled task                    | `runScheduledTasks` in `workers.scheduled-tasks.ts`; the other tasks of the schedule still run  |
-| A page in the browser               | The router's error component, `DefaultError`, and the error boundaries of the sections          |
+| Entry point                         | Boundary                                                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| A server function                   | `withRequest` in `src/lib/http/with-request.ts`, which `signedIn`, `authorized` and `withRateLimit` run too |
+| Better Auth and the CLI licence API | `auth.handler.ts` and `license.api.ts`, which answer in the format their clients read                       |
+| Any other request to the Worker     | `appResponse` in `src/integrations/cloudflare-workers/workers.app-response.ts`                              |
+| A scheduled task                    | `runScheduledTasks` in `workers.scheduled-tasks.ts`; the other tasks of the schedule still run              |
+| A page in the browser               | The router's error component, `DefaultError`, and the error boundaries of the sections                      |
 
 ```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
@@ -127,7 +127,7 @@ Every log entry of the app goes through `logger` from `src/lib/errors/logger.ts`
 ## What a person reads [#messages]
 
 - Logs and the messages of thrown errors are for developers, so they are in English and are never translated or shown.
-- Only a code reaches the browser. `useErrorMessage()` from `src/hooks/intl/use-error-message.ts` turns it into the visitor's language, from `errors.codes` or `auth.errors`. A new code needs its message in every locale.
+- Only a code reaches the browser, from a server function and from `authClient` alike. `useErrorMessage()` from `src/hooks/intl/use-error-message.ts` turns it into the visitor's language, from `errors.codes` or `auth.errors`. A new code needs its message in every locale.
 - A form, a button or any other mutation shows it with `toast.error(errorMessage(error))`. No component shows `error.message`. A button that copies calls `copyText` from `src/lib/browser/copy-text.ts`, which shows the success or the failure.
 - A `Result` holds the original error, so no server function returns one. A refusal is an `AppError`, which the page shows as above. An answer that has several states names its state in one field, `outcome`, with a constant: `READ_OUTCOME` for what a provider may not give, `GITHUB.POST_SAVE` for a saved post. The page compares that field and never looks for a property that only some answers have.
 

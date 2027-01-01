@@ -5,11 +5,11 @@ metaTitle: "セッション：デバイス、国、無効化"
 metaDescription: "ログインした国を記録する D1 上の Better Auth のセッション、設定での自分のセッションの失効、管理画面からの任意のユーザーのセッションの失効。"
 ---
 
-セッションは D1 の `session` テーブル（`src/modules/session/session.schema.ts`）に保存されます。`auth.session.ts` はリクエスト単位でメモ化される `getRequestSession` で読み取り、`src/modules/session/use-cases/get-current-session.ts` の `getCurrentSessionQuery` がそれをルートとコンポーネントに提供します。クライアント側のコピーにセッショントークンが含まれることはありません。セッションの有効期間は[セキュリティ](/docs/features/security#sessions)で説明しています。
+セッションは D1 の `session` テーブル（`src/modules/session/session.schema.ts`）に保存されます。サーバーは `auth.api.getSession({ headers })` で読み取り、`src/modules/session/use-cases/get-current-session.ts` の `currentSessionQuery` がそれをルートとコンポーネントに提供します。クライアント側のコピーにセッショントークンが含まれることはありません。セッションの有効期間は[セキュリティ](/docs/features/security#sessions)で説明しています。
 
-Better Auth はセッションの署名付きコピーを `session_data` クッキー（有効期間は <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />、`AUTH.SESSION.COOKIE_CACHE_SECONDS`）にも書き込みます。このコピーを使うのは権限を確認しない読み取りだけです。`getRequestSession` は `GET` リクエストではコピーが有効な間それを受け入れ、それ以外のリクエスト、つまりすべての書き込みではセッションを D1 から読みます。`authorized` は権限を確認するたびに `getStoredRequestSession` でセッションを D1 から読み、管理画面のすべての読み取りがこれにあたります。`write-session` フックは Better Auth 自身のエンドポイントへの書き込みで、`staff-two-factor` フックはその管理用エンドポイントで、同じことをします。コピーがメールアドレスを未確認としている場合は `getCurrentSession` もセッションを D1 から読むため、別のデバイスで開いたリンクはコピーの期限切れを待たずに反映されます。そのため、セッションの取り消し、アカウントの利用停止、ロールの変更は書き込みと管理画面を即座に止めますが、すでにクッキーを持っているブラウザーでのそれ以外の読み取りに反映されるまでは最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> かかります。変更を行ったブラウザーはすぐに新しいクッキーを受け取ります。取り消されたブラウザーを確認するブラウザーテストは、ブラウザー自身が <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 後に行うのと同じように、先に `expireCookieCache`（`e2e/fixtures/auth.ts`）でそのブラウザーの `session_data` クッキーを削除します。
+Better Auth はセッションの署名付きコピーを `session_data` クッキー（有効期間は <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />、`AUTH.SESSION.COOKIE_CACHE_SECONDS`）にも書き込みます。このコピーを使うのは読み取りだけです。書き込みと権限の確認はセッションを D1 から読みます。書き込むサーバー関数は `POST` で、その `signedIn` ミドルウェアはクッキーキャッシュを使いません。`authorized` は常に使わず、`write-session` プラグインは Better Auth 自身のエンドポイントへの書き込みからクッキーを取り除き、`staff-two-factor` プラグインは管理用エンドポイントで使いません。コピーがメールアドレスを未確認としている場合は `getCurrentSession` もセッションを D1 から読むため、別のデバイスで開いたリンクはコピーの期限切れを待たずに反映されます。そのため、セッションの取り消し、アカウントの利用停止、ロールの変更は書き込みと管理画面を即座に止めますが、すでにクッキーを持っているブラウザーでのそれ以外の読み取りに反映されるまでは最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> かかります。変更を行ったブラウザーはすぐに新しいクッキーを受け取ります。取り消されたブラウザーを確認するブラウザーテストは、ブラウザー自身が <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 後に行うのと同じように、先に `expireCookieCache`（`e2e/fixtures/auth.ts`）でそのブラウザーの `session_data` クッキーを削除します。
 
-各セッションには `country` も保存されます。これは Better Auth の追加フィールドで、`auth.server.ts` の `session.create.before` データベースフックが、Cloudflare がすべてのリクエストに付ける `cf-ipcountry` ヘッダー（`HTTP.HEADER.COUNTRY`）から値を入れます。保存するのは `COUNTRIES` カタログにあるコードだけなので、Tor（`T1`）や不明（`XX`）のアドレスでは空のままです。ブラウザーとオペレーティングシステムはユーザーエージェントから取得します。`src/modules/session/session.utils.ts` の `sessionDevice` が、一般的なブラウザーとシステムを名前で認識し、スマートフォンとタブレットを区別します。
+各セッションには `country` も保存されます。これは Better Auth の追加フィールドで、`session-record` プラグインの `session.create.before` データベースフックが、Cloudflare がすべてのリクエストに付ける `cf-ipcountry` ヘッダー（`HTTP.HEADER.COUNTRY`）から値を入れます。保存するのは `COUNTRIES` カタログにあるコードだけなので、Tor（`T1`）や不明（`XX`）のアドレスでは空のままです。ブラウザーとオペレーティングシステムはユーザーエージェントから取得します。`src/modules/session/session.utils.ts` の `sessionDevice` が、一般的なブラウザーとシステムを名前で認識し、スマートフォンとタブレットを区別します。
 
 ## ユースケース
 
@@ -22,6 +22,8 @@ Better Auth はセッションの署名付きコピーを `session_data` クッ�
 | `revokeUserSession`   | `session: ["revoke"]`              | `UserSessionList`     |
 | `revokeUserSessions`  | `session: ["revoke"]`              | `UserSessions`        |
 
+`revokeUserSessions` は `authClient` を通して Better Auth の `/admin/revoke-user-sessions` を呼び出します。それ以外はサーバー関数です。
+
 `getActiveSessions` は現在のユーザーの有効期限内のセッションを新しい順に返し、代理ログインのセッションは除外します。`listUserSessions` は `session` テーブルから別のユーザーの有効期限内のセッションを新しい順に、トークンを除いて読み取ります。代理ログインのセッションも含まれます。Better Auth の `listUserSessions` は、`authorized` が読んだ呼び出し元のセッションをさらに 2 回読むため、使いません（[パフォーマンス](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)）。`revokeUserSession` はセッション ID を受け取り、サーバー側でそのトークンを調べるため、トークンがブラウザーに届くことはありません。
 
 ## UI
@@ -32,6 +34,6 @@ Better Auth はセッションの署名付きコピーを `session_data` クッ�
 
 ## キャッシュされたデータとログイン中のアカウント [#cached-data-and-the-signed-in-account]
 
-公開としてマークされていないクエリはすべて、読み込まれたときにログインしていたアカウントのものです（[公開クエリ](/docs/conventions/data-fetching#public-queries)）。`auth.routes.ts` は、クエリキャッシュごとにそのアカウントを記録します。`getRouter()` はキャッシュの変更をすべて `recordUserDataOwner` に渡し、`recordUserDataOwner` はキャッシュが最初に保持したセッションからアカウントを取得します。そのセッションをサーバーがページにレンダリングしたのか、ルートガードが読み込んだのか、ヘッダーが問い合わせたのかは問いません。各ルートガードは、読み込んだセッションをこの記録と比べます。両者が異なれば、ガードは `removeUserData` で前のアカウントのクエリとミューテーションを削除し、新しいセッションを保存して新しいアカウントを記録します。ログインしていない訪問者もひとつのアカウントとして扱うため、ログイン、ログアウト、アカウントの切り替えのいずれでもキャッシュは空になります。一方、同じアカウントが見つかったチェックでは、受講者が完了にしたばかりのレッスンなど、ページが読み込んだものはすべて残ります。
+公開としてマークされていないクエリはすべて、サインイン中のアカウントのものです（[公開クエリ](/docs/conventions/data-fetching#public-queries)）。ブラウザーでセッションを持つのは `currentSessionQuery` だけで、`src/router.ts` で 1 回だけ呼び出される `followSession`（`auth.session.ts`）は、誰がサインインしているかだけを ID とロールで監視します。それが変わると、公開でないすべてのクエリとすべてのミューテーションを削除し、ルートをもう一度実行します。名前が変わっただけでは再実行せず、同じアカウントが見つかった確認でも再実行しないため、受講者が完了にしたばかりのレッスンは読み込まれたままです。
 
-この記録はセッションのクエリではなくキャッシュの隣に置かれます。そのため、コンポーネントがセッションを取得し直して別のアカウントを見つけたときや、セッションのクエリがキャッシュから外れたときも、記録は前のアカウントを指したままです。次のガードがそこで前のアカウントのデータを削除します。
+サインインやサインアウトなど、セッションを変える操作は `expireSession` を呼び出し、実行中の読み取りをキャンセルしてセッションに古いものという印を付けてから遷移します。`UNAUTHORIZED` または `FORBIDDEN` で拒否されたリクエストは、セッションを読み直します（`recheckRefusedSession`）。セッションが終了していれば、クリックしなくても、ガードがセッション終了の通知とともにページをサインインへ移します。セッションクエリは、コピーが <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" />（`SESSION.STALE_TIME_MS`）より古くなっていれば、ウィンドウがフォーカスを取り戻したときや接続が戻ったときにも読み直します。そのため、あるタブでサインアウトした人は、別のタブに戻るとサインインへ移されます。

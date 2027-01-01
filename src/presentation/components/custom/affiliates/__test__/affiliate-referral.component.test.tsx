@@ -9,7 +9,6 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
-import { getAffonsoProgramId } from "~/src/integrations/affonso/affonso.program"
 
 import { FEATURE } from "~/src/modules/_core/constants/feature"
 import type { Feature } from "~/src/modules/_core/types/feature"
@@ -24,7 +23,13 @@ import { AffiliateReferral } from "~/src/presentation/components/custom/affiliat
 
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("~/src/integrations/affonso/affonso.program"), { spy: true })
+const fetchProgramId = vi.hoisted(() => vi.fn<() => Promise<string | undefined>>())
+
+vi.mock(import("~/src/integrations/affonso/affonso.program"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return { ...actual, affonsoProgramQuery: { ...actual.affonsoProgramQuery, queryFn: fetchProgramId } }
+})
 
 const affiliateProgram = vi.hoisted(() => vi.fn<() => Feature["status"]>())
 
@@ -50,7 +55,7 @@ const page = (path: string) => (
   </TestProviders>
 )
 
-const programId = (value: string | undefined) => vi.mocked(getAffonsoProgramId).mockReset().mockResolvedValue(value)
+const programId = (value: string | undefined) => fetchProgramId.mockReset().mockResolvedValue(value)
 
 const renderRoot = async (path: string): Promise<void> => {
   Reflect.deleteProperty(RootRoute.options, "shellComponent")
@@ -134,7 +139,7 @@ describe("affiliate referral", () => {
   })
 
   it("keeps the page and loads no script when the programme request fails", async () => {
-    const getProgramId = vi.mocked(getAffonsoProgramId).mockReset().mockRejectedValue(new Error("network"))
+    const getProgramId = fetchProgramId.mockReset().mockRejectedValue(new Error("network"))
     render(page(REFERRAL_VISIT))
 
     await waitFor(() => {

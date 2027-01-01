@@ -4,10 +4,10 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { ShieldAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { needsTwoFactor } from "~/src/modules/two-factor/two-factor.utils"
 
 import { useHasPassword } from "~/src/hooks/auth/use-has-password"
-import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
@@ -20,12 +20,10 @@ import { SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 export const TwoFactorCard = (): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
-  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
-  const can = usePermission()
+  const user = useSuspenseQuery(currentSessionQuery).data?.user
   const hasPassword = useHasPassword()
 
-  const isEnabled = user?.twoFactorEnabled === true
-  const consoleNeedsTwoFactor = !isEnabled && can({ admin: ["access"] })
+  const isEnabled = Boolean(user?.twoFactorEnabled)
 
   return (
     <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
@@ -35,7 +33,7 @@ export const TwoFactorCard = (): JSX.Element => {
           <Badge variant={isEnabled ? "accent" : "neutral"}>{isEnabled ? t("on") : t("off")}</Badge>
         </FieldTitle>
         <FieldDescription>{t("description")}</FieldDescription>
-        {consoleNeedsTwoFactor && (
+        {user && needsTwoFactor(user) && (
           <Alert className="mt-2">
             <ShieldAlert aria-hidden />
             <AlertDescription>{t("staffRequired")}</AlertDescription>

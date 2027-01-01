@@ -33,8 +33,8 @@ export const Route = createFileRoute("/api/auth/$")({
 Усередині обробника:
 
 - Валідуйте параметри запиту чи тіло схемою Zod і повертайте `HTTP.STATUS.BAD_REQUEST` (з `src/modules/_core/constants/http.ts`), якщо валідація не пройшла. Якщо обробнику потрібен новий статус, додайте його туди.
-- Читайте сесію через `getRequestSession(request)` і перевіряйте її через `hasPermission`. Middleware функцій, як-от `authorized`, стосується серверних функцій, а не обробників.
-- Обмежуйте кількість запитів до публічних ендпоінтів через `withinRateLimit({ key, limit, windowSeconds })` з `src/modules/rate-limit/rate-limit.server.ts` і `clientAddress(request.headers)` з `src/integrations/better-auth/auth.middleware.ts`.
+- Читайте сесію через `auth.api.getSession({ headers: request.headers })` і перевіряйте її через `hasPermission`. Middleware функцій, як-от `authorized`, стосується серверних функцій, а не обробників.
+- Обмежуйте кількість запитів до публічних ендпоінтів через `withinRateLimit({ key, limit, windowSeconds })` з `src/modules/rate-limit/rate-limit.server.ts` і `clientAddress(request.headers)` з `src/modules/rate-limit/rate-limit.middleware.ts`.
 - Перевіряйте підписи, перш ніж довіряти вмісту вебхука.
 - Повертайте безпечні тіла помилок, а подробиці записуйте через `logger.error`.
 

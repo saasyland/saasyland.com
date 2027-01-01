@@ -74,7 +74,7 @@ export const playWhileVisible = ({
 
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (entry?.isIntersecting === true) {
+      if (entry?.isIntersecting) {
         play({ offsetSeconds, video })
 
         return

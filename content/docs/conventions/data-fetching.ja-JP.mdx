@@ -18,19 +18,21 @@ export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   })
 ```
 
-| 読み取りの種類                   | エクスポートするもの                                                                                                       | 例                                                                    |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 入力を受け取る                   | オプションを返す関数。`<noun>Query` と命名する                                                                             | `courseEditorQuery(input)`、`courseQuery(input)`                      |
-| 入力を受け取らない               | `<noun>Query` という名前の定数                                                                                             | `currentLicenseQuery`                                                 |
-| テーブル用のページ分割された一覧 | `get<Things>PageQuery(input)`（loader は `addressRequest` がアドレスとテーブルの Cookie から読み取るリクエストで呼び出す） | `getOrdersPageQuery`、`addressRequest({ id: ORDER_GRID_ID, tables })` |
+| 読み取りの種類                   | エクスポートするもの                                                                                                    | 例                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 入力を受け取る                   | オプションを返す関数。`<noun>Query` と命名する                                                                          | `courseEditorQuery(input)`、`courseQuery(input)`                   |
+| 入力を受け取らない               | `<noun>Query` という名前の定数                                                                                          | `currentLicenseQuery`                                              |
+| テーブル用のページ分割された一覧 | `<things>PageQuery(input)`（loader は `addressRequest` がアドレスとテーブルの Cookie から読み取るリクエストで呼び出す） | `ordersPageQuery`、`addressRequest({ id: ORDER_GRID_ID, tables })` |
 
 検索やページ番号のように、人が入力を変える一覧を読む `queryFn` は、受け取った `signal` をサーバー関数に渡します（`queryFn: ({ signal }) => getOrders({ data: input, signal })`）。こうすると、もう誰も待っていないリクエストを TanStack Query が中止します（[query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)）。まだ問い合わせるものがないクエリは、`queryFn` に [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) を指定します。TanStack 自身の Query 向け lint プラグインのルールは `exhaustive-deps` を含めて有効なので、入力を含め忘れたキーは lint に失敗します。
+
+`get`、`list`、`search` はサーバー関数の名前に使う語で、クエリの名前には使いません。そうした名前は lint が拒否します（`vite.config.ts` の `QUERY_NAME`）。
 
 オプションには型引数を渡さず、TypeScript に `queryFn` と `queryKey` から推論させます。例外は `DataGrid` が `query` として受け取るオプションだけで、データの型を明示します。`src/integrations/tanstack-table/table.types.ts` の `Table["query"]` は任意の `QueryKey` を受け取る `queryFn` を求めますが、より狭く推論されたキー用の関数はそれを満たさないためです（関数の引数は反変です）。
 
 ## クエリキー
 
-キーは `<table>.constants.ts` にあるモジュールのプレフィックスで始まり、次に操作、その後に結果を変えるすべての入力が続きます。
+キーは `<table>.constants.ts` にあるモジュールのプレフィックスで始まり、次に操作、その後に結果を変えるすべての入力が続きます。どのキーも定数オブジェクトの `QUERY_KEYS` か `MUTATION_KEYS` にあり、テスト以外でリテラルのキーを書くと lint が拒否します（`LITERAL_KEY`）。
 
 ```ts
 queryKey: [...COURSE.QUERY_KEYS.CATALOGUE, input.locale]
@@ -38,7 +40,7 @@ queryKey: [...COURSE.QUERY_KEYS.DETAIL, input.locale, input.slug]
 queryKey: [...COURSE.QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 ```
 
-一覧のキーにはパース済みの入力を格納するため、`getCoursesPageQuery()` と `getCoursesPageQuery({ pageIndex: 0, pageSize: 10 })` は同じエントリになります。サーバーが結果をローカライズする場合は、必ずロケールをキーに含めます。コンポーネントの中でキーを直接書いてはいけません。キーはオプションから読み取るか、無効化する場合は `<MODULE>.QUERY_KEYS` オブジェクトから読み取ります。
+一覧のキーにはパース済みの入力を格納するため、`coursesPageQuery()` と `coursesPageQuery({ pageIndex: 0, pageSize: 10 })` は同じエントリになります。サーバーが結果をローカライズする場合は、必ずロケールをキーに含めます。キーをその場に直接書いてはいけません。キーはオプションから読み取るか、無効化する場合は `<MODULE>.QUERY_KEYS` オブジェクトから読み取ります。
 
 ## 公開クエリ [#public-queries]
 
@@ -49,12 +51,12 @@ export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT.REFRESH_AFTER_MS,
   meta: { public: true },
   queryFn: () => getStarCount(),
-  queryKey: ["github", "stars"],
-  staleTime: starCountStaleTime(import.meta.env.MODE),
+  queryKey: STAR_COUNT.QUERY_KEYS.COUNT,
+  staleTime: STAR_COUNT.REFRESH_AFTER_MS,
 })
 ```
 
-翻訳（`messagesQuery`）、GitHub のスター数（`starCountQuery`）、ランディングページとブログの記事一覧（`landingNotesQuery`、`comparedPostsQuery`）は公開クエリです。それ以外のクエリはすべてサインイン中のユーザーのものです。ユーザーが変わると、`auth.session.ts` の `removeUserData` がそれらのクエリとすべてのミューテーションを削除し、公開クエリは残します。そのため、次のユーザーが前のユーザーのデータを目にすることはなく、プリレンダーされたページはレンダリングされたときのデータを保ちます。このフラグは、サーバーがページにデハイドレートするすべてのクエリに付いたまま届くためです。フラグを省いたクエリは次のユーザーのために再取得されます。その分リクエストが 1 回増えますが、データが漏れることはありません。そのため、クエリを公開にするのは、そのサーバー関数がセッションを一切読まない場合だけにしてください。`auth.session.test.ts` はすべての公開クエリを実行し、いずれかがセッションを読んだ場合や、テストが実行しない公開クエリをソースファイルが宣言している場合に失敗します。テストはそれらを `PUBLIC_QUERIES` に列挙し、各クエリを宣言しているソースファイルをそのキーにします。
+翻訳（`messagesQuery`）、GitHub のスター数（`starCountQuery`）、ランディングページとブログの記事一覧（`landingNotesQuery`、`comparedPostsQuery`）、アフィリエイトプログラム（`affonsoProgramQuery`）、招待リンクの情報（`invitationQuery`）は公開クエリです。それ以外のクエリはすべてサインイン中のユーザーのものです。別のアカウントがサインインすると、`auth.session.ts` の `followSession` がセッションクエリを除くそれらのクエリと、すべてのミューテーションを削除し、公開クエリは残します。そのため、次のユーザーが前のユーザーのデータを目にすることはなく、プリレンダーされたページはレンダリングされたときのデータを保ちます。このフラグは、サーバーがページにデハイドレートするすべてのクエリに付いたまま届くためです。フラグを省いたクエリは次のユーザーのために再取得されます。その分リクエストが 1 回増えますが、データが漏れることはありません。そのため、クエリを公開にするのは、そのサーバー関数がセッションを一切読まない場合だけにしてください。`auth.session.test.ts` はすべての公開クエリを実行し、いずれかがセッションを読んだ場合や、テストが実行しない公開クエリをソースファイルが宣言している場合に失敗します。テストはそれらを `PUBLIC_QUERIES` に列挙し、各クエリを宣言しているソースファイルをそのキーにします。
 
 ## データの鮮度
 
@@ -83,7 +85,7 @@ export const getRouter = () => {
   })
 ```
 
-別の鮮度が必要なクエリは、その理由がわかる名前付きの定数で `staleTime` を設定します。`LESSON.PLAYBACK_STALE_MS`（<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />。署名付き再生 URL の有効期間内に収まる長さ）、GitHub のスター数には `STAR_COUNT.REFRESH_AFTER_MS`（テストビルドでは `starCountStaleTime` が `Infinity` にします）、デプロイ時にしか変わらない翻訳メッセージには `Infinity` を使います。モジュールレベルで `QueryClient` を作成してはいけません。サーバー上では、あるユーザーのデータが次のリクエストと共有されてしまいます。
+別の鮮度が必要なクエリは、その理由がわかる名前付きの定数で `staleTime` を設定します。`LESSON.PLAYBACK_STALE_MS`（<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />。署名付き再生 URL の有効期間内に収まる長さ）、GitHub のスター数には `STAR_COUNT.REFRESH_AFTER_MS`、デプロイ時にしか変わらない翻訳メッセージには `Infinity` を使います。モジュールレベルで `QueryClient` を作成してはいけません。サーバー上では、あるユーザーのデータが次のリクエストと共有されてしまいます。
 
 ブラウザーでは、失敗したクエリは、その失敗が一時的な場合にだけもう一度実行します。`retryTransientFailures`（`src/integrations/tanstack-query/query.retry.ts`）は最大 `QUERY.MAX_RETRIES` 回まで再試行しますが、サーバーが `ERROR_CODES` のコード（`INTERNAL_ERROR` を除く）で応答した場合は、同じリクエストでも同じ結果になるため再試行しません。そのため、存在しないレコード、拒否されたセッション、不正な入力は、TanStack Query のバックオフを待たずにすぐエラーバウンダリーに届きます。サーバー関数が投げた `redirect()` や `notFound()` も再試行しないため、ルーターはすぐにそれに従います。`queryClient.query()` はクライアントのデフォルトを適用するので、これを呼ぶローダーとガードも同じルールに従います。サーバーでは、TanStack Query のデフォルトと同じく再試行しません（[Query Retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)）。
 
@@ -108,7 +110,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 
 そのため、データがすでにキャッシュされているページへの遷移はすぐに描画され、古くなったデータはナビゲーションを止めることなくバックグラウンドで更新されます。
 
-ただし、`"static"` の読み取りは無効化も無視します。ミューテーションがデータを無効化した後でもキャッシュ済みのデータを返し、新しいデータはコンポーネントが再取得したときに初めて届きます。そのため、訪問者が直前に行った操作より古いデータを決して表示してはいけないページや、タイトルや 404 の応答のためにローダー自身がデータを必要とする場合は、代わりにクエリ自身の `staleTime` のままでクエリを await します。コースのページと管理画面のコースエディターはこの方法を取っています。レッスンを完了したりエディターで保存したりした後は、次の画面に更新後のカリキュラムを表示しなければならないためです。
+ローダーは `staleTime: "static"` で読み取ります。ただし、この読み取りは無効化も無視します。ミューテーションがデータを無効化した後でもキャッシュ済みのデータを返し、新しいデータはコンポーネントが再取得したときに初めて届きます。そのため、訪問者が直前に行った操作より古いデータを決して表示してはいけないページや、タイトルや 404 の応答のためにローダー自身がデータを必要とする場合は、代わりにクエリ自身の `staleTime` のままでクエリを await します。`/admin/users/$userId` のユーザーや `/admin/orders/$orderId` の注文がその例です。コースのページと管理画面のコースエディターはこの方法を取っています。レッスンを完了したりエディターで保存したりした後は、次の画面に更新後のカリキュラムを表示しなければならないためです。
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
 const { course } = await context.queryClient.query(courseQuery({ locale, slug: params.course }))
@@ -116,7 +118,7 @@ const { course } = await context.queryClient.query(courseQuery({ locale, slug: p
 
 - ローダーがプリフェッチしたデータには `useSuspenseQuery` を使い、`useQuery` は HTML が数を含まずに届いたときだけ取得する `useStarCount` のスター数のように、ページをブロックせずに後から届いてもよいデータにだけ使います。ローダーがストリーミングするクエリは、必ず `Suspense` 境界の中で `useSuspenseQuery` を使って読み取ります。`useQuery` で読み取ると、サーバーではデータなしで、ブラウザーではデータ付きでレンダリングされてしまいます。
 - `useEffect` の中でデータを取得したり、クエリの結果を props で下に渡したりしないでください。各コンポーネントが必要なオプションを自分で呼び出します。
-- `DataGrid` は、自分のリクエストからオプションを作る関数を `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}` の形で受け取り、クエリを自分で実行します。
+- `DataGrid` は、自分のリクエストからオプションを作る関数を `query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}` の形で受け取り、クエリを自分で実行します。
 
 ## ミューテーションと無効化
 
@@ -140,17 +142,17 @@ export const useLessonForm = () => {
 ```
 
 - 変更されたデータを表示するすべての画面をカバーする、最も狭いプレフィックスを無効化します。チャプターとレッスンのミューテーションは `COURSE.QUERY_KEYS.ALL` を無効化します。コースエディターと公開のコースページの両方がそれらを表示するためです。`useLessonProgress` は、レッスンが完了したときにだけ、`COURSE.QUERY_KEYS.DETAIL` のみを無効化します。
-- ページを離れたりダイアログを閉じたりする前に無効化を await し、次の画面が新しいデータで描画されるようにします。
+- ページ（ダイアログを含む）にとどまる書き込みは無効化を await し、画面に新しいデータが表示されるようにします。
+- ページを離れる書き込みは、`invalidateQueries({ queryKey, refetchType: "none" })` でデータを古いものとして印を付けてから遷移します。こうすると、離れるページは再取得されず、次のページが必要なものを読み込みます。`create-user-form.tsx`、`use-course-form.ts`、`reset-password-form.tsx` がこの方法です。`checkout-button.tsx` は、Polar のウィンドウが開く前にライセンスを古いものとして印を付けます。
 - エラーは `useErrorMessage()` で処理します。[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。
 
 ## キャッシュを手作業で書き込む
 
-アプリが `setQueryData` を呼ぶのは次の 4 つの場合だけです。それ以外の書き込みの後は、上のとおりコンポーネントが無効化します。
+アプリが `setQueryData` を呼ぶのは次の 3 つの場合だけです。それ以外の書き込みの後は、上のとおりコンポーネントが無効化します。
 
 - **サーバーが返したデータ。** `replace-license-key-button.tsx` は `replaceLicenseKey` が返すキーを保存します。これは[ミューテーションの応答による更新](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses)です。`get-lesson.ts` の `loadLesson` は、プリロードのために自分で取得したレッスンのクエリ自身の応答を保存します。ただし `getLesson` が `withheld: true` で応答した場合は保存しません。
 - **読み取り元のレプリカが遅れるときに、サーバーが削除した項目。** `deactivate-activation-button.tsx` は、`deactivateLicense` が成功すると、解放した端末をキャッシュの一覧から外します。Polar は少しの間その端末を載せたままのことがあるからです（[顧客向け画面](/docs/features/licences#customer-screens)）。
 - **サーバーが保存した順序。** カリキュラムやレッスンの資料での移動が保存されると、その順序がキャッシュ内のコースに書き込まれます。そのため、別の変更がまだ待っている間も、コースを再取得できないときも、順序は画面に残ります。書き込みを行う関数 `applySaved` は、リストが `courseEditorMutation` に渡します。その実行前に、下で説明する解放した端末の場合と同じく、まだ実行中の取得を取り消します。コースエディターでの変更、つまり移動、章の追加・編集・削除、レッスンの追加・削除、レッスンの資料の削除、コースの詳細やカバーの保存、レッスン動画のアップロードの完了は、すべて `src/modules/course/course.utils.ts` の `courseEditorMutation` を通ります。この関数はそれらに共通の 1 つの[スコープ](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes)を与えるので変更は 1 つずつ順に実行され、最後の変更が完了したときだけ無効化します。成功した場合は、その再取得を待ってから変更自身のコールバックを実行するので、ダイアログは新しいデータがそろってから閉じます。失敗した場合は待たないので、メッセージがすぐに表示されます。`applySaved` はその再取得より前に実行されます。`onSuccess` は再取得の後に実行されるため、そこで書き込むと古い順序が新しいデータを置き換えてしまいます。
-- **セッション。** サインイン中のユーザーが変わると、`auth.routes.ts` の `loadRouteSession` が `removeUserData` で前のユーザーのデータを削除し、新しいセッションを保存するため、サインアウトやアカウントの切り替えの後に非公開のデータが残ることはありません。[公開クエリ](#public-queries)を参照してください。
 
 解放した端末について、ボタンはまず、まだ実行中のキーの読み込みを取り消します。TanStack Query の楽観的更新のガイドと同じ手順で、その応答で端末が一覧に戻らないようにするためです。続いて、描画した一覧ではなく、キャッシュが保持している一覧を updater で絞り込みます。
 
@@ -168,6 +170,10 @@ export const useLessonForm = () => {
 保存中の自分の変更を表示するリストは、サーバーが確認するまで、その変更をキャッシュに書き込みません。`use-curriculum-order.ts` と `lesson-materials-list.tsx` は保留中の移動を `useMutationState` で読み、TanStack Query の [UI による楽観的更新](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui)のとおり、最後の移動を `curriculumInOrder` と `itemsInOrder` で保存済みのリストに適用します。移動のたびに順序全体を保存するので、最後の移動だけで十分です。失敗した移動は、その後の再取得も失敗した場合でも、保留中でなくなるだけです。保存された移動は、その後の再取得の間も保留中のままなので、その間に順序が元に戻って見えることはありません。
 
 サーバーが確認していないデータは決して書き込まないでください。
+
+## セッション
+
+ブラウザーでセッションを持つのは `currentSessionQuery` だけで、手で書き込むものはありません。セッションを変える操作は `expireSession` を呼んでから遷移し、別のアカウントがサインインすると `followSession` が前のアカウントのデータを削除し、リクエストが拒否されるとセッションを読み直します（[セッション](/docs/features/sessions#cached-data-and-the-signed-in-account)）。
 
 ## 関連ページ
 

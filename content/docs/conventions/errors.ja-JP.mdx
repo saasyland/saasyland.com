@@ -78,13 +78,13 @@ export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
 
 どのエントリーポイントにも、誰も想定しなかったエラーを受け取る場所が 1 つあります。サーバーではエラーをログに記録し、詳細を伏せて応答します。ブラウザーでは、訪問者が次にできることを表示します。
 
-| エントリーポイント                  | バウンダリー                                                                                            |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| サーバー関数                        | `src/lib/http/with-request.ts` の `withRequest`。`authorized` と `withRateLimit` もこれを実行する       |
-| Better Auth と CLI のライセンス API | `auth.handler.ts` と `license.api.ts`。それぞれのクライアントが読める形式で応答する                     |
-| Worker へのそのほかのリクエスト     | `src/integrations/cloudflare-workers/workers.app-response.ts` の `appResponse`                          |
-| スケジュールタスク                  | `workers.scheduled-tasks.ts` の `runScheduledTasks`。同じスケジュールのほかのタスクはそのまま実行される |
-| ブラウザーのページ                  | ルーターのエラーコンポーネント `DefaultError` と、各セクションのエラーバウンダリー                      |
+| エントリーポイント                  | バウンダリー                                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| サーバー関数                        | `src/lib/http/with-request.ts` の `withRequest`。`signedIn`、`authorized`、`withRateLimit` もこれを実行する |
+| Better Auth と CLI のライセンス API | `auth.handler.ts` と `license.api.ts`。それぞれのクライアントが読める形式で応答する                         |
+| Worker へのそのほかのリクエスト     | `src/integrations/cloudflare-workers/workers.app-response.ts` の `appResponse`                              |
+| スケジュールタスク                  | `workers.scheduled-tasks.ts` の `runScheduledTasks`。同じスケジュールのほかのタスクはそのまま実行される     |
+| ブラウザーのページ                  | ルーターのエラーコンポーネント `DefaultError` と、各セクションのエラーバウンダリー                          |
 
 ```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
@@ -128,7 +128,7 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 ## 人が目にするもの [#messages]
 
 - ログと、スローするエラーのメッセージは開発者向けです。そのため英語で書き、翻訳も表示もしません。
-- ブラウザーに届くのはコードだけです。`src/hooks/intl/use-error-message.ts` の `useErrorMessage()` が、`errors.codes` または `auth.errors` からコードを訪問者の言語に変換します。新しいコードには、すべてのロケールのメッセージが必要です。
+- サーバー関数からでも `authClient` からでも、ブラウザーに届くのはコードだけです。`src/hooks/intl/use-error-message.ts` の `useErrorMessage()` が、`errors.codes` または `auth.errors` からコードを訪問者の言語に変換します。新しいコードには、すべてのロケールのメッセージが必要です。
 - フォーム、ボタン、そのほかのミューテーションは、`toast.error(errorMessage(error))` でそれを表示します。`error.message` を表示するコンポーネントはありません。コピーするボタンは `src/lib/browser/copy-text.ts` の `copyText` を呼び出し、この関数が成功か失敗を表示します。
 - `Result` は元のエラーを保持するため、サーバー関数はこれを返しません。拒否は `AppError` で、ページは前述のとおりに表示します。複数の状態を持つ応答は、その状態を `outcome` という 1 つのフィールドに定数で示します。プロバイダーが返せないかもしれないものには `READ_OUTCOME`、保存した投稿には `GITHUB.POST_SAVE` を使います。ページはそのフィールドを比較し、一部の応答にしかないプロパティを調べることはありません。
 

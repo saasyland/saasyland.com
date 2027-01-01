@@ -5,6 +5,7 @@ import {
   browserHeaders,
   createTestAccount,
   emailLink,
+  resetToken,
   signIn,
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
@@ -22,18 +23,11 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 
-const RESET_TOKEN = /\/reset-password\/(?<token>[^/]+)$/u
 const NEW_PASSWORD = "NewSecretPass1!"
 
 const requestPasswordReset = async (email: string): Promise<void> => {
   await auth.api.requestPasswordReset({ body: { email, redirectTo: ROUTES.AUTH.RESET_PASSWORD }, headers: browserHeaders() })
   await flushWaitUntil()
-}
-
-const resetToken = (email: string): string => {
-  const link = emailLink({ path: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.RESET_PASSWORD}/`, recipient: email })
-
-  return RESET_TOKEN.exec(link.pathname)?.groups?.["token"] ?? ""
 }
 
 describe("auth password reset", () => {
@@ -122,7 +116,7 @@ describe("auth password reset", () => {
 
     await flushWaitUntil()
 
-    expect(consoleError).toHaveBeenCalledWith({ event: LOG_EVENT.AUTH.EMAIL }, expect.any(Error))
+    expect(consoleError).toHaveBeenCalledWith(expect.objectContaining({ event: LOG_EVENT.AUTH.LIBRARY }), expect.any(Error))
 
     const session = await auth.api.getSession({ headers: await signIn({ email: account.email, password: NEW_PASSWORD }) })
 

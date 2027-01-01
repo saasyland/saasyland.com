@@ -84,7 +84,7 @@ const hasAttribute = ({ element, name }: { readonly element: DefaultTreeAdapterT
   defaultTreeAdapter.getAttrList(element).some((item) => item.name === name)
 
 const hasClass = ({ element, name }: { readonly element: DefaultTreeAdapterTypes.Element; readonly name: string }): boolean =>
-  attribute({ element, name: "class" })?.split(WHITESPACE).includes(name) === true
+  Boolean(attribute({ element, name: "class" })?.split(WHITESPACE).includes(name))
 
 const elementsOf = (nodes: readonly DefaultTreeAdapterTypes.ChildNode[]): DefaultTreeAdapterTypes.Element[] =>
   nodes.filter((node) => defaultTreeAdapter.isElementNode(node))
@@ -190,7 +190,7 @@ const INLINE: Partial<Record<string, (rendered: Rendered) => string>> = {
     const text = content({ context, element }).trim()
     const href = attribute({ element, name: "href" })
 
-    return !href || text.length === 0 || context.heading === true ? text : `[${text}](${absoluteUrl({ context, href })})`
+    return !href || text.length === 0 || context.heading ? text : `[${text}](${absoluteUrl({ context, href })})`
   },
 
   b: emphasis("**"),

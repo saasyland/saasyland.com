@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { TIME } from "~/src/modules/_core/constants/time"
-import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import { usersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { User } from "~/src/modules/user/user.types"
 
 import { present } from "~/src/lib/testing/lib/present"
@@ -21,7 +21,7 @@ const labels = dashboardMessages.users
 
 const renderPanel = (rows: readonly User["select"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
+  queryClient.setQueryData(usersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
     pendingVerification: 0,
     readAt: new Date(fixtureDate.getTime() + TIME.MILLISECONDS_PER_DAY),
     rows: [...rows],

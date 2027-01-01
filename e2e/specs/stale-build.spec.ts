@@ -212,7 +212,7 @@ test.describe("a visitor leaving a page", () => {
     const leaving = page.getByRole("banner").getByRole("link", { exact: true, name: "Blog" }).click()
     await departing.promise
     await entry.continue()
-    const cancelled = (): boolean => entry.request().failure()?.errorText.includes(CANCELLED_LOAD) === true
+    const cancelled = (): boolean => Boolean(entry.request().failure()?.errorText.includes(CANCELLED_LOAD))
     const left = { chromium: waited, firefox: waited, webkit: cancelled }
     await expect.poll(left[browserName]).toBe(true)
 

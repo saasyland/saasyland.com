@@ -2,6 +2,7 @@ import { act, screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -34,6 +35,7 @@ vi.mock(import("~/src/modules/account/use-cases/set-password"), () => ({
 const labels = authSecurityMessages.password
 const CURRENT_PASSWORD = "OldPassword1!"
 const NEW_PASSWORD = "NewPassword1!"
+const PASSWORD_CHANGED = { token: "session-token", user: createAuthSessionFixture().user }
 const PASSWORD_SAVED = { status: true } satisfies Awaited<ReturnType<typeof setPasswordMock>>
 
 const fillPasswords = async ({
@@ -61,7 +63,7 @@ beforeEach(() => {
 
 describe("changing the password of an account that has one", () => {
   it("waits for the change, signs out the other devices, refreshes sessions and accounts and clears the fields", async () => {
-    const pending = Promise.withResolvers<void>()
+    const pending = Promise.withResolvers<typeof PASSWORD_CHANGED>()
     changePasswordMock.mockReturnValueOnce(pending.promise)
     const { invalidate, user } = renderSettings({ ui: <PasswordCard /> })
 
@@ -78,7 +80,7 @@ describe("changing the password of an account that has one", () => {
     expect(changePasswordMock).toHaveBeenCalledWith({ currentPassword: CURRENT_PASSWORD, newPassword: NEW_PASSWORD }, expect.anything())
 
     await act(async () => {
-      pending.resolve()
+      pending.resolve(PASSWORD_CHANGED)
       await pending.promise
     })
 
@@ -91,7 +93,7 @@ describe("changing the password of an account that has one", () => {
   })
 
   it("moves focus to the confirmation of a changed password, so leaving the emptied fields shows no error", async () => {
-    changePasswordMock.mockResolvedValueOnce()
+    changePasswordMock.mockResolvedValueOnce(PASSWORD_CHANGED)
     const { user } = renderSettings({ ui: <PasswordCard /> })
     await user.type(screen.getByLabelText(labels.current), CURRENT_PASSWORD)
     await user.type(screen.getByLabelText(labels.new), `${NEW_PASSWORD}{Enter}`)

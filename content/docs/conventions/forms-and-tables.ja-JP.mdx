@@ -66,7 +66,7 @@ metaDescription: "フォームはモジュールの Zod スキーマを使って
       <UnsavedChangesDialog form={form} />
 ```
 
-- **スキーマはサーバーのスキーマと同じ。** バリデーターは、サーバー関数がパースに使うスキーマ（`name-card.tsx` の `accountZodSchemas.changeName` など）か、モジュールが同じフィールドから作るフォームのスキーマです。後者の例は `chapterZodSchemas.chapterForm` で、`chapter-dialog.tsx` が使い、`createChapter` がこれを拡張します。コンポーネントやフックがスキーマを作ることはなく、スキーマはモジュールの `<table>.zod.ts` に置きます。リストの項目が ID を持つフォームは、モジュールが同じフィールドから作り、パース時に ID を取り除く `courseZodSchemas.courseForm` で検証します（[フィールドのリスト](#lists-of-fields)）。フォーム専用の 2 つ目のスキーマを書いてはいけません。
+- **スキーマはサーバーのスキーマと同じ。** バリデーターは、サーバー関数または `authZodSchemas.requestBodies` でサーバーが検証に使うスキーマ（`name-card.tsx` の `accountZodSchemas.changeName` など）か、モジュールが同じフィールドから作るフォームのスキーマです。後者の例は `chapterZodSchemas.chapterForm` で、`chapter-dialog.tsx` が使い、`createChapter` がこれを拡張します。コンポーネントやフックがスキーマを作ることはなく、スキーマはモジュールの `<table>.zod.ts` に置きます。リストの項目が ID を持つフォームは、モジュールが同じフィールドから作り、パース時に ID を取り除く `courseZodSchemas.courseForm` で検証します（[フィールドのリスト](#lists-of-fields)）。フォーム専用の 2 つ目のスキーマを書いてはいけません。
 - **読者の言語で入力された文字列は、フォームのファイルが読み取ります。** 金額は、ドイツ語なら `1.189,50 €` のように、そのロケールの書き方で入力されます。そのため `src/modules/order/order.form.ts` の `refundTerms` がフォームの文字列をサーバー関数の入力に変え、バリデーターがその結果をサーバーのスキーマで検証します：`fieldErrorsOf(refundSchema.safeParse(refundTerms(…)))`。`.zod.ts` ファイルでは行いません。Worker はコールドスタートのたびに一部のスキーマを読み込むため、`@internationalized` のパーサーまで一緒に読み込まれてしまうからです。`src/__test__/type-and-schema-files.test.ts` は、それらをインポートするスキーマファイルを不合格にします。
 - **バリデーターは `onChange` の 1 つだけ。** TanStack Form は変更のたびに、そして送信時にもう一度これを実行します。`onSubmit` の複製を追加してはいけません。送信時のバリデーターが出したエラーは、そのフィールド自身が変更されたときにしか消えないため、`passwordsMustMatch` のようなフィールドをまたぐエラーが、もう一方のフィールドを修正した後も赤いままになっていました。
 - **訪問者が離れたフィールドを検証する。** `listeners: { onBlur: validateOnBlur }` は、フィールドがフォーカスを失ったときに同じバリデーターを実行します。そのため、訪問者が通り過ぎただけのフィールドにも、後で別のフィールドに入力したときではなく、その時点でエラーが表示されます。
@@ -158,7 +158,7 @@ shadcn の `Button` は `type="submit"` のボタンに `preventFocusOnPress` �
           onError: (error) => {
             if (error.message === ERROR_CODES.PASSWORD_COMPROMISED.code) {
               showFieldError({
-                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.ERROR_MESSAGES.PASSWORD_COMPROMISED },
+                fieldError: { controlId: "sign-up-password", field: "password", message: AUTH.FIELD_ERROR.PASSWORD_COMPROMISED },
                 form: formApi,
               })
             }
@@ -211,7 +211,7 @@ const OrdersPage = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={ORDER_GRID_ID}
         label={t("title")}
-        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}
         search={t("filters.search")}
         selectable
       />

@@ -12,7 +12,7 @@ import { PagePending } from "~/src/presentation/components/custom/page/page-pend
 import { ROUTE_IDS } from "~/src/routes"
 
 export const MarketingPending = (): JSX.Element => {
-  const isUnderHeader = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.underHeader === true) })
+  const isUnderHeader = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.underHeader) })
 
   return (
     <>

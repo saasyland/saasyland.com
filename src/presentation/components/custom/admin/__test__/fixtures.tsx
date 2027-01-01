@@ -10,7 +10,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { TimeSeries } from "~/src/modules/_core/types/time-series"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
@@ -44,7 +44,7 @@ export const seedAdminQueries = (queryClient: QueryClient): void => {
 
 export const adminQueryClient = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
+  queryClient.setQueryData(currentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
   seedAdminQueries(queryClient)
 
   return queryClient

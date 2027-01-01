@@ -9,7 +9,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { currentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { AcceptInvitationClaim } from "~/src/presentation/components/custom/auth/accept-invitation-claim"
 import { AcceptInvitationForm } from "~/src/presentation/components/custom/auth/accept-invitation-form"
@@ -35,7 +35,7 @@ export const AcceptInvitation = (): JSX.Element => {
   const { token = "" } = route.useSearch()
   const invitePage = useLocation({ select: (location) => location.publicHref })
   const { invitation } = useSuspenseQuery(invitationQuery({ token })).data
-  const session = useSuspenseQuery(getCurrentSessionQuery).data
+  const session = useSuspenseQuery(currentSessionQuery).data
 
   if (!invitation) {
     return <AcceptInvitationUnavailable />

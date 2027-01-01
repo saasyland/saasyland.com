@@ -263,7 +263,7 @@ const render = async (request: Request): Promise<Response> => {
 
 El contexto se tipa una sola vez, así que cualquier lectura en el servidor sabe que el nonce es una cadena:
 
-```ts title="src/types/router.d.ts"
+```ts title="src/types/router.ts"
 declare module "@tanstack/react-router" {
   interface Register {
     server: { requestContext: { nonce: string } }
@@ -272,6 +272,7 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespace?: string
+    permission?: Auth["permission"]
     sharedNamespaces?: readonly string[]
     underHeader?: boolean
   }

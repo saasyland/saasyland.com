@@ -4,8 +4,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import { CircleCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
-
 import { useEmailConfirmed } from "~/src/hooks/auth/use-email-confirmed"
 import { useEmailVerification } from "~/src/hooks/auth/use-email-verification"
 
@@ -21,7 +19,7 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
   useEmailConfirmed({
     onConfirmed: () => {
       setConfirmedHere(true)
-      void refreshUserData(queryClient)
+      void queryClient.invalidateQueries()
     },
   })
 

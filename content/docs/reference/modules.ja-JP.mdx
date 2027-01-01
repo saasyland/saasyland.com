@@ -16,8 +16,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 ほとんどのモジュールには `<table>.schema.ts`、`.zod.ts`、`.constants.ts`、`.types.ts`、`.utils.ts`、`use-cases/` しかありません。一部のモジュールには、フォームの初期値を持つ `<table>.form.ts`、ユースケースがサーバーで共有する関数を持つ `<table>.server.ts`、または大きなトピック 1 つを扱うファイルもあります。
 
 - `account/account.server.ts`: `accountEmailLinks`。アカウントメールのコールバックのロケールで作る、サインインとパスワード再設定のリンク
-- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`。利用停止、利用停止の解除、ロールの変更、代理ログインの開始と終了、アカウントの削除を記録する、サーバー専用の Better Auth の after フック
-- `audit-log/audit-log.security.ts`: `logSecurityEvent`。ログイン、2 要素認証のコード、拒否された権限チェック、管理操作ごとに、構造化したエントリーを 1 件 Worker のログに書き込みます。`securityLogPlugin` は、ログイン、2 要素認証のコード、管理操作でそれを呼び出す、サーバー専用の Better Auth の after フックです
+- `audit-log/audit-log.security.ts`: `logSecurityEvent`。ログイン、2 要素認証のコード、拒否された権限チェック、失敗した管理呼び出しごとに、構造化したエントリーを 1 件 Worker のログに書き込みます。`security-log` プラグイン（`auth.plugins.security-log.ts`）が、ログイン、2 要素認証のコード、失敗した管理呼び出しでこれを呼び出します
 - `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`。`/media/logos/` へのリクエストにエッジキャッシュまたは R2 から応答します
 - `course/course.cover.ts`: カバーの R2 キー、サイズと形式、アップロードフォーム、コースページが表示する画像（`courseCoverImage`）
 - `course/course.curriculum.ts`: カリキュラムを章とレッスンの行からなる 1 つのリストとして扱い、ドラッグした章やレッスンを置ける場所と、移動後の順序を求めます（`curriculumRows`、`canDropInCurriculum`、`moveInCurriculum`、`curriculumOrder`、`curriculumInOrder`、`withoutDeletedRows`）。純粋な関数です
@@ -29,13 +28,12 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `course/course.seo.ts`：コースとレッスンの構造化データ、共有画像、ページタイトル
 - `course/course.server.ts`: 公開済みコースの視聴者向けのチャプターとレッスンを返し、`get-course` と `get-lesson` が共有する `readCourseOutline`、すべてのコースをチャプター、レッスン、教材、アップロードとともに返す `readCourseRows`、各言語のコースタイトルと slug を対象にする検索条件 `titleOrSlugContains`、差し替えや削除をしたカバーを R2 から削除する `removeCoverObjects`
 - `course/course.sync.ts`：`scripts/sync-courses.ts` が実行し、公開済みのコースをある D1 データベースから別の D1 データベースへコピーする `syncCourses`
-- `invitation/invitation.plugin.ts`: `invitationPlugin`。招待されたアカウントを作成し、招待を使用済みにしてセッションを開始する、サーバー専用の Better Auth エンドポイント
 - `lesson-attachment/lesson-attachment.delivery.ts`：`/media/downloads/` リクエストに R2 から応答する `serveAttachment`
 - `lesson-attachment/lesson-attachment.download.ts`：署名済みのダウンロードパス（`signDownload`、`verifyDownload`）
 - `lesson-attachment/lesson-attachment.server.ts`: 新しいファイルやリンクの追加先レッスン（`attachmentTarget`）、レッスンのリンクとファイル、削除されたレッスンのファイルの R2 からの削除
 - `lesson/lesson.access.ts`：レッスンを開けるユーザーを決める `hasLessonAccess`、視聴者が先にメールアドレスを確認する必要があるかを判定する `mustConfirmEmail`、レッスンを開くことがライセンスの初回利用にあたるかを判定する `opensPurchase`
 - `lesson/lesson.form.ts`：レッスンのフォームの初期値。新しいレッスン用の `newLessonValues` と、保存済みのレッスン用の `lessonFormValues`
-- `lesson/lesson.server.ts`：セッション、ロール、ライセンスから視聴者を組み立てる `resolveViewer`、`getLesson` と `getLessonPlayback` のために D1 のセッションから視聴者を組み立てる `resolveStoredViewer`
+- `lesson/lesson.server.ts`：セッション、ロール、ライセンスから視聴者を組み立てる `resolveViewer`。`getLesson` と `getLessonPlayback` が `disableCookieCache` を渡すため、D1 のセッションを読みます
 - `license/license.api.ts`：`src/routes/api/cli.v1.*.ts` が提供する CLI ライセンス API である `licenseApiHandlers`
 - `license/license.bundles.ts`：リリースのテンプレートバンドルの R2 のキーと署名済み URL（`bundleObjectKey`、`signBundle`、`verifyBundle`）
 - `license/license.checkout.ts`：現在のリクエストの購入者が支払う金額。プランの価格を Polar の価格のスナップショットから求め、購入者の地域割引を差し引く `buyerTierAmount`、上位プランの価格から顧客がライセンスにすでに支払った額を差し引く `upgradePrice`
@@ -50,8 +48,9 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `order/order.form.ts`：管理画面の返金フォーム。初期値と、入力された文字列が表す返金（`newRefund`、`refundTerms`）
 - `order/order.server.ts`: サーバーが注文から読み取る内容。ロケール、税抜金額、請求先の国、割引、Polar のダッシュボード上のアドレス。売上の行と通貨ごとの合計。Polar が注文に記録する支払いの異議申し立てを新しい順に返す `orderDisputes`。アカウントが所有していない注文には `NOT_FOUND` を返し、それ以外は請求書が発行済みかどうかを Polar から読み取る `ownedOrderInvoice`
 - `product/product.form.ts`：管理画面の商品フォーム。初期値と、入力された文字列が表す商品（`newProductValues`、`productTerms`）
+- `rate-limit/rate-limit.middleware.ts`：サーバー関数をクライアントごとに制限するミドルウェア `withRateLimit` と、カウントの基準となるアドレス `clientAddress`
 - `rate-limit/rate-limit.server.ts`: D1 のレートリミッター。`withinRateLimit`、`consumeRateLimit`、`countRequest`、`rateLimitBatch` は `RATE_LIMIT.LIMITS` に照らしてリクエストを数え、`releaseRateLimit` はキーを解放し、`withinRecipientRateLimit` は 1 つのアドレスが 1 時間に受け取るメールを制限します。あわせて、1 つのレコードを一度に 1 つのリクエストだけが処理できるようにして終わったらロックを解放する `holdLock` と、そのロックを保持する `rate_limit` テーブルのカウンター `lockCounter`
-- `session/session.document.ts`: ブラウザーで印を読む `isMarkedSignedIn`、印が付いたり外れたりしたときに `useVisitorWorkspace` へ知らせる `subscribeToSessionMark`、そして `getRouter` のクエリキャッシュのリスナーである `markSessionOnDocument`。後者は、セッションのクエリがセッションを受け取ると印を付け、受け取らなければ印を外します
+- `session/session.document.ts`: ブラウザーで印を読む `isMarkedSignedIn` と、印が付いたり外れたりしたときに `useVisitorWorkspace` へ知らせる `subscribeToSessionMark`
 - `session/session.server.ts`: サインインから一定時間が経つとすべてのセッションを終了させる `capSessionExpiry`、セッションクッキーを持つリクエストに対して `<html>` に `data-session`（`SESSION.ATTRIBUTE`）を設定し、そのページを <RepositoryFact name="cacheControlPrivate" /> 付きで送るドキュメントの書き換え `markSession`、データベースを読まずにクッキーの有無を調べる `carriesSessionCookie`。`SESSION.ATTRIBUTE` と Better Auth が設定するとおりのクッキー名（`SESSION.COOKIE_NAMES`）は `session.constants.ts` にあるため、ブラウザーのコードとブラウザーテストは Worker の型なしでそれらを読み込めます
 - `verification/verification.server.ts`: `verifyEmailLink`。確認メールと再サインアップのメールに載せる、確認ページへのサーバー専用のリンクで、戻り先ページの言語を使います
 - `video-upload/video-upload.encoder.ts`: エンコーダーがアップロードに対して実行するクエリ（`queuedUploadsQuery`、`startEncodingQuery`、`failEncodingQuery`、`finishEncodingQueries`）。`scripts/encode-videos.ts` とブラウザテストのテスト用 Worker が共有します
@@ -66,6 +65,8 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `withdrawal/withdrawal.server.ts`：撤回の意思表示が指定する有効なライセンスと、その時点での返金条件を求める `matchContract` と `accountContract`
 
 ## サーバー側で実行されるプレーンなユースケース
+
+次のユースケースは、ブラウザーから `authClient` を通して Better Auth のエンドポイントを呼び出すため、同じくサーバー関数を持ちません：<RepositoryFact name="betterAuthUseCases" />。
 
 次のユースケースは、RPC エンドポイントを持たない async 関数です。Better Auth のフック、Polar の Webhook ハンドラー、または他のユースケースから呼び出されます。対象は <RepositoryFact name="plainUseCases" /> です。
 

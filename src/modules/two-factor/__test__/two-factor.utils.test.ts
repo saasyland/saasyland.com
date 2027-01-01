@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { createOtpSlotIndices, extractTotpSecret, totpKeyBlocks } from "~/src/modules/two-factor/two-factor.utils"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+
+import { createOtpSlotIndices, extractTotpSecret, needsTwoFactor, totpKeyBlocks } from "~/src/modules/two-factor/two-factor.utils"
 
 const OTP_SLOT_COUNT = 6
 
@@ -27,5 +29,17 @@ describe("totp key blocks", () => {
   it("splits the key into blocks of four characters, without a space after the last one", () => {
     expect(totpKeyBlocks("TESTSECRET")).toBe("TEST SECR ET")
     expect(totpKeyBlocks("TESTSECR")).toBe("TEST SECR")
+  })
+})
+
+describe(needsTwoFactor, () => {
+  it.each([
+    { needed: true, role: AUTH.ROLE.ADMIN, twoFactorEnabled: false },
+    { needed: true, role: AUTH.ROLE.EDITOR, twoFactorEnabled: null },
+    { needed: false, role: AUTH.ROLE.ADMIN, twoFactorEnabled: true },
+    { needed: false, role: AUTH.ROLE.CUSTOMER, twoFactorEnabled: false },
+    { needed: false, role: null, twoFactorEnabled: false },
+  ])("is $needed for the role $role with two-factor authentication $twoFactorEnabled", ({ needed, role, twoFactorEnabled }) => {
+    expect(needsTwoFactor({ role, twoFactorEnabled })).toBe(needed)
   })
 })

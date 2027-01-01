@@ -24,6 +24,6 @@ export const comparedPostsQuery = (locale: I18n["locale"]) =>
   queryOptions({
     meta: { public: true },
     queryFn: () => loadComparedPosts(locale),
-    queryKey: ["blog", "compared", locale],
+    queryKey: [...BLOG.QUERY_KEYS.COMPARED, locale],
     staleTime: Infinity,
   })

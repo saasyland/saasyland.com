@@ -5,16 +5,17 @@ import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { isAuthErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 
 import { useLastLoginMethod } from "~/src/hooks/auth/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/auth/use-prefilled-email"
 import { useSignInRequest } from "~/src/hooks/auth/use-sign-in-request"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -33,14 +34,15 @@ export const SignInForm = (): JSX.Element => {
   const prefilledEmail = usePrefilledEmail()
 
   const isLastUsed = useLastLoginMethod()
-  const { failure, request } = useSignInRequest()
+  const signIn = useSignInRequest()
+  const errorMessage = useErrorMessage()
 
   const form = useForm({
     defaultValues: { email: prefilledEmail, password: "" },
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      request.mutate(value)
+      signIn.mutate(value)
     },
 
     validators: { onChange: accountZodSchemas.signInWithPassword },
@@ -108,7 +110,10 @@ export const SignInForm = (): JSX.Element => {
                   </FieldLabel>
                   <form.Subscribe selector={(state) => state.values.email}>
                     {(email) => (
-                      <SignInForgotPasswordLink email={email} isEmphasized={failure === AUTH.ERROR_MESSAGES.INVALID_EMAIL_OR_PASSWORD} />
+                      <SignInForgotPasswordLink
+                        email={email}
+                        isEmphasized={signIn.error?.message === ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.code}
+                      />
                     )}
                   </form.Subscribe>
                 </div>
@@ -138,17 +143,17 @@ export const SignInForm = (): JSX.Element => {
         </form.Field>
       </FieldGroup>
 
-      {isAuthErrorKey(failure) && <AuthError message={t(`auth.errors.${failure}`)} />}
+      {signIn.error && signIn.error.message !== ERROR_CODES.EMAIL_NOT_VERIFIED.code && <AuthError message={errorMessage(signIn.error)} />}
 
       <Button
         aria-label={t("pages.auth.sign-in.form.submit")}
         className={AUTH_FIELD_CLASSES.SUBMIT}
         data-testid="sign-in-form-submit-button"
-        isPending={request.isPending}
+        isPending={signIn.isPending}
         type="submit"
       >
-        {request.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {request.isPending ? t("pages.auth.sign-in.form.submitting") : t("pages.auth.sign-in.form.submit")}
+        {signIn.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
+        {signIn.isPending ? t("pages.auth.sign-in.form.submitting") : t("pages.auth.sign-in.form.submit")}
       </Button>
     </form>
   )

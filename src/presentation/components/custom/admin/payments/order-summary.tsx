@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { isCountryCode } from "~/src/modules/_core/utils/country"
 import { ORDER } from "~/src/modules/order/order.constants"
-import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import { orderQuery } from "~/src/modules/order/use-cases/get-order"
 
 import { useDiscountLabel } from "~/src/hooks/admin/use-discount-label"
 import { useFormat } from "~/src/hooks/intl/use-format"
@@ -26,7 +26,7 @@ export const OrderSummary = (): JSX.Element => {
   const discountLabel = useDiscountLabel()
   const { orderId } = route.useParams()
 
-  const { order } = useSuspenseQuery(getOrderQuery({ orderId })).data
+  const { order } = useSuspenseQuery(orderQuery({ orderId })).data
 
   const none = t("pages.admin.orders.detail.none")
 

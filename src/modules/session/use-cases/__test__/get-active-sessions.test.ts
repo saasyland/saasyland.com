@@ -6,7 +6,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import type { Session } from "~/src/modules/session/session.types"
-import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
+import { activeSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -62,7 +62,7 @@ describe("getActiveSessions", () => {
       ])
     signInAs({ id: USER_ID })
 
-    const sessions = await executeQuery(getActiveSessionsQuery)
+    const sessions = await executeQuery(activeSessionsQuery)
 
     expect(sessions.map(({ id }) => id)).toStrictEqual(["recent", "long-ago"])
     expect(sessions[1]).toStrictEqual({
@@ -79,6 +79,6 @@ describe("getActiveSessions", () => {
   it("rejects when the caller is signed out", async () => {
     signOut()
 
-    await expect(executeQuery(getActiveSessionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
+    await expect(executeQuery(activeSessionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED.code })
   })
 })

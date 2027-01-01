@@ -2,6 +2,7 @@ import "@tanstack/react-start/server-only"
 
 import { createElement } from "react"
 
+import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callback-url"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
@@ -14,10 +15,10 @@ import { APP_NAME } from "~/src/presentation/branding"
 import { PasswordChangedEmail } from "~/src/presentation/emails/password-changed-email"
 
 export const sendPasswordChangedEmail = async ({
-  callbackURL,
+  callbackURL = pageCallbackURL(),
   user,
 }: {
-  readonly callbackURL: string
+  readonly callbackURL?: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
   const { locale, resetPasswordUrl, signInUrl } = accountEmailLinks(callbackURL)

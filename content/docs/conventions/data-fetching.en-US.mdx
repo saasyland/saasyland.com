@@ -18,19 +18,21 @@ export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   })
 ```
 
-| Kind of read               | Export                                                                                                                               | Example                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| Takes an input             | A function returning options, named `<noun>Query`                                                                                    | `courseEditorQuery(input)`, `courseQuery(input)`                      |
-| Takes no input             | A constant named `<noun>Query`                                                                                                       | `currentLicenseQuery`                                                 |
-| Paginated list for a table | `get<Things>PageQuery(input)`, which the loader calls with the request `addressRequest` reads from the address and the grid's cookie | `getOrdersPageQuery`, `addressRequest({ id: ORDER_GRID_ID, tables })` |
+| Kind of read               | Export                                                                                                                            | Example                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Takes an input             | A function returning options, named `<noun>Query`                                                                                 | `courseEditorQuery(input)`, `courseQuery(input)`                   |
+| Takes no input             | A constant named `<noun>Query`                                                                                                    | `currentLicenseQuery`                                              |
+| Paginated list for a table | `<things>PageQuery(input)`, which the loader calls with the request `addressRequest` reads from the address and the grid's cookie | `ordersPageQuery`, `addressRequest({ id: ORDER_GRID_ID, tables })` |
 
 A `queryFn` that reads a list whose input a person changes, such as a search or a page number, passes the `signal` it receives on to the server function, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, so TanStack Query stops the request nobody waits for any more ([query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). A query that has nothing to ask for yet takes [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) as its `queryFn`. The rules of TanStack's own lint plugin for Query are on, `exhaustive-deps` among them, so a key that leaves out an input fails the lint.
+
+`get`, `list` and `search` name server functions, never a query; lint refuses such a name (`QUERY_NAME` in `vite.config.ts`).
 
 Options take no type arguments: TypeScript infers them from `queryFn` and `queryKey`. Only the options a `DataGrid` takes as its `query` name their data type, because `Table["query"]` in `src/integrations/tanstack-table/table.types.ts` expects a `queryFn` that accepts any `QueryKey`, which a function for a narrower inferred key is not (function parameters are contravariant).
 
 ## Query keys
 
-A key starts with the module's prefix from `<table>.constants.ts`, then the operation, then every input that changes the result:
+A key starts with the module's prefix from `<table>.constants.ts`, then the operation, then every input that changes the result. Every key is in `QUERY_KEYS` or `MUTATION_KEYS` of a constants object, and lint refuses a literal one outside the tests (`LITERAL_KEY`):
 
 ```ts
 queryKey: [...COURSE.QUERY_KEYS.CATALOGUE, input.locale]
@@ -38,7 +40,7 @@ queryKey: [...COURSE.QUERY_KEYS.DETAIL, input.locale, input.slug]
 queryKey: [...COURSE.QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 ```
 
-The list key stores the parsed input, so `getCoursesPageQuery()` and `getCoursesPageQuery({ pageIndex: 0, pageSize: 10 })` resolve to the same entry. A locale belongs in the key whenever the server localises the result. Never write a key inline in a component: read it from the options, or from the `<MODULE>.QUERY_KEYS` object to invalidate.
+The list key stores the parsed input, so `coursesPageQuery()` and `coursesPageQuery({ pageIndex: 0, pageSize: 10 })` resolve to the same entry. A locale belongs in the key whenever the server localises the result. Never write a key inline: read it from the options, or from the `<MODULE>.QUERY_KEYS` object to invalidate.
 
 ## Public queries
 
@@ -49,12 +51,12 @@ export const starCountQuery = queryOptions({
   gcTime: STAR_COUNT.REFRESH_AFTER_MS,
   meta: { public: true },
   queryFn: () => getStarCount(),
-  queryKey: ["github", "stars"],
-  staleTime: starCountStaleTime(import.meta.env.MODE),
+  queryKey: STAR_COUNT.QUERY_KEYS.COUNT,
+  staleTime: STAR_COUNT.REFRESH_AFTER_MS,
 })
 ```
 
-The translations (`messagesQuery`), the GitHub star count (`starCountQuery`) and the landing page's and the blog's lists of posts (`landingNotesQuery`, `comparedPostsQuery`) are public. Every other query belongs to the signed-in user. When the user changes, `removeUserData` in `auth.session.ts` removes those queries and every mutation and keeps the public ones, so the next user never sees the previous user's data and a prerendered page keeps the data it was rendered with: the flag travels with every query the server dehydrates into the page. A query that leaves the flag out is fetched again for the next user, which costs a request and never leaks data, so mark a query public only when its server function never reads the session. `auth.session.test.ts` runs every public query and fails if one reads the session, or if a source file declares a public query the test does not run. The test lists them in `PUBLIC_QUERIES`, keyed by the source file that declares each one.
+The translations (`messagesQuery`), the GitHub star count (`starCountQuery`), the landing page's and the blog's lists of posts (`landingNotesQuery`, `comparedPostsQuery`), the affiliate programme (`affonsoProgramQuery`) and an invitation's link (`invitationQuery`) are public. Every other query belongs to the signed-in user. When another account signs in, `followSession` in `auth.session.ts` removes those queries, the session query apart, and every mutation, and keeps the public ones, so the next user never sees the previous user's data and a prerendered page keeps the data it was rendered with: the flag travels with every query the server dehydrates into the page. A query that leaves the flag out is fetched again for the next user, which costs a request and never leaks data, so mark a query public only when its server function never reads the session. `auth.session.test.ts` runs every public query and fails if one reads the session, or if a source file declares a public query the test does not run. The test lists them in `PUBLIC_QUERIES`, keyed by the source file that declares each one.
 
 ## Freshness
 
@@ -83,7 +85,7 @@ export const getRouter = () => {
   })
 ```
 
-A query that needs other freshness sets `staleTime` with a named constant that says why: `LESSON.PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, inside the lifetime of a signed playback URL), `STAR_COUNT.REFRESH_AFTER_MS` for the GitHub star count (`starCountStaleTime` makes it `Infinity` in the test build), `Infinity` for translation messages, which only change with a deploy. Never create a `QueryClient` at module level; on the server it would share one user's data with the next request.
+A query that needs other freshness sets `staleTime` with a named constant that says why: `LESSON.PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, inside the lifetime of a signed playback URL), `STAR_COUNT.REFRESH_AFTER_MS` for the GitHub star count, `Infinity` for translation messages, which only change with a deploy. Never create a `QueryClient` at module level; on the server it would share one user's data with the next request.
 
 In the browser, a failed query is asked again only when the failure can pass. `retryTransientFailures` (`src/integrations/tanstack-query/query.retry.ts`) retries it up to `QUERY.MAX_RETRIES` times, unless the server answered with a code of `ERROR_CODES` other than `INTERNAL_ERROR`, which the same request would get again: a missing record, a refused session or invalid input reaches its error boundary at once instead of after TanStack Query's backoff. A `redirect()` or `notFound()` that a server function throws is never retried either, so the router follows it at once. Loaders and guards that call `queryClient.query()` take the same rule, because it applies the client's defaults. The server never retries, as TanStack Query does by default there ([Query Retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)).
 
@@ -108,7 +110,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 
 So navigating to a page whose data is already cached renders at once, and stale data refreshes in the background instead of holding the navigation.
 
-A `"static"` read also ignores invalidation: it returns cached data even after a mutation has invalidated it, and the fresh data arrives only once the component refetches. So a loader awaits the query with the query's own `staleTime` instead when the page must never show data older than something the visitor just did, or when the loader needs the data itself, for the title or to answer 404. The course pages and the admin course editor do this, because finishing a lesson or saving the editor must show the updated curriculum on the next screen:
+A loader reads with `staleTime: "static"`. Such a read also ignores invalidation: it returns cached data even after a mutation has invalidated it, and the fresh data arrives only once the component refetches. So a loader awaits the query with the query's own `staleTime` instead when the page must never show data older than something the visitor just did, or when the loader needs the data itself, for the title or to answer 404, as for the user of `/admin/users/$userId` and the order of `/admin/orders/$orderId`. The course pages and the admin course editor do this, because finishing a lesson or saving the editor must show the updated curriculum on the next screen:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
 const { course } = await context.queryClient.query(courseQuery({ locale, slug: params.course }))
@@ -116,7 +118,7 @@ const { course } = await context.queryClient.query(courseQuery({ locale, slug: p
 
 - Use `useSuspenseQuery` for data the loader prefetched, and `useQuery` only for data that may arrive later without blocking the page, such as the star count in `useStarCount`, which asks for it only when the page's HTML arrived without one. A query the loader streams is always read with `useSuspenseQuery` inside a `Suspense` boundary; read with `useQuery`, it would render without its data on the server and with it in the browser.
 - Do not fetch in `useEffect`, and do not pass query results down as props: each component calls the options it needs.
-- A `DataGrid` receives a function from its request to options, `query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}`, and runs the query itself.
+- A `DataGrid` receives a function from its request to options, `query={(request) => ordersPageQuery(orderZodSchemas.getOrders.parse(request))}`, and runs the query itself.
 
 ## Mutations and invalidation
 
@@ -140,17 +142,17 @@ export const useLessonForm = () => {
 ```
 
 - Invalidate the narrowest prefix that covers every screen showing the changed data. Chapter and lesson mutations invalidate `COURSE.QUERY_KEYS.ALL`, because the course editor and the public course pages show them. `useLessonProgress` invalidates only `COURSE.QUERY_KEYS.DETAIL`, and only when a lesson is completed.
-- Await the invalidation before navigating away or closing a dialog, so the next screen renders fresh data.
+- A write that stays on the page, a dialog included, awaits the invalidation, so the screen shows fresh data.
+- A write that leaves the page marks the data as old with `invalidateQueries({ queryKey, refetchType: "none" })` and then navigates, so the page that is left is not fetched again and the next page reads what it needs, as `create-user-form.tsx`, `use-course-form.ts` and `reset-password-form.tsx` do. `checkout-button.tsx` marks the licence as old before Polar's window opens.
 - Errors go through `useErrorMessage()`; see [Server functions and errors](/docs/conventions/server-functions).
 
 ## Writing the cache by hand
 
-The app calls `setQueryData` only in the four cases below; after any other write, the component invalidates, as above.
+The app calls `setQueryData` only in the three cases below; after any other write, the component invalidates, as above.
 
 - **Data the server returned.** `replace-license-key-button.tsx` stores the key that `replaceLicenseKey` returns, an [update from a mutation response](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` in `get-lesson.ts` stores the lesson query's own answer, which it fetches itself for a preload, unless `getLesson` answers `withheld: true`.
 - **An item the server deleted, when the source reads from a replica that lags.** `deactivate-activation-button.tsx` removes the freed machine from the cached list once `deactivateLicense` succeeds, because Polar can still list it for a moment ([Customer screens](/docs/features/licences#customer-screens)).
 - **An order the server has saved.** Once a move in the curriculum or among a lesson's materials is saved, its order is written into the cached course, so it stays on screen while another change still waits, or when the course cannot be fetched again. The list gives `courseEditorMutation` the function that does so, `applySaved`, and before it runs, a fetch that is still running is cancelled, as the button for the freed machine does below. Every change made in the course editor, a move, a chapter added, edited or deleted, a lesson added or deleted, a lesson's material deleted, the course details or cover saved, or the end of a lesson video upload, goes through `courseEditorMutation` in `src/modules/course/course.utils.ts`. It gives them one shared [scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), so they run one after another, and invalidates only when the last of them settles. After a success it waits for that fetch before the change's own callbacks run, so a dialog closes on fresh data. After a failure it does not wait, so the message shows at once. `applySaved` runs before that fetch: `onSuccess` runs after it, so an older order would replace fresh data there.
-- **The session.** When the signed-in user changes, `loadRouteSession` in `auth.routes.ts` removes the previous user's data with `removeUserData` and stores the new session, so no private data survives a sign-out or an account switch. See [Public queries](#public-queries).
 
 For the freed machine, the button first cancels a read of the key that is still running, as TanStack Query's optimistic updates guide does, so that read's answer cannot bring the machine back. Then it filters the list that the cache holds through an updater, not the list it rendered:
 
@@ -168,6 +170,10 @@ For the freed machine, the button first cancels a read of the key that is still 
 A list that shows its own changes while they save writes none of them to the cache before the server confirms them. `use-curriculum-order.ts` and `lesson-materials-list.tsx` read the moves still pending with `useMutationState` and place the last one over the stored list, with `curriculumInOrder` and `itemsInOrder`, as TanStack Query's [optimistic updates via the UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) shows. The last one is enough, because each move saves the whole order. A failed move simply leaves the pending list, even when the fetch after it fails too, and a saved one stays pending while the fetch after it runs, so the order does not jump back in between.
 
 Never write data the server has not confirmed.
+
+## The session
+
+`currentSessionQuery` is the one place of the session in the browser, and nothing writes it by hand. An action that changes the session calls `expireSession` and navigates, `followSession` removes the data of the account before when another one signs in, and a refused request reads the session again ([Sessions](/docs/features/sessions#cached-data-and-the-signed-in-account)).
 
 ## Related pages
 

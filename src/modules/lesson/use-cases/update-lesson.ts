@@ -6,13 +6,14 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 
-export const updateLesson = createServerFn({ method: "POST" })
+export const updateLesson = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Lesson["updateLesson"]) => lessonZodSchemas.updateLesson.parse(input))
   .handler(async ({ data }) => {

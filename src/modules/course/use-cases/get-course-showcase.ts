@@ -4,6 +4,7 @@ import { and, asc, eq, inArray } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE } from "~/src/modules/course/course.constants"
@@ -52,7 +53,7 @@ const readLessons = (courseIds: readonly string[]) =>
     .where(and(inArray(lesson.courseId, [...courseIds]), eq(lesson.status, LESSON.STATUS.PUBLISHED)))
     .orderBy(asc(chapter.position), asc(chapter.id), asc(lesson.position), asc(lesson.id))
 
-export const getCourseShowcase = createServerFn({ method: "GET" })
+export const getCourseShowcase = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([withRequest])
   .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
   .handler(async ({ context, data: { locale } }) => {

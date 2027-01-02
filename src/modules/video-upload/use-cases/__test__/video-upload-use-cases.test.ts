@@ -23,6 +23,7 @@ import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { partFormData, videoUploadObjectKey } from "~/src/modules/video-upload/video-upload.utils"
 
+import { watchStatements } from "~/src/lib/testing/lib/d1"
 import { present } from "~/src/lib/testing/lib/present"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
@@ -142,10 +143,14 @@ describe("startVideoUpload", () => {
     await expect(start(input)).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
   })
 
-  it("rejects a missing lesson", async () => {
+  it("counts the call, looks for the lesson and its upload in one batch, and opens nothing for a missing lesson", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    const open = vi.spyOn(env.MEDIA, "createMultipartUpload")
+    const sent = watchStatements()
 
     await expect(start({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
+    expect(sent()).toStrictEqual({ alone: 0, batches: [expect.any(Number), 2] })
+    expect(open).not.toHaveBeenCalled()
   })
 
   it("limits how often one address starts an upload", async () => {

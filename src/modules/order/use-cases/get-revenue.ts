@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import type { Currency } from "~/src/modules/_core/types/currency"
 import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
@@ -70,7 +71,7 @@ const revenueIn = ({
   }
 }
 
-export const getRevenue = createServerFn({ method: "GET" })
+export const getRevenue = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getRevenue"]) => timeSeriesZodSchemas.period.parse(input))
   .handler(async ({ data }) => {

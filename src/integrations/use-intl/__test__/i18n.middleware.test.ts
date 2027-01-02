@@ -96,7 +96,7 @@ describe("locale resolution request boundary", () => {
     expect(resolveLocale(new Request("https://example.com/", { headers: { accept: "*/*" } }))).toStrictEqual({})
   })
 
-  it.each(["GET", "HEAD"])("preserves headerless %s document requests and canonical redirects", (method) => {
+  it.each([HTTP.METHOD.GET, HTTP.METHOD.HEAD])("preserves headerless %s document requests and canonical redirects", (method) => {
     const response = resolveLocale(new Request("https://example.com/pl/docs?query=one", { method }))
 
     expect(response.redirect?.status).toBe(HTTP.STATUS.PERMANENT_REDIRECT)
@@ -106,7 +106,7 @@ describe("locale resolution request boundary", () => {
     })
   })
 
-  it.each(["POST", "PUT", "DELETE"])("does not treat %s requests as locale navigations", (method) => {
+  it.each([HTTP.METHOD.POST, HTTP.METHOD.PUT, HTTP.METHOD.DELETE])("does not treat %s requests as locale navigations", (method) => {
     const request = new Request("https://example.com/pl/docs", {
       headers: { accept: "text/html", cookie: polishCookie, "sec-fetch-dest": "document" },
       method,

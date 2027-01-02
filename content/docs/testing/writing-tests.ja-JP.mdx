@@ -119,6 +119,7 @@ bun run test:e2e:ui
 | `fileInput`                                                | `lib/file-input.ts`                                                             | ファイルを受け取るフィールドを見つける                                 |
 | `present`                                                  | `lib/present.ts`                                                                | 必要な値がないときにテストを失敗させる                                 |
 | `insertEach`                                               | `lib/d1.ts`                                                                     | D1 のパラメーター数の上限内で、シードの行を 1 行 1 文で挿入する        |
+| `watchStatements`                                          | `lib/d1.ts`                                                                     | D1 に送った各バッチの大きさを並べ、単独で送った文の数を数える          |
 | `flushWaitUntil`                                           | `mocks/cloudflare.ts`                                                           | リクエストがバックグラウンドに残した処理を待つ                         |
 | `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | jsdom では測れないものを通知する                                       |
 | `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | メディアクエリ、アイドルコールバック、アニメーションフレームを操作する |

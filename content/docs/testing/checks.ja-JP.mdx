@@ -65,7 +65,8 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `type-and-schema-files.test.ts` は、`.types.ts` ファイルがファイル名にちなんだ 1 つのインターフェース以外をエクスポートする場合や、`.zod.ts` ファイルがスキーマの 1 つのオブジェクト以外をエクスポートする場合、型、スキーマ、定数ファイルが[決まった場所](/docs/conventions/files-and-naming#constants-types-and-schemas)の外にある場合に失敗します（[モジュールのインターフェース](/docs/conventions/modules#the-module-interface)）。
 - `module-files.test.ts` は、モジュールに標準以外のファイルがある場合、インターフェースがテーブルの行の型から始まっていない場合、またはスキーマがテーブルの宣言と異なる方法で列を検査する場合に失敗します（[信頼できる唯一の情報源](/docs/conventions/modules#one-source-from-the-table-to-the-screen)）。
 - `module-tables.test.ts` は、`src/modules` のフォルダーがデータベースのテーブルではない、またはコアのドキュメントが `src/modules/_core` のファイルを説明していない場合に失敗します。
-- `server-function-middleware.test.ts` は、`createServerFn` のチェーンが `authorized`、`withRequest`、`withRateLimit` のどれも実行しない場合に失敗します。
+- `server-function-middleware.test.ts` は、`createServerFn` のチェーンが `signedIn`、`authorized`、`withRequest`、`withRateLimit` のどれも実行しない場合、`withRateLimit` より前に `signedIn` か `authorized` を実行する場合、テストの該当する一覧に載っていないのにセッションまたは権限を求めない場合に失敗します（[ミドルウェア](/docs/conventions/server-functions#middleware)）。
+- `server-function-method.test.ts` は、`GET` のサーバー関数やメソッドを指定しないサーバー関数が、自身で、または呼び出す関数を通じて、Drizzle でデータベースに書き込む場合に失敗します（[サーバー関数](/docs/conventions/server-functions)）。
 - `workers.config.test.ts` は、あるモードが development と同じ D1、KV、R2 をバインドしていない、デプロイするリソースに名前がない、プレビューと本番がリソースを共有している、Worker が読むバインディングが宣言されていない、またはドキュメントや README に `cloudflare.config.ts` にない D1 データベース名、R2 バケット名、Worker 名が書かれている場合に失敗します。
 - `workflows.test.ts` は、アクションがリリースのコミットにタグ付きで固定されていない、変更履歴の日付を決めるチェックアウトが履歴の一部しかクローンしない、または呼び出されたワークフローが呼び出し元の与える以上の権限を求めている場合に失敗します。
 - `readme.test.ts` は、README が、コードの定義していない値、スクリプト、リストを記載している場合に失敗します。

@@ -111,30 +111,6 @@ Lascia `course.cover` fuori dalla copia: i file di una copertina sono nel bucket
 
 Si ferma prima di scrivere se un corso di preview ha lo slug di un corso della produzione con un altro id, come uno importato dal file del programma; elimina quel corso nell’amministrazione di preview, poi eseguilo di nuovo. Poi conta le righe copiate su preview e fallisce se ne manca una, quindi stampa quante righe di ogni tabella ha copiato e rimosso.
 
-## Sconti e paesi di fatturazione degli ordini precedenti [#discounts-and-billing-countries-of-older-orders]
-
-La migrazione `20261122143452_familiar_tusk.sql` ha aggiunto lo sconto e il paese di fatturazione alla copia `order` ([Pagamenti](/docs/features/payments#orders-and-subscriptions-in-d1)). I nuovi webhook li compilano, e un ordine copiato prima della migrazione ha `discount_amount` vuoto finché Polar non lo invia di nuovo. Per compilare tutti questi ordini in una volta:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill:preview
-bun run orders:backfill:production
-```
-
-`scripts/backfill-order-terms.ts` legge `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` da `.env.<environment>`, elenca gli ordini con `discount_amount` vuoto con `cf d1 raw` (in remoto per preview e produzione, con `--local` per `orders:backfill:local`) e legge ciascuno da Polar con `polar.orders.get`, uno alla volta, aspettando quanto chiede Polar quando risponde 429. Scrive tutti gli ordini con `cf d1 raw --batch`, ogni `UPDATE` limitato al suo ID e a un `discount_amount` vuoto, quindi non sovrascrive mai una copia che un webhook ha compilato nel frattempo e una seconda esecuzione non cambia nulla. Stampa quanti ordini ha copiato ed esce con un errore finché ne resta qualcuno, come un ordine che Polar non restituisce più. Applica prima la migrazione.
-
-## Importi degli ordini precedenti [#amounts-of-older-orders]
-
-La migrazione `20261126155255_lively_black_tarantula.sql` ha aggiunto `subtotal_amount`, `net_amount` e `refunded_tax_amount` alla copia `order`, che il [prezzo dell’upgrade](/docs/features/licences#upgrades) somma invece di chiedere a Polar. I nuovi webhook li compilano, e un ordine copiato prima della migrazione li ha vuoti finché Polar non lo invia di nuovo; fino ad allora il prezzo dell’upgrade legge quell’ordine da Polar, e i [ricavi al netto dei rimborsi](/docs/features/admin-dashboard#revenue) contengono ancora le sue imposte rimborsate, che mancano nel suo importo rimborsato. Compilali come passaggio del deploy, dopo che `bun run deploy:preview` o `bun run deploy:production` ha applicato la migrazione e fatto il deploy del Worker che compila le nuove copie:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill-amounts:production
-bun run orders:backfill-amounts:production --apply
-```
-
-Per preview valgono gli stessi due comandi con `preview`. `scripts/backfill-order-amounts.ts` legge `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` da `.env.<environment>`, elenca gli ordini a cui manca uno dei tre importi con `cf d1 raw` (in remoto per preview e produzione, con `--local` per `orders:backfill-amounts:local`) e legge ciascuno da Polar con `polar.orders.get`, uno alla volta, aspettando quanto chiede Polar quando risponde 429. Senza `--apply` non scrive nulla: stampa gli importi di ogni ordine e quanti di essi Polar ha restituito, ed esce con un errore quando Polar ne ha restituiti meno di quanti ne ha elencati. Con `--apply` scrive tutti gli ordini con `cf d1 raw --batch`, ogni `UPDATE` limitato al suo ID e a una copia a cui manca ancora un importo, quindi non sovrascrive mai una copia che un webhook ha compilato nel frattempo e una seconda esecuzione non cambia nulla. Poi stampa quanti ordini ha copiato ed esce con un errore finché ne resta qualcuno, come un ordine che Polar non restituisce più.
-
 ## Il primo amministratore [#the-first-admin]
 
 Nessun endpoint, variabile o seed eseguito su preview o in produzione assegna il ruolo `admin`. Su preview e in produzione, il primo amministratore viene creato con `bun run admin:grant:preview <email>` o `bun run admin:grant:production <email>`, e questo è l’unico modo; [Creare il primo amministratore](/docs/getting-started/deploy-preview#create-the-first-admin) ne descrive i passaggi.

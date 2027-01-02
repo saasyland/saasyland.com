@@ -47,11 +47,11 @@ Das Feature `payments` fügt der Benutzerverwaltung den Tab Kunden hinzu (ein Ei
 
 ## Rabatte und Rechnungsländer älterer Bestellungen [#discounts-and-billing-countries-of-older-orders]
 
-`recordOrder` kopiert Rabatt und Rechnungsland bei jedem Bestellereignis, sodass eine Bestellung, die Polar erneut ändert, sie mit ihrem nächsten Webhook erhält. Bestellungen, die vor `20261122143452_familiar_tusk.sql` kopiert wurden, behalten bis dahin ein leeres `discount_amount`. `bun run orders:backfill:<local|preview|production>` kopiert sie auf einmal aus der API von Polar; siehe [Datenbank](/docs/tooling/database#discounts-and-billing-countries-of-older-orders).
+`recordOrder` kopiert Rabatt und Rechnungsland bei jedem Bestellereignis, sodass eine Bestellung, die Polar erneut ändert, sie mit ihrem nächsten Webhook erhält. Bestellungen, die vor `20261122143452_familiar_tusk.sql` kopiert wurden, behalten bis dahin ein leeres `discount_amount`.
 
 ## Beträge älterer Bestellungen [#amounts-of-older-orders]
 
-`recordOrder` kopiert auch `subtotal_amount`, `net_amount` und `refunded_tax_amount`. Der [Upgrade-Preis](/docs/features/licences#upgrades) addiert sie, und der [Umsatz nach Erstattungen](/docs/features/admin-dashboard#revenue) zieht `refunded_tax_amount` ab. Bestellungen, die vor `20261126155255_lively_black_tarantula.sql` kopiert wurden, behalten sie leer, bis Polar sie erneut sendet, und so lange liest der Upgrade-Preis diese Bestellungen aus Polar, während ihren erstatteten Beträgen die Steuer fehlt und der Umsatz sie noch enthält. `bun run orders:backfill-amounts:<local|preview|production>` zeigt, was es aus der API von Polar kopieren würde, und kopiert es mit `--apply`; siehe [Datenbank](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` kopiert auch `subtotal_amount`, `net_amount` und `refunded_tax_amount`. Der [Upgrade-Preis](/docs/features/licences#upgrades) addiert sie, und der [Umsatz nach Erstattungen](/docs/features/admin-dashboard#revenue) zieht `refunded_tax_amount` ab. Bestellungen, die vor `20261126155255_lively_black_tarantula.sql` kopiert wurden, behalten sie leer, bis Polar sie erneut sendet, und so lange liest der Upgrade-Preis diese Bestellungen aus Polar, während ihren erstatteten Beträgen die Steuer fehlt und der Umsatz sie noch enthält.
 
 ## Verwandte Seiten
 

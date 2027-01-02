@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { SEARCH } from "~/src/modules/_core/constants/search"
 import type { Search } from "~/src/modules/_core/types/search"
 import { searchZodSchemas } from "~/src/modules/_core/zod/search"
@@ -16,7 +17,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 import { ROUTES } from "~/src/routes"
 
-export const searchOrders = createServerFn({ method: "GET" })
+export const searchOrders = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["searchOrders"]) => searchZodSchemas.search.parse(input))
   .handler(async ({ data }): Promise<readonly Search["hit"][]> => {

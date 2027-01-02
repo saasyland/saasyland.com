@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, oneOf, sortedBy, withinAmounts, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { accountId, billingCountryOf, moneyOf, orderDiscountOf, refundedWithTax } from "~/src/modules/order/order.server"
@@ -57,7 +58,7 @@ const matching = ({
     ...withinAmounts({ currency: order.currency, minorUnits: order.totalAmount, range: totalAmount }),
   )
 
-export const getOrders = createServerFn({ method: "GET" })
+export const getOrders = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getOrders"]) => orderZodSchemas.getOrders.parse(input))
   .handler(async ({ data }) => {

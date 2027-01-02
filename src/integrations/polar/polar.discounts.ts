@@ -13,6 +13,7 @@ import type { Polar } from "~/src/integrations/polar/polar.types"
 import { polarZodSchemas } from "~/src/integrations/polar/polar.zod"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
@@ -87,7 +88,7 @@ const readDiscountCodes = async () => {
   return { discounts: [], outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
-export const getPolarDiscounts = createServerFn({ method: "GET" })
+export const getPolarDiscounts = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ product: ["read"] })])
   .handler(() => readDiscountCodes())
 
@@ -109,7 +110,7 @@ const polarAmount = ({
   return { amounts: { [POLAR.PRICE.CURRENCY]: toMinorUnits({ amount, currency: DEFAULT_CURRENCY.CODE }) }, type: amountType }
 }
 
-export const createPolarDiscount = createServerFn({ method: "POST" })
+export const createPolarDiscount = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ product: ["create"] })])
   .validator((input: Polar["createDiscount"]) => polarZodSchemas.createDiscount.parse(input))
   .handler(async ({ data }) => {
@@ -126,7 +127,7 @@ export const createPolarDiscount = createServerFn({ method: "POST" })
     return { id: discount.id }
   })
 
-export const deletePolarDiscount = createServerFn({ method: "POST" })
+export const deletePolarDiscount = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ product: ["delete"] })])
   .validator((input: Polar["deleteDiscount"]) => polarZodSchemas.deleteDiscount.parse(input))
   .handler(async ({ data: { discountId } }) => {

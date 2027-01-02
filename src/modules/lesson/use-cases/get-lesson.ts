@@ -8,6 +8,7 @@ import { and, asc, eq } from "drizzle-orm"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
@@ -104,7 +105,7 @@ const signStream = async (stream: {
   return {}
 }
 
-export const getLesson = createServerFn({ method: "GET" })
+export const getLesson = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRequest])
   .validator((input: Lesson["getLesson"]) => lessonZodSchemas.getLesson.parse(input))
   .handler(async ({ context, data: { courseSlug, lessonSlug, locale, preload } }) => {

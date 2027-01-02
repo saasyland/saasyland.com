@@ -7,13 +7,14 @@ import { eq, sql } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
-export const removeBusinessLogo = createServerFn({ method: "POST" })
+export const removeBusinessLogo = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ settings: ["manage"] })])
   .handler(async ({ context }) => {
     const profile = foundRow(

@@ -6,6 +6,7 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { CHAPTER } from "~/src/modules/chapter/chapter.constants"
@@ -14,13 +15,16 @@ import type { Chapter } from "~/src/modules/chapter/chapter.types"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
 import { course } from "~/src/modules/course/course.schema"
 
-export const createChapter = createServerFn({ method: "POST" })
+export const createChapter = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Chapter["createChapter"]) => chapterZodSchemas.createChapter.parse(input))
   .handler(async ({ data }) => {
-    foundRow(await db.select({ id: course.id }).from(course).where(eq(course.id, data.courseId)).limit(1))
+    const [courses, siblings] = await db.batch([
+      db.select({ id: course.id }).from(course).where(eq(course.id, data.courseId)),
+      db.select({ position: chapter.position }).from(chapter).where(eq(chapter.courseId, data.courseId)),
+    ])
 
-    const siblings = await db.select({ position: chapter.position }).from(chapter).where(eq(chapter.courseId, data.courseId))
+    foundRow(courses)
 
     return db
       .insert(chapter)

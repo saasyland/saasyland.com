@@ -9,6 +9,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { BLOG } from "~/src/modules/_core/constants/blog"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import type { Blog } from "~/src/modules/_core/types/blog"
 import { blogZodSchemas } from "~/src/modules/_core/zod/blog"
 
@@ -60,7 +61,7 @@ const readBlogPosts = async (): Promise<Blog["postRow"][]> => {
   return [...rows.values()].toSorted((first, second) => second.date.getTime() - first.date.getTime())
 }
 
-export const getBlogPosts = createServerFn({ method: "GET" })
+export const getBlogPosts = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ blog: ["read"] })])
   .handler(() => readBlogPosts())
 

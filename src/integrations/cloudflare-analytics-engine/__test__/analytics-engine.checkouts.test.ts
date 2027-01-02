@@ -18,7 +18,7 @@ const fieldsOf = (blobs: AnalyticsEngineDataPoint["blobs"]) =>
 describe(countCheckoutStart, () => {
   it("counts a started checkout with the tier of its product, its locale and country", () => {
     vi.mocked(getRequest).mockReturnValue(
-      new Request("https://saasyland.com/_serverFn/start-checkout", { headers: { [HTTP.HEADER.COUNTRY]: "FR" }, method: "POST" }),
+      new Request("https://saasyland.com/_serverFn/start-checkout", { headers: { [HTTP.HEADER.COUNTRY]: "FR" }, method: HTTP.METHOD.POST }),
     )
 
     countCheckoutStart({ locale: I18N.SUPPORTED_LOCALE.FR_FR, productId: env.POLAR_PRODUCT_ID_COMPLETE })

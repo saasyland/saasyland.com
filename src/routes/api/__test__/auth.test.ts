@@ -3,6 +3,8 @@ import { assert, describe, expect, it, vi } from "vite-plus/test"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { createNonce } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
+
 import { Route as AuthRoute } from "~/src/routes/api/auth.$"
 
 import { getRouter } from "~/src/router"
@@ -21,7 +23,7 @@ describe("API route forwarding", () => {
     },
   )
 
-  it.each(["GET", "POST"] as const)("forwards auth %s requests and preserves the provider response", async (method) => {
+  it.each([HTTP.METHOD.GET, HTTP.METHOD.POST] as const)("forwards auth %s requests and preserves the provider response", async (method) => {
     const request = new Request("https://example.com/api/auth/get-session", { method })
     const response = Response.json({ user: null }, { headers: { "set-cookie": "session=; Max-Age=0" } })
     vi.spyOn(auth, "handler").mockResolvedValue(response)

@@ -13,6 +13,7 @@ import { polarZodSchemas } from "~/src/integrations/polar/polar.zod"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
@@ -73,7 +74,7 @@ const readCatalogue = async () => {
   return { outcome: READ_OUTCOME.UNAVAILABLE, products: [] }
 }
 
-export const getPolarProducts = createServerFn({ method: "GET" })
+export const getPolarProducts = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ product: ["read"] })])
   .handler(() => readCatalogue())
 
@@ -88,7 +89,7 @@ const refuseLockedStatus = (productId: string): void => {
   }
 }
 
-export const createPolarProduct = createServerFn({ method: "POST" })
+export const createPolarProduct = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ product: ["create"] })])
   .validator((input: Product["createProduct"]) => productZodSchemas.createProduct.parse(input))
   .handler(async ({ data: { description, name, price, visibility } }) => {
@@ -108,7 +109,7 @@ export const createPolarProduct = createServerFn({ method: "POST" })
     return { id: product.id }
   })
 
-export const updatePolarProduct = createServerFn({ method: "POST" })
+export const updatePolarProduct = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ product: ["update"] })])
   .validator((input: Product["updateProduct"]) => productZodSchemas.updateProduct.parse(input))
   .handler(async ({ data: { productId, ...fields } }) => {
@@ -121,7 +122,7 @@ export const updatePolarProduct = createServerFn({ method: "POST" })
     return { id: product.id }
   })
 
-export const archivePolarProduct = createServerFn({ method: "POST" })
+export const archivePolarProduct = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ product: ["delete"] })])
   .validator((input: Product["archiveProduct"]) => productZodSchemas.archiveProduct.parse(input))
   .handler(async ({ data: { archived, productId } }) => {

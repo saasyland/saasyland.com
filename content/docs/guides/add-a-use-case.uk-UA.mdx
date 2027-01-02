@@ -20,12 +20,13 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
 
-export const createCategory = createServerFn({ method: "POST" })
+export const createCategory = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ category: ["create"] })])
   .validator((input: Category["createCategory"]) => categoryZodSchemas.createCategory.parse(input))
   .handler(({ data }) =>
@@ -42,7 +43,7 @@ export const createCategoryMutation = mutationOptions({
 })
 ```
 
-- Записи використовують `method: "POST"`, читання — `method: "GET"`.
+- Записи використовують `method: HTTP.METHOD.POST`, читання — `method: HTTP.METHOD.GET`.
 - Middleware захищає виклик: тут `authorized({ category: ["create"] })`, тож категорію створює лише роль із цим дозволом. Який middleware потрібен кожному виду операцій, показує таблиця middleware на сторінці [Серверні функції та помилки](/docs/conventions/server-functions).
 - Валідатор розбирає схему модуля, а handler отримує вже провалідовані `data`.
 - Handler повертає результат напряму. Операції з власними даними того, хто викликає, беруть користувача з `context.auth.user.id`, а не з вхідних даних.

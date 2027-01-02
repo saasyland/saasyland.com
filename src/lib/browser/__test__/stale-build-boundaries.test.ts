@@ -10,13 +10,13 @@ interface Module {
   readonly source: string
 }
 
-type Modules = ReadonlyMap<string, Module>
+type Sources = ReadonlyMap<string, string>
 
 type Fallback = ESTree.Expression | null
 
 interface Walk {
-  readonly modules: Modules
-  readonly seen: ReadonlySet<ESTree.Node>
+  readonly seen: ReadonlySet<string>
+  readonly sources: Sources
 }
 
 const SOURCE_FILES = globSync("src/**/*.{ts,tsx}", { exclude: ["src/**/__test__/**", "src/lib/testing/**"] })
@@ -32,6 +32,8 @@ const CATCH_BOUNDARY = "CatchBoundary"
 const ERROR_COMPONENT_KEYS: ReadonlySet<string> = new Set(["defaultErrorComponent", "errorComponent"])
 
 const ERROR_BOUNDARY_METHODS: ReadonlySet<string> = new Set(["componentDidCatch", "getDerivedStateFromError"])
+
+const BOUNDARY_NAMES = [CATCH_BOUNDARY, ...ERROR_COMPONENT_KEYS, ...ERROR_BOUNDARY_METHODS]
 
 const ERROR_PROP = "error"
 
@@ -175,19 +177,19 @@ const propertyValuesOf = ({ key, module }: { readonly key: string; readonly modu
 
 const importOf = ({
   module,
-  modules,
   name,
+  sources,
 }: {
   readonly module: Module
-  readonly modules: Modules
   readonly name: string
+  readonly sources: Sources
 }): { readonly file: string; readonly imported: string } | null => {
   for (const node of module.nodes) {
     if (node.type === "ImportDeclaration") {
       const specifier = node.specifiers.find((item) => item.type === "ImportSpecifier" && item.local.name === name)
 
       const file = resolveSourceFile({
-        files: new Set([...modules.keys(), DECISION_POINT.file]),
+        files: new Set([...sources.keys(), DECISION_POINT.file]),
         from: module.file,
         specifier: node.source.value,
       })
@@ -200,12 +202,13 @@ const importOf = ({
   return null
 }
 
-const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Module; readonly node: ESTree.Node }): boolean => {
-  if (seen.has(node)) {
+const passesOn = ({ module, node, seen, sources }: Walk & { readonly module: Module; readonly node: ESTree.Node }): boolean => {
+  const place = `${module.file}:${node.start}`
+  if (seen.has(place)) {
     return false
   }
 
-  const visited: Walk = { modules, seen: new Set([...seen, node]) }
+  const visited: Walk = { seen: new Set([...seen, place]), sources }
   if (isFunctionNode(node)) {
     return passesStaleBuildsOn({ fn: node, module })
   }
@@ -214,14 +217,16 @@ const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Mod
     return false
   }
 
-  const imported = importOf({ module, modules, name: node.name })
+  const imported = importOf({ module, name: node.name, sources })
   if (imported) {
     if (imported.file === DECISION_POINT.file && imported.imported === DECISION_POINT.name) {
       return true
     }
 
-    const target = modules.get(imported.file)
-    if (target) {
+    const source = sources.get(imported.file)
+    if (source) {
+      const target = parseModule({ file: imported.file, source })
+
       return declarationsOf({ module: target, name: imported.imported }).some((found) =>
         passesOn({ ...visited, module: target, node: found }),
       )
@@ -239,20 +244,20 @@ const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Mod
 }
 
 const checkBoundaries = (
-  sources: ReadonlyMap<string, string>,
+  sources: Sources,
 ): {
   readonly at: string
   readonly passesOn: boolean
-}[] => {
-  const modules: Modules = new Map([...sources].map(([file, source]) => [file, parseModule({ file, source })]))
-
-  return [...modules.values()].flatMap((module) =>
-    fallbacksIn(module).map(([boundary, fallback]) => ({
-      at: at({ module, node: boundary }),
-      passesOn: Boolean(fallback && passesOn({ module, modules, node: fallback, seen: new Set() })),
-    })),
-  )
-}
+}[] =>
+  Array.from(sources, ([file, source]) => ({ file, source }))
+    .filter(({ source }) => BOUNDARY_NAMES.some((name) => source.includes(name)))
+    .map(({ file, source }) => parseModule({ file, source }))
+    .flatMap((module) =>
+      fallbacksIn(module).map(([boundary, fallback]) => ({
+        at: at({ module, node: boundary }),
+        passesOn: Boolean(fallback && passesOn({ module, node: fallback, seen: new Set(), sources })),
+      })),
+    )
 
 const STALE_BUILD_IMPORT = 'import { isStaleBuildError } from "~/src/lib/browser/stale-build"'
 

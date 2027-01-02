@@ -46,14 +46,14 @@ describe(serveAttachment, () => {
   })
 
   it("answers HEAD with the headers only", async () => {
-    const response = await serveAttachment({ request: new Request(await signedUrl(), { method: "HEAD" }) })
+    const response = await serveAttachment({ request: new Request(await signedUrl(), { method: HTTP.METHOD.HEAD }) })
 
     expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(CONTENT.length))
     await expect(response.text()).resolves.toBe("")
   })
 
-  it.each(["GET", "HEAD"])("answers %s for a file that is gone with not found", async (method) => {
+  it.each([HTTP.METHOD.GET, HTTP.METHOD.HEAD])("answers %s for a file that is gone with not found", async (method) => {
     await env.MEDIA.delete(attachmentObjectKey({ attachmentId: ATTACHMENT_ID, fileName: FILE_NAME }))
 
     const response = await serveAttachment({ request: new Request(await signedUrl(), { method }) })

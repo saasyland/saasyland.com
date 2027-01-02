@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
@@ -12,7 +13,7 @@ import { removeCoverObjects } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
-export const removeCourseCover = createServerFn({ method: "POST" })
+export const removeCourseCover = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["courseIdInput"]) => courseZodSchemas.courseIdInput.parse(input))
   .handler(async ({ data: { courseId } }) => {

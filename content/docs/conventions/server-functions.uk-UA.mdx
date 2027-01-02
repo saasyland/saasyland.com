@@ -11,7 +11,7 @@ metaDescription: "Єдина форма серверної функції: middl
 `src/modules/course/use-cases/update-course.ts`:
 
 ```ts title="src/modules/course/use-cases/update-course.ts"
-export const updateCourse = createServerFn({ method: "POST" })
+export const updateCourse = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
@@ -28,7 +28,7 @@ export const updateCourseMutation = mutationOptions({
 
 Ланцюжок завжди має такий порядок:
 
-1. `createServerFn({ method: "GET" })` для читання, `{ method: "POST" }` для всього, що записує. Читання, яке записує те, що видає, як `getLesson` і `getLessonPlayback` записують перше відкриття платного уроку, лишається `GET` і будує свого глядача із сесії в D1 ([Безпека](/docs/features/security#sessions)).
+1. `createServerFn({ method: HTTP.METHOD.GET })` для читання, `{ method: HTTP.METHOD.POST }` для всього, що записує, і для читання, вхідні дані якого таємні. `getLesson` і `getLessonPlayback` — це `POST`, бо вони записують перше відкриття платного уроку, а свого глядача будують із сесії в D1 ([Безпека](/docs/features/security#sessions)). `GET` несе вхідні дані в адресі, яку може зберегти будь-який журнал на шляху, тож `getInvitation` отримує токен свого посилання через `POST`. `src/__test__/server-function-method.test.ts` простежує кожен `GET` через функції, які він викликає, і падає, коли одна з них записує в базу даних через Drizzle. Виклики в `src/integrations/better-auth/` він не простежує.
 2. `.middleware([...])` з middleware, які потрібні операції; їх описано нижче.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))`, коли функція приймає вхідні дані. Параметр типізовано через [інтерфейс модуля](/docs/conventions/modules), а схема та сама, якою валідує форма.
 4. `.handler(async ({ context, data }) => ...)`.
@@ -55,9 +55,9 @@ export const updateCourseMutation = mutationOptions({
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Операції, що надсилають листи або змінюють облікові дані, як-от `setPassword` | `requestHeaders`          |
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Публічні операції, що використовують токен із посилання                       | `requestHeaders`          |
 
-Чутлива операція користувача, який увійшов, поєднує обидва види: `set-password.ts` використовує `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. Ключ мутації цієї операції є також ключем її лічильника.
+Чутлива операція користувача, який увійшов, поєднує обидва види: `set-password.ts` використовує `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. `withRateLimit` завжди стоїть першим, тож враховується і виклик, який відхиляє `signedIn` або `authorized`. Ключ мутації цієї операції є також ключем її лічильника.
 
-`signedIn`, `authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок. `src/__test__/server-function-middleware.test.ts` падає на ланцюжку `createServerFn` у `src`, який не виконує жодного з них перед `.handler(`.
+`signedIn`, `authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок. `src/__test__/server-function-middleware.test.ts` падає на ланцюжку `createServerFn` у `src`, який не виконує жодного з них перед `.handler(`, і на такому, що виконує `signedIn` або `authorized` перед `withRateLimit`. Той самий тест має два списки: функцій, які відповідають без сесії, і функцій, які вимагають сесії, але жодного дозволу. Він падає, коли інша функція робить одне чи друге. `e2e/specs/server-function-permissions.spec.ts` викликає решту в зібраному застосунку: кожна відмовляє відвідувачу, який не ввійшов, а кожна, що вимагає дозволу, — ще й клієнту.
 
 Ще до будь-якого з них кожен запит до серверної функції проходить перевірку того самого джерела, яку `src/start.ts` реєструє як middleware запитів TanStack Start (`createCsrfMiddleware`): запит, який браузер не позначив як запит із цього самого джерела, отримує `403 Forbidden` і не доходить до жодного middleware чи handler. Друге middleware запитів у цьому файлі ставить <RepositoryFact name="cacheControlPrivate" /> на кожну відповідь серверної функції, тож жоден браузер чи проксі не зберігає відповідь, що належить одному обліковому запису. Функція, відповідь якої однакова для кожного відвідувача, ставить власний `Cache-Control` у своєму handler через `setResponseHeader`, і він замінює це значення.
 
@@ -121,7 +121,7 @@ export const ROLES = {
 ## Значення, що повертаються
 
 - Повертайте те, що використовує той, хто викликає. Мутація зазвичай повертає ідентифікатор, який вона змінила (`returning({ id: course.id })`); `updateCourse` повертає збережений рядок, бо форма курсу починає з нього заново. Посторінкове читання повертає `{ rows, total }`, а необов’язковий запис обгортається в об’єкт, як-от `{ license }`, щоб дані запиту ніколи не були `undefined`.
-- Надсилайте кілька інструкцій за один обмін із сервером через `db.batch([...])`. D1 виконує пакет як одну транзакцію; саме так `moveCourse` перенумеровує всі позиції одразу, а `getCourses` читає сторінку разом із загальною кількістю.
+- Надсилайте кілька інструкцій за один обмін із сервером через `db.batch([...])`. D1 виконує пакет як одну транзакцію; саме так `moveCourse` перенумеровує всі позиції одразу, а `getCourses` читає сторінку разом із загальною кількістю. Два читання теж надсилайте разом, коли другому не потрібна відповідь першого: `createChapter` запитує курс і його розділи одним пакетом, а `foundRow` відповідає `NOT_FOUND`, якщо курсу немає.
 - Визначайте мову відображення на сервері, коли дані локалізовано: `getCourse` повертає назви, уже пропущені через `localize({ locale, text })`.
 
 ## Лише серверний код

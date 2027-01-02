@@ -5,6 +5,7 @@ import { parse } from "yaml"
 
 import { GITHUB } from "~/src/integrations/github/github.constants"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/issue-templates"
 import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import type { Programs } from "~/src/modules/_core/types/programs"
@@ -139,7 +140,7 @@ describe("the nightly failure workflow", () => {
     expect(prioritised).toStrictEqual([
       "api",
       "--method",
-      "POST",
+      HTTP.METHOD.POST,
       `repos/${REPOSITORY}/issues/${NEW_BUG}/issue-field-values`,
       "--silent",
       "--field",

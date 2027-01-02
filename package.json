@@ -52,7 +52,7 @@
     "check:migrations": "bun src/lib/checks/check-migrations.ts",
     "check:own-skills": "bun src/lib/checks/check-own-skills.ts",
     "check:pre-commit": "bun run generate:cn && bun run generate:repository-facts && bun run check:comments && bun run check:types && bun run check:duplicates && vp staged && bun run --parallel check:i18n check:content check:glossary",
-    "check:react": "react-doctor --no-telemetry --yes --verbose",
+    "check:react": "react-doctor src/integrations/react-doctor --no-telemetry --yes --verbose",
     "check:skills": "bun src/lib/checks/check-skills.ts",
     "check:sonarqube": "bun scripts/check-sonarqube.ts",
     "check:types": "tsc --noEmit",
@@ -95,12 +95,6 @@
     "generate:repository-facts": "bun src/lib/build/generate-repository-facts.ts",
     "generate:routes": "vp exec node src/lib/build/generate-routes.ts",
     "lint": "vp lint",
-    "orders:backfill-amounts:local": "bun scripts/backfill-order-amounts.ts development",
-    "orders:backfill-amounts:preview": "bun scripts/backfill-order-amounts.ts preview",
-    "orders:backfill-amounts:production": "bun scripts/backfill-order-amounts.ts production",
-    "orders:backfill:local": "bun scripts/backfill-order-terms.ts development",
-    "orders:backfill:preview": "bun scripts/backfill-order-terms.ts preview",
-    "orders:backfill:production": "bun scripts/backfill-order-terms.ts production",
     "polar:verify:development": "bun scripts/verify-polar.ts development",
     "polar:verify:preview": "bun scripts/verify-polar.ts preview",
     "polar:verify:production": "bun scripts/verify-polar.ts production",
@@ -268,61 +262,6 @@
     "react-aria@3.54.0": "patches/react-aria@3.54.0.patch",
     "react-dom@19.3.1": "patches/react-dom@19.3.1.patch",
     "sonner@2.0.8": "patches/sonner@2.0.8.patch"
-  },
-  "reactDoctor": {
-    "blocking": "warning",
-    "ignore": {
-      "overrides": [
-        {
-          "files": [
-            "src/hooks/auth/use-link-social-account.ts",
-            "src/hooks/auth/use-sign-in-request.ts",
-            "src/hooks/auth/use-social-sign-in.ts",
-            "src/presentation/components/custom/billing/customer-portal-button.tsx"
-          ],
-          "rules": [
-            "react-doctor/query-mutation-missing-invalidation"
-          ]
-        },
-        {
-          "files": [
-            "src/lib/seo/seo.ts"
-          ],
-          "rules": [
-            "react-doctor/js-hoist-intl"
-          ]
-        },
-        {
-          "files": [
-            "src/modules/invitation/use-cases/accept-invitation.ts"
-          ],
-          "rules": [
-            "react-doctor/server-sequential-independent-await"
-          ]
-        },
-        {
-          "files": [
-            "src/presentation/components/custom/admin/dashboard/time-series-bars.tsx",
-            "src/presentation/components/shadcn/chart.tsx"
-          ],
-          "rules": [
-            "react-doctor/prefer-dynamic-import"
-          ]
-        },
-        {
-          "files": [
-            "src/presentation/components/custom/blog/post-share.tsx"
-          ],
-          "rules": [
-            "react-doctor/no-unguarded-browser-global-in-render-or-hook-init"
-          ]
-        }
-      ]
-    },
-    "noScore": true,
-    "supplyChain": {
-      "enabled": false
-    }
   },
   "trustedDependencies": [
     "esbuild",

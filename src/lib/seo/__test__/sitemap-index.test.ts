@@ -64,7 +64,7 @@ describe(serveSitemapIndex, () => {
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {
     coursePagesModified.mockResolvedValue("")
-    const [get, head] = await Promise.all([requestIndex(), requestIndex({ method: "HEAD" })])
+    const [get, head] = await Promise.all([requestIndex(), requestIndex({ method: HTTP.METHOD.HEAD })])
 
     for (const response of [get, head]) {
       expect(response.status).toBe(HTTP.STATUS.OK)

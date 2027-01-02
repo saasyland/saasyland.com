@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 import { LICENSE } from "~/src/modules/license/license.constants"
@@ -15,7 +16,7 @@ import { revokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 import { order } from "~/src/modules/order/order.schema"
 import { polarOrderUrl } from "~/src/modules/order/order.server"
 
-export const getUnlicensedOrders = createServerFn({ method: "GET" })
+export const getUnlicensedOrders = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .handler(async () => {
     const licenseProducts = inArray(order.productId, Object.values(POLAR_PRODUCT_IDS))

@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { LICENSE } from "~/src/modules/license/license.constants"
@@ -44,7 +45,7 @@ const readMachines = async (polarLicenseKeyId: License["select"]["polarLicenseKe
   return { outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
-export const getUserActivations = createServerFn({ method: "GET" })
+export const getUserActivations = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ user: ["get"] })])
   .validator((input: License["getUserActivations"]) => licenseZodSchemas.getUserActivations.parse(input))
   .handler(async ({ data: { userIds } }) => {

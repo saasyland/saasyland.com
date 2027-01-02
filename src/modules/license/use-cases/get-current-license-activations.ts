@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { LICENSE } from "~/src/modules/license/license.constants"
@@ -13,7 +14,7 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
-export const getCurrentLicenseActivations = createServerFn({ method: "GET" })
+export const getCurrentLicenseActivations = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([signedIn])
   .handler(async ({ context }) => {
     const license = await getLicense(context.auth.user.id)

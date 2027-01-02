@@ -209,10 +209,10 @@ const STATUS = {
 - カラムと入力の長さは、モジュールの定数で一度だけ名前を付け、Drizzle のスキーマと Zod スキーマの両方がそれを読み取ります（`video.constants.ts` の `VIDEO.TITLE_MAX_LENGTH`）。
 - 定数ファイルは、そのオブジェクト内のキーと同じくアルファベット順に並べます。名前は探した場所で見つかり、新しい名前を置く場所も 1 つに決まります。名前はトピックで始め（`AUTH.LIMITS.passwordMaxLength`、`AUTH.LIMITS.passwordMinLength`）、関連するものがまとまるようにします。ファイル内のほかの定数から組み立てる定数はそのうち最後のものの直後に置き、型はその定数の直後に置きます。この順序は `src/__test__/source-layout.test.ts` が確認します。
 - 1 つの概念には、表記を統一したマップを 1 つだけ用意します。エラーコードには `ERROR_CODES`、ロールには `AUTH.ROLE` を使います。
-- 環境名と HTTP ステータスコードは `src/modules/_core/constants/environment.ts` と `src/modules/_core/constants/http.ts` で一度だけ宣言します。`src/lib/seo/seo.ts` とデプロイ用スクリプトは `ENVIRONMENT.NAME.PRODUCTION` を、Worker のメディアハンドラーは `HTTP.STATUS.PARTIAL_CONTENT` を使います。どちらについても、ファイルごとに独自のマップを宣言することはありません。`vite.config.ts` もこれを読み込み、`mode` を `ENVIRONMENT.NAME.TEST` と比較します。Vite は `~` エイリアスを解決する前にこのファイルを読み込むため、相対パスでインポートします。
+- 環境名、HTTP メソッド、HTTP ステータスコードは `src/modules/_core/constants/environment.ts` と `src/modules/_core/constants/http.ts` で一度だけ宣言します。`src/lib/seo/seo.ts` とデプロイ用スクリプトは `ENVIRONMENT.NAME.PRODUCTION` を、Worker のメディアハンドラーは `HTTP.STATUS.PARTIAL_CONTENT` を、書き込みを行うサーバー関数は `HTTP.METHOD.POST` を使います。文字列で書いたメソッドは lint が拒否します。いずれについても、ファイルごとに独自のマップを宣言することはありません。`vite.config.ts` もこれを読み込み、`mode` を `ENVIRONMENT.NAME.TEST` と比較します。Vite は `~` エイリアスを解決する前にこのファイルを読み込むため、相対パスでインポートします。
 - エラーコードはすべて 1 つの表 `ERROR_CODES` から取り、投げる場所でも、比較する場所でも、テストでも文字列で書きません。この表は Better Auth の表を展開し、そこにないコードだけを Better Auth の `defineErrorCodes` で追加しています。このプロジェクトのサーバー関数は `new AppError(ERROR_CODES.CONFLICT)`、Better Auth のフックは `APIError.from(HTTP.STATUS.FORBIDDEN, ERROR_CODES.EMAIL_NOT_VERIFIED)` で拒否し、比較には `ERROR_CODES.CONFLICT.code` を使います。それ以外の場所で Better Auth の表をインポートすると、`no-restricted-imports` がエラーにします。
 - ライブラリがエクスポートしている値は、そのライブラリからインポートし、二重に宣言しません。
-- 1 つのファイルだけで使う定数は、そのファイルのインポートの下に置きます。複数のファイルで使う定数は、テーブル、ベンダー、または `src/modules/_core/constants` のトピックの唯一のオブジェクトに置きます（[ファイルと命名](/docs/conventions/modules#constants)）。1 つの定数のためだけにファイルを作ってはいけません。
+- 1 つのコンポーネント、スクリプト、テストだけが使う定数は、そのファイルのインポートの下に置きます。モジュールとインテグレーションは手書きの定数をすべて定数ファイルに置き、複数のファイルで使う定数は、テーブル、ベンダー、または `src/modules/_core/constants` のトピックの唯一のオブジェクトに置きます（[ファイルと命名](/docs/conventions/files-and-naming#constants-types-and-schemas)）。1 つの定数のためだけにファイルを作ってはいけません。
 - プロジェクト自体の名前はコードに直接書きません。プラグイン、クッキー、ビルドのファイルの名前は `src/presentation/branding/index.ts` の `APP_SLUG` から取るため、このコードから始めるプロジェクトは自分の名前を持ちます。
 - `license_key_id` のような型付き API のフィールド名は値ではなくプロパティなので、プロパティアクセスのままにします。
 

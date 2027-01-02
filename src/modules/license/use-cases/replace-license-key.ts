@@ -62,7 +62,7 @@ const rotateKey = async ({
   throw new AppError(ERROR_CODES[rotated.reason])
 }
 
-export const replaceLicenseKey = createServerFn({ method: "POST" })
+export const replaceLicenseKey = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.REPLACE_KEY }), signedIn])
   .handler(async ({ context: { auth } }) => {
     if (!auth.user.emailVerified) {

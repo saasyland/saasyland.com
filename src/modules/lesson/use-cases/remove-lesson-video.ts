@@ -5,6 +5,7 @@ import { and, eq, notExists, sql } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
@@ -13,7 +14,7 @@ import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { video } from "~/src/modules/video/video.schema"
 import { removeVideoObjects } from "~/src/modules/video/video.server"
 
-export const removeLessonVideo = createServerFn({ method: "POST" })
+export const removeLessonVideo = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"], video: ["delete"] })])
   .validator((input: Lesson["lessonIdInput"]) => lessonZodSchemas.lessonIdInput.parse(input))
   .handler(async ({ data: { lessonId } }) => {

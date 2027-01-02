@@ -5,13 +5,14 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
 
-export const updateCategory = createServerFn({ method: "POST" })
+export const updateCategory = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ category: ["update"] })])
   .validator((input: Category["updateCategory"]) => categoryZodSchemas.updateCategory.parse(input))
   .handler(async ({ data }) => {

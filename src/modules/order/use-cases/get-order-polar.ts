@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { ORDER } from "~/src/modules/order/order.constants"
@@ -78,7 +79,7 @@ const readDisputes = async (orderId: Order["select"]["id"]) => {
   return { outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
-export const getOrderPolar = createServerFn({ method: "GET" })
+export const getOrderPolar = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(async ({ data: { orderId } }) => {

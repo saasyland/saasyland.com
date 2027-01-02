@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
@@ -20,10 +21,10 @@ import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { totalOf } from "~/src/lib/collections/total"
 
-export const createNewsletterIssue = createServerFn({ method: "POST" })
+export const createNewsletterIssue = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
-    authorized({ newsletter: ["create"] }),
     withRateLimit({ ...NEWSLETTER_ISSUE.RATE_LIMIT, mutationKey: NEWSLETTER_ISSUE.MUTATION_KEYS.CREATE }),
+    authorized({ newsletter: ["create"] }),
   ])
   .validator((input: NewsletterIssue["createNewsletterIssue"]) => newsletterIssueZodSchemas.createNewsletterIssue.parse(input))
   .handler(async ({ context: { auth }, data: { body, issueId, subject } }) => {

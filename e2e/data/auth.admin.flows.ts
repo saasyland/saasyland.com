@@ -327,6 +327,20 @@ export const AUTH_ADMIN_FLOWS = [
     ],
   },
   {
+    feature: FLOW_FEATURE.SECURITY,
+    id: "server-functions-refused",
+    outcome:
+      "A signed-out visitor is refused by every server function that needs an account, and a customer by every one that needs a permission, whichever page calls it",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "server-function-permissions.spec.ts",
+        title:
+          "a signed-out visitor is refused by every server function that needs an account, and a customer by every one that needs a permission",
+      },
+    ],
+  },
+  {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-users-refused",
     outcome:

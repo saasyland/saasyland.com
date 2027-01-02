@@ -111,30 +111,6 @@ It leaves `course.cover` out of the copy: a cover's files are in production's `M
 
 It stops before writing when a preview course has the slug of a production course with another id, such as one imported from the curriculum file; delete that course in preview's admin, then run it again. It counts the copied rows in preview and fails when one is missing, then prints how many rows of each table it copied and removed.
 
-## Discounts and billing countries of older orders
-
-The migration `20261122143452_familiar_tusk.sql` added the discount and the billing country to the `order` copy ([Payments](/docs/features/payments#orders-and-subscriptions-in-d1)). New webhooks fill them, and an order copied before the migration has an empty `discount_amount` until Polar sends it again. To fill every such order at once:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill:preview
-bun run orders:backfill:production
-```
-
-`scripts/backfill-order-terms.ts` reads `POLAR_ACCESS_TOKEN` and `POLAR_SERVER` from `.env.<environment>`, lists the orders whose `discount_amount` is empty with `cf d1 raw` (remote for preview and production, with `--local` for `orders:backfill:local`), and reads each from Polar with `polar.orders.get`, one at a time, waiting as long as Polar asks when it answers 429. It writes every order with `cf d1 raw --batch`, each `UPDATE` limited to its ID and to an empty `discount_amount`, so it never overwrites a copy that a webhook filled meanwhile and a second run changes nothing. It prints how many orders it copied and exits with an error while any is left, such as an order Polar no longer returns. Apply the migration first.
-
-## Amounts of older orders
-
-The migration `20261126155255_lively_black_tarantula.sql` added `subtotal_amount`, `net_amount` and `refunded_tax_amount` to the `order` copy, which the [upgrade price](/docs/features/licences#upgrades) adds up instead of asking Polar. New webhooks fill them, and an order copied before the migration has them empty until Polar sends it again; until then the upgrade price reads that order from Polar, and the [revenue after refunds](/docs/features/admin-dashboard#revenue) still contains its refunded tax, which its refunded amount leaves out. Fill them as a deploy step, once `bun run deploy:preview` or `bun run deploy:production` has applied the migration and deployed the Worker that fills new copies:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill-amounts:production
-bun run orders:backfill-amounts:production --apply
-```
-
-Preview takes the same two commands with `preview`. `scripts/backfill-order-amounts.ts` reads `POLAR_ACCESS_TOKEN` and `POLAR_SERVER` from `.env.<environment>`, lists the orders that lack any of the three amounts with `cf d1 raw` (remote for preview and production, with `--local` for `orders:backfill-amounts:local`), and reads each from Polar with `polar.orders.get`, one at a time, waiting as long as Polar asks when it answers 429. Without `--apply` it writes nothing: it prints the amounts of each order and how many of them Polar returned, and exits with an error when Polar returned fewer than it listed. With `--apply` it writes every order with `cf d1 raw --batch`, each `UPDATE` limited to its ID and to a copy that still lacks an amount, so it never overwrites a copy that a webhook filled meanwhile and a second run changes nothing. It then prints how many orders it copied and exits with an error while any is left, such as an order Polar no longer returns.
-
 ## The first admin
 
 No endpoint, variable or seed that runs on preview or production grants the `admin` role. On preview and production, the first admin is created with `bun run admin:grant:preview <email>` or `bun run admin:grant:production <email>`, and this is the only way; [Create the first admin](/docs/getting-started/deploy-preview#create-the-first-admin) gives the steps.

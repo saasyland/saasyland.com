@@ -17,7 +17,7 @@ import { expectVerificationEmail, getSentEmails, latestEmail } from "~/e2e/fixtu
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { buyLicense } from "~/e2e/fixtures/license"
 import { expectPurchaseConfirmation, expectWithdrawalAcknowledgement, expectWithdrawalNotification } from "~/e2e/fixtures/license-emails"
-import { builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { builtServerFunction, carries } from "~/e2e/fixtures/server-functions"
 import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
@@ -112,7 +112,9 @@ const restOnLessonLink = async ({
   const link = page.locator("#lesson-sidebar").getByRole("link", { name: lesson.title[I18N.SUPPORTED_LOCALE.EN_US] })
   const { id } = await builtServerFunction("getLesson")
   await waitForHydration(link)
-  const preloaded = page.waitForResponse((response) => response.url().includes(id) && response.url().includes(lesson.slug) && response.ok())
+  const preloaded = page.waitForResponse(
+    (response) => response.url().includes(id) && carries({ marker: lesson.slug, request: response.request() }) && response.ok(),
+  )
   await link.hover()
   const preload = await preloaded
   await preload.finished()

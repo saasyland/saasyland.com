@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
@@ -14,7 +15,7 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { unansweredInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 
-export const revokeInvitation = createServerFn({ method: "POST" })
+export const revokeInvitation = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ user: ["create"] })])
   .validator((input: Invitation["invitationIdInput"]) => invitationZodSchemas.invitationIdInput.parse(input))
   .handler(async ({ context, data }) => {

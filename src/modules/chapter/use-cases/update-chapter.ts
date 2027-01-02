@@ -5,13 +5,14 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { CHAPTER } from "~/src/modules/chapter/chapter.constants"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Chapter } from "~/src/modules/chapter/chapter.types"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
 
-export const updateChapter = createServerFn({ method: "POST" })
+export const updateChapter = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Chapter["updateChapter"]) => chapterZodSchemas.updateChapter.parse(input))
   .handler(async ({ data }) =>

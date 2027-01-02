@@ -5,6 +5,7 @@ import { and, asc, count, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { course } from "~/src/modules/course/course.schema"
 import { LESSON_PROGRESS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
@@ -13,7 +14,7 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 
 import { totalOf } from "~/src/lib/collections/total"
 
-export const getCourseProgress = createServerFn({ method: "GET" })
+export const getCourseProgress = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ course: ["read"] })])
   .handler(async () => {
     const published = eq(lesson.status, LESSON.STATUS.PUBLISHED)

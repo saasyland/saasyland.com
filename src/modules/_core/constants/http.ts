@@ -8,6 +8,7 @@ const METHOD = {
   HEAD: "HEAD",
   PATCH: "PATCH",
   POST: "POST",
+  PUT: "PUT",
 } as const
 
 export const HTTP = {

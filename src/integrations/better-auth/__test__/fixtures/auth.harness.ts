@@ -94,7 +94,7 @@ export const postJson = ({
   const headers = browserHeaders(browser)
   headers.set("content-type", "application/json")
 
-  return browserRequest({ init: { body: JSON.stringify(body), headers, method: "POST" }, pathname })
+  return browserRequest({ init: { body: JSON.stringify(body), headers, method: HTTP.METHOD.POST }, pathname })
 }
 
 export const emailLink = ({ path, recipient }: { readonly path: string; readonly recipient: string }): URL => {

@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
@@ -37,7 +38,7 @@ const matching = ({
     ...withinDates({ expression: newsletterSubscriber.subscribedAt, range: subscribedAt }),
   )
 
-export const listNewsletterSubscribers = createServerFn({ method: "GET" })
+export const listNewsletterSubscribers = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ newsletter: ["read"] })])
   .validator((input: NewsletterSubscriber["listNewsletterSubscribers"]) =>
     newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input),

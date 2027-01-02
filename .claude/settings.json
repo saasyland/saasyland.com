@@ -42,7 +42,6 @@
       "Bash(bun run db:studio:preview*)",
       "Bash(bun run db:studio:production*)",
       "Bash(bun run admin:grant*)",
-      "Bash(bun run orders:backfill*)",
       "Bash(bun run courses:sync*)",
       "Bash(bun run video:publish*)",
       "Bash(bun scripts/d1-migrations.ts apply preview*)",

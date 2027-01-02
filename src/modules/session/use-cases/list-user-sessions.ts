@@ -5,12 +5,13 @@ import { and, desc, eq, gt } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-export const listUserSessions = createServerFn({ method: "GET" })
+export const listUserSessions = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ session: ["list"] })])
   .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(({ data: { userId } }) => {

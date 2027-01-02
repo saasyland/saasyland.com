@@ -97,6 +97,8 @@ export interface E2e {
     readonly id: string
     readonly method: string
     readonly name: string
+    readonly needsPermission: boolean
+    readonly needsSession: boolean
   }
   signedWebhook: zod.infer<typeof e2eZodSchemas.signedWebhook>
   visualLocale: (typeof VISUAL_LOCALES)[number]

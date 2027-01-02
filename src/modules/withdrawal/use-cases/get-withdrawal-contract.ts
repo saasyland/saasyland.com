@@ -5,6 +5,7 @@ import { and, desc, eq } from "drizzle-orm"
 import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { refundEligibility } from "~/src/modules/license/license.refunds"
 import { license } from "~/src/modules/license/license.schema"
 import type { User } from "~/src/modules/user/user.types"
@@ -24,7 +25,7 @@ const latestWithdrawal = async (userId: User["select"]["id"]) => {
   return latest
 }
 
-export const getWithdrawalContract = createServerFn({ method: "GET" })
+export const getWithdrawalContract = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([signedIn])
   .handler(async ({ context }) => {
     const { user } = context.auth

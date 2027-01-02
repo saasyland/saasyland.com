@@ -10,7 +10,7 @@ A read, and a write that needs work of our own, is a TanStack Start server funct
 `src/modules/course/use-cases/update-course.ts`:
 
 ```ts title="src/modules/course/use-cases/update-course.ts"
-export const updateCourse = createServerFn({ method: "POST" })
+export const updateCourse = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
@@ -27,7 +27,7 @@ export const updateCourseMutation = mutationOptions({
 
 The chain is always in this order:
 
-1. `createServerFn({ method: "GET" })` for reads, `{ method: "POST" }` for anything that writes. A read that records what it hands out, as `getLesson` and `getLessonPlayback` record the first opening of a paid lesson, stays a `GET` and builds its viewer from the session in D1 ([Security](/docs/features/security#sessions)).
+1. `createServerFn({ method: HTTP.METHOD.GET })` for reads, `{ method: HTTP.METHOD.POST }` for anything that writes and for a read whose input is a secret. `getLesson` and `getLessonPlayback` are `POST`, because they record the first opening of a paid lesson, and they build their viewer from the session in D1 ([Security](/docs/features/security#sessions)). A `GET` carries its input in the address, which any log on the way can keep, so `getInvitation` receives the token of its link as a `POST`. `src/__test__/server-function-method.test.ts` follows every `GET` through the functions it calls and fails when one of them writes to the database through Drizzle. It does not follow a call into `src/integrations/better-auth/`.
 2. `.middleware([...])` with the middleware the operation needs, described below.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` when the function takes input. The parameter is typed through the [module interface](/docs/conventions/modules), and the schema is the one the form validates with.
 4. `.handler(async ({ context, data }) => ...)`.
@@ -54,9 +54,9 @@ The same file exports the options callers use: `<name>Mutation` built with `muta
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Operations that send email or change credentials, such as `setPassword` | `requestHeaders`            |
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Public operations that redeem a token from a link                       | `requestHeaders`            |
 
-A sensitive operation of a signed-in user combines both: `set-password.ts` uses `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. The operation's mutation key also keys its counter.
+A sensitive operation of a signed-in user combines both: `set-password.ts` uses `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. `withRateLimit` always comes first, so that a call that `signedIn` or `authorized` refuses counts too. The operation's mutation key also keys its counter.
 
-`signedIn`, `authorized` and `withRateLimit` run `withRequest` first, so every server function gets the same error handling. `src/__test__/server-function-middleware.test.ts` fails a `createServerFn` chain in `src` that runs none of them before `.handler(`.
+`signedIn`, `authorized` and `withRateLimit` run `withRequest` first, so every server function gets the same error handling. `src/__test__/server-function-middleware.test.ts` fails a `createServerFn` chain in `src` that runs none of them before `.handler(`, and one that runs `signedIn` or `authorized` before `withRateLimit`. The same test has two lists, the functions that answer without a session and the ones that need a session but no permission, and fails when another one does either. `e2e/specs/server-function-permissions.spec.ts` calls the others in the built app: a signed-out visitor is refused by every one of them, and a customer by every one that needs a permission.
 
 Before any of them, every server function request passes the same-origin check that `src/start.ts` registers as TanStack Start request middleware (`createCsrfMiddleware`): a request that the browser does not mark as coming from this origin gets `403 Forbidden` and reaches no middleware or handler. The second request middleware there sets <RepositoryFact name="cacheControlPrivate" /> on every server function reply, so no browser or proxy keeps an answer that belongs to one account. A function whose answer is the same for every visitor sets its own `Cache-Control` in its handler with `setResponseHeader`, which replaces that value.
 
@@ -120,7 +120,7 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 ## Return values
 
 - Return what the caller uses. A mutation usually returns the ID it touched (`returning({ id: course.id })`); `updateCourse` returns the saved row, because the course form starts again from it. A paginated read returns `{ rows, total }`, and an optional record is wrapped in an object, such as `{ license }`, so the query data is never `undefined`.
-- Send several statements in one round trip with `db.batch([...])`. D1 runs a batch as one transaction, which is how `moveCourse` renumbers every position at once and `getCourses` reads a page and its total together.
+- Send several statements in one round trip with `db.batch([...])`. D1 runs a batch as one transaction, which is how `moveCourse` renumbers every position at once and `getCourses` reads a page and its total together. Two reads go together too when the second does not need the answer of the first: `createChapter` asks for the course and its chapters in one batch, and `foundRow` answers `NOT_FOUND` for a missing course.
 - Resolve the display language on the server when the shape is localised: `getCourse` returns titles already passed through `localize({ locale, text })`.
 
 ## Server-only code

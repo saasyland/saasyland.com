@@ -7,6 +7,7 @@ import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { timeSeries } from "~/src/modules/_core/utils/time-series"
 import { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
 import { ORDER } from "~/src/modules/order/order.constants"
@@ -16,7 +17,7 @@ import { subscription } from "~/src/modules/subscription/subscription.schema"
 
 import { totalOf } from "~/src/lib/collections/total"
 
-export const getChurn = createServerFn({ method: "GET" })
+export const getChurn = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getChurn"]) => timeSeriesZodSchemas.timeRange.parse(input))
   .handler(async ({ data }) => {

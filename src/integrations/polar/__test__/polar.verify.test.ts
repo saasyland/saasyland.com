@@ -71,7 +71,7 @@ describe("verifyPolar on an organisation that matches the code", () => {
 
     expect(new Set(listings.map(({ searchParams }) => searchParams.get("organization_id")))).toStrictEqual(new Set([ORGANIZATION_ID]))
     expect(new Set(listings.map(({ searchParams }) => searchParams.get("limit")))).toStrictEqual(new Set(["100"]))
-    expect(new Set(fetchMock.mock.calls.map(([, { method }]) => method))).toStrictEqual(new Set(["GET"]))
+    expect(new Set(fetchMock.mock.calls.map(([, { method }]) => method))).toStrictEqual(new Set([HTTP.METHOD.GET]))
     expect(new Set(fetchMock.mock.calls.map(([, { headers }]) => new Headers(headers).get("Authorization")))).toStrictEqual(
       new Set([`Bearer ${ACCESS_TOKEN}`]),
     )

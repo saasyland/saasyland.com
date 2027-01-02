@@ -5,10 +5,11 @@ import { and, desc, eq, gt, isNull } from "drizzle-orm"
 import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
 
-export const getActiveSessions = createServerFn({ method: "GET" })
+export const getActiveSessions = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([signedIn])
   .handler(({ context }) => {
     const now = new Date()

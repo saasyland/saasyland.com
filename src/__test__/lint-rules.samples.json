@@ -231,6 +231,21 @@
     ]
   },
   {
+    "fault": "an HTTP method typed as a string",
+    "rule": "eslint-js(no-restricted-syntax)",
+    "message": "HTTP.METHOD",
+    "refuses": [
+      "export const getPosts = createServerFn({ method: 'GET' })",
+      "export const isHead = (request: Request) => request.method === 'HEAD'"
+    ],
+    "accepts": [
+      "export const getPosts = createServerFn({ method: HTTP.METHOD.GET })",
+      "export const isHead = (request: Request) => request.method === HTTP.METHOD.HEAD",
+      "export const commit = git({ args: ['rev-parse', 'HEAD'] })",
+      "export const isParagraph = (element: Element) => element.tagName === 'P'"
+    ]
+  },
+  {
     "fault": "the library's own formatter",
     "rule": "eslint(no-restricted-imports)",
     "message": "Format it with useFormat()",

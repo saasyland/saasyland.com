@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
+import reactDoctor from "~/src/integrations/react-doctor/doctor.config"
+
 import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
 import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
@@ -38,15 +40,15 @@ describe("package.json", () => {
 
   it("runs React Doctor in bun run check, where a warning fails it too", () => {
     const scripts = testingZodSchemas.textRecord.parse(manifest["scripts"])
-    const { blocking } = repositoryZodSchemas.reactDoctor.parse(manifest["reactDoctor"])
+    const { blocking } = repositoryZodSchemas.reactDoctor.parse(reactDoctor)
 
-    expect(scripts[REACT_CHECK]).toBe("react-doctor --no-telemetry --yes --verbose")
+    expect(scripts[REACT_CHECK]).toBe("react-doctor src/integrations/react-doctor --no-telemetry --yes --verbose")
     expect(scripts["check"]).toContain(`&& bun run ${REACT_CHECK} && ${VP_CHECK} &&`)
     expect(blocking).toBe("warning")
   })
 
-  it("switches no React Doctor rule off for the whole code and skips no directory: an exception names one rule and the files it is wrong about", () => {
-    const { ignore } = repositoryZodSchemas.reactDoctor.parse(manifest["reactDoctor"])
+  it("switches off one React Doctor rule, which server-function-method.test.ts replaces, and skips no directory: every other exception names one rule and the files it is wrong about", () => {
+    const { ignore } = repositoryZodSchemas.reactDoctor.parse(reactDoctor)
     const files = ignore.overrides.flatMap((override) => override.files)
 
     expect(ignore.overrides.map(({ rules }) => rules)).toStrictEqual(

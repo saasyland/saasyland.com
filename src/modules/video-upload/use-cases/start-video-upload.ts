@@ -10,6 +10,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
@@ -36,7 +37,7 @@ const isSameFile = ({
   upload.sizeBytes === file.sizeBytes &&
   upload.lastModified === file.lastModified
 
-export const startVideoUpload = createServerFn({ method: "POST" })
+export const startVideoUpload = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
     withRateLimit({ ...VIDEO_UPLOAD.RATE_LIMIT, mutationKey: VIDEO_UPLOAD.MUTATION_KEYS.START }),
     authorized({ course: ["update"] }),
@@ -51,13 +52,15 @@ export const startVideoUpload = createServerFn({ method: "POST" })
         sizeBytes,
       },
     }) => {
-      const owner = foundRow(await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)).limit(1))
+      const [lessons, [existing]] = await db.batch([
+        db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)),
+        db.select().from(videoUpload).where(eq(videoUpload.lessonId, lessonId)),
+      ])
 
-      if (owner.format !== LESSON.FORMAT.VIDEO) {
+      if (foundRow(lessons).format !== LESSON.FORMAT.VIDEO) {
         throw new AppError(ERROR_CODES.CONFLICT)
       }
 
-      const [existing] = await db.select().from(videoUpload).where(eq(videoUpload.lessonId, lessonId)).limit(1)
       const file = { fileName, lastModified, sizeBytes }
 
       if (existing && isSameFile({ file, upload: existing })) {

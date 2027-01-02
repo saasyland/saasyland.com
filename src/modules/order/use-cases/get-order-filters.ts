@@ -5,11 +5,12 @@ import { asc, isNotNull, max } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { billingCountryOf } from "~/src/modules/order/order.server"
 
-export const getOrderFilters = createServerFn({ method: "GET" })
+export const getOrderFilters = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .handler(async () => {
     const [products, discounts, countries] = await db.batch([

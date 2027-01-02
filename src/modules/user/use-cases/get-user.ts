@@ -6,12 +6,13 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-export const getUser = createServerFn({ method: "GET" })
+export const getUser = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ user: ["get"] })])
   .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ data: { userId } }) => {

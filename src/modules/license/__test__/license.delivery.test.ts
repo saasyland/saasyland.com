@@ -54,7 +54,7 @@ describe(serveBundle, () => {
   it("answers HEAD with the archive's headers and no body", async () => {
     const get = vi.spyOn(env.BUNDLES, "get")
 
-    const response = await download({ init: { method: "HEAD" } })
+    const response = await download({ init: { method: HTTP.METHOD.HEAD } })
 
     expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(ARCHIVE.byteLength))
@@ -107,7 +107,7 @@ describe(serveBundle, () => {
   it("answers 404 when the signed release has no archive in the bucket", async () => {
     await env.BUNDLES.delete(bundleObjectKey(VERSION))
 
-    const responses = await Promise.all([download(), download({ init: { method: "HEAD" } })])
+    const responses = await Promise.all([download(), download({ init: { method: HTTP.METHOD.HEAD } })])
 
     expect(responses.map(({ status }) => status)).toStrictEqual([HTTP.STATUS.NOT_FOUND, HTTP.STATUS.NOT_FOUND])
   })

@@ -155,7 +155,7 @@ describe("the live sign-in check on a site whose providers are configured", () =
     )
     expect(
       requests.map(({ headers, method }) => ({ contentType: headers.get("content-type"), method, origin: headers.get("origin") })),
-    ).toStrictEqual(AUTH.OAUTH.PROVIDERS.map(() => ({ contentType: HTTP.CONTENT_TYPE.JSON, method: "POST", origin: ORIGIN })))
+    ).toStrictEqual(AUTH.OAUTH.PROVIDERS.map(() => ({ contentType: HTTP.CONTENT_TYPE.JSON, method: HTTP.METHOD.POST, origin: ORIGIN })))
   })
 
   it.each([

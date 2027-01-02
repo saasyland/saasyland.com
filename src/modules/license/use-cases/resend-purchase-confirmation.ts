@@ -5,6 +5,7 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { LICENSE } from "~/src/modules/license/license.constants"
@@ -15,7 +16,7 @@ import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-export const resendPurchaseConfirmation = createServerFn({ method: "POST" })
+export const resendPurchaseConfirmation = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
     withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.RESEND_CONFIRMATION }),
     authorized({ license: ["resend"] }),

@@ -8,6 +8,7 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
@@ -18,7 +19,7 @@ import { logoObjectKey } from "~/src/modules/business-profile/business-profile.u
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
 import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
-export const uploadBusinessLogo = createServerFn({ method: "POST" })
+export const uploadBusinessLogo = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
     withRateLimit({ ...BUSINESS_PROFILE.LOGO.UPLOAD_RATE_LIMIT, mutationKey: BUSINESS_PROFILE.MUTATION_KEYS.UPLOAD_LOGO }),
     authorized({ settings: ["manage"] }),

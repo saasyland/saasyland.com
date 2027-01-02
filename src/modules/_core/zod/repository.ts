@@ -94,6 +94,8 @@ const reactDoctor = zod.strictObject({
   blocking: zod.string(),
   ignore: zod.strictObject({ overrides: reactDoctorException.array() }),
   noScore: zod.boolean(),
+  rootDir: zod.literal("../../.."),
+  rules: zod.strictObject({ "react-doctor/tanstack-start-get-mutation": zod.literal("off") }),
   supplyChain: zod.strictObject({ enabled: zod.boolean() }),
 })
 

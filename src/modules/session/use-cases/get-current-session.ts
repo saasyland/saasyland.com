@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { SESSION } from "~/src/modules/session/session.constants"
 
 import { omit } from "~/src/lib/collections/omit"
@@ -13,7 +14,7 @@ const toClientSession = ({ session, user }: NonNullable<Awaited<ReturnType<typeo
   user,
 })
 
-export const getCurrentSession = createServerFn({ method: "GET" })
+export const getCurrentSession = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([withRequest])
   .handler(async ({ context }) => {
     const headers = context.requestHeaders

@@ -111,30 +111,6 @@ bun run courses:sync:preview
 
 本番のコースと同じスラッグで ID が異なるコースがプレビューにある場合（カリキュラムファイルからインポートしたものなど）は、書き込む前に停止します。プレビューの管理画面でそのコースを削除してから、もう一度実行してください。その後、コピーした行をプレビューで数え、欠けている行があれば失敗します。そうでなければ、テーブルごとにコピーした行数と削除した行数を表示します。
 
-## 以前の注文の割引と請求先の国 [#discounts-and-billing-countries-of-older-orders]
-
-マイグレーション `20261122143452_familiar_tusk.sql` は、`order` のコピーに割引と請求先の国を追加しました（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)）。新しい Webhook がそれらを埋め、マイグレーションより前にコピーされた注文は、Polar が再び送るまで `discount_amount` が空のままです。そのような注文をすべてまとめて埋めるには、次を実行します。
-
-```sh
-vp exec cf auth login
-bun run orders:backfill:preview
-bun run orders:backfill:production
-```
-
-`scripts/backfill-order-terms.ts` は `.env.<environment>` から `POLAR_ACCESS_TOKEN` と `POLAR_SERVER` を読み取り、`cf d1 raw`（プレビューと本番ではリモート、`orders:backfill:local` では `--local` を付けてローカル）で `discount_amount` が空の注文を一覧にし、`polar.orders.get` で 1 件ずつ Polar から読み取ります。Polar が 429 を返したときは、Polar が求めるだけ待ちます。すべての注文を `cf d1 raw --batch` で書き込み、各 `UPDATE` はその ID と空の `discount_amount` に限定されるので、その間に Webhook が埋めたコピーを上書きすることはなく、2 回目の実行では何も変わりません。コピーした注文の件数を表示し、Polar がもう返さない注文など、残っているものがある間はエラーで終了します。先にマイグレーションを適用してください。
-
-## 以前の注文の金額 [#amounts-of-older-orders]
-
-マイグレーション `20261126155255_lively_black_tarantula.sql` は、`order` のコピーに `subtotal_amount`、`net_amount`、`refunded_tax_amount` を追加しました。[アップグレードの価格](/docs/features/licences#upgrades)は、Polar に問い合わせる代わりにこれらを合計します。新しい Webhook がそれらを埋め、マイグレーションより前にコピーされた注文は、Polar が再び送るまでそれらが空のままです。それまでの間、アップグレードの価格はその注文を Polar から読み取り、[返金後の売上](/docs/features/admin-dashboard#revenue)には返金された税が残り、その注文の返金額には税が含まれません。`bun run deploy:preview` または `bun run deploy:production` がマイグレーションを適用し、新しいコピーを埋める Worker をデプロイしたら、デプロイの手順として次を実行してそれらを埋めます。
-
-```sh
-vp exec cf auth login
-bun run orders:backfill-amounts:production
-bun run orders:backfill-amounts:production --apply
-```
-
-プレビューでは、同じ 2 つのコマンドを `preview` で実行します。`scripts/backfill-order-amounts.ts` は `.env.<environment>` から `POLAR_ACCESS_TOKEN` と `POLAR_SERVER` を読み取り、`cf d1 raw`（プレビューと本番ではリモート、`orders:backfill-amounts:local` では `--local` を付けてローカル）で 3 つの金額のいずれかが欠けている注文を一覧にし、`polar.orders.get` で 1 件ずつ Polar から読み取ります。Polar が 429 を返したときは、Polar が求めるだけ待ちます。`--apply` を付けない場合は何も書き込みません。各注文の金額と、そのうち Polar が返した件数を表示し、Polar が返した件数が一覧の件数より少ないときはエラーで終了します。`--apply` を付けると、すべての注文を `cf d1 raw --batch` で書き込み、各 `UPDATE` はその ID と、まだ金額が欠けているコピーに限定されるので、その間に Webhook が埋めたコピーを上書きすることはなく、2 回目の実行では何も変わりません。そのあと、コピーした注文の件数を表示し、Polar がもう返さない注文など、残っているものがある間はエラーで終了します。
-
 ## 最初の管理者 [#the-first-admin]
 
 プレビューと本番で動くエンドポイント、変数、シードに、`admin` ロールを付与するものはありません。プレビューと本番では、最初の管理者を `bun run admin:grant:preview <email>` または `bun run admin:grant:production <email>` で作成します。これが唯一の方法で、手順は[最初の管理者を作成する](/docs/getting-started/deploy-preview#create-the-first-admin)にあります。

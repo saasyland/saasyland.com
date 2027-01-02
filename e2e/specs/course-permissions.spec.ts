@@ -1,4 +1,4 @@
-import type { APIRequestContext, Page } from "@playwright/test"
+import type { Page } from "@playwright/test"
 import assert from "node:assert/strict"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -10,37 +10,19 @@ import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_PREVIEW_LESSON, TEST_WORKBOOK, testLessonPath } from "~/e2e/data/courses"
 import type { E2e } from "~/e2e/e2e.types"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { builtServerFunctions, callServerFunction } from "~/e2e/fixtures/server-functions"
+import { builtServerFunctions, expectRefused } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import { ROUTES } from "~/src/routes"
 
 const COURSE_MODULES = ["course", "chapter", "lesson", "lesson-attachment"] as const
 const VIDEO_MODULES = ["video", "video-upload"] as const
-const PUBLIC_READS: ReadonlySet<string> = new Set(["getCatalogue", "getCourse", "getCourseShowcase", "getLesson", "getLessonPlayback"])
-const SIGNED_IN_READS: ReadonlySet<string> = new Set(["getCurrentCourses"])
 
 const guardedServerFunctions = async (modules: readonly string[]): Promise<E2e["serverFunction"][]> => {
   const serverFunctions = await builtServerFunctions()
 
   return serverFunctions.filter(
-    ({ file, name }) => modules.some((module) => file.startsWith(`src/modules/${module}/use-cases/`)) && !PUBLIC_READS.has(name),
+    ({ file, needsSession }) => needsSession && modules.some((module) => file.startsWith(`src/modules/${module}/use-cases/`)),
   )
-}
-
-const expectRefused = async ({
-  code,
-  functions,
-  origin,
-  request,
-}: {
-  readonly code: string
-  readonly functions: readonly E2e["serverFunction"][]
-  readonly origin: string
-  readonly request: APIRequestContext
-}) => {
-  for (const serverFunction of functions) {
-    expect(await callServerFunction({ origin, request, serverFunction }), serverFunction.name).toContain(`"${code}"`)
-  }
 }
 
 const expectSeededCourseIntact = async (page: Page): Promise<void> => {
@@ -79,7 +61,7 @@ for (const { area, modules } of [
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await expectRefused({
       code: ERROR_CODES.FORBIDDEN.code,
-      functions: functions.filter(({ name }) => !SIGNED_IN_READS.has(name)),
+      functions: functions.filter(({ needsPermission }) => needsPermission),
       origin,
       request: page.request,
     })

@@ -46,7 +46,7 @@ Il ruleset che protegge `main` richiede questo controllo, quindi una pull reques
 - il salto degli hook Git, con `--no-verify`, `git commit -n` o `-c core.hooksPath`;
 - il merge a mano con `gh pr merge`; il merge lo fa la coda di merge ([Revisione, coda di merge e changelog](/docs/agents/review-and-merge));
 - `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, qualsiasi comando con `--remote` o `--secrets-file`, e gli script di deploy;
-- gli script che migrano o ispezionano i database di preview e di produzione, e gli script che assegnano ruoli di amministratore, completano gli ordini, sincronizzano i corsi o pubblicano i video;
+- gli script che migrano o ispezionano i database di preview e di produzione, e gli script che assegnano ruoli di amministratore, sincronizzano i corsi o pubblicano i video;
 - `bun run check:fix` e `vp check --fix`, che riscrivono file che la modifica non ha toccato;
 - `bun test`, che esegue il test runner di Bun invece di Vitest;
 - la lettura di `.env*` tranne `.env.example` e `.env.test`, di `.dev.vars*` e di `.cloudflare/secrets.*`.

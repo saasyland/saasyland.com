@@ -10,7 +10,7 @@ import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, readSession, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { cardTitled } from "~/e2e/fixtures/cards"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
-import { SERVER_FUNCTION_PATH, headersWithoutCookies, serverErrorCode } from "~/e2e/fixtures/server-functions"
+import { SERVER_FUNCTION_PATH, carries, headersWithoutCookies, serverErrorCode } from "~/e2e/fixtures/server-functions"
 import { accountDetail, banUser, chooseUserAction, createUser, reloadProfile, userActions, usersTable } from "~/e2e/fixtures/users"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
@@ -34,9 +34,6 @@ const serverCallOf = (request: Request): ServerCall => ({
   url: request.url(),
 })
 
-const carries = ({ marker, request }: { readonly marker: string; readonly request: Request }): boolean =>
-  decodeURIComponent(request.url()).includes(marker) || (request.postData() ?? "").includes(marker)
-
 const recordReads = async ({
   act,
   marker,
@@ -48,7 +45,7 @@ const recordReads = async ({
 }): Promise<ServerCall[]> => {
   const calls: ServerCall[] = []
   const record = (request: Request): void => {
-    if (request.method() === "GET" && request.url().includes(SERVER_FUNCTION_PATH) && carries({ marker, request })) {
+    if (request.method() === HTTP.METHOD.GET && request.url().includes(SERVER_FUNCTION_PATH) && carries({ marker, request })) {
       calls.push(serverCallOf(request))
     }
   }
@@ -71,7 +68,7 @@ const interceptMutation = async ({
 }): Promise<ServerCall> => {
   const intercepted = Promise.withResolvers<ServerCall>()
   await page.route(isServerWrite, async (route) => {
-    if (route.request().method() === "POST" && carries({ marker, request: route.request() })) {
+    if (route.request().method() === HTTP.METHOD.POST && carries({ marker, request: route.request() })) {
       intercepted.resolve(serverCallOf(route.request()))
       await route.abort()
 

@@ -20,12 +20,13 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
 
-export const createCategory = createServerFn({ method: "POST" })
+export const createCategory = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ category: ["create"] })])
   .validator((input: Category["createCategory"]) => categoryZodSchemas.createCategory.parse(input))
   .handler(({ data }) =>
@@ -42,7 +43,7 @@ export const createCategoryMutation = mutationOptions({
 })
 ```
 
-- 書き込みには `method: "POST"`、読み取りには `method: "GET"` を使います。
+- 書き込みには `method: HTTP.METHOD.POST`、読み取りには `method: HTTP.METHOD.GET` を使います。
 - ミドルウェアが呼び出しを保護します。ここでは `authorized({ category: ["create"] })` なので、その権限を持つロールだけがカテゴリーを作成できます。操作の種類ごとにどのミドルウェアを使うかは、[サーバー関数とエラー](/docs/conventions/server-functions)のミドルウェアの表にあります。
 - バリデーターはモジュールのスキーマで入力をパースし、ハンドラーはパース済みの `data` を受け取ります。
 - ハンドラーは結果をそのまま返します。呼び出し元自身のデータに対する操作では、ユーザーを入力からではなく、必ず `context.auth.user.id` から読み取ります。

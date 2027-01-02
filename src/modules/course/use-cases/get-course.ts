@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { readCourseOutline } from "~/src/modules/course/course.server"
@@ -14,7 +15,7 @@ import { resolveViewer } from "~/src/modules/lesson/lesson.server"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
-export const getCourse = createServerFn({ method: "GET" })
+export const getCourse = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([withRequest])
   .validator((input: Course["getCourse"]) => courseZodSchemas.getCourse.parse(input))
   .handler(async ({ context, data: { locale, slug } }) => {

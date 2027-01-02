@@ -2,9 +2,7 @@ import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { RESEND } from "~/src/integrations/resend/resend.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
@@ -24,7 +22,7 @@ import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { failNextResendDelivery } from "~/src/lib/testing/lib/resend"
-import { signInAs } from "~/src/lib/testing/lib/session"
+import { signInAs, signOut, visitAs } from "~/src/lib/testing/lib/session"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 vi.mock(import("~/src/integrations/resend/resend.constants"), async (importOriginal) => {
@@ -288,10 +286,14 @@ describe("send-newsletter-issue when something stands in its way", () => {
     await expect(sendNewsletterIssue({ data: { issueId: "missing" } })).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND.code })
   })
 
-  it("rejects a caller who may not open the admin", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
+  it.each([
+    { caller: "a customer", code: ERROR_CODES.FORBIDDEN.code, visit: visitAs({ role: AUTH.ROLE.CUSTOMER }) },
+    { caller: "a visitor without a session", code: ERROR_CODES.UNAUTHORIZED.code, visit: signOut },
+  ])("refuses $caller and counts both calls", async ({ code, visit }) => {
+    visit()
 
-    await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
-    await expect(createIssue()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN.code })
+    await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code })
+    await expect(createIssue()).rejects.toMatchObject({ code })
+    await expect(db.select({ attempts: rateLimit.attempts }).from(rateLimit)).resolves.toStrictEqual([{ attempts: 1 }, { attempts: 1 }])
   })
 })

@@ -8,6 +8,7 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -20,19 +21,19 @@ import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 
-export const uploadLessonAttachment = createServerFn({ method: "POST" })
+export const uploadLessonAttachment = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
     withRateLimit({ ...LESSON_ATTACHMENT.UPLOAD_RATE_LIMIT, mutationKey: LESSON_ATTACHMENT.MUTATION_KEYS.UPLOAD }),
     authorized({ course: ["update"] }),
   ])
   .validator((input: LessonAttachment["uploadLessonAttachment"]) => lessonAttachmentZodSchemas.uploadLessonAttachment.parse(input))
   .handler(async ({ data: { file, lessonId, title } }) => {
-    foundRow(await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)).limit(1))
+    const [lessons, siblings] = await db.batch([
+      db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)),
+      db.select({ position: lessonAttachment.position }).from(lessonAttachment).where(eq(lessonAttachment.lessonId, lessonId)),
+    ])
 
-    const siblings = await db
-      .select({ position: lessonAttachment.position })
-      .from(lessonAttachment)
-      .where(eq(lessonAttachment.lessonId, lessonId))
+    foundRow(lessons)
 
     const id = v7()
     const objectKey = attachmentObjectKey({ attachmentId: id, fileName: file.fileName })

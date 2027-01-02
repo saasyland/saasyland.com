@@ -1,35 +1,15 @@
 import "@tanstack/react-start/server-only"
 
-import { type SQL, and, eq, sql } from "drizzle-orm"
+import { type SQL, sql } from "drizzle-orm"
 import { v7 } from "uuid"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { polar } from "~/src/integrations/polar/polar.config"
 
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
-import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import type { Order } from "~/src/modules/order/order.types"
 import type { User } from "~/src/modules/user/user.types"
-
-const backfillPurchaseDate = async (userId: User["select"]["id"]): Promise<void> => {
-  const current = await getLicense(userId)
-
-  if (current?.purchaseCreatedAt.getTime() === 0 && current.polarOrderId) {
-    const order = await polar.orders.get(current.polarOrderId)
-    await db
-      .update(license)
-      .set({ purchaseCreatedAt: new Date(order.created_at) })
-      .where(
-        and(
-          eq(license.userId, userId),
-          eq(license.polarOrderId, current.polarOrderId),
-          eq(license.purchaseCreatedAt, current.purchaseCreatedAt),
-        ),
-      )
-  }
-}
 
 const timeOrNull = (date: Date | undefined): SQL => (date ? sql`${date.getTime()}` : sql`null`)
 
@@ -48,7 +28,6 @@ export const grantLicense = async ({
   readonly userId: User["select"]["id"]
   readonly withdrawalConsentAt: Date | undefined
 }): Promise<void> => {
-  await backfillPurchaseDate(userId)
   await db.run(sql`
     insert into ${license} (id, polar_customer_id, polar_order_id, purchase_created_at, tier, user_id, withdrawal_consent_at)
     select ${v7()}, ${polarCustomerId}, ${polarOrderId}, ${purchaseCreatedAt.getTime()}, ${tier}, ${userId}, ${timeOrNull(withdrawalConsentAt)}

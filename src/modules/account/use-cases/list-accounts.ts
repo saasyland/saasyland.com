@@ -5,10 +5,11 @@ import { asc, eq } from "drizzle-orm"
 import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
 
-export const listAccounts = createServerFn({ method: "GET" })
+export const listAccounts = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([signedIn])
   .handler(({ context }) =>
     db

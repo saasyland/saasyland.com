@@ -111,30 +111,6 @@ Pomija przy kopiowaniu `course.cover`: pliki okładki są w buckecie `MEDIA` pro
 
 Zatrzymuje się przed zapisem, gdy kurs na preview ma slug kursu z produkcji, ale inny identyfikator, na przykład kurs zaimportowany z pliku programu; usuń ten kurs w panelu administracyjnym preview i uruchom skrypt ponownie. Liczy skopiowane wiersze na preview i kończy się błędem, gdy któregoś brakuje, a potem wypisuje, ile wierszy każdej tabeli skopiował i usunął.
 
-## Rabaty i kraje rozliczenia starszych zamówień [#discounts-and-billing-countries-of-older-orders]
-
-Migracja `20261122143452_familiar_tusk.sql` dodała rabat i kraj rozliczenia do kopii `order` ([Płatności](/docs/features/payments#orders-and-subscriptions-in-d1)). Nowe webhooki je wypełniają, a zamówienie skopiowane przed migracją ma puste `discount_amount`, dopóki Polar nie wyśle go ponownie. Aby wypełnić wszystkie takie zamówienia naraz:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill:preview
-bun run orders:backfill:production
-```
-
-`scripts/backfill-order-terms.ts` odczytuje `POLAR_ACCESS_TOKEN` i `POLAR_SERVER` z `.env.<environment>`, wyszukuje przez `cf d1 raw` zamówienia z pustym `discount_amount` (zdalnie dla preview i produkcji, z `--local` dla `orders:backfill:local`) i odczytuje każde z Polara przez `polar.orders.get`, jedno po drugim, czekając tak długo, jak prosi Polar, gdy odpowiada 429. Zapisuje wszystkie zamówienia przez `cf d1 raw --batch`, każde `UPDATE` ograniczone do jego ID i do pustego `discount_amount`, więc nigdy nie nadpisuje kopii, którą w międzyczasie wypełnił webhook, a drugie uruchomienie niczego nie zmienia. Wypisuje, ile zamówień skopiował, i kończy się błędem, dopóki zostaje choć jedno takie zamówienie, na przykład takie, którego Polar już nie zwraca. Najpierw zastosuj migrację.
-
-## Kwoty starszych zamówień [#amounts-of-older-orders]
-
-Migracja `20261126155255_lively_black_tarantula.sql` dodała do kopii `order` kolumny `subtotal_amount`, `net_amount` i `refunded_tax_amount`, które [cena przejścia na wyższy pakiet](/docs/features/licences#upgrades) sumuje, zamiast pytać Polara. Nowe webhooki je wypełniają, a zamówienie skopiowane przed migracją ma je puste, dopóki Polar nie wyśle go ponownie; do tego czasu cena przejścia na wyższy pakiet odczytuje to zamówienie z Polara, a [przychody po zwrotach](/docs/features/admin-dashboard#revenue) nadal zawierają jego zwrócony podatek, którego brakuje w jego kwocie zwrotu. Wypełnij je w ramach wdrożenia, gdy `bun run deploy:preview` lub `bun run deploy:production` zastosuje migrację i wdroży Workera, który wypełnia nowe kopie:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill-amounts:production
-bun run orders:backfill-amounts:production --apply
-```
-
-Na preview służą do tego te same dwa polecenia z `preview`. `scripts/backfill-order-amounts.ts` odczytuje `POLAR_ACCESS_TOKEN` i `POLAR_SERVER` z `.env.<environment>`, wyszukuje przez `cf d1 raw` zamówienia, w których brakuje którejkolwiek z trzech kwot (zdalnie dla preview i produkcji, z `--local` dla `orders:backfill-amounts:local`), i odczytuje każde z Polara przez `polar.orders.get`, jedno po drugim, czekając tak długo, jak prosi Polar, gdy odpowiada 429. Bez `--apply` niczego nie zapisuje: wypisuje kwoty każdego zamówienia i liczbę zamówień, które zwrócił Polar, a gdy Polar zwrócił ich mniej, niż skrypt wyszukał, kończy się błędem. Z `--apply` zapisuje wszystkie zamówienia przez `cf d1 raw --batch`, każde `UPDATE` ograniczone do jego ID i do kopii, w której wciąż brakuje kwoty, więc nigdy nie nadpisuje kopii, którą w międzyczasie wypełnił webhook, a drugie uruchomienie niczego nie zmienia. Potem wypisuje, ile zamówień skopiował, i kończy się błędem, dopóki zostaje choć jedno takie zamówienie, na przykład takie, którego Polar już nie zwraca.
-
 ## Pierwszy administrator [#the-first-admin]
 
 Żaden endpoint, zmienna ani skrypt danych początkowych działający na preview lub produkcji nie nadaje roli `admin`. Na preview i produkcji pierwszego administratora można utworzyć wyłącznie poleceniem `bun run admin:grant:preview <email>` lub `bun run admin:grant:production <email>`; kolejne kroki opisuje sekcja [Utworzenie pierwszego administratora](/docs/getting-started/deploy-preview#create-the-first-admin).

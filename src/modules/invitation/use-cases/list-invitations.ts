@@ -6,12 +6,13 @@ import { alias } from "drizzle-orm/sqlite-core"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { invitationStatus, unansweredInvitation } from "~/src/modules/invitation/invitation.utils"
 import { user } from "~/src/modules/user/user.schema"
 
-export const listInvitations = createServerFn({ method: "GET" })
+export const listInvitations = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ user: ["list"] })])
   .handler(async () => {
     const inviter = alias(user, "inviter")

@@ -20,12 +20,13 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
 
-export const createCategory = createServerFn({ method: "POST" })
+export const createCategory = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ category: ["create"] })])
   .validator((input: Category["createCategory"]) => categoryZodSchemas.createCategory.parse(input))
   .handler(({ data }) =>
@@ -42,7 +43,7 @@ export const createCategoryMutation = mutationOptions({
 })
 ```
 
-- Le scritture usano `method: "POST"`, le letture `method: "GET"`.
+- Le scritture usano `method: HTTP.METHOD.POST`, le letture `method: HTTP.METHOD.GET`.
 - Il middleware protegge la chiamata: qui `authorized({ category: ["create"] })`, quindi solo un ruolo con quel permesso crea una categoria. La tabella dei middleware di [Server function ed errori](/docs/conventions/server-functions) indica quale middleware richiede ogni tipo di operazione.
 - Il validatore analizza lo schema del modulo; l’handler riceve i `data` già validati.
 - L’handler restituisce direttamente il risultato. Le operazioni sui dati del chiamante leggono l’utente da `context.auth.user.id`, mai dall’input.

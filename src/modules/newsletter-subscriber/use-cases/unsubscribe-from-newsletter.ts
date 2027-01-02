@@ -31,7 +31,7 @@ export const unsubscribeInOneClick = async ({ request }: { readonly request: Req
   return Response.json({ unsubscribed: false }, { status: HTTP.STATUS.BAD_REQUEST })
 }
 
-export const unsubscribeFromNewsletter = createServerFn({ method: "POST" })
+export const unsubscribeFromNewsletter = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey: NEWSLETTER_SUBSCRIBER.MUTATION_KEYS.UNSUBSCRIBE })])
   .validator((input: NewsletterSubscriber["tokenInput"]) => newsletterSubscriberZodSchemas.tokenInput.parse(input))
   .handler(async ({ data: { token } }): Promise<{ unsubscribed: true }> => {

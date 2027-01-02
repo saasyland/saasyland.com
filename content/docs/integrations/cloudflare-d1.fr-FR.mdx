@@ -46,6 +46,8 @@ D1 ne propose pas de transactions interactives. Gardez une opération atomique a
   })
 ```
 
+L’ordre d’une page se termine par une colonne unique, ici `category.id`. Sans elle, deux lignes du même instant n’ont pas d’ordre fixe, et une ligne peut figurer sur deux pages ou sur aucune ([Drizzle](https://orm.drizzle.team/docs/guides/limit-offset-pagination)).
+
 Le limiteur de débit de `src/modules/rate-limit/rate-limit.server.ts` lit les compteurs qui refusent une requête, supprime un nombre borné de compteurs expirés et compte la requête avec un upsert atomique par limite, le tout dans un seul batch, de sorte que les instances du Worker partagent les mêmes limites et qu’une requête refusée n’écrit rien. `rateLimitBatch` renvoie ces instructions pour qu’un appelant ajoute sa propre requête au même batch ; l’API de licence de la CLI y ajoute la lecture de la licence.
 
 ## Beaucoup de valeurs dans un filtre [#many-values-in-one-filter]

@@ -111,30 +111,6 @@ Ele deixa `course.cover` fora da cópia: os arquivos de uma capa estão no bucke
 
 Ele para antes de gravar quando um curso do preview tem o slug de um curso da produção com outro id, como um importado do arquivo do conteúdo programático; exclua esse curso no admin do preview e execute de novo. Ele conta no preview as linhas copiadas e falha quando falta alguma; depois mostra quantas linhas de cada tabela copiou e removeu.
 
-## Descontos e países de cobrança de pedidos antigos [#discounts-and-billing-countries-of-older-orders]
-
-A migração `20261122143452_familiar_tusk.sql` adicionou o desconto e o país de cobrança à cópia `order` ([Pagamentos](/docs/features/payments#orders-and-subscriptions-in-d1)). Os novos webhooks os preenchem, e um pedido copiado antes da migração tem `discount_amount` vazio até a Polar enviá-lo de novo. Para preencher todos esses pedidos de uma vez:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill:preview
-bun run orders:backfill:production
-```
-
-`scripts/backfill-order-terms.ts` lê `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` de `.env.<environment>`, lista com `cf d1 raw` os pedidos cujo `discount_amount` está vazio (remoto para preview e produção, com `--local` para `orders:backfill:local`) e lê cada um da Polar com `polar.orders.get`, um de cada vez, esperando o tempo que a Polar pedir quando ela responde 429. Ele grava todos os pedidos com `cf d1 raw --batch`, cada `UPDATE` limitado ao seu ID e a um `discount_amount` vazio, então nunca sobrescreve uma cópia que um webhook preencheu nesse meio-tempo e uma segunda execução não muda nada. Ele mostra quantos pedidos copiou e termina com erro enquanto restar algum, como um pedido que a Polar não retorna mais. Aplique a migração primeiro.
-
-## Valores de pedidos antigos [#amounts-of-older-orders]
-
-A migração `20261126155255_lively_black_tarantula.sql` adicionou `subtotal_amount`, `net_amount` e `refunded_tax_amount` à cópia `order`, que o [preço do upgrade](/docs/features/licences#upgrades) soma em vez de consultar a Polar. Os novos webhooks os preenchem, e um pedido copiado antes da migração os tem vazios até a Polar enviá-lo de novo; até lá, o preço do upgrade lê esse pedido da Polar, e a [receita após reembolsos](/docs/features/admin-dashboard#revenue) ainda contém os impostos reembolsados dele, que faltam no valor reembolsado. Preencha-os como uma etapa do deploy, depois que `bun run deploy:preview` ou `bun run deploy:production` tiver aplicado a migração e feito o deploy do Worker que preenche as novas cópias:
-
-```sh
-vp exec cf auth login
-bun run orders:backfill-amounts:production
-bun run orders:backfill-amounts:production --apply
-```
-
-No preview, são os mesmos dois comandos com `preview`. `scripts/backfill-order-amounts.ts` lê `POLAR_ACCESS_TOKEN` e `POLAR_SERVER` de `.env.<environment>`, lista com `cf d1 raw` os pedidos aos quais falta algum dos três valores (remoto para preview e produção, com `--local` para `orders:backfill-amounts:local`) e lê cada um da Polar com `polar.orders.get`, um de cada vez, esperando o tempo que a Polar pedir quando ela responde 429. Sem `--apply` ele não grava nada: mostra os valores de cada pedido e quantos deles a Polar retornou, e termina com erro quando a Polar retornou menos do que ele listou. Com `--apply` ele grava todos os pedidos com `cf d1 raw --batch`, cada `UPDATE` limitado ao seu ID e a uma cópia à qual ainda falta um valor, então nunca sobrescreve uma cópia que um webhook preencheu nesse meio-tempo e uma segunda execução não muda nada. Depois ele mostra quantos pedidos copiou e termina com erro enquanto restar algum, como um pedido que a Polar não retorna mais.
-
 ## O primeiro administrador [#the-first-admin]
 
 Nenhum endpoint, variável ou seed que rode no preview ou na produção concede o papel `admin`. No preview e na produção, o primeiro administrador é criado com `bun run admin:grant:preview <email>` ou `bun run admin:grant:production <email>`, e essa é a única forma; [Criar o primeiro administrador](/docs/getting-started/deploy-preview#create-the-first-admin) mostra os passos.

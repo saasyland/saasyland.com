@@ -10,6 +10,7 @@ import { analyticsColumn } from "~/src/integrations/cloudflare-analytics-engine/
 import { analyticsEngineZodSchemas } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.zod"
 
 import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { TIME } from "~/src/modules/_core/constants/time"
@@ -80,7 +81,7 @@ const readTraffic = async ({
   }
 }
 
-export const getTraffic = createServerFn({ method: "GET" })
+export const getTraffic = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ analytics: ["read"] })])
   .validator((input: zod.input<typeof timeSeriesZodSchemas.timeRange>) => timeSeriesZodSchemas.timeRange.parse(input))
   .handler(async ({ data }): Promise<AnalyticsEngine["traffic"]> => {

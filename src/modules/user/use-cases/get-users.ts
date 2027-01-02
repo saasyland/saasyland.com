@@ -3,9 +3,11 @@ import { createServerFn } from "@tanstack/react-start"
 import { type SQL, and, count, desc, eq, inArray, or, sql } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
+import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, flagIs, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { license } from "~/src/modules/license/license.schema"
 import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
@@ -55,11 +57,12 @@ const sortColumns = {
   user: user.name,
 }
 
-export const getUsers = createServerFn({ method: "GET" })
+export const getUsers = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ user: ["list"] })])
   .validator((input: User["getUsers"]) => userZodSchemas.getUsers.parse(input))
   .handler(async ({ data }) => {
     const where = matching({ filters: data.filters, search: data.search })
+    const isPending = and(eq(user.emailVerified, false), eq(user.banned, false))
     const [rows, totals] = await db.batch([
       db
         .select()
@@ -70,7 +73,7 @@ export const getUsers = createServerFn({ method: "GET" })
         .offset(data.pageIndex * data.pageSize),
       db
         .select({
-          pendingVerification: sql<number>`coalesce(sum(case when ${user.emailVerified} = 0 and ${user.banned} = 0 then 1 else 0 end), 0)`,
+          pendingVerification: countWhere(isPending),
           total: count(),
         })
         .from(user)

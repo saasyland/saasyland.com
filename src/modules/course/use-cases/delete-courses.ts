@@ -5,8 +5,8 @@ import { inArray } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
-import { AppError } from "~/src/modules/_core/utils/errors"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { removeCoverObjects } from "~/src/modules/course/course.server"
@@ -16,7 +16,7 @@ import { attachmentObjectKeys, removeAttachmentObjects } from "~/src/modules/les
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { removeUploadObjects, uploadObjects } from "~/src/modules/video-upload/video-upload.server"
 
-export const deleteCourses = createServerFn({ method: "POST" })
+export const deleteCourses = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["delete"] })])
   .validator((input: Course["deleteCourses"]) => courseZodSchemas.deleteCourses.parse(input))
   .handler(async ({ data: { courseIds } }) => {
@@ -24,9 +24,7 @@ export const deleteCourses = createServerFn({ method: "POST" })
     const [objectKeys, uploads] = await Promise.all([attachmentObjectKeys(lessons), uploadObjects(lessons)])
     const rows = await db.delete(course).where(inArray(course.id, courseIds)).returning({ cover: course.cover, id: course.id })
 
-    if (rows.length === 0) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
+    foundRow(rows)
 
     await Promise.all([
       removeAttachmentObjects(objectKeys),

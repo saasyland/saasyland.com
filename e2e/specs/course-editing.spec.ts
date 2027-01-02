@@ -55,7 +55,7 @@ const saveDetails = async (page: Page): Promise<void> => {
 }
 
 const isServerFunction = (request: Request): boolean =>
-  request.method() === "POST" && new URL(request.url()).pathname.startsWith(SERVER_FUNCTION_PATH)
+  request.method() === HTTP.METHOD.POST && new URL(request.url()).pathname.startsWith(SERVER_FUNCTION_PATH)
 
 const materialRow = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page.getByRole("grid", { name: "Materials" }).getByRole("row", { name: title })

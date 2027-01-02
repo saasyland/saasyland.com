@@ -6,6 +6,7 @@ import { asc, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
@@ -93,7 +94,7 @@ const editorAttachment = (attachment: LessonAttachment["select"]) => {
   return { ...fields, fileName: attachmentFileNameOf(target.objectKey), kind: target.kind, sizeBytes: target.sizeBytes }
 }
 
-export const getCourseEditor = createServerFn({ method: "GET" })
+export const getCourseEditor = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: Course["courseIdInput"]) => courseZodSchemas.courseIdInput.parse(input))
   .handler(async ({ data: { courseId } }) => {

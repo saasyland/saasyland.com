@@ -5,10 +5,11 @@ import { count } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 
-export const getLicenseCounts = createServerFn({ method: "GET" })
+export const getLicenseCounts = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ analytics: ["read"] })])
   .handler(async () => {
     const groups = await db

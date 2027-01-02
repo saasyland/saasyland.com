@@ -1,4 +1,4 @@
-import type { APIRequestContext, APIResponse, Page, Request } from "@playwright/test"
+import { type APIRequestContext, type APIResponse, type Page, type Request, expect } from "@playwright/test"
 import assert from "node:assert/strict"
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
@@ -22,13 +22,22 @@ export const SESSION_FUNCTION = "getCurrentSession"
 
 const SERVER_BUILD = join(BUILD.SERVER_DIRECTORY, STATIC_FILES.DIRECTORY.BUILD)
 const SERVER_FUNCTION_ENTRY = /id: "(?<id>[\da-f]{64}(?:_\d+)?)",\s*name: "(?<name>\w+)",\s*filename: "(?<file>[^"]+)"/gu
-const GET_FUNCTION = /createServerFn\(\{ method: "GET" \}\)/u
+const POST_FUNCTION = /createServerFn\(\{ method: HTTP\.METHOD\.POST \}\)/u
+const PERMISSION_MIDDLEWARE = /\bauthorized\(/u
+const SESSION_MIDDLEWARE = /\bsignedIn\b/u
+const HANDLER = ".handler("
 
-const methodOf = async ({ file, name }: zod.infer<typeof e2eZodSchemas.serverFunction>): Promise<string> => {
-  const source = await readFile(file, "utf8")
-  const [declaration] = source.slice(source.indexOf(`export const ${name} = `)).split("\n")
+const declaredServerFunction = async (built: zod.infer<typeof e2eZodSchemas.serverFunction>): Promise<E2e["serverFunction"]> => {
+  const source = await readFile(built.file, "utf8")
+  const [chain = ""] = source.slice(source.indexOf(`export const ${built.name} = `)).split(HANDLER)
+  const needsPermission = PERMISSION_MIDDLEWARE.test(chain)
 
-  return GET_FUNCTION.test(declaration ?? "") ? "GET" : "POST"
+  return {
+    ...built,
+    method: POST_FUNCTION.test(chain) ? HTTP.METHOD.POST : HTTP.METHOD.GET,
+    needsPermission,
+    needsSession: needsPermission || SESSION_MIDDLEWARE.test(chain),
+  }
 }
 
 export const builtServerFunctions = async (): Promise<E2e["serverFunction"][]> => {
@@ -39,7 +48,7 @@ export const builtServerFunctions = async (): Promise<E2e["serverFunction"][]> =
     [...chunk.matchAll(SERVER_FUNCTION_ENTRY)].map(({ groups }) => e2eZodSchemas.serverFunction.parse(groups)),
   )
 
-  return Promise.all(entries.map(async (entry) => Object.assign(entry, { method: await methodOf(entry) })))
+  return Promise.all(entries.map((entry) => declaredServerFunction(entry)))
 }
 
 export const builtServerFunction = async (name: string): Promise<E2e["serverFunction"]> => {
@@ -68,10 +77,29 @@ export const callServerFunction = async ({
   return response.text()
 }
 
+export const expectRefused = async ({
+  code,
+  functions,
+  origin,
+  request,
+}: {
+  readonly code: string
+  readonly functions: readonly E2e["serverFunction"][]
+  readonly origin: string
+  readonly request: APIRequestContext
+}): Promise<void> => {
+  for (const serverFunction of functions) {
+    expect(await callServerFunction({ origin, request, serverFunction }), serverFunction.name).toContain(`"${code}"`)
+  }
+}
+
 export const serverErrorCode = async (response: APIResponse): Promise<string> => e2eZodSchemas.serverError.parse(await response.json())
 
+export const carries = ({ marker, request }: { readonly marker: string; readonly request: Request }): boolean =>
+  decodeURIComponent(request.url()).includes(marker) || (request.postData() ?? "").includes(marker)
+
 export const readCarrying = ({ marker, page }: { readonly marker: string; readonly page: Page }): Promise<Request> =>
-  page.waitForRequest((request) => request.url().includes(SERVER_FUNCTION_PATH) && decodeURIComponent(request.url()).includes(marker))
+  page.waitForRequest((request) => request.url().includes(SERVER_FUNCTION_PATH) && carries({ marker, request }))
 
 export const headersWithoutCookies = (request: Request): Record<string, string> =>
   Object.fromEntries(Object.entries(request.headers()).filter(([name]) => name !== "cookie"))

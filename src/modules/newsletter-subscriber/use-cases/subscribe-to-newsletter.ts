@@ -10,6 +10,7 @@ import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
@@ -22,7 +23,7 @@ import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.se
 import { NewsletterConfirmationEmail } from "~/src/presentation/emails/newsletter-confirmation-email"
 import { ROUTES } from "~/src/routes"
 
-export const subscribeToNewsletter = createServerFn({ method: "POST" })
+export const subscribeToNewsletter = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: NEWSLETTER_SUBSCRIBER.MUTATION_KEYS.SUBSCRIBE })])
   .validator((input: NewsletterSubscriber["subscribeToNewsletter"]) => newsletterSubscriberZodSchemas.subscribeToNewsletter.parse(input))
   .handler(async ({ data: { email, locale, source } }) => {

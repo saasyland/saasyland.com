@@ -62,7 +62,7 @@ const deliver = async ({
   readonly type: models.WebhookEventType
 }): Promise<number> => {
   const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type })
-  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: HTTP.METHOD.POST }))
 
   return response.status
 }

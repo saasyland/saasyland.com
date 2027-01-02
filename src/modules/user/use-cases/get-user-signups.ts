@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import { pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
@@ -17,7 +18,7 @@ import { totalOf } from "~/src/lib/collections/total"
 
 const signupsIn = (points: readonly TimeSeries["point"][]): number => totalOf({ rows: points, value: ({ value }) => value })
 
-export const getUserSignups = createServerFn({ method: "GET" })
+export const getUserSignups = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ user: ["list"] })])
   .validator((input: User["getUserSignups"]) => timeSeriesZodSchemas.period.parse(input))
   .handler(async ({ data }) => {

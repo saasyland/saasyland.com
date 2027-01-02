@@ -6,8 +6,10 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { foundRow } from "~/src/modules/_core/utils/rows"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { withoutDeletedRows } from "~/src/modules/course/course.curriculum"
@@ -29,7 +31,7 @@ const sameIds = ({
   return stored.length === wanted.length && ids.size === wanted.length && stored.every(({ id }) => ids.has(id))
 }
 
-export const reorderCurriculum = createServerFn({ method: "POST" })
+export const reorderCurriculum = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["reorderCurriculum"]) => courseZodSchemas.reorderCurriculum.parse(input))
   .handler(async ({ data: { chapters, courseId } }) => {
@@ -41,13 +43,11 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
         .where(eq(lesson.courseId, courseId)),
     ])
 
+    foundRow(storedChapters)
+
     const order = withoutDeletedRows({ chapters: storedChapters, lessons: storedLessons, order: chapters })
     const chapterIds = order.map(({ chapterId }) => chapterId)
     const lessonIds = order.flatMap((entry) => entry.lessonIds)
-
-    if (storedChapters.length === 0) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
 
     if (sameIds({ stored: storedChapters, wanted: chapterIds }) && sameIds({ stored: storedLessons, wanted: lessonIds })) {
       const storedChapterPlaces = new Set(storedChapters.map(({ id, position }) => placeOf(id, position)))

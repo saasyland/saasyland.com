@@ -7,6 +7,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyTranslationContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
@@ -38,7 +39,7 @@ const matching = ({
     ...oneOf({ column: newsletterIssue.status, values: status }),
   )
 
-export const getNewsletterIssues = createServerFn({ method: "GET" })
+export const getNewsletterIssues = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ newsletter: ["read"] })])
   .validator((input: NewsletterIssue["getNewsletterIssues"]) => newsletterIssueZodSchemas.getNewsletterIssues.parse(input))
   .handler(async ({ data }) => {
@@ -57,7 +58,7 @@ export const getNewsletterIssues = createServerFn({ method: "GET" })
         })
         .from(newsletterIssue)
         .where(where)
-        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(newsletterIssue.createdAt))
+        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(newsletterIssue.createdAt), desc(newsletterIssue.id))
         .limit(data.pageSize)
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(newsletterIssue).where(where),

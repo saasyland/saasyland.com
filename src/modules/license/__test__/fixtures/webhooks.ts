@@ -6,6 +6,7 @@ import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixture
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Testing } from "~/src/modules/_core/types/testing"
 import { actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
@@ -33,7 +34,7 @@ export const postWebhook = async ({
   readonly body: string
   readonly headers: Record<string, string>
 }): Promise<number> => {
-  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: HTTP.METHOD.POST }))
 
   return response.status
 }

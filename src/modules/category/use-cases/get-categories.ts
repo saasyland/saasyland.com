@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, equalTo, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
@@ -32,7 +33,7 @@ const matching = ({ filters, kind, search }: Category["categoryList"]): SQL | un
     ...withinDates({ expression: category.updatedAt, range: filters.updatedAt }),
   )
 
-export const getCategories = createServerFn({ method: "GET" })
+export const getCategories = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ category: ["read"] })])
   .validator((input: Category["getCategories"]) => categoryZodSchemas.getCategories.parse(input))
   .handler(async ({ data }) => {

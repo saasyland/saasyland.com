@@ -470,7 +470,7 @@ export const LICENSE_FLOWS = [
     feature: FLOW_FEATURE.LICENCE,
     id: "upgrade-price-older-order",
     outcome:
-      "A holder whose licence order was copied before the copy kept its subtotal, net amount and refunded tax is offered the same upgrade price, read from Polar until orders:backfill-amounts has filled the copy",
+      "A holder whose licence order was copied before the copy kept its subtotal, net amount and refunded tax is offered the same upgrade price, read from Polar",
     status: FLOW_STATUS.COVERED,
     tests: [
       {

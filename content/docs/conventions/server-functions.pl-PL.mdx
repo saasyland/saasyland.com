@@ -10,7 +10,7 @@ Odczyt, a także zapis, który wymaga naszej własnej logiki, to funkcja serwero
 `src/modules/course/use-cases/update-course.ts`:
 
 ```ts title="src/modules/course/use-cases/update-course.ts"
-export const updateCourse = createServerFn({ method: "POST" })
+export const updateCourse = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
@@ -27,7 +27,7 @@ export const updateCourseMutation = mutationOptions({
 
 Łańcuch ma zawsze tę kolejność:
 
-1. `createServerFn({ method: "GET" })` dla odczytów, `{ method: "POST" }` dla wszystkiego, co zapisuje. Odczyt, który odnotowuje to, co wydaje, tak jak `getLesson` i `getLessonPlayback` odnotowują pierwsze otwarcie płatnej lekcji, pozostaje `GET` i buduje widza z sesji w D1 ([Bezpieczeństwo](/docs/features/security#sessions)).
+1. `createServerFn({ method: HTTP.METHOD.GET })` dla odczytów, `{ method: HTTP.METHOD.POST }` dla wszystkiego, co zapisuje, i dla odczytu, którego dane wejściowe są tajne. `getLesson` i `getLessonPlayback` to `POST`, bo odnotowują pierwsze otwarcie płatnej lekcji, a widza budują z sesji w D1 ([Bezpieczeństwo](/docs/features/security#sessions)). `GET` przenosi dane wejściowe w adresie, który może zachować każdy log po drodze, więc `getInvitation` otrzymuje token ze swojego linku przez `POST`. `src/__test__/server-function-method.test.ts` śledzi każdy `GET` przez funkcje, które on wywołuje, i kończy się błędem, gdy któraś z nich zapisuje w bazie danych przez Drizzle. Nie śledzi wywołań w głąb `src/integrations/better-auth/`.
 2. `.middleware([...])` z middleware, którego potrzebuje operacja, opisanym poniżej.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))`, gdy funkcja przyjmuje dane wejściowe. Parametr jest typowany przez [interfejs modułu](/docs/conventions/modules), a schemat jest tym samym, którym formularz waliduje dane.
 4. `.handler(async ({ context, data }) => ...)`.
@@ -54,9 +54,9 @@ Ten sam plik eksportuje opcje, których używają wywołujący: `<name>Mutation`
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Operacje, które wysyłają e-mail lub zmieniają dane logowania, np. `setPassword` | `requestHeaders`          |
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Publiczne operacje, które przyjmują token z linku                               | `requestHeaders`          |
 
-Wrażliwa operacja zalogowanego użytkownika łączy jedno i drugie: `set-password.ts` używa `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. Klucz mutacji tej operacji jest też kluczem jej licznika.
+Wrażliwa operacja zalogowanego użytkownika łączy jedno i drugie: `set-password.ts` używa `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. `withRateLimit` zawsze stoi na pierwszym miejscu, dzięki czemu liczy się też wywołanie, które odrzuca `signedIn` lub `authorized`. Klucz mutacji tej operacji jest też kluczem jej licznika.
 
-`signedIn`, `authorized` i `withRateLimit` najpierw uruchamiają `withRequest`, więc każda funkcja serwerowa ma tę samą obsługę błędów. `src/__test__/server-function-middleware.test.ts` zgłasza błąd dla łańcucha `createServerFn` w `src`, który przed `.handler(` nie uruchamia żadnego z nich.
+`signedIn`, `authorized` i `withRateLimit` najpierw uruchamiają `withRequest`, więc każda funkcja serwerowa ma tę samą obsługę błędów. `src/__test__/server-function-middleware.test.ts` zgłasza błąd dla łańcucha `createServerFn` w `src`, który przed `.handler(` nie uruchamia żadnego z nich, oraz dla takiego, który uruchamia `signedIn` lub `authorized` przed `withRateLimit`. Ten sam test zawiera dwie listy: funkcji, które odpowiadają bez sesji, i funkcji, które wymagają sesji, ale żadnego uprawnienia. Zgłasza błąd, gdy inna funkcja robi jedno lub drugie. `e2e/specs/server-function-permissions.spec.ts` wywołuje pozostałe w zbudowanej aplikacji: każda odmawia niezalogowanemu gościowi, a każda, która wymaga uprawnienia, także klientowi.
 
 Przed jakimkolwiek middleware każde żądanie do funkcji serwerowej przechodzi kontrolę pochodzenia, którą `src/start.ts` rejestruje jako middleware żądań TanStack Start (`createCsrfMiddleware`): żądanie, którego przeglądarka nie oznaczy jako wysłanego z tego samego pochodzenia, dostaje `403 Forbidden` i nie dociera ani do middleware, ani do handlera. Drugie middleware żądań w tym pliku ustawia w każdej odpowiedzi funkcji serwerowej <RepositoryFact name="cacheControlPrivate" />, więc żadna przeglądarka ani proxy nie zachowuje odpowiedzi należącej do jednego konta. Funkcja, której odpowiedź jest taka sama dla każdego odwiedzającego, ustawia w swoim handlerze własne `Cache-Control` przez `setResponseHeader`, które zastępuje tę wartość.
 
@@ -120,7 +120,7 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 ## Zwracane wartości
 
 - Zwracaj to, czego używa wywołujący. Mutacja zwykle zwraca ID, którego dotyczyła (`returning({ id: course.id })`); `updateCourse` zwraca zapisany wiersz, bo formularz kursu zaczyna od niego na nowo. Stronicowany odczyt zwraca `{ rows, total }`, a opcjonalny rekord jest opakowany w obiekt, np. `{ license }`, więc dane zapytania nigdy nie są `undefined`.
-- Kilka instrukcji wysyłaj w jednej wymianie z bazą za pomocą `db.batch([...])`. D1 wykonuje batch jako jedną transakcję; dzięki temu `moveCourse` przenumerowuje wszystkie pozycje naraz, a `getCourses` odczytuje stronę razem z łączną liczbą wierszy.
+- Kilka instrukcji wysyłaj w jednej wymianie z bazą za pomocą `db.batch([...])`. D1 wykonuje batch jako jedną transakcję; dzięki temu `moveCourse` przenumerowuje wszystkie pozycje naraz, a `getCourses` odczytuje stronę razem z łączną liczbą wierszy. Razem idą też dwa odczyty, gdy drugi nie potrzebuje wyniku pierwszego: `createChapter` pyta o kurs i jego rozdziały w jednym batchu, a `foundRow` odpowiada `NOT_FOUND`, gdy kursu nie ma.
 - Gdy dane są zlokalizowane, ustalaj język wyświetlania na serwerze: `getCourse` zwraca tytuły już przepuszczone przez `localize({ locale, text })`.
 
 ## Kod wyłącznie serwerowy

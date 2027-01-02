@@ -9,6 +9,7 @@ import { i18nVitePlugins } from "./src/integrations/use-intl/i18n.vite.ts"
 import { isWorkspaceRoute } from "./src/lib/account/workspace-routes.ts"
 import { entryChunkOf } from "./src/lib/build/entry-chunk.vite.ts"
 import { ENVIRONMENT } from "./src/modules/_core/constants/environment.ts"
+import { HTTP } from "./src/modules/_core/constants/http.ts"
 import { LOCAL_SERVER } from "./src/modules/_core/constants/local-server.ts"
 import { STATIC_FILES } from "./src/modules/_core/constants/static-files.ts"
 
@@ -208,9 +209,7 @@ const RESTRICTED_IMPORTS = {
 }
 
 const anyOf = (...selectors: readonly string[]) => `:matches(${selectors.join(", ")})`
-
 const inText = (pattern: string) => anyOf(`Literal[value=/${pattern}/]`, `TemplateElement[value.raw=/${pattern}/]`)
-
 const inClasses = (utility: string) => inText(String.raw`(?:^|[\s:])!?${utility}`)
 
 const BARE_ROUNDED = inClasses(String.raw`rounded!?(?=\s|$)`)
@@ -234,6 +233,10 @@ const RESTRICTED_SYNTAX = {
       `${FORMAT_CALL}[callee.property.name=/^(dateTime|list|number)$/] > ${HAND_WRITTEN_FORMAT}:nth-child(2)`,
       `${FORMAT_CALL}[callee.property.name=/^(currency|date)$/] > ObjectExpression > Property[key.name='format'] > ${HAND_WRITTEN_FORMAT}`,
     ),
+  },
+  HTTP_METHOD: {
+    message: "Take the method from HTTP.METHOD of src/modules/_core/constants/http.ts.",
+    selector: `:matches(BinaryExpression, Property[key.name='method']) > Literal[value=/^(${Object.values(HTTP.METHOD).join("|")})$/]`,
   },
   INERT: {
     message: "Use aria-hidden and take the part out of the tab order: inert makes the browser restyle the whole page.",
@@ -279,13 +282,11 @@ const RESTRICTED_SYNTAX = {
     )} > ${NEGATIVE_TEST}`,
   },
   QUERY_NAME: {
-    message:
-      "Name a query after what it holds, currentSessionQuery or usersPageQuery, and keep get, list and search for the server function.",
+    message: "Name a query after what it holds, currentSessionQuery or usersPageQuery: get, list and search name server functions.",
     selector: "VariableDeclarator[id.name=/^(get|list|search)[A-Z].*Query$/]",
   },
   STARTING_STYLE: {
-    message:
-      "Give the same element the value the movement ends on, such as translate-y-0: WebKit does not start the transition without it.",
+    message: "Give the same element the value the movement ends on, such as translate-y-0: WebKit starts no transition without it.",
     selector: inText(String.raw`starting:-?(translate|scale|rotate)-(?<!(?:^|\s)-?\1-.*)(?!.*\s-?\1-)`),
   },
   SWITCH: {
@@ -310,8 +311,7 @@ const RESTRICTED_SYNTAX = {
     selector: ":matches(ExpressionStatement, ExpressionStatement > AwaitExpression) > CallExpression[callee.name=/^attempt/]",
   },
   ZOD_SCHEMA: {
-    message:
-      "Keep the schema in the module's .zod.ts file and import it from there. Only a route's validateSearch is written in place, with import * as zod.",
+    message: "Keep the schema in the module's .zod.ts file. Only a route's validateSearch is written in place, with import * as zod.",
     selector: anyOf(
       `${anyOf(
         "CallExpression:matches([callee.object.name='zod'], [callee.object.object.name='zod'])",
@@ -383,7 +383,7 @@ const lint = {
       plugins: ["vitest"],
       rules: {
         "eslint-js/no-restricted-syntax": restrictedSyntax("LITERAL_KEY"),
-        "new-cap": ["error", { capIsNewExceptions: ["GET", "POST"] }],
+        "new-cap": ["error", { capIsNewExceptions: [HTTP.METHOD.GET, HTTP.METHOD.POST] }],
         "no-restricted-imports": ["error", { paths: [RESTRICTED_IMPORTS.FORWARD_REF] }],
         "react/jsx-no-literals": "off",
         "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],

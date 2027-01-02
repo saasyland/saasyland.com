@@ -266,7 +266,7 @@ const copyWithoutAmounts = async (license: ReturnType<typeof coreHolder>) => {
 }
 
 describe("the price of an upgrade from an order copied before the copy kept its amounts", () => {
-  it("reads that order's amounts from Polar until the backfill has copied them", async () => {
+  it("reads that order's amounts from Polar", async () => {
     const license = coreHolder()
     await copyWithoutAmounts(license)
 

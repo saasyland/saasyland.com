@@ -5,6 +5,7 @@ import { and, asc } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { SEARCH } from "~/src/modules/_core/constants/search"
 import type { Search } from "~/src/modules/_core/types/search"
 import { localize } from "~/src/modules/_core/utils/localized-text"
@@ -16,7 +17,7 @@ import type { Course } from "~/src/modules/course/course.types"
 
 import { ROUTES } from "~/src/routes"
 
-export const searchCourses = createServerFn({ method: "GET" })
+export const searchCourses = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: Course["searchCourses"]) => searchZodSchemas.localizedSearch.parse(input))
   .handler(async ({ data }): Promise<readonly Search["hit"][]> => {

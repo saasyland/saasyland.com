@@ -45,6 +45,7 @@ bun run check
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `CATCH`、`TRY`、`UNREAD_RESULT`          | `src/lib/errors/result.ts` の外で捕捉する例外と、失敗を誰も読まない `Result`（[エラーと結果](/docs/conventions/errors)）                                           |
 | `FORMAT`                                 | 値をフォーマットする場所に手書きした形式。名前付き形式を使います（[翻訳](/docs/conventions/translations)）                                                         |
+| `HTTP_METHOD`                            | `method:` や比較の中に文字列で書かれた HTTP メソッド。`HTTP.METHOD` にある値です（[コードスタイル](/docs/conventions/code-style)）                                 |
 | `INERT`                                  | `inert` にしたページの一部。ページのすべての要素のスタイルが計算し直されます（[パフォーマンス](/docs/conventions/performance/hydration)）                          |
 | `MESSAGE_KEY`                            | `t` の呼び出しの中でメッセージのキーを選ぶ三項演算子。検索でもエディターでもテキストが見つかりません（[翻訳](/docs/conventions/translations)）                     |
 | `NAMED_ARGUMENTS`                        | 2 つ以上の値を位置で受け取る自前の関数。呼び出し側が取り違える可能性があります（[名前付き引数](/docs/conventions/code-style#named-arguments)）                     |
@@ -150,9 +151,9 @@ CI の `sonarqube` ジョブは、すべてのプルリクエストでこのコ�
 
 ## React Doctor
 
-`bun run check:react` は、[React Doctor](https://www.react.doctor/) で React のコードを調べます。複数のファイルで繰り返される JSX、順序の違うルートのオプション、クエリを古いままにするミューテーションなど、oxlint が確認しない誤りを探します。これは `bun run check` の手順の 1 つです。`package.json` の `reactDoctor.blocking` は `warning` なので、警告を含むどの指摘でも CI が失敗し、指摘が残ったプルリクエストは `main` にマージできません。このツールはこのコードについて誤ることもあるため、変更する前に各指摘を[規約](/docs/conventions)と照らし合わせてください。誤った指摘は、ファイルとルールを `package.json` の `ignore.overrides` に記載し、誤りである理由をプルリクエストに書きます。見つかった問題ごとにファイル、行、直し方を表示し、ファイルは変更しません。
+`bun run check:react` は、[React Doctor](https://www.react.doctor/) で React のコードを調べます。複数のファイルで繰り返される JSX、順序の違うルートのオプション、クエリを古いままにするミューテーションなど、oxlint が確認しない誤りを探します。これは `bun run check` の手順の 1 つです。`src/integrations/react-doctor/doctor.config.ts` の `blocking` は `warning` なので、警告を含むどの指摘でも CI が失敗し、指摘が残ったプルリクエストは `main` にマージできません。このツールはこのコードについて誤ることもあるため、変更する前に各指摘を[規約](/docs/conventions)と照らし合わせてください。誤った指摘は、ファイルとルールを同じファイルの `ignore.overrides` に記載し、誤りである理由をプルリクエストに書きます。見つかった問題ごとにファイル、行、直し方を表示し、ファイルは変更しません。
 
-設定は `package.json` の `reactDoctor` にあります。無効にしているのは、オンラインのスコアと Socket.dev での依存関係の確認だけです。コード全体で無効にしたルールも、対象から外したディレクトリもなく、shadcn のファイルも調べます。そうでなくなると `src/__test__/package-json.test.ts` が失敗します。`ignore.overrides` の各項目は、1 つのルールと、そのルールの指摘が誤りであるファイルを示します。
+設定は `src/integrations/react-doctor/doctor.config.ts` にあります。無効にしているのは、オンラインのスコア、Socket.dev での依存関係の確認、そして 1 つのルール `tanstack-start-get-mutation` です。このルールはサーバー関数のメソッドを文字列からしか読み取らないため、`HTTP.METHOD.POST` を `GET` とみなします（[react-doctor#2889](https://github.com/millionco/react-doctor/issues/2889)）。`src/__test__/server-function-method.test.ts` がその代わりをします。`GET` が自身で、または呼び出す関数を通じて、Drizzle でデータベースに書き込むと失敗します。コード全体で無効にしたルールはほかになく、対象から外したディレクトリもなく、shadcn のファイルも調べます。そうでなくなると `src/__test__/package-json.test.ts` が失敗します。`ignore.overrides` の各項目は、1 つのルールと、そのルールの指摘が誤りであるファイルを示します。
 
 - `js-hoist-intl` は `Intl` オブジェクトをファイルの先頭で作るよう求めます。`src/lib/seo/seo.ts` のオブジェクトは、[エントリースクリプトの読み込み中に作られてしまいます](/docs/conventions/performance/entry-script)。
 - `no-unguarded-browser-global-in-render-or-hook-init` は、`useHydrated` によってサーバーでのレンダリング中に `navigator` が読まれないことを認識しません。

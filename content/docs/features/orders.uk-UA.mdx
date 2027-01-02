@@ -46,11 +46,11 @@ description: "Список і сторінка замовлень в адмін�
 
 ## Знижки та країни для рахунку старіших замовлень [#discounts-and-billing-countries-of-older-orders]
 
-`recordOrder` копіює знижку та країну для рахунку з кожною подією замовлення, тож замовлення, яке Polar знову змінить, отримає їх із наступним вебхуком. Замовлення, скопійовані до `20261122143452_familiar_tusk.sql`, доти мають порожнє `discount_amount`. `bun run orders:backfill:<local|preview|production>` копіює їх одразу з API Polar; див. [База даних](/docs/tooling/database#discounts-and-billing-countries-of-older-orders).
+`recordOrder` копіює знижку та країну для рахунку з кожною подією замовлення, тож замовлення, яке Polar знову змінить, отримає їх із наступним вебхуком. Замовлення, скопійовані до `20261122143452_familiar_tusk.sql`, доти мають порожнє `discount_amount`.
 
 ## Суми старіших замовлень [#amounts-of-older-orders]
 
-`recordOrder` також копіює `subtotal_amount`, `net_amount` і `refunded_tax_amount`. Їх підсумовує [ціна переходу на вищий пакет](/docs/features/licences#upgrades), а [дохід після повернень](/docs/features/admin-dashboard#revenue) зменшується на `refunded_tax_amount`. Замовлення, скопійовані до `20261126155255_lively_black_tarantula.sql`, мають їх порожніми, доки Polar не надішле їх знову, а тим часом ціна переходу на вищий пакет читає ці замовлення з Polar, тоді як їхні повернені суми не містять податку, а дохід і далі його містить. `bun run orders:backfill-amounts:<local|preview|production>` показує, що було б скопійовано з API Polar, а з `--apply` копіює це; див. [База даних](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` також копіює `subtotal_amount`, `net_amount` і `refunded_tax_amount`. Їх підсумовує [ціна переходу на вищий пакет](/docs/features/licences#upgrades), а [дохід після повернень](/docs/features/admin-dashboard#revenue) зменшується на `refunded_tax_amount`. Замовлення, скопійовані до `20261126155255_lively_black_tarantula.sql`, мають їх порожніми, доки Polar не надішле їх знову, а тим часом ціна переходу на вищий пакет читає ці замовлення з Polar, тоді як їхні повернені суми не містять податку, а дохід і далі його містить.
 
 ## Пов’язані сторінки
 

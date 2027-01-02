@@ -640,9 +640,9 @@ describe("README.md", () => {
 
   it("fails a number, a script or a path that nothing checks", () => {
     expect(unverifiedNumbers("Deploys take 7 minutes on five runners.")).toStrictEqual(["7", "five"])
-    expect(commandProblems("Run `bun run db:wipe` or `orders:refund:<environment>`.")).toStrictEqual([
+    expect(commandProblems("Run `bun run db:wipe` or `courses:wipe:<environment>`.")).toStrictEqual([
       "README.md names db:wipe, which package.json does not define",
-      "README.md names orders:refund:<environment>, which package.json does not define",
+      "README.md names courses:wipe:<environment>, which package.json does not define",
     ])
     expect(
       ["src/lib/gone.ts", "/admin/payments", "react/no-rounded", "/de-DE/docs", ".env.development"].flatMap((path) => pathProblem(path)),

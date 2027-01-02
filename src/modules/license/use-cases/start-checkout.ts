@@ -6,6 +6,7 @@ import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { buyerTierAmount, upgradePrice } from "~/src/modules/license/license.checkout"
 import { LICENSE } from "~/src/modules/license/license.constants"
@@ -60,7 +61,7 @@ const checkoutTerms = async ({
   return { allow_discount_codes: true, metadata: {} }
 }
 
-export const startCheckout = createServerFn({ method: "POST" })
+export const startCheckout = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...ORDER.CHECKOUT.RATE_LIMIT, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT }), signedIn])
   .validator((input: License["startCheckout"]) => licenseZodSchemas.startCheckout.parse(input))
   .handler(async ({ context, data: { locale, redirect, returnPath, tier } }) => {

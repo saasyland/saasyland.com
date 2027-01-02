@@ -7,6 +7,7 @@ import { and, eq } from "drizzle-orm"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { COURSE } from "~/src/modules/course/course.constants"
@@ -24,7 +25,7 @@ import { playableVideo } from "~/src/modules/video/video.server"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
-export const getLessonPlayback = createServerFn({ method: "GET" })
+export const getLessonPlayback = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRequest])
   .validator((input: Lesson["getLessonPlayback"]) => lessonZodSchemas.getLessonPlayback.parse(input))
   .handler(async ({ context, data: { courseSlug, lessonSlug } }) => {

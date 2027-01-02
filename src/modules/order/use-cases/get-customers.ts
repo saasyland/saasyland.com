@@ -7,6 +7,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, flagIs, sortedBy, withinDates, withinNumbers } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { accountId, countsAsRevenue, netAmount, revenueByCurrency } from "~/src/modules/order/order.server"
@@ -52,7 +53,7 @@ const matching = ({
     ...withinDates({ expression: user.createdAt, range: signedUpAt }),
   )
 
-export const getCustomers = createServerFn({ method: "GET" })
+export const getCustomers = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getCustomers"]) => orderZodSchemas.getCustomers.parse(input))
   .handler(async ({ data }) => {

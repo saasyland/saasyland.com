@@ -19,7 +19,7 @@ Das Repository von saasyland.com ist eine einzige TanStack-Start-Anwendung, die 
 - Komponenten lesen ihre Übersetzungen und Daten selbst, mit `useTranslations`, `useSuspenseQuery` oder den Loader-Daten der Route. Routen reichen weder Beschriftungen noch Daten als Props nach unten durch.
 - Eine Serverfunktion, die mit einer Tabelle arbeitet, ist ein Use-Case im Modul dieser Tabelle. Eine Serverfunktion, die nur eine einzige Route nutzt, darf in der Routendatei definiert werden. Alles andere gehört nach `src/lib`.
 - Es gibt keinen Dependency-Injection-Container und keine Wrapper-Schicht. Importiere die konkrete Funktion aus dem Ordner, dem sie gehört.
-- Eine Konstante, die nur eine Datei nutzt, bleibt in dieser Datei. Eine gemeinsame Konstante ist ein Eintrag in dem einen Objekt ihrer Tabelle, ihres Anbieters oder ihres Themas in `_core` (siehe [Dateien und Benennung](/docs/conventions/files-and-naming)).
+- Eine Konstante, die nur eine Komponente, ein Skript oder ein Test verwendet, bleibt in dieser Datei. Ein Modul und eine Integration führen jede geschriebene Konstante in ihrer Konstantendatei, und eine gemeinsame Konstante ist ein Eintrag in dem einen Objekt ihrer Tabelle, ihres Anbieters oder ihres Themas in `_core` (siehe [Dateien und Benennung](/docs/conventions/files-and-naming)).
 
 ## In diesem Abschnitt
 

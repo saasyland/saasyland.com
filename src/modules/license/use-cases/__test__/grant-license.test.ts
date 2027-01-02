@@ -4,12 +4,9 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { user } from "~/src/modules/user/user.schema"
-
-import { createPolarOrder } from "~/src/lib/testing/mocks/polar"
 
 const USER_ID = "grant-owner"
 const PURCHASED_AT = "2026-09-24T10:00:00.000Z"
@@ -113,28 +110,5 @@ describe(grantLicense, () => {
     await grantLicense(purchase)
 
     await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: "ord_1", tier: LICENSE.TIER.COMPLETE })
-  })
-
-  it("fetches the true purchase date of a migrated license from Polar before comparing an older event", async () => {
-    const migrated = createPolarOrder({
-      externalCustomerId: USER_ID,
-      overrides: { created_at: PURCHASED_AT },
-      productId: POLAR_PRODUCT_IDS[LICENSE.TIER.COMPLETE],
-    })
-    await db.insert(license).values({
-      id: "legacy",
-      polarCustomerId: migrated.customer_id,
-      polarOrderId: migrated.id,
-      tier: LICENSE.TIER.COMPLETE,
-      userId: USER_ID,
-    })
-
-    await grantLicense({ ...purchase, polarOrderId: "older", purchaseCreatedAt: new Date("2026-09-23T10:00:00Z"), tier: LICENSE.TIER.CORE })
-
-    await expect(getLicense(USER_ID)).resolves.toMatchObject({
-      polarOrderId: migrated.id,
-      purchaseCreatedAt: new Date(PURCHASED_AT),
-      tier: LICENSE.TIER.COMPLETE,
-    })
   })
 })

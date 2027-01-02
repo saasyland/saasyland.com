@@ -23,6 +23,7 @@ import { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-lesson"
 
+import { watchStatements } from "~/src/lib/testing/lib/d1"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
@@ -102,11 +103,13 @@ describe("uploadLessonAttachment", () => {
     expect(put).not.toHaveBeenCalled()
   })
 
-  it("reports a missing lesson as not found and stores nothing", async () => {
+  it("counts the call, looks for the lesson and its materials in one batch, and stores nothing for a missing lesson", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
+    const sent = watchStatements()
 
     await expect(upload({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
+    expect(sent()).toStrictEqual({ alone: 0, batches: [expect.any(Number), 2] })
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -149,11 +152,18 @@ describe("createLessonAttachment", () => {
     })
   })
 
-  it("refuses another scheme and a missing lesson", async () => {
+  it("refuses another scheme", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(addLink({ lessonId: LESSON_IDS.PREVIEW, url: "http://example.com" })).rejects.toThrow(ERROR_CODES.VALIDATION_ERROR.code)
+  })
+
+  it("looks for the lesson and its materials in one batch, and writes nothing for a missing lesson", async () => {
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    const sent = watchStatements()
+
     await expect(addLink({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
+    expect(sent()).toStrictEqual({ alone: 0, batches: [2] })
   })
 })
 

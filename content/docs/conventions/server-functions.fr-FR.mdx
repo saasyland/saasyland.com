@@ -11,7 +11,7 @@ Une lecture, et une écriture qui demande un travail de notre part, est une fonc
 `src/modules/course/use-cases/update-course.ts` :
 
 ```ts title="src/modules/course/use-cases/update-course.ts"
-export const updateCourse = createServerFn({ method: "POST" })
+export const updateCourse = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
@@ -28,7 +28,7 @@ export const updateCourseMutation = mutationOptions({
 
 La chaîne suit toujours cet ordre :
 
-1. `createServerFn({ method: "GET" })` pour les lectures, `{ method: "POST" }` pour tout ce qui écrit. Une lecture qui enregistre ce qu’elle remet, comme `getLesson` et `getLessonPlayback` enregistrent la première ouverture d’une leçon payante, reste un `GET` et construit son spectateur à partir de la session dans D1 ([Sécurité](/docs/features/security#sessions)).
+1. `createServerFn({ method: HTTP.METHOD.GET })` pour les lectures, `{ method: HTTP.METHOD.POST }` pour tout ce qui écrit et pour une lecture dont l’entrée est secrète. `getLesson` et `getLessonPlayback` sont des `POST`, car elles enregistrent la première ouverture d’une leçon payante, et construisent leur spectateur à partir de la session dans D1 ([Sécurité](/docs/features/security#sessions)). Un `GET` porte son entrée dans l’adresse, que n’importe quel journal en chemin peut conserver : `getInvitation` reçoit donc le jeton de son lien par un `POST`. `src/__test__/server-function-method.test.ts` suit chaque `GET` à travers les fonctions qu’il appelle et échoue quand l’une d’elles écrit dans la base de données avec Drizzle. Il ne suit pas un appel dans `src/integrations/better-auth/`.
 2. `.middleware([...])` avec les middlewares dont l’opération a besoin, décrits ci-dessous.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` lorsque la fonction prend une entrée. Le paramètre est typé via l’[interface du module](/docs/conventions/modules), et le schéma est celui avec lequel le formulaire valide.
 4. `.handler(async ({ context, data }) => ...)`.
@@ -55,9 +55,9 @@ Le même fichier exporte les options qu’utilisent les appelants : `<name>Muta
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Les opérations qui envoient un e-mail ou modifient des identifiants, comme `setPassword` | `requestHeaders`           |
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Les opérations publiques qui utilisent un jeton issu d’un lien                           | `requestHeaders`           |
 
-Une opération sensible d’un utilisateur connecté combine les deux : `set-password.ts` utilise `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. La clé de mutation de l’opération sert aussi de clé à son compteur.
+Une opération sensible d’un utilisateur connecté combine les deux : `set-password.ts` utilise `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]`. `withRateLimit` vient toujours en premier, pour qu’un appel refusé par `signedIn` ou `authorized` compte aussi. La clé de mutation de l’opération sert aussi de clé à son compteur.
 
-`signedIn`, `authorized` et `withRateLimit` exécutent d’abord `withRequest` : chaque fonction serveur bénéficie donc de la même gestion des erreurs. `src/__test__/server-function-middleware.test.ts` échoue sur une chaîne `createServerFn` de `src` qui n’exécute aucun d’eux avant `.handler(`.
+`signedIn`, `authorized` et `withRateLimit` exécutent d’abord `withRequest` : chaque fonction serveur bénéficie donc de la même gestion des erreurs. `src/__test__/server-function-middleware.test.ts` échoue sur une chaîne `createServerFn` de `src` qui n’exécute aucun d’eux avant `.handler(`, et sur une chaîne qui exécute `signedIn` ou `authorized` avant `withRateLimit`. Le même test tient deux listes, celle des fonctions qui répondent sans session et celle des fonctions qui exigent une session mais aucune permission, et échoue quand une autre fait l’un ou l’autre. `e2e/specs/server-function-permissions.spec.ts` appelle les autres dans l’application compilée : toutes refusent un visiteur déconnecté, et toutes celles qui exigent une permission refusent un client.
 
 Avant chacun d’eux, toute requête vers une fonction serveur passe le contrôle d’origine que `src/start.ts` enregistre comme middleware de requête de TanStack Start (`createCsrfMiddleware`) : une requête que le navigateur ne marque pas comme provenant de cette origine reçoit `403 Forbidden` et n’atteint ni middleware ni handler. Le second middleware de requête de ce fichier pose <RepositoryFact name="cacheControlPrivate" /> sur chaque réponse d’une fonction serveur, si bien qu’aucun navigateur ni proxy ne garde une réponse propre à un compte. Une fonction dont la réponse est la même pour chaque visiteur pose son propre `Cache-Control` dans son handler avec `setResponseHeader`, qui remplace cette valeur.
 
@@ -121,7 +121,7 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 ## Valeurs de retour
 
 - Renvoyez ce que l’appelant utilise. Une mutation renvoie en général l’identifiant qu’elle a touché (`returning({ id: course.id })`) ; `updateCourse` renvoie la ligne enregistrée, car le formulaire du cours repart d’elle. Une lecture paginée renvoie `{ rows, total }`, et un enregistrement facultatif est enveloppé dans un objet, comme `{ license }`, pour que les données de la query ne soient jamais `undefined`.
-- Envoyez plusieurs instructions en un seul aller-retour avec `db.batch([...])`. D1 exécute un batch comme une seule transaction : c’est ainsi que `moveCourse` renumérote toutes les positions d’un coup et que `getCourses` lit une page et son total ensemble.
+- Envoyez plusieurs instructions en un seul aller-retour avec `db.batch([...])`. D1 exécute un batch comme une seule transaction : c’est ainsi que `moveCourse` renumérote toutes les positions d’un coup et que `getCourses` lit une page et son total ensemble. Deux lectures partent aussi ensemble quand la seconde n’a pas besoin de la réponse de la première : `createChapter` demande le cours et ses chapitres en un seul batch, et `foundRow` répond `NOT_FOUND` si le cours n’existe pas.
 - Résolvez la langue d’affichage sur le serveur lorsque la forme est localisée : `getCourse` renvoie des titres déjà passés par `localize({ locale, text })`.
 
 ## Code réservé au serveur

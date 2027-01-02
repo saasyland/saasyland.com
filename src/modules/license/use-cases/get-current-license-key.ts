@@ -3,10 +3,11 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
-export const getCurrentLicenseKey = createServerFn({ method: "GET" })
+export const getCurrentLicenseKey = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([signedIn])
   .handler(async ({ context: { auth } }): Promise<{ readonly isPending: boolean; readonly key?: string }> => {
     if (auth.user.emailVerified) {

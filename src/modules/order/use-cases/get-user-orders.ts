@@ -5,13 +5,14 @@ import { and, desc, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { countsAsRevenue, moneyOf, netAmount, refundedWithTax, revenueByCurrency } from "~/src/modules/order/order.server"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-export const getUserOrders = createServerFn({ method: "GET" })
+export const getUserOrders = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ data: { userId } }) => {

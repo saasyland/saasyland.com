@@ -47,11 +47,11 @@ Funkcja `payments` dodaje zakładkę Klienci do zarządzania użytkownikami (wpi
 
 ## Rabaty i kraje rozliczenia starszych zamówień [#discounts-and-billing-countries-of-older-orders]
 
-`recordOrder` kopiuje rabat i kraj rozliczenia przy każdym zdarzeniu zamówienia, więc zamówienie, które Polar jeszcze raz zmieni, dostanie je z następnym webhookiem. Zamówienia skopiowane przed migracją `20261122143452_familiar_tusk.sql` mają do tego czasu puste `discount_amount`. `bun run orders:backfill:<local|preview|production>` uzupełnia je od razu z API Polara; zobacz [Baza danych](/docs/tooling/database#discounts-and-billing-countries-of-older-orders).
+`recordOrder` kopiuje rabat i kraj rozliczenia przy każdym zdarzeniu zamówienia, więc zamówienie, które Polar jeszcze raz zmieni, dostanie je z następnym webhookiem. Zamówienia skopiowane przed migracją `20261122143452_familiar_tusk.sql` mają do tego czasu puste `discount_amount`.
 
 ## Kwoty starszych zamówień [#amounts-of-older-orders]
 
-`recordOrder` kopiuje też `subtotal_amount`, `net_amount` i `refunded_tax_amount`. Sumuje je [cena przejścia na wyższy pakiet](/docs/features/licences#upgrades), a [przychody po zwrotach](/docs/features/admin-dashboard#revenue) pomniejsza `refunded_tax_amount`. Zamówienia skopiowane przed migracją `20261126155255_lively_black_tarantula.sql` mają je puste, dopóki Polar nie wyśle ich ponownie, a do tego czasu cena przejścia na wyższy pakiet odczytuje te zamówienia z Polara, natomiast ich kwoty zwrotów nie obejmują podatku, a przychody nadal go zawierają. `bun run orders:backfill-amounts:<local|preview|production>` pokazuje, co zostałoby skopiowane z API Polara, a z `--apply` to kopiuje; zobacz [Baza danych](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` kopiuje też `subtotal_amount`, `net_amount` i `refunded_tax_amount`. Sumuje je [cena przejścia na wyższy pakiet](/docs/features/licences#upgrades), a [przychody po zwrotach](/docs/features/admin-dashboard#revenue) pomniejsza `refunded_tax_amount`. Zamówienia skopiowane przed migracją `20261126155255_lively_black_tarantula.sql` mają je puste, dopóki Polar nie wyśle ich ponownie, a do tego czasu cena przejścia na wyższy pakiet odczytuje te zamówienia z Polara, natomiast ich kwoty zwrotów nie obejmują podatku, a przychody nadal go zawierają.
 
 ## Powiązane strony
 

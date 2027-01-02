@@ -45,7 +45,7 @@ O `AGENTS.md` diz a todo agente que nunca faça deploy, envie uma versão do Wor
 - pular os hooks do Git com `--no-verify`, `git commit -n` ou `-c core.hooksPath`;
 - mesclar à mão com `gh pr merge`; quem mescla é a fila de mesclagem ([Revisão, fila de mesclagem e changelog](/docs/agents/review-and-merge));
 - `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, qualquer comando com `--remote` ou `--secrets-file` e os scripts de deploy;
-- os scripts que migram ou inspecionam os bancos de preview e de produção, e os scripts que concedem papéis de administrador, preenchem pedidos retroativamente, sincronizam cursos ou publicam vídeos;
+- os scripts que migram ou inspecionam os bancos de preview e de produção, e os scripts que concedem papéis de administrador, sincronizam cursos ou publicam vídeos;
 - `bun run check:fix` e `vp check --fix`, que reescrevem arquivos que a mudança não tocou;
 - `bun test`, que roda o executor de testes do Bun em vez do Vitest;
 - a leitura de `.env*`, exceto `.env.example` e `.env.test`, de `.dev.vars*` e de `.cloudflare/secrets.*`.

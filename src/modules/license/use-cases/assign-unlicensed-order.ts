@@ -102,7 +102,7 @@ const attachIssuedKey = async ({
   }
 }
 
-export const assignUnlicensedOrder = createServerFn({ method: "POST" })
+export const assignUnlicensedOrder = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
     withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.ASSIGN_ORDER }),
     authorized({ license: ["assign"] }),

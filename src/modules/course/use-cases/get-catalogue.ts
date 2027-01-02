@@ -5,6 +5,7 @@ import { and, asc, count, eq, isNotNull, sql } from "drizzle-orm"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
@@ -55,7 +56,7 @@ const readCourses = () =>
     .groupBy(course.id)
     .orderBy(asc(course.position), asc(course.id))
 
-export const getCatalogue = createServerFn({ method: "GET" })
+export const getCatalogue = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([withRequest])
   .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
   .handler(async ({ context, data: { locale } }) => {

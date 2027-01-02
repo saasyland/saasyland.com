@@ -7,6 +7,7 @@ import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
@@ -19,7 +20,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 import { sha256Hex } from "~/src/lib/crypto/hex"
 
-export const claimInvitation = createServerFn({ method: "POST" })
+export const claimInvitation = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey: INVITATION.MUTATION_KEYS.CLAIM }), signedIn])
   .validator((input: Invitation["tokenInput"]) => invitationZodSchemas.tokenInput.parse(input))
   .handler(async ({ context, data }) => {

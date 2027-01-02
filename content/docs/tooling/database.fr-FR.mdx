@@ -111,30 +111,6 @@ Il laisse `course.cover` hors de la copie : les fichiers d’une couverture son
 
 Il s’arrête avant d’écrire si un cours de la préversion porte le slug d’un cours de la production avec un autre identifiant, par exemple un cours importé depuis le fichier du programme ; supprimez ce cours dans l’administration de la préversion, puis relancez-le. Il compte ensuite les lignes copiées dans la préversion et échoue s’il en manque une, puis affiche combien de lignes de chaque table il a copiées et supprimées.
 
-## Remises et pays de facturation des commandes plus anciennes [#discounts-and-billing-countries-of-older-orders]
-
-La migration `20261122143452_familiar_tusk.sql` a ajouté la remise et le pays de facturation à la copie `order` ([Paiements](/docs/features/payments#orders-and-subscriptions-in-d1)). Les nouveaux webhooks les remplissent, et une commande copiée avant la migration a un `discount_amount` vide jusqu’à ce que Polar l’envoie de nouveau. Pour remplir toutes ces commandes en une fois :
-
-```sh
-vp exec cf auth login
-bun run orders:backfill:preview
-bun run orders:backfill:production
-```
-
-`scripts/backfill-order-terms.ts` lit `POLAR_ACCESS_TOKEN` et `POLAR_SERVER` dans `.env.<environment>`, liste les commandes dont le `discount_amount` est vide avec `cf d1 raw` (à distance pour la préversion et la production, avec `--local` pour `orders:backfill:local`), et lit chacune dans Polar avec `polar.orders.get`, une à la fois, en attendant aussi longtemps que Polar le demande lorsqu’il répond 429. Il écrit toutes les commandes avec `cf d1 raw --batch`, chaque `UPDATE` limité à son ID et à un `discount_amount` vide, si bien qu’il n’écrase jamais une copie qu’un webhook a remplie entre-temps et qu’une deuxième exécution ne change rien. Il affiche combien de commandes il a copiées et se termine avec une erreur tant qu’il en reste une, par exemple une commande que Polar ne renvoie plus. Appliquez d’abord la migration.
-
-## Montants des commandes plus anciennes [#amounts-of-older-orders]
-
-La migration `20261126155255_lively_black_tarantula.sql` a ajouté `subtotal_amount`, `net_amount` et `refunded_tax_amount` à la copie `order`, que le [prix de mise à niveau](/docs/features/licences#upgrades) additionne au lieu d’interroger Polar. Les nouveaux webhooks les remplissent, et une commande copiée avant la migration les a vides jusqu’à ce que Polar l’envoie de nouveau ; d’ici là, le prix de mise à niveau lit cette commande dans Polar, et les [revenus après remboursements](/docs/features/admin-dashboard#revenue) contiennent encore ses taxes remboursées, qui manquent dans son montant remboursé. Remplissez-les lors du déploiement, une fois que `bun run deploy:preview` ou `bun run deploy:production` a appliqué la migration et déployé le Worker qui remplit les nouvelles copies :
-
-```sh
-vp exec cf auth login
-bun run orders:backfill-amounts:production
-bun run orders:backfill-amounts:production --apply
-```
-
-La préversion prend les deux mêmes commandes avec `preview`. `scripts/backfill-order-amounts.ts` lit `POLAR_ACCESS_TOKEN` et `POLAR_SERVER` dans `.env.<environment>`, liste les commandes auxquelles manque l’un des trois montants avec `cf d1 raw` (à distance pour la préversion et la production, avec `--local` pour `orders:backfill-amounts:local`), et lit chacune dans Polar avec `polar.orders.get`, une à la fois, en attendant aussi longtemps que Polar le demande lorsqu’il répond 429. Sans `--apply`, il n’écrit rien : il affiche les montants de chaque commande et combien d’entre elles Polar a renvoyées, et se termine avec une erreur lorsque Polar en a renvoyé moins qu’il n’en a listé. Avec `--apply`, il écrit toutes les commandes avec `cf d1 raw --batch`, chaque `UPDATE` limité à son ID et à une copie à laquelle manque encore un montant, si bien qu’il n’écrase jamais une copie qu’un webhook a remplie entre-temps et qu’une deuxième exécution ne change rien. Il affiche ensuite combien de commandes il a copiées et se termine avec une erreur tant qu’il en reste une, par exemple une commande que Polar ne renvoie plus.
-
 ## Le premier administrateur [#the-first-admin]
 
 Aucun endpoint, aucune variable ni aucun seed exécuté en préversion ou en production n’accorde le rôle `admin`. En préversion et en production, le premier administrateur est créé avec `bun run admin:grant:preview <email>` ou `bun run admin:grant:production <email>`, et c’est le seul moyen ; [Créer le premier administrateur](/docs/getting-started/deploy-preview#create-the-first-admin) en donne les étapes.

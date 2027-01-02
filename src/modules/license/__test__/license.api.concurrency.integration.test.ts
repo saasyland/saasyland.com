@@ -17,7 +17,7 @@ const holdKeyReadsUntil = (readers: number): void => {
   vi.stubGlobal("fetch", async (...input: Parameters<typeof fetch>) => {
     const request = new Request(...input)
 
-    if (request.method === "GET" && LICENSE_KEY_READ.test(request.url)) {
+    if (request.method === HTTP.METHOD.GET && LICENSE_KEY_READ.test(request.url)) {
       reads += 1
 
       if (reads === readers) {

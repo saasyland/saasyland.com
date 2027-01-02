@@ -4,12 +4,13 @@ import { createServerFn } from "@tanstack/react-start"
 import { readStarCount } from "~/src/integrations/github/github.stars"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
-export const getStarCount = createServerFn({ method: "GET" })
+export const getStarCount = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([withRequest])
   .handler(async () => {
     const count = await readStarCount()

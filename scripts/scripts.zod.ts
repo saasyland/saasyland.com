@@ -4,7 +4,6 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { D1 } from "~/src/integrations/cloudflare-d1/d1.constants"
 import { GITHUB } from "~/src/integrations/github/github.constants"
-import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { LANDING_VIDEOS } from "~/src/modules/_core/constants/landing-videos"
@@ -79,8 +78,6 @@ const locales = zod.array(fieldsZodSchemas.locale)
 
 const migrationsArguments = zod.tuple([zod.enum(D1.MIGRATIONS_COMMAND), environment])
 
-const polarSettings = zod.object({ POLAR_ACCESS_TOKEN: zod.string().trim().nonempty(), POLAR_SERVER: zod.enum(POLAR_SERVER) })
-
 const pushedCommit = zod
   .string()
   .regex(/^[\da-f]{40}\t/u, "GitHub has no such branch or pull request")
@@ -106,7 +103,6 @@ export const scriptsZodSchemas = {
   localAddress,
   locales,
   migrationsArguments,
-  polarSettings,
   pullRequest,
   pushedCommit,
   shownStarCount,

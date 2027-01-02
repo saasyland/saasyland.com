@@ -5,6 +5,7 @@ import { and, asc, eq } from "drizzle-orm"
 import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE } from "~/src/modules/course/course.constants"
@@ -68,7 +69,7 @@ const latest = (dates: readonly Date[]): Date | undefined => {
   return newest
 }
 
-export const getCurrentCourses = createServerFn({ method: "GET" })
+export const getCurrentCourses = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([signedIn])
   .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
   .handler(async ({ context, data: { locale } }) => {

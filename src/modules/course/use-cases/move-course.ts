@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { reorder } from "~/src/modules/_core/utils/ordering"
@@ -14,7 +15,7 @@ import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
-export const moveCourse = createServerFn({ method: "POST" })
+export const moveCourse = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["moveCourse"]) => courseZodSchemas.moveCourse.parse(input))
   .handler(async ({ data: { courseId, offset } }) => {

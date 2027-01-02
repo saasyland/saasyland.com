@@ -13,6 +13,7 @@ import { updateChapterMutation } from "~/src/modules/chapter/use-cases/update-ch
 import { IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
+import { watchStatements } from "~/src/lib/testing/lib/d1"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
@@ -52,12 +53,14 @@ describe("createChapter", () => {
     ])
   })
 
-  it("rejects a missing course", async () => {
+  it("looks for the course and its chapters in one batch, and writes nothing for a missing course", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    const sent = watchStatements()
 
     await expect(
       executeMutation({ options: createChapterMutation, variables: { courseId: MISSING_ID, summary: {}, title: TITLE } }),
     ).rejects.toThrow(ERROR_CODES.NOT_FOUND.code)
+    expect(sent()).toStrictEqual({ alone: 0, batches: [2] })
   })
 
   it("is for staff only", async () => {

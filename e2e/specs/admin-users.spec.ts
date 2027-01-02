@@ -427,7 +427,10 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
   await test.step("the user table shows the banned customer in colours that everyone can read", async () => {
     await appPage.open(ROUTES.ADMIN.USERS.ALL)
     await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(email)
-    await expect(usersTable(page).getByRole("row", { name: "Banned Customer" })).toHaveCount(1)
+    const rows = usersTable(page).locator("tbody tr")
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText("Banned Customer")
+    await expect(usersTable(page)).toHaveAttribute("aria-busy", "false")
     expect(await accessibilityViolations(page)).toStrictEqual([])
     await usersTable(page).getByRole("link", { name: "Banned Customer" }).click()
     await appPage.waitForAppReady()

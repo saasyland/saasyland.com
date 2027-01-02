@@ -47,11 +47,11 @@ Polar に注文があり、返金できる残額があるとき、ヘッダー�
 
 ## 以前の注文の割引と請求先の国 [#discounts-and-billing-countries-of-older-orders]
 
-`recordOrder` は注文のイベントのたびに割引と請求先の国をコピーするので、Polar が再び変更した注文には次の Webhook でそれらが入ります。`20261122143452_familiar_tusk.sql` より前にコピーされた注文は、それまで `discount_amount` が空のままです。`bun run orders:backfill:<local|preview|production>` は、それらを Polar の API からまとめてコピーします。[データベース](/docs/tooling/database#discounts-and-billing-countries-of-older-orders)を参照してください。
+`recordOrder` は注文のイベントのたびに割引と請求先の国をコピーするので、Polar が再び変更した注文には次の Webhook でそれらが入ります。`20261122143452_familiar_tusk.sql` より前にコピーされた注文は、それまで `discount_amount` が空のままです。
 
 ## 以前の注文の金額 [#amounts-of-older-orders]
 
-`recordOrder` は `subtotal_amount`、`net_amount`、`refunded_tax_amount` もコピーします。[アップグレードの価格](/docs/features/licences#upgrades)はそれらを合計し、[返金後の売上](/docs/features/admin-dashboard#revenue)は `refunded_tax_amount` を差し引きます。`20261126155255_lively_black_tarantula.sql` より前にコピーされた注文は、Polar が再び送るまでそれらが空のままで、その間、アップグレードの価格はそれらの注文を Polar から読み取り、返金額には税が含まれず、売上には返金された税が残ります。`bun run orders:backfill-amounts:<local|preview|production>` は Polar の API からコピーする内容を表示し、`--apply` を付けるとコピーします。[データベース](/docs/tooling/database#amounts-of-older-orders)を参照してください。
+`recordOrder` は `subtotal_amount`、`net_amount`、`refunded_tax_amount` もコピーします。[アップグレードの価格](/docs/features/licences#upgrades)はそれらを合計し、[返金後の売上](/docs/features/admin-dashboard#revenue)は `refunded_tax_amount` を差し引きます。`20261126155255_lively_black_tarantula.sql` より前にコピーされた注文は、Polar が再び送るまでそれらが空のままで、その間、アップグレードの価格はそれらの注文を Polar から読み取り、返金額には税が含まれず、売上には返金された税が残ります。
 
 ## 関連ページ
 

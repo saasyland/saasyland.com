@@ -6,6 +6,7 @@ import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_PROGRESS } from "~/src/modules/lesson-progress/lesson-progress.constants"
@@ -17,7 +18,7 @@ import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { viewerOf } from "~/src/modules/lesson/lesson.server"
 
-export const saveLessonProgress = createServerFn({ method: "POST" })
+export const saveLessonProgress = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([signedIn])
   .validator((input: LessonProgress["saveLessonProgress"]) => lessonProgressZodSchemas.saveLessonProgress.parse(input))
   .handler(async ({ context, data: { completed, lessonId, positionMs } }) => {

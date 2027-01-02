@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
@@ -14,7 +15,7 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 
 import { totalOf } from "~/src/lib/collections/total"
 
-export const getNewSubscribers = createServerFn({ method: "GET" })
+export const getNewSubscribers = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ newsletter: ["read"] })])
   .validator((input: NewsletterSubscriber["getNewSubscribers"]) => timeSeriesZodSchemas.period.parse(input))
   .handler(async ({ data }) => {

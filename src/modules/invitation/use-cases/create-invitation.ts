@@ -7,6 +7,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
@@ -21,7 +22,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 
-export const createInvitation = createServerFn({ method: "POST" })
+export const createInvitation = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...INVITATION.RATE_LIMIT, mutationKey: INVITATION.MUTATION_KEYS.CREATE }), authorized({ user: ["create"] })])
   .validator((input: Invitation["createInvitation"]) => invitationZodSchemas.createInvitation.parse(input))
   .handler(async ({ context, data }) => {

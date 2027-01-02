@@ -70,7 +70,7 @@ const deliver = async ({
   readonly type: models.WebhookEventType
 }): Promise<number> => {
   const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type })
-  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: HTTP.METHOD.POST }))
 
   return response.status
 }
@@ -78,7 +78,7 @@ const deliver = async ({
 const changedLater = (createdAt: string): string => new Date(Date.parse(createdAt) + CHANGE_DELAY_MS).toISOString()
 
 const post = async ({ body, headers }: ReturnType<typeof signedPolarWebhook>): Promise<number> => {
-  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
+  const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: HTTP.METHOD.POST }))
 
   return response.status
 }

@@ -7,6 +7,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
@@ -20,7 +21,7 @@ const sortColumns = {
   createdAt: auditLog.createdAt,
 }
 
-export const getAuditLog = createServerFn({ method: "GET" })
+export const getAuditLog = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ auditLog: ["read"] })])
   .validator((input: AuditLog["getAuditLog"]) => auditLogZodSchemas.getAuditLog.parse(input))
   .handler(async ({ data }) => {

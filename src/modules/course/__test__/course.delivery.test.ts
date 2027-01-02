@@ -65,14 +65,14 @@ describe(serveCover, () => {
   })
 
   it("answers HEAD with the headers alone", async () => {
-    const response = await request({ init: { method: "HEAD" }, key: COVER })
+    const response = await request({ init: { method: HTTP.METHOD.HEAD }, key: COVER })
 
     expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
     await expect(response.text()).resolves.toBe("")
   })
 
-  it.each(["GET", "HEAD"])("reports a cover that is not stored as not found on %s", async (method) => {
+  it.each([HTTP.METHOD.GET, HTTP.METHOD.HEAD])("reports a cover that is not stored as not found on %s", async (method) => {
     const response = await request({ init: { method }, key: COVER.replace("c0e1", "c0e2") })
 
     expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
@@ -186,7 +186,7 @@ describe(serveCourseSitemap, () => {
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {
-    const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ method: "HEAD" })])
+    const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ method: HTTP.METHOD.HEAD })])
 
     for (const response of [get, head]) {
       expect(response.status).toBe(HTTP.STATUS.OK)

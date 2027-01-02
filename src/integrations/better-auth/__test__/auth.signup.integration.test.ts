@@ -185,7 +185,7 @@ describe("production signup verification delivery", () => {
         const request = new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
           body: encode({ ...callback, email, name, password }),
           headers: { [HTTP.HEADER.IP_ADDRESS]: client, "content-type": contentType, cookie: `${I18N.COOKIE_NAME}=de-DE`, origin: ORIGIN },
-          method: "POST",
+          method: HTTP.METHOD.POST,
         })
         vi.mocked(getRequest).mockReturnValue(request)
         await auth.handler(request)
@@ -219,7 +219,7 @@ describe("the callback of a sign-up posted straight to Better Auth", () => {
         new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
           body: asJson(body),
           headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.12", "content-type": "application/json", origin: ORIGIN },
-          method: "POST",
+          method: HTTP.METHOD.POST,
         }),
       )
       await flushWaitUntil()

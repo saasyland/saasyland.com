@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
@@ -10,10 +9,11 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
+import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { signInAs } from "~/src/lib/testing/lib/session"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 import { activatePolarLicenseKey, createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 
 const USER_ID = "01900000-0000-7000-8000-00000000000a"
@@ -36,6 +36,7 @@ const seedLicenseKey = async () => {
 
 beforeEach(async () => {
   await db.delete(license)
+  await db.delete(rateLimit)
   await db.delete(user)
   await db.insert(user).values({ email: "deactivate@example.test", id: USER_ID, name: "Buyer" })
   signInAs({ id: USER_ID, role: AUTH.ROLE.CUSTOMER })
@@ -90,14 +91,15 @@ describe("deactivateLicense", () => {
     )
   })
 
-  it("refuses a caller with no session", async () => {
+  it("refuses a caller with no session, and counts the call", async () => {
     const { activation } = await seedLicenseKey()
-    vi.mocked(auth.api.getSession).mockResolvedValue(null)
+    signOut()
     const polarRequests = vi.spyOn(globalThis, "fetch")
 
     await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
       ERROR_CODES.UNAUTHORIZED.code,
     )
     expect(polarRequests).not.toHaveBeenCalled()
+    await expect(db.select({ attempts: rateLimit.attempts }).from(rateLimit)).resolves.toStrictEqual([{ attempts: 1 }])
   })
 })

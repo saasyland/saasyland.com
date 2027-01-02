@@ -47,11 +47,11 @@ La fonctionnalité `payments` ajoute l’onglet Clients à la gestion des utilis
 
 ## Remises et pays de facturation des commandes plus anciennes [#discounts-and-billing-countries-of-older-orders]
 
-`recordOrder` copie la remise et le pays de facturation à chaque événement de commande, si bien qu’une commande que Polar modifie de nouveau les reçoit avec son prochain webhook. Les commandes copiées avant `20261122143452_familiar_tusk.sql` gardent `discount_amount` vide d’ici là. `bun run orders:backfill:<local|preview|production>` les copie en une fois depuis l’API de Polar ; voir [Base de données](/docs/tooling/database#discounts-and-billing-countries-of-older-orders).
+`recordOrder` copie la remise et le pays de facturation à chaque événement de commande, si bien qu’une commande que Polar modifie de nouveau les reçoit avec son prochain webhook. Les commandes copiées avant `20261122143452_familiar_tusk.sql` gardent `discount_amount` vide d’ici là.
 
 ## Montants des commandes plus anciennes [#amounts-of-older-orders]
 
-`recordOrder` copie aussi `subtotal_amount`, `net_amount` et `refunded_tax_amount`. Le [prix de mise à niveau](/docs/features/licences#upgrades) les additionne, et les [revenus après remboursements](/docs/features/admin-dashboard#revenue) déduisent `refunded_tax_amount`. Les commandes copiées avant `20261126155255_lively_black_tarantula.sql` les gardent vides jusqu’à ce que Polar les envoie de nouveau, et en attendant, le prix de mise à niveau lit ces commandes dans Polar, tandis que leurs montants remboursés n’incluent pas les taxes et que les revenus les contiennent encore. `bun run orders:backfill-amounts:<local|preview|production>` montre ce qu’il copierait depuis l’API de Polar, et le copie avec `--apply` ; voir [Base de données](/docs/tooling/database#amounts-of-older-orders).
+`recordOrder` copie aussi `subtotal_amount`, `net_amount` et `refunded_tax_amount`. Le [prix de mise à niveau](/docs/features/licences#upgrades) les additionne, et les [revenus après remboursements](/docs/features/admin-dashboard#revenue) déduisent `refunded_tax_amount`. Les commandes copiées avant `20261126155255_lively_black_tarantula.sql` les gardent vides jusqu’à ce que Polar les envoie de nouveau, et en attendant, le prix de mise à niveau lit ces commandes dans Polar, tandis que leurs montants remboursés n’incluent pas les taxes et que les revenus les contiennent encore.
 
 ## Pages associées
 

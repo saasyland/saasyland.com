@@ -5,6 +5,7 @@ import { count, desc, eq, getTableColumns } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { VIDEO } from "~/src/modules/video/video.constants"
@@ -15,7 +16,7 @@ import { totalOf } from "~/src/lib/collections/total"
 
 const lessonCount = db.$count(lesson, eq(lesson.videoId, video.id))
 
-export const getVideos = createServerFn({ method: "GET" })
+export const getVideos = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ video: ["read"] })])
   .validator((input: Video["getVideos"]) => paginationZodSchemas.pagination.parse(input))
   .handler(async ({ data }) => {

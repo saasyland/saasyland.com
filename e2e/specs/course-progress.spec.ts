@@ -2,6 +2,7 @@ import type { Locator, Page, Request } from "@playwright/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { TIME } from "~/src/modules/_core/constants/time"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import type { User } from "~/src/modules/user/user.types"
@@ -22,7 +23,7 @@ const NO_LESSON_COMPLETED = /^0\sof \d+\slessons completed$/u
 const ONE_LESSON_COMPLETED = /^1\sof \d+\slessons completed$/u
 
 const isProgressSave = ({ lessonId, request }: { readonly lessonId: Lesson["select"]["id"]; readonly request: Request }): boolean =>
-  request.method() === "POST" &&
+  request.method() === HTTP.METHOD.POST &&
   new URL(request.url()).pathname.startsWith(SERVER_FUNCTION_PATH) &&
   (request.postData() ?? "").includes(lessonId)
 

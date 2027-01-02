@@ -3,13 +3,14 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { refundEligibility } from "~/src/modules/license/license.refunds"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-export const getUserLicense = createServerFn({ method: "GET" })
+export const getUserLicense = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ user: ["get"] })])
   .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ data: { userId } }) => {

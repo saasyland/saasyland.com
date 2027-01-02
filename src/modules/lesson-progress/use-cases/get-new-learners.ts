@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
 import { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
 import { LESSON_PROGRESS } from "~/src/modules/lesson-progress/lesson-progress.constants"
@@ -17,7 +18,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 import { totalOf } from "~/src/lib/collections/total"
 
-export const getNewLearners = createServerFn({ method: "GET" })
+export const getNewLearners = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: LessonProgress["getNewLearners"]) => timeSeriesZodSchemas.period.parse(input))
   .handler(async ({ data }) => {

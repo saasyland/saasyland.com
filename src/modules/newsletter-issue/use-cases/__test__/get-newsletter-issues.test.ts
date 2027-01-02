@@ -94,6 +94,17 @@ describe("getNewsletterIssues", () => {
     })
   })
 
+  it.each([
+    { first: "issue-old", issues: ISSUES },
+    { first: "issue-new", issues: ISSUES.toReversed() },
+  ])("lists two issues of the same moment in the order of their IDs when $first was saved first", async ({ issues }) => {
+    await db.delete(newsletterIssue)
+    await db.insert(newsletterIssue).values(issues)
+    await db.update(newsletterIssue).set({ createdAt: new Date(NOW) })
+
+    await expect(executeQuery(newsletterIssuesPageQuery())).resolves.toMatchObject({ rows: [{ id: "issue-old" }, { id: "issue-new" }] })
+  })
+
   it("lists the issues for an editor", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.EDITOR }))
 

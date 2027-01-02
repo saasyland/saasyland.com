@@ -19,7 +19,7 @@ O repositório do saasyland.com é uma única aplicação TanStack Start que rod
 - Os componentes leem suas próprias traduções e dados com `useTranslations`, `useSuspenseQuery` ou os dados do loader da rota. As rotas não repassam rótulos nem dados como props.
 - Uma função de servidor que trabalha com uma tabela é um caso de uso no módulo dessa tabela. Uma função de servidor usada por uma única rota pode ser definida no arquivo da rota. Todo o resto vai para `src/lib`.
 - Não há contêiner de injeção de dependência nem camada de wrappers. Importe a função concreta da pasta à qual ela pertence.
-- Uma constante usada por um único arquivo permanece nesse arquivo. Uma constante compartilhada é uma entrada do único objeto da sua tabela, do seu fornecedor ou do seu assunto em `_core` (veja [Arquivos e nomenclatura](/docs/conventions/files-and-naming)).
+- Uma constante usada por um único componente, script ou teste fica nesse arquivo. Um módulo e uma integração guardam toda constante escrita no arquivo de constantes deles, e uma constante compartilhada é uma entrada do único objeto da sua tabela, do seu fornecedor ou do seu assunto em `_core` (veja [Arquivos e nomenclatura](/docs/conventions/files-and-naming)).
 
 ## Nesta seção
 

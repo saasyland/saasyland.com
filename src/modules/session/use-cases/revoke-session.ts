@@ -6,12 +6,13 @@ import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { SESSION } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
 import type { Session } from "~/src/modules/session/session.types"
 import { sessionZodSchemas } from "~/src/modules/session/session.zod"
 
-export const revokeSession = createServerFn({ method: "POST" })
+export const revokeSession = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([signedIn])
   .validator((input: Session["sessionIdInput"]) => sessionZodSchemas.sessionIdInput.parse(input))
   .handler(async ({ context, data }) => {

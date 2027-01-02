@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
@@ -13,7 +14,7 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sha256Hex } from "~/src/lib/crypto/hex"
 import { withRequest } from "~/src/lib/http/with-request"
 
-export const getInvitation = createServerFn({ method: "GET" })
+export const getInvitation = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRequest])
   .validator((input: Invitation["tokenInput"]) => invitationZodSchemas.tokenInput.parse(input))
   .handler(async ({ data }) => {

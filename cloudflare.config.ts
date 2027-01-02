@@ -9,7 +9,12 @@ import type { Environment } from "./src/modules/_core/types/environment.ts"
 const SETTINGS = {
   assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
   compatibilityDate: WORKERS.COMPATIBILITY_DATE,
-  observability: { enabled: true, issues: { enabled: true }, traces: { enabled: true, headSamplingRate: WORKERS.TRACES_SAMPLING_RATE } },
+  observability: {
+    enabled: true,
+    issues: { enabled: true },
+    redactQueryString: true,
+    traces: { enabled: true, headSamplingRate: WORKERS.TRACES_SAMPLING_RATE },
+  },
   triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 } satisfies Partial<WorkerConfig>
 

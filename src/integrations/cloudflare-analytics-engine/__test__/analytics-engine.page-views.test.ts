@@ -177,7 +177,7 @@ describe(countPageView, () => {
       }),
     },
     { kind: "a request without fetch metadata", request: new Request("https://saasyland.com/", { headers: { "User-Agent": BROWSER } }) },
-    { kind: "a HEAD request", request: new Request("https://saasyland.com/", { method: "HEAD" }) },
+    { kind: "a HEAD request", request: new Request("https://saasyland.com/", { method: HTTP.METHOD.HEAD }) },
     { kind: "the admin console", request: navigation({ url: `https://saasyland.com${ROUTES.ADMIN.ANALYTICS}` }) },
   ])("counts nothing for $kind", ({ request }) => {
     countPageView({ locale: I18N.DEFAULT_LOCALE, request })

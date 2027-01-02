@@ -9,6 +9,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { COURSE } from "~/src/modules/course/course.constants"
@@ -21,7 +22,7 @@ import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 
-export const uploadCourseCover = createServerFn({ method: "POST" })
+export const uploadCourseCover = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
     withRateLimit({ ...COURSE.COVER.UPLOAD_RATE_LIMIT, mutationKey: COURSE.MUTATION_KEYS.UPLOAD_COVER }),
     authorized({ course: ["update"] }),

@@ -86,7 +86,7 @@ describe(serveMedia, () => {
   })
 
   it("answers HEAD with the headers and no body", async () => {
-    const response = await request({ file: SEGMENT, init: { method: "HEAD" } })
+    const response = await request({ file: SEGMENT, init: { method: HTTP.METHOD.HEAD } })
 
     expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(SEGMENT_BYTES.length))
@@ -94,8 +94,8 @@ describe(serveMedia, () => {
   })
 
   it.each([
-    { init: {}, name: "GET" },
-    { init: { method: "HEAD" }, name: "HEAD" },
+    { init: {}, name: HTTP.METHOD.GET },
+    { init: { method: HTTP.METHOD.HEAD }, name: HTTP.METHOD.HEAD },
     { init: { headers: { Range: "bytes=0-1" } }, name: "a range" },
   ])("returns 404 for $name of a file that was never uploaded", async ({ init }) => {
     const response = await request({ file: "1080p/seg-00000.m4s", init })

@@ -30,7 +30,7 @@ const postTo = async (url: string) => {
     request: new Request(url, {
       body: RESEND.ONE_CLICK_UNSUBSCRIBE,
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      method: "POST",
+      method: HTTP.METHOD.POST,
     }),
   })
   assert(response instanceof Response)

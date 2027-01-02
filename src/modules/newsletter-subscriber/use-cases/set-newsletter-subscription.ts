@@ -8,6 +8,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
@@ -62,7 +63,7 @@ const unsubscribe = async (email: User["select"]["email"]) => {
   return { isSubscribed: false }
 }
 
-export const setNewsletterSubscription = createServerFn({ method: "POST" })
+export const setNewsletterSubscription = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([signedIn])
   .validator((input: NewsletterSubscriber["setNewsletterSubscription"]) =>
     newsletterSubscriberZodSchemas.setNewsletterSubscription.parse(input),

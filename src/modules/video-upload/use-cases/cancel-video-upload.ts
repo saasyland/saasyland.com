@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
@@ -12,7 +13,7 @@ import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.ser
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
-export const cancelVideoUpload = createServerFn({ method: "POST" })
+export const cancelVideoUpload = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: VideoUpload["uploadIdInput"]) => videoUploadZodSchemas.uploadIdInput.parse(input))
   .handler(async ({ data: { uploadId } }) => {

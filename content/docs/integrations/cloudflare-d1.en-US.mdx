@@ -46,6 +46,8 @@ D1 has no interactive transactions. Keep an operation atomic with a single state
   })
 ```
 
+The order of a page ends with a unique column, here `category.id`. Without it, two rows of the same moment have no fixed order, and a row can be on two pages or on none ([Drizzle](https://orm.drizzle.team/docs/guides/limit-offset-pagination)).
+
 The rate limiter in `src/modules/rate-limit/rate-limit.server.ts` reads the counters that refuse a request, removes a bounded number of expired counters and counts the request with one atomic upsert per limit, all in one batch, so Worker instances share the same limits and a refused request writes nothing. `rateLimitBatch` returns these statements so that a caller can add its own query to the same batch; the CLI licence API adds its licence lookup.
 
 ## Many values in one filter

@@ -6,6 +6,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
@@ -18,7 +19,7 @@ import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
 import { sha256Hex } from "~/src/lib/crypto/hex"
 
-export const acceptInvitation = createServerFn({ method: "POST" })
+export const acceptInvitation = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey: INVITATION.MUTATION_KEYS.ACCEPT }), withAuthErrors])
   .validator((input: Invitation["acceptInvitation"]) => invitationZodSchemas.acceptInvitation.parse(input))
   .handler(async ({ context, data: { name, password, token } }) => {

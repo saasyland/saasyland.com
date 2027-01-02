@@ -107,7 +107,7 @@ describe("the checkout of a tier", () => {
     async (origin) => {
       const buyer = await signUpAndVerify()
       const headers = new Headers(buyer.headers)
-      vi.mocked(getRequest).mockReturnValue(new Request(`${origin}/_serverFn/license`, { headers, method: "POST" }))
+      vi.mocked(getRequest).mockReturnValue(new Request(`${origin}/_serverFn/license`, { headers, method: HTTP.METHOD.POST }))
 
       await expect(
         executeMutation({
@@ -299,7 +299,7 @@ describe("checkout prices, referrals and refusals", () => {
 
   it("refuses a visitor who is not signed in", async () => {
     vi.mocked(getRequest).mockReturnValue(
-      new Request(`${TESTING.APP_URL}/_serverFn/license`, { headers: browserHeaders(), method: "POST" }),
+      new Request(`${TESTING.APP_URL}/_serverFn/license`, { headers: browserHeaders(), method: HTTP.METHOD.POST }),
     )
 
     await expect(

@@ -10,6 +10,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
@@ -45,7 +46,7 @@ const sendOwnerNotification = async ({
   })
 }
 
-export const confirmNewsletterSubscription = createServerFn({ method: "POST" })
+export const confirmNewsletterSubscription = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey: NEWSLETTER_SUBSCRIBER.MUTATION_KEYS.CONFIRM })])
   .validator((input: NewsletterSubscriber["tokenInput"]) => newsletterSubscriberZodSchemas.tokenInput.parse(input))
   .handler(async ({ data: { token } }) => {

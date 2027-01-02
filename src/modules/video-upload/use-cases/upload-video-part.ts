@@ -8,6 +8,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
@@ -18,7 +19,7 @@ import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.z
 
 const jsonPartPath = (partNumber: number): string => `$."${partNumber}"`
 
-export const uploadVideoPart = createServerFn({ method: "POST" })
+export const uploadVideoPart = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: VideoUpload["uploadVideoPart"]) => videoUploadZodSchemas.uploadVideoPart.parse(input))
   .handler(async ({ data: { part, partNumber, uploadId } }) => {

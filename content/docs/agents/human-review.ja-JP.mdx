@@ -45,7 +45,7 @@ metaTitle: "エージェントの権限と人によるレビューが必要な�
 - `--no-verify`、`git commit -n`、`-c core.hooksPath` による Git フックの省略。
 - `gh pr merge` による手作業のマージ。マージはマージキューが行います（[レビュー、マージキュー、変更履歴](/docs/agents/review-and-merge)）。
 - `cf deploy`、`cf workers versions create`、`cf workers versions deploy`、`cf workers secrets`、`cf d1 migrations apply`、`--remote` や `--secrets-file` を付けたすべてのコマンド、そしてデプロイのスクリプト。
-- プレビューと本番のデータベースをマイグレーションまたは調査するスクリプトと、管理者ロールの付与、注文の補完、コースの同期、動画の公開を行うスクリプト。
+- プレビューと本番のデータベースをマイグレーションまたは調査するスクリプトと、管理者ロールの付与、コースの同期、動画の公開を行うスクリプト。
 - `bun run check:fix` と `vp check --fix`。変更が触れていないファイルまで書き換えるためです。
 - `bun test`。Vitest ではなく Bun のテストランナーを実行するためです。
 - `.env.example` と `.env.test` を除く `.env*`、`.dev.vars*`、`.cloudflare/secrets.*` の読み取り。

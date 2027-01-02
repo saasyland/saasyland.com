@@ -102,7 +102,7 @@ const readPostEditor = async (slug: string) => {
   return { outcome: READ_OUTCOME.UNCONFIGURED } as const
 }
 
-export const getPostEditor = createServerFn({ method: "GET" })
+export const getPostEditor = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ blog: ["read"] })])
   .validator((input: Blog["postSlug"]) => blogZodSchemas.postSlug.parse(input))
   .handler(({ data }) => readPostEditor(data.slug))
@@ -159,7 +159,7 @@ const savePost = async ({ files, head, slug }: zod.output<typeof blogZodSchemas.
   return { outcome: placed.reason } as const
 }
 
-export const savePostDraft = createServerFn({ method: "POST" })
+export const savePostDraft = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ blog: ["update"] })])
   .validator((input: Blog["savePostDraft"]) => blogZodSchemas.savePostDraft.parse(input))
   .handler(({ data }) => savePost(data))
@@ -262,7 +262,7 @@ const publish = async ({ head, slug }: zod.output<typeof blogZodSchemas.publishP
   return { outcome: GITHUB.POST_PUBLISH.PUBLISHED, pullRequest: { ...pullRequest, head: sha } } as const
 }
 
-export const publishPost = createServerFn({ method: "POST" })
+export const publishPost = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ blog: ["publish"] })])
   .validator((input: Blog["publishPost"]) => blogZodSchemas.publishPost.parse(input))
   .handler(({ data }) => publish(data))
@@ -296,7 +296,7 @@ const readPublishStatus = async (slug: string) => {
   return {}
 }
 
-export const getPublishStatus = createServerFn({ method: "GET" })
+export const getPublishStatus = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ blog: ["read"] })])
   .validator((input: Blog["postSlug"]) => blogZodSchemas.postSlug.parse(input))
   .handler(({ data }) => readPublishStatus(data.slug))

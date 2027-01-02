@@ -343,11 +343,13 @@ describe("a request for a static file", () => {
   ])("looks for the prerendered page of %s in the file the build wrote for it, %s", async (page, file) => {
     const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
 
-    const response = await worker.fetch(new Request(`http://localhost${page}`, { headers: { "accept-encoding": "br" }, method: "HEAD" }))
+    const response = await worker.fetch(
+      new Request(`http://localhost${page}`, { headers: { "accept-encoding": "br" }, method: HTTP.METHOD.HEAD }),
+    )
 
     expect(response.status).toBe(HTTP.STATUS.OK)
     expect(askedOfStaticFiles(assets).map(({ headers, method, url }) => [method, url, headers.get("accept-encoding")])).toStrictEqual([
-      ["HEAD", `http://localhost${file}`, "br"],
+      [HTTP.METHOD.HEAD, `http://localhost${file}`, "br"],
     ])
     expect(startHandler).not.toHaveBeenCalled()
   })
@@ -545,7 +547,7 @@ describe("a request that is not a read", () => {
     expect(startHandler).not.toHaveBeenCalled()
   })
 
-  it.each(["HEAD", "POST"])("preserves %s requests when no prerendered document applies", async (method) => {
+  it.each([HTTP.METHOD.HEAD, HTTP.METHOD.POST])("preserves %s requests when no prerendered document applies", async (method) => {
     const response = await worker.fetch(new Request("http://localhost/docs", { method }))
 
     await expect(response.text()).resolves.toBe("rendered")
@@ -689,11 +691,12 @@ describe("the traffic of the site", () => {
   )
 
   it.each(Object.values(ENVIRONMENT.NAME))(
-    "delegates request observability to Cloudflare in %s: logs, sampled traces and Issues",
+    "delegates request observability to Cloudflare in %s: logs, sampled traces and Issues, without the query strings, which carry tokens",
     (mode) => {
       expect(readWorker(mode).observability).toStrictEqual({
         enabled: true,
         issues: { enabled: true },
+        redactQueryString: true,
         traces: { enabled: true, headSamplingRate: 0.1 },
       })
     },

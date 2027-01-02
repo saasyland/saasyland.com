@@ -10,6 +10,7 @@ import { RESEND } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails } from "~/src/integrations/resend/resend.utils"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { TIME } from "~/src/modules/_core/constants/time"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
@@ -144,10 +145,10 @@ const sendBatches = async ({
   return sent
 }
 
-export const sendNewsletterIssue = createServerFn({ method: "POST" })
+export const sendNewsletterIssue = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([
-    authorized({ newsletter: ["send"] }),
     withRateLimit({ ...NEWSLETTER_ISSUE.RATE_LIMIT, mutationKey: NEWSLETTER_ISSUE.MUTATION_KEYS.SEND }),
+    authorized({ newsletter: ["send"] }),
   ])
   .validator((input: NewsletterIssue["sendNewsletterIssue"]) => newsletterIssueZodSchemas.sendNewsletterIssue.parse(input))
   .handler(async ({ data: { issueId } }) => {

@@ -10,7 +10,7 @@ description: "サーバー関数の唯一の形。ミドルウェア、モジュ
 `src/modules/course/use-cases/update-course.ts` の例です。
 
 ```ts title="src/modules/course/use-cases/update-course.ts"
-export const updateCourse = createServerFn({ method: "POST" })
+export const updateCourse = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
@@ -27,7 +27,7 @@ export const updateCourseMutation = mutationOptions({
 
 チェーンは常に次の順序です。
 
-1. 読み取りには `createServerFn({ method: "GET" })` を、書き込みを伴うものには `{ method: "POST" }` を使います。`getLesson` と `getLessonPlayback` が有料レッスンを初めて開いたことを記録するように、渡すものを記録する読み取りは `GET` のままにし、視聴者を D1 のセッションから組み立てます（[セキュリティ](/docs/features/security#sessions)）。
+1. 読み取りには `createServerFn({ method: HTTP.METHOD.GET })` を、書き込みを伴うものと、入力が秘密の値である読み取りには `{ method: HTTP.METHOD.POST }` を使います。`getLesson` と `getLessonPlayback` は、有料レッスンを初めて開いたことを記録するため `POST` で、視聴者を D1 のセッションから組み立てます（[セキュリティ](/docs/features/security#sessions)）。`GET` は入力をアドレスに載せ、そのアドレスは経路上のどのログにも残り得ます。そのため `getInvitation` は、リンクのトークンを `POST` で受け取ります。`src/__test__/server-function-method.test.ts` は、すべての `GET` を呼び出し先の関数までたどり、そのどれかが Drizzle でデータベースに書き込むと失敗します。`src/integrations/better-auth/` の中への呼び出しはたどりません。
 2. `.middleware([...])` には、操作に必要なミドルウェアを指定します（後述）。
 3. 関数が入力を受け取る場合は `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` を指定します。引数は[モジュールのインターフェース](/docs/conventions/modules)を通して型付けし、スキーマはフォームの検証に使うものと同じです。
 4. `.handler(async ({ context, data }) => ...)`。
@@ -42,7 +42,7 @@ export const updateCourseMutation = mutationOptions({
 - ミドルウェア、バリデーター、ハンドラーの順に実行されるため、セッションがない呼び出しは入力をパースする前に拒否されます。
 - `getCurrentLocale()` はリクエストの URL からロケールを読み取りますが、サーバー関数の URL にはロケールが含まれないため、そこではデフォルトのロケールを返します。ローカライズされたコンテンツを返す関数は、`src/modules/course/use-cases/get-catalogue.ts` の `getCatalogue` のように、ロケールを入力として受け取ります。
 
-## ミドルウェア
+## ミドルウェア [#middleware]
 
 `signedIn` と `authorized` は `src/integrations/better-auth/auth.middleware.ts` で、`withRateLimit` は `src/modules/rate-limit/rate-limit.middleware.ts` で、`withRequest` は `src/lib/http/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMIT.LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` で定義されています。
 
@@ -54,9 +54,9 @@ export const updateCourseMutation = mutationOptions({
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | `setPassword` など、メールを送信したり認証情報を変更したりする操作 | `requestHeaders`           |
 | `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | リンクに含まれるトークンを使う公開の操作                           | `requestHeaders`           |
 
-サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`set-password.ts` は `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]` を使います。操作のミューテーションキーが、そのカウンターのキーにもなります。
+サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`set-password.ts` は `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD }), signedIn]` を使います。`withRateLimit` は必ず最初に置きます。こうすると、`signedIn` や `authorized` が拒否した呼び出しも数えられます。操作のミューテーションキーが、そのカウンターのキーにもなります。
 
-`signedIn`、`authorized`、`withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前に そのどれも実行しない `src` 内の `createServerFn` チェーンがあると失敗します。
+`signedIn`、`authorized`、`withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前にそのどれも実行しない `src` 内の `createServerFn` チェーンや、`withRateLimit` より前に `signedIn` か `authorized` を実行するチェーンがあると失敗します。同じテストは、セッションなしで応答する関数と、セッションは必要でも権限は必要としない関数の 2 つの一覧を持ち、一覧にない関数がそのどちらかに当たると失敗します。`e2e/specs/server-function-permissions.spec.ts` は、それ以外の関数をビルド済みのアプリで呼び出します。ログインしていない訪問者はすべての関数に拒否され、顧客は権限が必要なすべての関数に拒否されます。
 
 これらより前に、すべてのサーバー関数へのリクエストは、`src/start.ts` が TanStack Start のリクエストミドルウェアとして登録する同一オリジンの確認（`createCsrfMiddleware`）を通ります。ブラウザーが同じオリジンからのものと示さないリクエストは `403 Forbidden` を受け取り、ミドルウェアにもハンドラーにも届きません。同じファイルの 2 つ目のリクエストミドルウェアは、すべてのサーバー関数の応答に <RepositoryFact name="cacheControlPrivate" />を設定します。そのため、1 つのアカウントに属する応答をブラウザーやプロキシが保存することはありません。すべての訪問者に同じ応答を返す関数は、ハンドラーで `setResponseHeader` を使って独自の `Cache-Control` を設定し、この値を置き換えます。
 
@@ -120,7 +120,7 @@ export const ROLES = {
 ## 戻り値
 
 - 呼び出し側が使うものを返します。ミューテーションは通常、操作した ID を返します（`returning({ id: course.id })`）。`updateCourse` は、コースのフォームが保存後の行から始め直すため、保存した行を返します。ページ分割された読み取りは `{ rows, total }` を返します。存在しない可能性のあるレコードは `{ license }` のようにオブジェクトで包み、クエリのデータが決して `undefined` にならないようにします。
-- 複数のステートメントは `db.batch([...])` で 1 回のラウンドトリップにまとめて送ります。D1 はバッチを 1 つのトランザクションとして実行します。これにより、`moveCourse` はすべての位置を一度に番号付けし直し、`getCourses` はページとその合計件数を一緒に読み取ります。
+- 複数のステートメントは `db.batch([...])` で 1 回のラウンドトリップにまとめて送ります。D1 はバッチを 1 つのトランザクションとして実行します。これにより、`moveCourse` はすべての位置を一度に番号付けし直し、`getCourses` はページとその合計件数を一緒に読み取ります。2 つ目の読み取りが 1 つ目の結果を必要としないときも、まとめて送ります。`createChapter` はコースとその章を 1 つのバッチで問い合わせ、コースがなければ `foundRow` が `NOT_FOUND` を返します。
 - データの形がローカライズされる場合は、表示言語をサーバーで解決します。`getCourse` は、すでに `localize({ locale, text })` を通したタイトルを返します。
 
 ## サーバー専用のコード

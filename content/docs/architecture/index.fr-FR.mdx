@@ -20,7 +20,7 @@ Le dépôt de saasyland.com est une seule application TanStack Start qui s’ex�
 - Les composants lisent eux-mêmes leurs traductions et leurs données avec `useTranslations`, `useSuspenseQuery` ou les données du loader de la route. Les routes ne leur transmettent ni libellés ni données sous forme de props.
 - Une fonction serveur qui travaille sur une table est un cas d’usage dans le module de cette table. Une fonction serveur utilisée par une seule route peut être définie dans le fichier de route. Tout le reste va dans `src/lib`.
 - Il n’y a ni conteneur d’injection de dépendances ni couche de wrappers. Importez la fonction concrète depuis le dossier qui la possède.
-- Une constante utilisée par un seul fichier reste dans ce fichier. Une constante partagée est une entrée de l’unique objet de sa table, de son fournisseur ou de son sujet dans `_core` (voir [Fichiers et nommage](/docs/conventions/files-and-naming)).
+- Une constante utilisée par un seul composant, script ou test reste dans ce fichier. Un module et une intégration gardent chaque constante écrite à la main dans leur fichier de constantes, et une constante partagée est une entrée de l’unique objet de sa table, de son fournisseur ou de son sujet dans `_core` (voir [Fichiers et nommage](/docs/conventions/files-and-naming)).
 
 ## Dans cette section
 

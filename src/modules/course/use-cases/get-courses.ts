@@ -6,6 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { oneOf, sortedBy, withinDates, withinNumbers } from "~/src/integrations/drizzle-orm/drizzle.search"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
@@ -40,7 +41,7 @@ const matching = ({
     ...withinDates({ expression: course.updatedAt, range: filters.updatedAt }),
   )
 
-export const getCourses = createServerFn({ method: "GET" })
+export const getCourses = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: Course["getCourses"]) => courseZodSchemas.getCourses.parse(input))
   .handler(async ({ data }) => {

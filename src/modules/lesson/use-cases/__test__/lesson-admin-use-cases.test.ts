@@ -24,6 +24,7 @@ import { VIDEO } from "~/src/modules/video/video.constants"
 import { video } from "~/src/modules/video/video.schema"
 import { videoDirectory, videoObjectKey } from "~/src/modules/video/video.utils"
 
+import { watchStatements } from "~/src/lib/testing/lib/d1"
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
@@ -113,12 +114,14 @@ describe("createLesson", () => {
     ).rejects.toThrow(ERROR_CODES.CONFLICT.code)
   })
 
-  it("rejects a missing chapter", async () => {
+  it("looks for the chapter and its lessons in one batch, and writes nothing for a missing chapter", async () => {
     signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    const sent = watchStatements()
 
     await expect(executeMutation({ options: createLessonMutation, variables: { ...FIELDS, chapterId: MISSING_ID } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND.code,
     )
+    expect(sent()).toStrictEqual({ alone: 0, batches: [2] })
   })
 
   it("is for staff only", async () => {

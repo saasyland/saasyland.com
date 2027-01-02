@@ -28,7 +28,9 @@ export const actAs = ({
     requestHeaders.set("cookie", `${requestHeaders.get("cookie") ?? ""}; ${cookie}`)
   }
 
-  vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn/license`, { headers: requestHeaders, method: "POST" }))
+  vi.mocked(getRequest).mockReturnValue(
+    new Request(`${TESTING.APP_URL}/_serverFn/license`, { headers: requestHeaders, method: HTTP.METHOD.POST }),
+  )
 }
 
 export const startCheckout = async ({

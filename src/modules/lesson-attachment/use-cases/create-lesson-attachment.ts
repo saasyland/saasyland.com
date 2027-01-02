@@ -6,6 +6,7 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -14,16 +15,16 @@ import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-at
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-export const createLessonAttachment = createServerFn({ method: "POST" })
+export const createLessonAttachment = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: LessonAttachment["createLessonAttachment"]) => lessonAttachmentZodSchemas.createLessonAttachment.parse(input))
   .handler(async ({ data: { lessonId, title, url } }) => {
-    foundRow(await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)).limit(1))
+    const [lessons, siblings] = await db.batch([
+      db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)),
+      db.select({ position: lessonAttachment.position }).from(lessonAttachment).where(eq(lessonAttachment.lessonId, lessonId)),
+    ])
 
-    const siblings = await db
-      .select({ position: lessonAttachment.position })
-      .from(lessonAttachment)
-      .where(eq(lessonAttachment.lessonId, lessonId))
+    foundRow(lessons)
 
     return db
       .insert(lessonAttachment)

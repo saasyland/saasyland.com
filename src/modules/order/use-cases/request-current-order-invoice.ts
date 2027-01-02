@@ -25,7 +25,7 @@ const generateInvoice = async (orderId: Order["select"]["id"]) => {
   return { status: requested.ok ? ORDER.INVOICE.STATUS.GENERATING : requested.reason }
 }
 
-export const requestCurrentOrderInvoice = createServerFn({ method: "POST" })
+export const requestCurrentOrderInvoice = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE }), signedIn])
   .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(async ({ context, data: { orderId } }) => {

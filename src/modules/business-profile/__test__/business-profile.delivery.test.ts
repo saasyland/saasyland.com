@@ -47,14 +47,14 @@ describe(serveBusinessLogo, () => {
   })
 
   it("answers HEAD with the headers alone", async () => {
-    const response = await request({ init: { method: "HEAD" }, key: LOGO })
+    const response = await request({ init: { method: HTTP.METHOD.HEAD }, key: LOGO })
 
     expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
     await expect(response.text()).resolves.toBe("")
   })
 
-  it.each(["GET", "HEAD"])("reports a logo that is not stored as not found on %s", async (method) => {
+  it.each([HTTP.METHOD.GET, HTTP.METHOD.HEAD])("reports a logo that is not stored as not found on %s", async (method) => {
     const response = await request({ init: { method }, key: LOGO.replace("b0b0", "b0b1") })
 
     expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)

@@ -105,26 +105,27 @@ The test Worker installs the same provider doubles and records sent emails, so a
 
 Reuse these before you write a helper of your own. A helper that only one module needs stays in that module's `__test__/fixtures/`.
 
-| Vitest helper                                              | File in `src/lib/testing/`                                                      | Use it to                                                            |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `executeQuery`, `executeMutation`                          | `lib/query.ts`                                                                  | run a query's or a mutation's options in a fresh `QueryClient`       |
-| `signInAs`, `signOut`, `visitAs`                           | `lib/session.ts`                                                                | set the session of a test                                            |
-| `sessionRequest`                                           | `lib/session-request.ts`                                                        | answer the page's request for the session                            |
-| `openPage`, `createPage`, `leafMatch`                      | `lib/page.ts`                                                                   | load a route of the real route tree without rendering it             |
-| `renderPage`                                               | `render/page.tsx`                                                               | render such a route                                                  |
-| `renderWithRouter`                                         | `render/render.tsx`                                                             | render a component with a router and a `QueryClient`                 |
-| `TestMessages`                                             | `render/test-messages.tsx`                                                      | give a component its texts                                           |
-| `controlTimers`, `passTime`                                | `lib/clock.ts`                                                                  | move the clock                                                       |
-| `fill`                                                     | `lib/fill.ts`                                                                   | fill a field by pasting                                              |
-| `fileInput`                                                | `lib/file-input.ts`                                                             | find the field that takes a file                                     |
-| `present`                                                  | `lib/present.ts`                                                                | fail the test when a value it needs is missing                       |
-| `insertEach`                                               | `lib/d1.ts`                                                                     | insert seed rows one statement each, within D1's parameter limit     |
-| `flushWaitUntil`                                           | `mocks/cloudflare.ts`                                                           | await the work a request left in the background                      |
-| `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | report what jsdom cannot measure                                     |
-| `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | drive media queries, idle callbacks and animation frames             |
-| `prefersReducedMotion`                                     | `lib/match-media.ts`                                                            | say whether the visitor asks for less motion                         |
-| `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | read the markup of a pending state                                   |
-| `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | save a grid's view, the recent commands or a KV value from an object |
+| Vitest helper                                              | File in `src/lib/testing/`                                                      | Use it to                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `executeQuery`, `executeMutation`                          | `lib/query.ts`                                                                  | run a query's or a mutation's options in a fresh `QueryClient`        |
+| `signInAs`, `signOut`, `visitAs`                           | `lib/session.ts`                                                                | set the session of a test                                             |
+| `sessionRequest`                                           | `lib/session-request.ts`                                                        | answer the page's request for the session                             |
+| `openPage`, `createPage`, `leafMatch`                      | `lib/page.ts`                                                                   | load a route of the real route tree without rendering it              |
+| `renderPage`                                               | `render/page.tsx`                                                               | render such a route                                                   |
+| `renderWithRouter`                                         | `render/render.tsx`                                                             | render a component with a router and a `QueryClient`                  |
+| `TestMessages`                                             | `render/test-messages.tsx`                                                      | give a component its texts                                            |
+| `controlTimers`, `passTime`                                | `lib/clock.ts`                                                                  | move the clock                                                        |
+| `fill`                                                     | `lib/fill.ts`                                                                   | fill a field by pasting                                               |
+| `fileInput`                                                | `lib/file-input.ts`                                                             | find the field that takes a file                                      |
+| `present`                                                  | `lib/present.ts`                                                                | fail the test when a value it needs is missing                        |
+| `insertEach`                                               | `lib/d1.ts`                                                                     | insert seed rows one statement each, within D1's parameter limit      |
+| `watchStatements`                                          | `lib/d1.ts`                                                                     | list the size of each batch and count the statements sent alone to D1 |
+| `flushWaitUntil`                                           | `mocks/cloudflare.ts`                                                           | await the work a request left in the background                       |
+| `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | report what jsdom cannot measure                                      |
+| `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | drive media queries, idle callbacks and animation frames              |
+| `prefersReducedMotion`                                     | `lib/match-media.ts`                                                            | say whether the visitor asks for less motion                          |
+| `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | read the markup of a pending state                                    |
+| `storeLayout`, `storeRecentCommands`, `cacheValue`         | `lib/grid-layout.ts`, `lib/recent-commands.ts`, `lib/cached-value.ts`           | save a grid's view, the recent commands or a KV value from an object  |
 
 | Browser helper                             | File in `e2e/`                                               | Use it to                                                                                            |
 | ------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |

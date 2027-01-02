@@ -1,5 +1,3 @@
-import { env } from "cloudflare:workers"
-
 import type { models } from "@polar-sh/sdk/2026-10"
 import {
   ACTIVATION_KIND,
@@ -63,6 +61,7 @@ import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 
+import { watchStatements } from "~/src/lib/testing/lib/d1"
 import {
   activatePolarLicenseKey,
   polarActivationConditions,
@@ -668,14 +667,12 @@ describe("rate limits", () => {
 
   it("counts a request against both limits and reads its licence in one round trip to D1", async () => {
     const { key } = await buy()
-    const batches = vi.spyOn(env.DB, "batch")
-    const statements = vi.spyOn(env.DB, "prepare")
+    const sent = watchStatements()
 
     const { result } = await getLicense({ key, machine: STUDIO })
 
     expect(result.success).toBe(true)
-    expect(batches).toHaveBeenCalledOnce()
-    expect(statements).toHaveBeenCalledTimes(batches.mock.calls.flatMap(([batch]) => batch).length)
+    expect(sent()).toStrictEqual({ alone: 0, batches: [expect.any(Number)] })
   })
 })
 

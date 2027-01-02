@@ -19,7 +19,7 @@ Il repository di saasyland.com è un’unica applicazione TanStack Start eseguit
 - I componenti leggono le proprie traduzioni e i propri dati con `useTranslations`, `useSuspenseQuery` o i dati del loader della route. Le route non passano etichette o dati come props.
 - Una server function che lavora su una tabella è un caso d’uso nel modulo di quella tabella. Una server function usata da una sola route può essere definita nel file di quella route. Tutto il resto va in `src/lib`.
 - Non esistono container di dependency injection né livelli di wrapper. Importa la funzione concreta dalla cartella che la possiede.
-- Una costante usata da un solo file resta in quel file. Una costante condivisa è una voce dell’unico oggetto della sua tabella, del suo fornitore o del suo argomento in `_core` (vedi [File e nomi](/docs/conventions/files-and-naming)).
+- Una costante usata da un solo componente, script o test resta in quel file. Un modulo e un’integrazione tengono ogni costante scritta nel loro file di costanti, e una costante condivisa è una voce dell’unico oggetto della sua tabella, del suo fornitore o del suo argomento in `_core` (vedi [File e nomi](/docs/conventions/files-and-naming)).
 
 ## In questa sezione
 

@@ -5,11 +5,12 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
-export const getBusinessProfile = createServerFn({ method: "GET" })
+export const getBusinessProfile = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ settings: ["manage"] })])
   .handler(async () =>
     foundRow(

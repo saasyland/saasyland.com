@@ -7,13 +7,14 @@ import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import { timeSeries } from "~/src/modules/_core/utils/time-series"
 import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { ORDER } from "~/src/modules/order/order.constants"
 
-export const getBuyerRetention = createServerFn({ method: "GET" })
+export const getBuyerRetention = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([authorized({ order: ["read"] })])
   .handler(async () => {
     const series = timeSeries({ now: new Date(), range: TIME_SERIES.RANGE.LAST_12_MONTHS })

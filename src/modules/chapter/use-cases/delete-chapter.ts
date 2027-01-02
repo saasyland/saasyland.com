@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { CHAPTER } from "~/src/modules/chapter/chapter.constants"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
@@ -14,7 +15,7 @@ import { attachmentObjectKeys, removeAttachmentObjects } from "~/src/modules/les
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { removeUploadObjects, uploadObjects } from "~/src/modules/video-upload/video-upload.server"
 
-export const deleteChapter = createServerFn({ method: "POST" })
+export const deleteChapter = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Chapter["chapterIdInput"]) => chapterZodSchemas.chapterIdInput.parse(input))
   .handler(async ({ data }) => {

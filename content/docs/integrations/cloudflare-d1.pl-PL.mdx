@@ -46,6 +46,8 @@ D1 nie obsługuje interaktywnych transakcji. Zachowaj atomowość operacji za po
   })
 ```
 
+Sortowanie strony kończy się unikalną kolumną, tutaj `category.id`. Bez niej dwa wiersze z tej samej chwili nie mają stałej kolejności, a wiersz może trafić na dwie strony albo na żadną ([Drizzle](https://orm.drizzle.team/docs/guides/limit-offset-pagination)).
+
 Mechanizm limitów żądań w `src/modules/rate-limit/rate-limit.server.ts` odczytuje liczniki, które decydują o odrzuceniu żądania, usuwa ograniczoną liczbę wygasłych liczników i zlicza żądanie atomowym upsertem dla każdego limitu, wszystko w jednym batchu, dzięki czemu instancje Workera współdzielą te same limity, a odrzucone żądanie niczego nie zapisuje. `rateLimitBatch` zwraca te instrukcje, aby wywołujący mógł dołączyć własne zapytanie do tego samego batcha; API licencji CLI dołącza odczyt licencji.
 
 ## Wiele wartości w jednym filtrze [#many-values-in-one-filter]

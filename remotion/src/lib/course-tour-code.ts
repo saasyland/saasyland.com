@@ -1,5 +1,5 @@
 const CODE = [
-  'export const getCatalogue = createServerFn({ method: "GET" })',
+  "export const getCatalogue = createServerFn({ method: HTTP.METHOD.GET })",
   "  .middleware([withRequest])",
   '  .validator((input: Course["getCatalogue"]) => courseZodSchemas.getCatalogue.parse(input))',
   "  .handler(async ({ data: { locale } }) => {",

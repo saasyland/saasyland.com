@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { signedIn } from "~/src/integrations/better-auth/auth.middleware"
 
 import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
@@ -17,7 +18,7 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
-export const getUpgradePrice = createServerFn({ method: "GET" })
+export const getUpgradePrice = createServerFn({ method: HTTP.METHOD.GET })
   .middleware([signedIn])
   .validator((input: License["getUpgradePrice"]) => licenseZodSchemas.getUpgradePrice.parse(input))
   .handler(async ({ context, data: { tier } }) => {

@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
@@ -14,7 +15,7 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-invitation-email"
 import { withRateLimit } from "~/src/modules/rate-limit/rate-limit.middleware"
 
-export const resendInvitation = createServerFn({ method: "POST" })
+export const resendInvitation = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([withRateLimit({ ...INVITATION.RATE_LIMIT, mutationKey: INVITATION.MUTATION_KEYS.RESEND }), authorized({ user: ["create"] })])
   .validator((input: Invitation["invitationIdInput"]) => invitationZodSchemas.invitationIdInput.parse(input))
   .handler(async ({ context, data }) => {

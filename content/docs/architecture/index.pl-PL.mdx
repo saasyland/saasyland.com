@@ -19,7 +19,7 @@ Repozytorium saasyland.com to jedna aplikacja TanStack Start działająca jako C
 - Komponenty same odczytują swoje tłumaczenia i dane przez `useTranslations`, `useSuspenseQuery` lub dane loadera trasy. Trasy nie przekazują im etykiet ani danych w propsach.
 - Funkcja serwerowa operująca na tabeli jest przypadkiem użycia w module tej tabeli. Funkcję serwerową używaną przez jedną trasę można zdefiniować w pliku tej trasy. Wszystko inne należy do `src/lib`.
 - Nie ma kontenera wstrzykiwania zależności ani warstwy opakowującej. Importuj konkretną funkcję z folderu, do którego należy.
-- Stała używana w jednym pliku zostaje w tym pliku. Stała współdzielona jest wpisem jedynego obiektu swojej tabeli, dostawcy albo tematu w `_core` (zobacz [Pliki i nazewnictwo](/docs/conventions/files-and-naming)).
+- Stała, której używa jeden komponent, skrypt albo test, zostaje w tym pliku. Moduł i integracja trzymają każdą zapisaną stałą w swoim pliku stałych, a stała współdzielona jest wpisem jedynego obiektu swojej tabeli, dostawcy albo tematu w `_core` (zobacz [Pliki i nazewnictwo](/docs/conventions/files-and-naming)).
 
 ## W tej sekcji
 

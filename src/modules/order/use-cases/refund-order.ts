@@ -87,7 +87,7 @@ const createRefund = async ({
   throw new AppError(ERROR_CODES[refund.reason])
 }
 
-export const refundOrder = createServerFn({ method: "POST" })
+export const refundOrder = createServerFn({ method: HTTP.METHOD.POST })
   .middleware([authorized({ order: ["refund"] })])
   .validator((input: Order["refundOrder"]) => orderZodSchemas.refundOrder.parse(input))
   .handler(async ({ context: { auth }, data }) => {
